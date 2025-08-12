@@ -11,7 +11,9 @@
   "description": "",
   "dependencies": {
     "dotenv": "^17.2.1",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "expresss": "^0.0.0",
+    "mongodb": "^6.18.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.10"
