@@ -14,7 +14,7 @@ mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
-.then(() => console.log('✅ MongoDB Connected Successfully'))
+.then(() => console.log('✅ MongoDB Connected Success'))
 .catch(err => console.error('❌ MongoDB Connection Error:', err));
 
 app.get('/', (req, res) => {
