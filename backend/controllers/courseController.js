@@ -1,0 +1,371 @@
+const Course = require('../models/Course');
+const configureCloudinary = require('../config/cloudinary');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const multer = require('multer');
+
+// Initialize cloudinary once per process
+const cloudinary = configureCloudinary();
+
+// Storage for Cloudinary via multer-storage-cloudinary
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: async (req, file) => {
+    // Map multer file.mimetype to a Cloudinary resource_type
+    // Default to 'raw' for documents/unknown
+    let resourceType = 'raw';
+    if (file.mimetype.startsWith('image/')) resourceType = 'image';
+    if (file.mimetype.startsWith('video/') || file.mimetype === 'application/octet-stream') resourceType = 'video';
+    if (file.mimetype.startsWith('audio/')) resourceType = 'video'; // Cloudinary stores audio under resource_type video
+
+    return {
+      folder: 'skillsync/courses',
+      resource_type: resourceType,
+      public_id: `${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9_.-]/g, '_')}`,
+      format: undefined, // let cloudinary infer
+    };
+  },
+});
+
+const upload = multer({ storage });
+
+// Middleware to handle multiple files under key 'resources'
+const uploadResources = upload.array('resources');
+
+// Create Course (Admin only)
+const createCourse = async (req, res) => {
+  try {
+    // files uploaded by multer to cloudinary are available at req.files
+    const { title, description, name, category, level, durationHours } = req.body;
+
+    let skillsCovered = [];
+    if (typeof req.body.skillsCovered === 'string') {
+      try {
+        // accept JSON string or comma separated string
+        skillsCovered = JSON.parse(req.body.skillsCovered);
+        if (!Array.isArray(skillsCovered)) skillsCovered = String(req.body.skillsCovered).split(',').map(s => s.trim()).filter(Boolean);
+      } catch (e) {
+        skillsCovered = String(req.body.skillsCovered).split(',').map(s => s.trim()).filter(Boolean);
+      }
+    } else if (Array.isArray(req.body.skillsCovered)) {
+      skillsCovered = req.body.skillsCovered;
+    }
+
+    // Parse prerequisites
+    let prerequisites = [];
+    if (Object.prototype.hasOwnProperty.call(req.body, 'prerequisites')) {
+      if (typeof req.body.prerequisites === 'string') {
+        try {
+          prerequisites = JSON.parse(req.body.prerequisites);
+          if (!Array.isArray(prerequisites)) prerequisites = String(req.body.prerequisites).split(',').map(s => s.trim()).filter(Boolean);
+        } catch (e) {
+          prerequisites = String(req.body.prerequisites).split(',').map(s => s.trim()).filter(Boolean);
+        }
+      } else if (Array.isArray(req.body.prerequisites)) {
+        prerequisites = req.body.prerequisites;
+      }
+    }
+
+    // Parse tags
+    let tags = [];
+    if (Object.prototype.hasOwnProperty.call(req.body, 'tags')) {
+      if (typeof req.body.tags === 'string') {
+        try {
+          tags = JSON.parse(req.body.tags);
+          if (!Array.isArray(tags)) tags = String(req.body.tags).split(',').map(s => s.trim()).filter(Boolean);
+        } catch (e) {
+          tags = String(req.body.tags).split(',').map(s => s.trim()).filter(Boolean);
+        }
+      } else if (Array.isArray(req.body.tags)) {
+        tags = req.body.tags;
+      }
+    }
+
+    // Build resources from req.files (uploads) and req.body.links/req.body.resources (optional)
+    const resources = [];
+
+    // Handle uploaded files
+    (req.files || []).forEach((file) => {
+      // file.path is the cloudinary URL with multer-storage-cloudinary
+      // file.filename is the public_id
+      // file.mimetype, file.size available
+      let resourceType = 'document';
+      if (file.mimetype.startsWith('image/')) resourceType = 'image';
+      else if (file.mimetype.startsWith('video/')) resourceType = 'video';
+      else if (file.mimetype.startsWith('audio/')) resourceType = 'audio';
+
+      resources.push({
+        type: resourceType,
+        url: file.path,
+        fileName: file.originalname,
+        fileType: file.mimetype,
+        size: file.size,
+        publicId: file.filename,
+        cloudinaryResourceType: file.resource_type || null,
+      });
+    });
+
+    // Optional links passed as JSON array under body.links
+    if (req.body.links) {
+      try {
+        const linksArray = JSON.parse(req.body.links);
+        if (Array.isArray(linksArray)) {
+          linksArray.forEach((link) => {
+            if (link && link.url) {
+              resources.push({
+                type: 'link',
+                url: link.url,
+                fileName: link.fileName || null,
+                fileType: 'text/uri-list',
+                size: null,
+              });
+            }
+          });
+        }
+      } catch (e) {
+        // ignore invalid links
+      }
+    }
+
+    // Optional direct resources array in body (JSON or array) for already-uploaded assets
+    if (req.body.resources) {
+      let bodyResources = [];
+      try {
+        bodyResources = typeof req.body.resources === 'string' ? JSON.parse(req.body.resources) : req.body.resources;
+      } catch (e) {
+        bodyResources = [];
+      }
+      if (Array.isArray(bodyResources)) {
+        bodyResources.forEach((r) => {
+          if (r && r.url && r.type) {
+            resources.push({
+              type: r.type,
+              url: r.url,
+              fileName: r.fileName || null,
+              fileType: r.fileType || null,
+              size: typeof r.size === 'number' ? r.size : null,
+              publicId: r.publicId || null,
+              cloudinaryResourceType: r.cloudinaryResourceType || null,
+            });
+          }
+        });
+      }
+    }
+
+    if (!title || !description) {
+      return res.status(400).json({ message: 'Title and description are required' });
+    }
+
+    const course = await Course.create({
+      title,
+      name,
+      description,
+      category,
+      level,
+      durationHours: typeof durationHours !== 'undefined' ? Number(durationHours) : undefined,
+      prerequisites,
+      tags,
+      skillsCovered,
+      resources,
+    });
+
+    res.status(201).json({ message: 'Course created', course });
+  } catch (error) {
+    res.status(500).json({ message: 'Error creating course', error: error.message });
+  }
+};
+
+// Get all courses (read-only)
+const getAllCourses = async (req, res) => {
+  try {
+    const courses = await Course.find();
+    res.json(courses);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching courses', error: error.message });
+  }
+};
+
+// Delete course by ID (Admin only)
+const deleteCourse = async (req, res) => {
+  try {
+    const course = await Course.findById(req.params.id);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    // Best-effort Cloudinary cleanup for uploaded assets (skip links)
+    const destroyPromises = [];
+    course.resources.forEach((r) => {
+      if (r.type !== 'link' && r.publicId) {
+        const resourceType = r.cloudinaryResourceType || (r.type === 'image' ? 'image' : r.type === 'video' || r.type === 'audio' ? 'video' : 'raw');
+        destroyPromises.push(cloudinary.uploader.destroy(r.publicId, { resource_type: resourceType }));
+      }
+    });
+    await Promise.allSettled(destroyPromises);
+
+    await course.deleteOne();
+    res.json({ message: 'Course deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting course', error: error.message });
+  }
+};
+
+// Update course (Admin only)
+const updateCourse = async (req, res) => {
+  try {
+    const course = await Course.findById(req.params.id);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    const { title, description, name, category, level, durationHours } = req.body;
+    if (typeof title === 'string' && title.trim()) course.title = title.trim();
+    if (typeof description === 'string' && description.trim()) course.description = description.trim();
+    if (typeof name === 'string' && name.trim()) course.name = name.trim();
+    if (typeof category === 'string' && category.trim()) course.category = category.trim();
+    if (typeof level === 'string' && level.trim()) course.level = level.trim();
+    if (typeof durationHours !== 'undefined' && durationHours !== null && !Number.isNaN(Number(durationHours))) {
+      course.durationHours = Number(durationHours);
+    }
+
+    // skillsCovered update is optional
+    if (Object.prototype.hasOwnProperty.call(req.body, 'skillsCovered')) {
+      let skillsCovered = [];
+      if (typeof req.body.skillsCovered === 'string') {
+        try {
+          skillsCovered = JSON.parse(req.body.skillsCovered);
+          if (!Array.isArray(skillsCovered)) skillsCovered = String(req.body.skillsCovered).split(',').map(s => s.trim()).filter(Boolean);
+        } catch (e) {
+          skillsCovered = String(req.body.skillsCovered).split(',').map(s => s.trim()).filter(Boolean);
+        }
+      } else if (Array.isArray(req.body.skillsCovered)) {
+        skillsCovered = req.body.skillsCovered;
+      }
+      course.skillsCovered = skillsCovered;
+    }
+
+    // prerequisites update is optional
+    if (Object.prototype.hasOwnProperty.call(req.body, 'prerequisites')) {
+      let prerequisites = [];
+      if (typeof req.body.prerequisites === 'string') {
+        try {
+          prerequisites = JSON.parse(req.body.prerequisites);
+          if (!Array.isArray(prerequisites)) prerequisites = String(req.body.prerequisites).split(',').map(s => s.trim()).filter(Boolean);
+        } catch (e) {
+          prerequisites = String(req.body.prerequisites).split(',').map(s => s.trim()).filter(Boolean);
+        }
+      } else if (Array.isArray(req.body.prerequisites)) {
+        prerequisites = req.body.prerequisites;
+      }
+      course.prerequisites = prerequisites;
+    }
+
+    // tags update is optional
+    if (Object.prototype.hasOwnProperty.call(req.body, 'tags')) {
+      let tags = [];
+      if (typeof req.body.tags === 'string') {
+        try {
+          tags = JSON.parse(req.body.tags);
+          if (!Array.isArray(tags)) tags = String(req.body.tags).split(',').map(s => s.trim()).filter(Boolean);
+        } catch (e) {
+          tags = String(req.body.tags).split(',').map(s => s.trim()).filter(Boolean);
+        }
+      } else if (Array.isArray(req.body.tags)) {
+        tags = req.body.tags;
+      }
+      course.tags = tags;
+    }
+
+    // Remove selected resources by publicId
+    if (req.body.removeResourcePublicIds) {
+      let toRemove = [];
+      try {
+        toRemove = JSON.parse(req.body.removeResourcePublicIds);
+        if (!Array.isArray(toRemove)) toRemove = String(req.body.removeResourcePublicIds).split(',').map(s => s.trim()).filter(Boolean);
+      } catch (e) {
+        toRemove = String(req.body.removeResourcePublicIds).split(',').map(s => s.trim()).filter(Boolean);
+      }
+
+      if (toRemove.length > 0) {
+        const destroyPromises = [];
+        course.resources.forEach((r) => {
+          if (r.publicId && toRemove.includes(r.publicId) && r.type !== 'link') {
+            const resourceType = r.cloudinaryResourceType || (r.type === 'image' ? 'image' : r.type === 'video' || r.type === 'audio' ? 'video' : 'raw');
+            destroyPromises.push(cloudinary.uploader.destroy(r.publicId, { resource_type: resourceType }));
+          }
+        });
+        await Promise.allSettled(destroyPromises);
+
+        course.resources = course.resources.filter((r) => !r.publicId || !toRemove.includes(r.publicId));
+      }
+    }
+
+    // Add new links
+    if (req.body.links) {
+      try {
+        const linksArray = JSON.parse(req.body.links);
+        if (Array.isArray(linksArray)) {
+          linksArray.forEach((link) => {
+            if (link && link.url) {
+              course.resources.push({
+                type: 'link',
+                url: link.url,
+                fileName: link.fileName || null,
+                fileType: 'text/uri-list',
+                size: null,
+              });
+            }
+          });
+        }
+      } catch (e) {
+        // ignore invalid links
+      }
+    }
+
+    // Add new links via body.resources (pre-hosted assets)
+    if (req.body.resources) {
+      let bodyResources = [];
+      try {
+        bodyResources = typeof req.body.resources === 'string' ? JSON.parse(req.body.resources) : req.body.resources;
+      } catch (e) {
+        bodyResources = [];
+      }
+      if (Array.isArray(bodyResources)) {
+        bodyResources.forEach((r) => {
+          if (r && r.url && r.type) {
+            course.resources.push({
+              type: r.type,
+              url: r.url,
+              fileName: r.fileName || null,
+              fileType: r.fileType || null,
+              size: typeof r.size === 'number' ? r.size : null,
+              publicId: r.publicId || null,
+              cloudinaryResourceType: r.cloudinaryResourceType || null,
+            });
+          }
+        });
+      }
+    }
+
+    // Add new uploaded files
+    (req.files || []).forEach((file) => {
+      let resourceType = 'document';
+      if (file.mimetype.startsWith('image/')) resourceType = 'image';
+      else if (file.mimetype.startsWith('video/')) resourceType = 'video';
+      else if (file.mimetype.startsWith('audio/')) resourceType = 'audio';
+
+      course.resources.push({
+        type: resourceType,
+        url: file.path,
+        fileName: file.originalname,
+        fileType: file.mimetype,
+        size: file.size,
+        publicId: file.filename,
+        cloudinaryResourceType: file.resource_type || null,
+      });
+    });
+
+    await course.save();
+    res.json({ message: 'Course updated', course });
+  } catch (error) {
+    res.status(500).json({ message: 'Error updating course', error: error.message });
+  }
+};
+
+module.exports = { uploadResources, createCourse, getAllCourses, deleteCourse, updateCourse };
+
