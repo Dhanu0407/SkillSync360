@@ -21,6 +21,15 @@ const projectSchema = new mongoose.Schema({
 
   assignedEmployees: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
 
+  // Optional single attachment (e.g., PDF, DOCX, image) uploaded at creation time
+  attachment: {
+    url: { type: String },
+    publicId: { type: String },
+    originalName: { type: String },
+    mimeType: { type: String },
+    size: { type: Number }
+  },
+
   status: { type: String, enum: ['Draft', 'Active', 'Completed', 'On-Hold'], default: 'Draft' }
 }, { timestamps: true });
 
