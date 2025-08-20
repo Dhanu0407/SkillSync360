@@ -1,62 +1,125 @@
-const mongoose = require('mongoose');
+
+const mongoose = require("mongoose");
 const bcrypt = require('bcryptjs');
 
-const userSchema = new mongoose.Schema({
-    firstName: { type: String, required: true },
-    lastName: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
-    department: { type: String },
-    role: { type: String, enum: ['Admin', 'Manager', 'Employee'], default: 'Employee' },
-    subrole: { type: String, default: '' }, // For employees only
-    employeeId: { type: String, unique: true }, // Auto-generated ID like EMP001, MGR001
-    skills: { type: [String], default: [] },
-    status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
-    password: { type: String, required: true },
+const userSchema = new mongoose.Schema(
+  {
+    firstName: { type: String, required: true, trim: true },
 
+    lastName: { type: String, required: true, trim: true },
 
-     address: {
-    type: String,
-    trim: true,
-  },
-  
-
-  phone: {
-    type: String,
-    required: true,
-    trim: true,
-    minlength: [10, "Phone No.  must be 10 digit long"]
-  },
-
-
-
-    linkedIn: { 
+    email: {
       type: String,
-      trim: true,
-      match: [/^https?:\/\/(www\.)?linkedin\.com\/.*$/, "Please enter a valid LinkedIn profile URL"],
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      match: [/^\S+@\S+\.\S+$/, "Please enter a valid email address"],
     },
 
-    gitHub: { 
+    password: {
       type: String,
-      trim: true,
-      match: [/^https?:\/\/(www\.)?github\.com\/.*$/, "Please enter a valid GitHub profile URL"],
+      required: [true, "Password is required"],
+      minlength: [6, "Password must be at least 6 characters long"],
     },
 
-    resume: { 
-      type: String, 
+    department: { type: String, required: true, trim: true },
+
+    role: {
+      type: String,
+      required: true,
+      enum: ["employee", "projectManager", "admin"],
+      default: "employee",
+    },
+
+    subrole: {
+  type: String,
+  required: function () {
+    return this.role === 'employee';   // required only for employees
+  },
+  default: ''   // safe default for managers/admins
+},
+
+    employeeId: {
+      type: String,
+      unique: true,
+    },
+
+    status: {
+      type: String,
+      enum: ["Active", "Inactive"],
+      default: "Active",
+    },
+
+    // 🔹 Assign project manager (only if role = employee)
+    assignedManager: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: function () {
+        return this.role === "employee";
+      },
+    },
+
+    // Optional profile fields
+    skills: {
+      type: [String],
+      validate: {
+        validator: function (arr) {
+          return !arr || arr.length <= 50;
+        },
+        message: "You can specify up to 50 skills only",
+      },
+    },
+
+    address: { type: String, trim: true },
+
+    phone: {
+      type: String,
+      
       trim: true,
-      match: [/^https?:\/\/.*\.(pdf|doc|docx)$/, "Resume must be a valid link ending in .pdf, .doc, or .docx"]
-    }
+      minlength: [10, "Phone No. must be 10 digit long"],
+    },
+
+    linkedIn: {
+      type: String,
+      trim: true,
+      match: [
+        /^https?:\/\/(www\.)?linkedin\.com\/.*$/,
+        "Please enter a valid LinkedIn profile URL",
+      ],
+    },
+
+    gitHub: {
+      type: String,
+      trim: true,
+      match: [
+        /^https?:\/\/(www\.)?github\.com\/.*$/,
+        "Please enter a valid GitHub profile URL",
+      ],
+    },
+
+    resume: {
+      type: String,
+      trim: true,
+      match: [
+        /^https?:\/\/.*\.(pdf|doc|docx)$/,
+        "Resume must be a valid link ending in .pdf, .doc, or .docx",
+      ],
+    },
   },
   { timestamps: true }
 );
 
-
-
 // Hash password before saving
-userSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) return next();
-    this.password = await bcrypt.hash(this.password, 10);
-    next();
-});
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
 
-module.exports = mongoose.model('User', userSchema);
+  try {
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+module.exports =
+  mongoose.models.User || mongoose.model("User", userSchema);
