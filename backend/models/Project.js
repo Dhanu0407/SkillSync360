@@ -5,6 +5,7 @@ const projectSchema = new mongoose.Schema({
   description: { type: String },
   department: { type: String },
   Location: { type: String, required: true },
+  availability: { type: String, enum: ['Onsite', 'Remote', 'Hybrid'], default: 'Onsite' },
 
 
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
