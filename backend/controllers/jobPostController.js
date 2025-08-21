@@ -25,7 +25,7 @@ const validateJobPost = (data) => {
 
   if (
     !data.workType ||
-    !["remote", "onsite", "hybrid"].includes(data.workType)
+    !["Remote", "Onsite", "Hybrid"].includes(data.workType)
   ) {
     errors.push("Work type must be one of: remote, onsite, hybrid");
   }
