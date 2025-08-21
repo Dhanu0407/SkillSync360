@@ -90,57 +90,6 @@ const createJobPost = async (req, res) => {
   }
 };
 
-// Get all JobPost (Manager/Admin)
-const getAllJobPosts = async (req, res) => {
-  try {
-    const job = await JobPost.find().populate(
-      "postedBy",
-      "firstName lastName email role"
-    );
-    res.json(job);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error fetching jobPosts", error: error.message });
-  }
-};
-
-// Get single JobPost overview
-const getJobPostById = async (req, res) => {
-  try {
-    const job = await JobPost.findById(req.params.id).populate(
-      "postedBy",
-      "firstName lastName email role"
-    );
-
-    if (!job) return res.status(404).json({ message: "JobPost not found" });
-
-    res.json(job);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error fetching jobPost", error: error.message });
-  }
-};
-
-// Delete JobPost
-const deleteJobPost = async (req, res) => {
-  try {
-    const job = await JobPost.findById(req.params.id);
-    if (!job) return res.status(404).json({ message: "Project not found" });
-
-    await JobPost.findByIdAndDelete(req.params.id);
-    res.json({ message: "JobPost deleted successfully" });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error deleting JobPost", error: error.message });
-  }
-};
-
 module.exports = {
   createJobPost,
-  getAllJobPosts,
-  getJobPostById,
-  deleteJobPost,
 };
