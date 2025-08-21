@@ -13,7 +13,7 @@ const createProject = async (req, res) => {
     console.log('[createProject] attachment.url:', req.body && (req.body['attachment.url'] || req.body['attachment[url]']));
     console.log('[createProject] attachmentUrl shorthand:', req.body && (req.body.attachmentUrl || req.body.attachment_url));
 
-    const { title, description, department, rolesRequired, priority, startDate, endDate } = req.body;
+    const { title, description, department, Location,rolesRequired, priority, startDate, endDate } = req.body;
 
     // Allow rolesRequired to be sent as JSON string in multipart/form-data
     let parsedRolesRequired = rolesRequired;
@@ -25,8 +25,8 @@ const createProject = async (req, res) => {
       }
     }
 
-    if (!title || !startDate || !endDate) {
-      return res.status(400).json({ message: 'Title, startDate, and endDate are required' });
+    if (!title || !Location || !startDate || !endDate) {
+      return res.status(400).json({ message: 'Title, Location, startDate, and endDate are required' });
     }
 
     // Build attachment from file upload or JSON fallback
@@ -79,6 +79,7 @@ const createProject = async (req, res) => {
       title,
       description,
       department,
+      Location: Location,
       rolesRequired: parsedRolesRequired,
       priority: priority || undefined,
       startDate,
@@ -126,6 +127,12 @@ const updateProject = async (req, res) => {
     if (!project) return res.status(404).json({ message: 'Project not found' });
 
     const updateData = { ...req.body };
+
+    // Normalize location casing to match schema (Location)
+    if (Object.prototype.hasOwnProperty.call(updateData, 'location') && !Object.prototype.hasOwnProperty.call(updateData, 'Location')) {
+      updateData.Location = updateData.location;
+      delete updateData.location;
+    }
 
     // Debug info
     console.log('[updateProject] req.file:', !!req.file);
@@ -247,7 +254,7 @@ const updateProject = async (req, res) => {
     const updateOps = { $set: {}, $unset: {} };
 
     // Whitelist fields to set
-    const allowedSetFields = ['title','description','department','rolesRequired','priority','startDate','endDate','status','assignedEmployees'];
+    const allowedSetFields = ['title','description','department','Location','rolesRequired','priority','startDate','endDate','status','assignedEmployees'];
     for (const key of allowedSetFields) {
       if (Object.prototype.hasOwnProperty.call(updateData, key)) {
         updateOps.$set[key] = updateData[key];
