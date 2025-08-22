@@ -15,33 +15,49 @@ const {
 // ✅ Import middlewares
 const { protect } = require('../middlewares/authMiddleware');
 const { authorizeRoles } = require('../middlewares/roleMiddleware');
-
+const upload = require('../middlewares/upload'); // Multer upload middleware
 
 // ------------------- ADMIN ROUTES -------------------
 
-// List all users
+// List all users (Admin only)
 router.get('/', protect, authorizeRoles('Admin'), getAllUsers);
 
-// Get subroles
+// Get subroles (Admin only)
 router.get('/subroles', protect, authorizeRoles('Admin'), getSubroles);
 
-// Create new user
-router.post('/create', protect, authorizeRoles('Admin'), createUser);
+// Create new user (Admin only) with file uploads
+router.post(
+  '/create',
+  protect,
+  authorizeRoles('Admin'),
+  upload.fields([
+    { name: 'photo', maxCount: 1 },
+    { name: 'resume', maxCount: 1 },
+    { name: 'certifications', maxCount: 5 }
+  ]),
+  createUser
+);
 
-// Update any user
-router.put('/:id', protect, authorizeRoles('Admin'), updateUser);
+// ❌ Removed Admin update for any user
 
-// Delete any user
+// Delete any user (Admin only)
 router.delete('/:id', protect, authorizeRoles('Admin'), deleteUser);
-
 
 // ------------------- USER ROUTES -------------------
 
-// View own profile (or by Admin)
+// View own profile (or Admin can view others)
 router.get('/profile/:id', protect, getUserById);
 
-// Update own profile (skills, phone, address, etc.)
-router.put('/profile/:id', protect, updateUser);
-
+// Update own profile (Employee can update self only)
+router.put(
+  '/profile/:id',
+  protect,
+  upload.fields([
+    { name: 'photo', maxCount: 1 },
+    { name: 'resume', maxCount: 1 },
+    { name: 'certifications', maxCount: 5 }
+  ]),
+  updateUser
+);
 
 module.exports = router;

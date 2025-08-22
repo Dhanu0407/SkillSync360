@@ -21,7 +21,7 @@ const getAllUsers = async (req, res) => {
     if (req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Access denied. Admins only.' });
     }
-    const users = await User.find();
+    const users = await User.find().select('-password');
     res.json(users);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching users', error: error.message });
@@ -59,12 +59,12 @@ const generateEmployeeId = async (role) => {
 // 🔹 Create new user (Admin only)
 const createUser = async (req, res) => {
   try {
-  
     const {
       firstName, lastName, email, department,
-      role, subrole, skills, status, password,  assignedManager, // <-- include this
-    } = req.body;
+      role, subrole,  status, password, assignedManager,
+        } = req.body;
 
+ 
     // Check duplicate email
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -82,40 +82,35 @@ const createUser = async (req, res) => {
     // Generate Employee ID
     const employeeId = await generateEmployeeId(role);
 
+    const newUserData = {
+      firstName,
+      lastName,
+      email,
+      department,
+      role,
+      subrole: role === 'employee' ? subrole : '',
+      employeeId,
+      status: status || 'Active',
+      assignedManager,
+      password, // will be hashed by schema
+         
+    };
 
-
-const newUserData = {
-  firstName,
-  lastName,
-  email,
-  department,
-  role,
-  subrole: role === 'employee' ? subrole : '',
-  employeeId,
-  skills: skills || [],
-  status: status || 'Active',
-   assignedManager, // <-- include this
-  password   // store hashed password
-};
-
-      // 🔹 Assign Manager to Employee
-if (role === 'employee' && assignedManager) {
-  let manager;
-  //const manager = await User.findById(assignedManager);
-   // Check if it's a valid ObjectId
-  if (mongoose.Types.ObjectId.isValid(assignedManager)) {
-    manager = await User.findById(assignedManager);
-  } else {
-  manager = await User.findOne({ employeeId: assignedManager });
-  }
-   if (!manager || manager.role !== "projectManager") {
-    return res.status(400).json({ message: 'Invalid Manager ID' });
-  }
-  newUserData.assignedManager = manager._id;
-}
+    // 🔹 Assign Manager to Employee
+    if (role === 'employee' && assignedManager) {
+      let manager;
+      if (mongoose.Types.ObjectId.isValid(assignedManager)) {
+        manager = await User.findById(assignedManager);
+      } else {
+        manager = await User.findOne({ employeeId: assignedManager });
+      }
+      if (!manager || manager.role !== "projectManager") {
+        return res.status(400).json({ message: 'Invalid Manager ID' });
+      }
+      newUserData.assignedManager = manager._id;
+    }
 
     const newUser = new User(newUserData);
-    
     const savedUser = await newUser.save();
 
     // Send welcome email
@@ -134,80 +129,105 @@ if (role === 'employee' && assignedManager) {
   }
 };
 
-// 🔹 Update user
+
+
+//const User = require("../models/User");
 const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const {
-      firstName, lastName, email, department,
-      role, subrole, skills, status, password, projectManagerId, address, phone, linkedIn, gitHub, resume
-    } = req.body;
 
-    const existingUser = await findUserByIdOrEmployeeId(id);
-    if (!existingUser) return res.status(404).json({ message: 'User not found' });
+    // spread request body
+    const updateData = { ...req.body };
 
-    // 🔒 Access control
-    if (req.user.role !== 'admin' && req.user._id.toString() !== existingUser._id.toString()) {
-      return res.status(403).json({ message: 'You can only update your own profile' });
-    }
 
-    // Email change validation
-    if (email && email !== existingUser.email) {
-      const emailExists = await User.findOne({ email, _id: { $ne: existingUser._id } });
-      if (emailExists) return res.status(400).json({ message: 'Email already exists' });
-    }
-
-    // Subrole rules
-    if (role && role !== 'employee' && subrole) {
-      return res.status(400).json({ message: 'Subrole is only for employees' });
-    }
-    if (role && role === 'employee' && !subrole) {
-      return res.status(400).json({ message: 'Subrole is required for employees' });
-    }
-
-    const updateData = {};
-    if (firstName) updateData.firstName = firstName;
-    if (lastName) updateData.lastName = lastName;
-    if (email) updateData.email = email;
-    if (department) updateData.department = department;
-    if (role) updateData.role = role;
-    if (skills) updateData.skills = skills;
-    if (status) updateData.status = status;
-    if (role === 'employee') updateData.subrole = subrole || '';
-    if (address) updateData.address = address;
-    if(phone) updateData.phone = phone;
-    if (linkedIn) updateData.linkedIn = linkedIn;
-    if(gitHub) updateData.gitHub = gitHub;
-    if (resume) updateData.resume= resume;
-    if(subrole) updateData.subrole =subrole;
-    else updateData.subrole = '';
-
-    // Assign Project Manager (admin only)
-    if (req.user.role === 'admin' && role === 'employee' && projectManagerId) {
-      const projectManager = await findUserByIdOrEmployeeId(projectManagerId);
-      if (!projectManager || projectManager.role !== 'projectManager') {
-        return res.status(400).json({ message: 'Invalid Project Manager ID' });
+    const user = await User.findById(id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+ let allowedFields = [];
+    // ==============================
+    // EMPLOYEE UPDATE RULE
+    // ==============================
+    if (req.user.role === "employee") {
+      // can only update their own profile
+      if (req.user.id !== id) {
+        return res.status(403).json({ message: "Employees can only update their own profile" });
       }
-      updateData.projectManager = projectManager._id;
+
+      // allowed fields for employees
+       allowedFields = ["phone", "address", "skills", "linkedIn", "gitHub", "resume", "photo", "completedProjects", "workExperience", "certifications", "currentProject", "location", "password" ];
+
+     
     }
 
-    if (password) updateData.password = await bcrypt.hash(password, 10);
+    // ==============================
+    // ADMIN UPDATE RULE
+    // ==============================
+    if (req.user.role === "admin") {
+      // allowed fields for admin (fields filled during user creation)
+       allowedFields = ["firstName", "lastName", "email", "role", "subrole", "department", "assignedManager", "department", "status" , ];
 
-    const updatedUser = await User.findByIdAndUpdate(existingUser._id, updateData, { new: true, runValidators: true });
-    const userResponse = updatedUser.toObject();
-    delete userResponse.password;
+    }
+      // 🔹 Build updateData ONLY from allowedFields
+    //const updateData = {};
+      Object.keys(updateData).forEach((key) => {
+        if (!allowedFields.includes(key)) {
+         delete updateData[key]; 
+        }
+      });
+    
 
-    res.json({ message: 'User updated successfully', user: userResponse });
+    // Prevent negative completedProjects (extra safeguard)
+    if (updateData.completedProjects !== undefined && updateData.completedProjects < 0) {
+      return res.status(400).json({ message: "completedProjects cannot be negative" });
+    }
+
+    
+
+    // build absolute file paths
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+
+    if (req.files?.resume) {
+      updateData.resume = `${baseUrl}/uploads/${req.files['resume'][0].filename}`;
+    }
+    if (req.files?.photo) {
+      updateData.photo = `${baseUrl}/uploads/${req.files['photo'][0].filename}`;
+    }
+    if (req.files?.certifications) {
+  updateData.certifications = req.files['certifications'].map((file) => ({
+    name: `${baseUrl}/uploads/${file.filename}`,
+  }));
+
+    }
+    // update user
+    const updatedUser = await User.findByIdAndUpdate(id, updateData, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({
+      message: "User updated successfully",
+      user: updatedUser,
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error updating user', error: error.message });
+    res.status(500).json({
+      message: "Error updating user",
+      error: error.message,
+    });
   }
 };
+
+
+
+
+
+
 
 // 🔹 Delete user (Admin only)
 const deleteUser = async (req, res) => {
   try {
-   
-
     const { id } = req.params;
     const existingUser = await findUserByIdOrEmployeeId(id);
     if (!existingUser) return res.status(404).json({ message: 'User not found' });
@@ -218,7 +238,10 @@ const deleteUser = async (req, res) => {
 
     await User.findByIdAndDelete(existingUser._id);
 
-    res.json({ message: 'User deleted successfully', deletedUser: { _id: existingUser._id, email: existingUser.email } });
+    res.json({
+      message: 'User deleted successfully',
+      deletedUser: { _id: existingUser._id, email: existingUser.email }
+    });
   } catch (error) {
     res.status(500).json({ message: 'Error deleting user', error: error.message });
   }
@@ -237,5 +260,11 @@ const getUserById = async (req, res) => {
   }
 };
 
-
-module.exports = { getAllUsers, createUser, getSubroles, updateUser, deleteUser, getUserById };
+module.exports = {
+  getAllUsers,
+  createUser,
+  getSubroles,
+  updateUser,
+  deleteUser,
+  getUserById
+};
