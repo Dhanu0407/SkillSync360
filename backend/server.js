@@ -20,6 +20,7 @@ app.use('/api/users', require('./routes/userRoutes'));
 
 app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
+app.use('/api/talent', require('./routes/talentRoutes'));
 
 
 const PORT = process.env.PORT || 5000;
