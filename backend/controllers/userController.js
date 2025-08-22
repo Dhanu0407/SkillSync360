@@ -1,61 +1,20 @@
+const generateToken = require('../utils/generateToken');
 const User = require('../models/User');
 const { sendWelcomeEmail } = require('../utils/sendEmail');
+const bcrypt = require('bcryptjs');
 
 // Helper function to find user by either MongoDB _id or employeeId
 const findUserByIdOrEmployeeId = async (id) => {
   try {
-    console.log('🔍 === HELPER FUNCTION DEBUG ===');
-    console.log('🔍 Helper function called with ID:', id);
-    console.log('🔍 ID type:', typeof id);
-    console.log('🔍 ID length:', id.length);
-
-    // Check if it's an employeeId (EMP001, MGR004, ADM001 format)
     const isEmployeeId = id.match(/^(EMP|MGR|ADM)\d{3}$/);
-    console.log('🔍 Regex match result:', isEmployeeId);
+    if (isEmployeeId) return await User.findOne({ employeeId: id });
 
-    if (isEmployeeId) {
-      console.log('🔍 Detected as employeeId, searching by employeeId:', id);
-      const user = await User.findOne({ employeeId: id });
-      console.log('🔍 User found by employeeId:', user ? 'Yes' : 'No');
-      if (user) {
-        console.log('🔍 Found user details:', {
-          _id: user._id,
-          employeeId: user.employeeId,
-          email: user.email,
-          role: user.role
-        });
-      }
-      return user;
-    }
-
-    // Otherwise treat as MongoDB _id
-    console.log('🔍 Treating as MongoDB _id:', id);
-    console.log('🔍 Checking if valid ObjectId format...');
-
-    // Check if it's a valid MongoDB ObjectId format
     const isValidObjectId = /^[0-9a-fA-F]{24}$/.test(id);
-    console.log('🔍 Valid ObjectId format:', isValidObjectId);
+    if (!isValidObjectId) return null;
 
-    if (!isValidObjectId) {
-      console.log('🔍 Warning: ID does not match ObjectId format, but trying anyway...');
-    }
-
-    const user = await User.findById(id);
-    console.log('🔍 User found by _id:', user ? 'Yes' : 'No');
-    if (user) {
-      console.log('🔍 Found user details:', {
-        _id: user._id,
-        employeeId: user.employeeId,
-        email: user.email,
-        role: user.role
-      });
-    }
-    return user;
+    return await User.findById(id);
   } catch (error) {
-    console.error('❌ === HELPER FUNCTION ERROR ===');
-    console.error('❌ Error type:', error.constructor.name);
-    console.error('❌ Error message:', error.message);
-    console.error('❌ Error stack:', error.stack);
+    console.error('❌ Helper function error:', error.message);
     return null;
   }
 };
@@ -63,10 +22,56 @@ const findUserByIdOrEmployeeId = async (id) => {
 // View all users (Admin only)
 const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find();
+    const users = await User.find().select("-password");
     res.json(users);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching users', error: error.message });
+  }
+};
+
+// Fetch logged-in employee profile
+const getUserProfile = async (req, res) => {
+  try {
+    if (!req.user) return res.status(404).json({ message: "User not found" });
+
+    const user = await User.findById(req.user._id).select("-password");
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching profile", error: error.message });
+  }
+};
+
+// ✅ Update logged-in employee profile (merged version)
+const updateUserProfile = async (req, res) => {
+  try {
+    if (req.user.role !== 'Employee') {
+      return res.status(403).json({ message: "Only employees can update their profile" });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    // ✅ Employees can update these fields
+    user.firstName = req.body.firstName || user.firstName;
+    user.lastName = req.body.lastName || user.lastName;
+    user.skills = req.body.skills || user.skills;
+    user.subrole = req.body.subrole || user.subrole;
+    user.gender = req.body.gender || user.gender;
+    user.phone = req.body.phone || user.phone;
+    user.aboutMe = req.body.aboutMe || user.aboutMe;
+    user.education = req.body.education || user.education;
+    user.certifications = req.body.certifications || user.certifications;
+    user.projects = req.body.projects || user.projects;
+    user.experience = req.body.experience || user.experience;
+    user.profilePicture = req.body.profilePicture || user.profilePicture;
+
+    const updatedUser = await user.save();
+    const userResponse = updatedUser.toObject();
+    delete userResponse.password;
+
+    res.json({ message: "Profile updated successfully", user: userResponse });
+  } catch (error) {
+    res.status(500).json({ message: "Error updating profile", error: error.message });
   }
 };
 
@@ -74,24 +79,11 @@ const getAllUsers = async (req, res) => {
 const getSubroles = async (req, res) => {
   try {
     const subroles = [
-
-      'Software Developer',
-      'Full Stack Developer',
-      'Java Developer',
-      'Python Developer',
-      'React Developer',
-      'Node.js Developer',
-      'Frontend Developer',
-      'Backend Developer',
-      'AWS Engineer',
-      'DevOps Engineer',
-      'QA Engineer',
-      'Data Engineer',
-      'UI/UX Designer',
-      'System Administrator',
-      'Network Engineer',
-
-
+      'Software Developer', 'Full Stack Developer', 'Java Developer',
+      'Python Developer', 'React Developer', 'Node.js Developer',
+      'Frontend Developer', 'Backend Developer', 'AWS Engineer',
+      'DevOps Engineer', 'QA Engineer', 'Data Engineer',
+      'UI/UX Designer', 'System Administrator', 'Network Engineer',
     ];
     res.json({ subroles });
   } catch (error) {
@@ -101,15 +93,15 @@ const getSubroles = async (req, res) => {
 
 // Generate unique employee ID
 const generateEmployeeId = async (role) => {
-  const prefix = role === 'Manager' ? 'MGR' : 'EMP';
-  let counter = 1;
+  let prefix = 'EMP';
+  if (role === 'Manager') prefix = 'MGR';
+  if (role === 'Admin') prefix = 'ADM';
 
+  let counter = 1;
   while (true) {
     const employeeId = `${prefix}${counter.toString().padStart(3, '0')}`;
     const existingUser = await User.findOne({ employeeId });
-    if (!existingUser) {
-      return employeeId;
-    }
+    if (!existingUser) return employeeId;
     counter++;
   }
 };
@@ -117,42 +109,31 @@ const generateEmployeeId = async (role) => {
 // Create new user (Admin only)
 const createUser = async (req, res) => {
   try {
-    const { firstName, lastName, email, department, role, subrole, skills, status, password } = req.body;
+    const { firstName, lastName, email, department, role, password } = req.body;
 
-    // Check if user already exists
+    // ✅ Required fields
+    if (!firstName || !lastName || !email || !department || !role || !password) {
+      return res.status(400).json({ message: "All required fields must be provided" });
+    }
+
+    // Check duplicate email
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: 'User with this email already exists' });
     }
 
-    // Validate subrole - only allowed for Employee role
-    if (role !== 'Employee' && subrole) {
-      return res.status(400).json({
-        message: 'Subrole is only allowed for Employee role. Managers and Admins cannot have subroles.'
-      });
-    }
-
-    // Subrole is required for Employee role
-    if (role === 'Employee' && !subrole) {
-      return res.status(400).json({
-        message: 'Subrole is required for Employee role'
-      });
-    }
-
     // Generate unique employee ID
     const employeeId = await generateEmployeeId(role);
 
-    // Create new user
+    // Create new user (Admin cannot set skills or subrole here)
     const newUser = new User({
       firstName,
       lastName,
       email,
       department,
       role,
-      subrole: role === 'Employee' ? subrole : '', // Only set subrole for employees
       employeeId,
-      skills: skills || [],
-      status: status || 'Active',
+      status: 'Active',
       password
     });
 
@@ -160,12 +141,12 @@ const createUser = async (req, res) => {
 
     // Send welcome email with credentials
     try {
-      await sendWelcomeEmail(email, firstName, lastName, role, password, subrole);
+      await sendWelcomeEmail(email, firstName, lastName, role, password, '');
     } catch (emailError) {
       console.log('⚠️ User created but email failed to send:', emailError.message);
     }
 
-    // Remove password from response
+    // Remove password before response
     const userResponse = savedUser.toObject();
     delete userResponse.password;
 
@@ -183,37 +164,17 @@ const createUser = async (req, res) => {
 const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const { firstName, lastName, email, department, role, subrole, skills, status, password } = req.body;
+    const { firstName, lastName, email, department, role, status, password } = req.body;
 
-    console.log('🔍 === UPDATE USER DEBUG ===');
-    console.log('🔍 Route params:', req.params);
-    console.log('🔍 Request body:', req.body);
-    console.log('🔍 Updating user with ID:', id);
-    console.log('🔍 ID type:', typeof id);
-    console.log('🔍 ID length:', id.length);
-
-    // Validate ID format before processing
-    if (!id || typeof id !== 'string') {
-      return res.status(400).json({ message: 'Invalid ID format' });
-    }
-
-    // Find user by either MongoDB _id or employeeId
-    console.log('🔍 Calling helper function...');
     const existingUser = await findUserByIdOrEmployeeId(id);
-    console.log('🔍 Helper function result:', existingUser ? 'User found' : 'User not found');
+    if (!existingUser) return res.status(404).json({ message: 'User not found' });
 
-    if (!existingUser) {
-      return res.status(404).json({ message: 'User not found' });
+    // Prevent Admin from directly updating subrole/skills
+    if (req.body.subrole || req.body.skills) {
+      return res.status(400).json({ message: "Admin cannot update subrole or skills. Employees update these fields themselves." });
     }
 
-    console.log('🔍 User found successfully:', {
-      _id: existingUser._id,
-      employeeId: existingUser.employeeId,
-      email: existingUser.email,
-      role: existingUser.role
-    });
-
-    // Check if email is being changed and if it already exists
+    // Email uniqueness check
     if (email && email !== existingUser.email) {
       const emailExists = await User.findOne({ email, _id: { $ne: existingUser._id } });
       if (emailExists) {
@@ -221,71 +182,25 @@ const updateUser = async (req, res) => {
       }
     }
 
-    // Validate subrole - only allowed for Employee role
-    if (role && role !== 'Employee' && subrole) {
-      return res.status(400).json({
-        message: 'Subrole is only allowed for Employee role. Managers and Admins cannot have subroles.'
-      });
-    }
-
-    // Subrole is required for Employee role
-    if (role && role === 'Employee' && !subrole) {
-      return res.status(400).json({
-        message: 'Subrole is required for Employee role'
-      });
-    }
-
-    // Prepare update object
+    // Prepare updates
     const updateData = {};
     if (firstName) updateData.firstName = firstName;
     if (lastName) updateData.lastName = lastName;
     if (email) updateData.email = email;
     if (department) updateData.department = department;
     if (role) updateData.role = role;
-    if (skills) updateData.skills = skills;
     if (status) updateData.status = status;
 
-    // Handle subrole based on role
-    if (role === 'Employee') {
-      updateData.subrole = subrole || '';
-    } else {
-      updateData.subrole = ''; // Clear subrole for non-employees
-    }
-
-    // Hash password if provided
     if (password) {
-      const bcrypt = require('bcryptjs');
       updateData.password = await bcrypt.hash(password, 10);
     }
 
-    console.log('🔍 Update data prepared:', updateData);
-    console.log('🔍 About to update user with MongoDB _id:', existingUser._id);
-    console.log('🔍 MongoDB _id type:', typeof existingUser._id);
-
-    // Update user
-    const updatedUser = await User.findByIdAndUpdate(
-      existingUser._id,
-      updateData,
-      { new: true, runValidators: true }
-    );
-
-    console.log('🔍 User updated successfully!');
-
-    // Remove password from response
+    const updatedUser = await User.findByIdAndUpdate(existingUser._id, updateData, { new: true, runValidators: true });
     const userResponse = updatedUser.toObject();
     delete userResponse.password;
 
-    res.json({
-      message: 'User updated successfully',
-      user: userResponse
-    });
+    res.json({ message: 'User updated successfully', user: userResponse });
   } catch (error) {
-    console.error('❌ === UPDATE USER ERROR ===');
-    console.error('❌ Error type:', error.constructor.name);
-    console.error('❌ Error message:', error.message);
-    console.error('❌ Error stack:', error.stack);
-    console.error('❌ Full error object:', error);
-
     res.status(500).json({ message: 'Error updating user', error: error.message });
   }
 };
@@ -294,47 +209,14 @@ const updateUser = async (req, res) => {
 const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
-
-    console.log('🗑️ === DELETE USER DEBUG ===');
-    console.log('🗑️ Route params:', req.params);
-    console.log('🗑️ Deleting user with ID:', id);
-    console.log('🗑️ ID type:', typeof id);
-    console.log('🗑️ ID length:', id.length);
-
-    // Validate ID format before processing
-    if (!id || typeof id !== 'string') {
-      return res.status(400).json({ message: 'Invalid ID format' });
-    }
-
-    // Find user by either MongoDB _id or employeeId
-    console.log('🗑️ Calling helper function...');
     const existingUser = await findUserByIdOrEmployeeId(id);
-    console.log('🗑️ Helper function result:', existingUser ? 'User found' : 'User not found');
 
-    if (!existingUser) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    console.log('🗑️ User found successfully:', {
-      _id: existingUser._id,
-      employeeId: existingUser.employeeId,
-      email: existingUser.email,
-      role: existingUser.role
-    });
-
-    // Prevent admin from deleting themselves
+    if (!existingUser) return res.status(404).json({ message: 'User not found' });
     if (existingUser.role === 'Admin') {
-      console.log('🗑️ Attempted to delete admin user - blocked');
       return res.status(400).json({ message: 'Cannot delete admin users' });
     }
 
-    console.log('🗑️ About to delete user with MongoDB _id:', existingUser._id);
-    console.log('🗑️ MongoDB _id type:', typeof existingUser._id);
-
-    // Delete user
     await User.findByIdAndDelete(existingUser._id);
-
-    console.log('🗑️ User deleted successfully!');
 
     res.json({
       message: 'User deleted successfully',
@@ -348,14 +230,17 @@ const deleteUser = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('❌ === DELETE USER ERROR ===');
-    console.error('❌ Error type:', error.constructor.name);
-    console.error('❌ Error message:', error.message);
-    console.error('❌ Error stack:', error.stack);
-    console.error('❌ Full error object:', error);
-
     res.status(500).json({ message: 'Error deleting user', error: error.message });
   }
 };
 
-module.exports = { getAllUsers, createUser, getSubroles, updateUser, deleteUser };
+module.exports = {
+  getAllUsers,
+  createUser,
+  getSubroles,
+  updateUser,
+  deleteUser,
+  getUserProfile,
+  updateUserProfile,
+  findUserByIdOrEmployeeId
+};
