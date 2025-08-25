@@ -21,6 +21,10 @@ app.use("/api/courses", require("./routes/courseRoutes"));
 app.use("/api/projects", require("./routes/projectRoutes"));
 
 app.use("/api/jobPosts", require("./routes/jobPostRoutes")); // Import JobPost model
+app.use(
+  "/api/empApplicationReviews",
+  require("./routes/empApplicationReviewRoutes")
+); // Import application routes
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
