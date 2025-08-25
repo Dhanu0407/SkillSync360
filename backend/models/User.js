@@ -1,5 +1,15 @@
 
 const mongoose = require("mongoose");
+const fileSchema = new mongoose.Schema(
+  {
+    originalName: String,
+    mimeType: String,
+    size: Number,
+    url: String, // Cloudinary URL
+    path: String // optional (legacy)
+  },
+  { _id: false }
+);
 const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema(
@@ -93,38 +103,30 @@ const userSchema = new mongoose.Schema(
       ],
     },
 
-    resume: {
-      type: String,
-      trim: true,
-      match: [
-        /^https?:\/\/.*\.(pdf|doc|docx)$/,
-        "Resume must be a valid link ending in .pdf, .doc, or .docx",
-      ],
-    },
 
-    photo: { type: String, trim: true },
+     resume: fileSchema,
+    certifications: [fileSchema],
+    photo: fileSchema,
+  
 
-    workExperience: 
+   photo: fileSchema,
+
+   /* workExperience: 
       {
-        /*company: { type: String, trim: true },
-        position: { type: String, trim: true },
-        startDate: { type: Date },
-        endDate: { type: Date }, // null if still working
-        description: { type: String, trim: true },*/
-
+        
 
          type: Number,
       //default: 0,
       min: [0, "Work Experiance  cannot be negative"],
-      },
+      },*/
+
+      workExperience: {
+  years: { type: Number, default: 0 },
+  months: { type: Number, default: 0 },
+  days: { type: Number, default: 0 }
+},
     
 
-    certifications: [
-      {
-        name: { type: String, trim: true },
-       
-      },
-    ],
 
     currentProject: { type: String, trim: true },
 
@@ -138,55 +140,18 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
-/*
-// 🔹 Virtual field to calculate work experience in years, months, days
-userSchema.virtual("experienceDetails").get(function () {
-  if (!this.workExperience || this.workExperience.length === 0) return [];
-
-  return this.workExperience.map((exp) => {
-    if (!exp.startDate) return null;
-
-    const start = new Date(exp.startDate);
-    const end = exp.endDate ? new Date(exp.endDate) : new Date(); // if no endDate, take today
-
-    let years = end.getFullYear() - start.getFullYear();
-    let months = end.getMonth() - start.getMonth();
-    let days = end.getDate() - start.getDate();
-
-    if (days < 0) {
-      months -= 1;
-      days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
-    }
-    if (months < 0) {
-      years -= 1;
-      months += 12;
-    }
-
-    return {
-      company: exp.company,
-      position: exp.position,
-      duration: `${years} years, ${months} months, ${days} days`,
-    };
-  });
-});*/
 
 
 
 userSchema.virtual("experienceDetails").get(function () {
-  if (!this.workExperience || this.workExperience <= 0) {
-    return { years: 0, months: 0, description: "No experience" };
-  }
-
-  const years = Math.floor(this.workExperience);
-  const months = Math.round((this.workExperience - years) * 12);
-
+  const { years, months, days } = this.workExperience || {};
   return {
-    years,
-    months,
-    description: `${years} years, ${months} months`
+    years: years || 0,
+    months: months || 0,
+    days: days || 0,
+    description: `${years || 0} years, ${months || 0} months, ${days || 0} days`
   };
 });
-
 
 
 // Hash password before saving

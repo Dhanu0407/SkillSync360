@@ -1,41 +1,40 @@
+
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const cloudinary = require("cloudinary").v2;
 
-// ✅ Ensure uploads directory exists
-const uploadDir = path.join(__dirname,"..", "uploads");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// ✅ Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,   // e.g. "demo"
+  api_key: process.env.CLOUDINARY_API_KEY,         // from Cloudinary dashboard
+  api_secret: process.env.CLOUDINARY_API_SECRET,   // keep it safe!
+});
 
-// storage config
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, uploadDir); // ✅ absolute path
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
+// ✅ Storage config for Cloudinary
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: async (req, file) => {
+    // Allowed file types
+    const allowedFormats = ["jpg", "jpeg", "png", "pdf", "doc", "docx"];
+    const ext = file.originalname.split(".").pop().toLowerCase();
+
+    if (!allowedFormats.includes(ext)) {
+      throw new Error("Invalid file type. Only JPG, PNG, PDF, DOC, DOCX allowed.");
+    }
+
+    return {
+      folder: "uploads", // ✅ Cloudinary folder
+      format: ext,       // keep same file extension
+      public_id: file.fieldname + "-" + Date.now(), // custom name
+      resource_type: "auto", // let Cloudinary handle type (image, raw, video, etc.)
+    };
   },
 });
 
-// file filter
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|pdf|doc|docx/;
-  const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = allowedTypes.test(file.mimetype);
-
-  if (mimetype && extname) {
-    cb(null, true);
-  } else {
-    cb(new Error("Invalid file type. Only images, PDF, DOC, DOCX allowed."));
-  }
-};
-
+// ✅ Multer middleware
 const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
-  fileFilter,
 });
 
 module.exports = upload;
