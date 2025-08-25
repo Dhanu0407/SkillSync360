@@ -33,7 +33,7 @@ router.post(
   upload.fields([
     { name: 'photo', maxCount: 1 },
     { name: 'resume', maxCount: 1 },
-    { name: 'certifications', maxCount: 5 }
+    { name: 'certifications', maxCount: 6 }
   ]),
   createUser
 );
