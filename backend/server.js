@@ -13,13 +13,11 @@ connectDB().then(() => {
 const app = express();
 app.use(express.json());
 
-// Test route to verify server is working
-
-
+// Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
-
 app.use('/api/courses', require('./routes/courseRoutes'));
+app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const PORT = process.env.PORT || 5000;
