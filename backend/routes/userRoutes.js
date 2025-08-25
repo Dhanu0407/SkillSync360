@@ -16,6 +16,7 @@ const {
 const { protect } = require('../middlewares/authMiddleware');
 const { authorizeRoles } = require('../middlewares/roleMiddleware');
 const upload = require('../middlewares/upload'); // Multer upload middleware
+//const { upload } = require('../middlewares/upload');
 
 // ------------------- ADMIN ROUTES -------------------
 
