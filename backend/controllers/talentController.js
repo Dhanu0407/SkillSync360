@@ -1,7 +1,45 @@
-// controllers/talentController.js
 const User = require('../models/User');
 const Project = require('../models/Project');
 const ExcelJS = require('exceljs');
+
+// -----------------------------
+// Helper: calculate match score
+// -----------------------------
+const calculateMatchScore = (talent, project) => {
+  let skillsScore = 0;
+  let roleScore = 0;
+
+  project.rolesRequired.forEach(role => {
+    // Skills match
+    const commonSkills = talent.skills.filter(skill => role.skills.includes(skill));
+    const skillMatchRatio = role.skills.length > 0 ? (commonSkills.length / role.skills.length) : 0;
+    skillsScore += skillMatchRatio;
+
+    // Role match
+    if (talent.jobTitle && role.title && talent.jobTitle.toLowerCase() === role.title.toLowerCase()) {
+      roleScore += 1; // perfect role match
+    }
+  });
+
+  // Average across roles
+  skillsScore = skillsScore / project.rolesRequired.length;
+  roleScore = roleScore / project.rolesRequired.length;
+
+  // Location match
+  let locationScore = 0;
+  if (project.location && talent.location) {
+    locationScore = project.location.toLowerCase() === talent.location.toLowerCase() ? 1 : 0;
+  }
+
+  // Availability match
+  let availabilityScore = 0;
+  if (project.availability && talent.availability) {
+    availabilityScore = project.availability.toLowerCase() === talent.availability.toLowerCase() ? 1 : 0;
+  }
+
+  // Weighted final score
+  return (skillsScore * 0.5 + roleScore * 0.2 + locationScore * 0.15 + availabilityScore * 0.15) * 100;
+};
 
 // -----------------------------
 // Internal function to get matching talents
@@ -17,17 +55,10 @@ const findMatchingTalentsInternal = async (projectId, filters = {}) => {
   const talents = await User.find(matchQuery);
 
   const matchedTalents = talents.map(talent => {
-    let matchScore = 0;
-    project.rolesRequired.forEach(role => {
-      const commonSkills = talent.skills.filter(skill =>
-        role.skills.includes(skill)
-      );
-      matchScore += commonSkills.length / role.skills.length;
-    });
-
+    const matchScore = calculateMatchScore(talent, project);
     return {
       ...talent.toObject(),
-      matchScore: (matchScore / project.rolesRequired.length) * 100
+      matchScore: matchScore.toFixed(1)
     };
   });
 
@@ -62,30 +93,21 @@ const exportToExcel = async (req, res) => {
   try {
     const { projectId } = req.params;
 
-    // Fetch project with assigned employees
-    const project = await Project.findById(projectId);
+    const project = await Project.findById(projectId).populate('rolesRequired');
     if (!project) {
       return res.status(404).json({ message: 'Project not found' });
     }
 
-    // Reuse matching logic (direct query here to avoid req/res confusion)
     const talents = await User.find({ role: 'Employee', status: 'Active' });
 
     const matchedTalents = talents.map(talent => {
-      let matchScore = 0;
-      project.rolesRequired.forEach(role => {
-        const commonSkills = talent.skills.filter(skill =>
-          role.skills.includes(skill)
-        );
-        matchScore += commonSkills.length / role.skills.length;
-      });
-
+      const matchScore = calculateMatchScore(talent, project);
       return {
         ...talent.toObject(),
-        matchScore: (matchScore / project.rolesRequired.length) * 100,
+        matchScore: matchScore.toFixed(1),
         assigned: project.assignedEmployees.includes(talent._id) ? 'Yes' : 'No'
       };
-    });
+    }).sort((a, b) => b.matchScore - a.matchScore);
 
     // Create workbook
     const workbook = new ExcelJS.Workbook();
@@ -100,33 +122,35 @@ const exportToExcel = async (req, res) => {
       { header: 'Match Score', key: 'matchScore', width: 15 },
       { header: 'Location', key: 'location', width: 20 },
       { header: 'Availability', key: 'availability', width: 15 },
-      { header: 'Assigned to Project', key: 'assigned', width: 20 } // ✅ NEW COLUMN
+      { header: 'Assigned to Project', key: 'assigned', width: 20 }
     ];
 
-    // Add data
+    // Add rows
     matchedTalents.forEach(match => {
       worksheet.addRow({
         employeeId: match.employeeId,
         name: `${match.firstName} ${match.lastName}`,
         email: match.email,
         skills: match.skills.join(', '),
-        matchScore: `${match.matchScore.toFixed(1)}%`,
+        matchScore: `${match.matchScore}%`,
         location: match.location || 'N/A',
         availability: match.availability || 'N/A',
         assigned: match.assigned
       });
     });
 
-    // Set response headers
+    // Response headers
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename=talent-matches-${projectId}.xlsx`);
 
     await workbook.xlsx.write(res);
     res.end();
   } catch (error) {
+    console.error('Excel export error:', error);
     res.status(500).json({ message: 'Error exporting to Excel', error: error.message });
   }
 };
+
 // -----------------------------
 // Assign talent to project
 // -----------------------------
