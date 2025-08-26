@@ -15,13 +15,26 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true })); // for form data
 
+// Handle invalid JSON payloads gracefully
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && "body" in err) {
+    return res.status(400).json({ message: "Invalid JSON payload" });
+  }
+  next(err);
+});
+
 // Routes
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/courses", require("./routes/courseRoutes"));
 app.use("/api/projects", require("./routes/projectRoutes"));
 app.use("/api/application", require("./routes/applicationRoutes"));
+app.use("/api/matches", require("./routes/matchesRoutes"));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+app.use("/api/learning", require("./routes/learningRoutes")); // ✅ Added Learning Routes
+app.use("/api/support", require("./routes/supportRoutes"));
+
 app.use("/api/jobPosts", require("./routes/jobPostRoutes")); // Import JobPost model
 app.use(
   "/api/empApplicationReviews",
