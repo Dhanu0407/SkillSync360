@@ -1,9 +1,9 @@
-import FAQ from "../models/Faq.js";
+const FAQ = require('../models/Faq');
 
 
 
 //Get FAQs
-export const getFAQs = async (req, res) => {
+const getFAQs = async (req, res) => {
   try {
     const faqs = await FAQ.find();
     res.status(200).json(faqs);
@@ -13,7 +13,7 @@ export const getFAQs = async (req, res) => {
 };
 
 //Add FAQ
-export const addFAQ = async (req, res) => {
+const addFAQ = async (req, res) => {
     try {
         const { question, answer, category } = req.body;
         const newFAQ = new FAQ({ question, answer, category });
@@ -23,3 +23,5 @@ export const addFAQ = async (req, res) => {
         res.status(500).json({ message: "Error adding FAQ" });
     }   
 }
+
+module.exports = { getFAQs, addFAQ };
