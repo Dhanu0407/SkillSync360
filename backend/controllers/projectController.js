@@ -13,7 +13,7 @@ const createProject = async (req, res) => {
     console.log('[createProject] attachment.url:', req.body && (req.body['attachment.url'] || req.body['attachment[url]']));
     console.log('[createProject] attachmentUrl shorthand:', req.body && (req.body.attachmentUrl || req.body.attachment_url));
 
-    const { title, description, department, Location,rolesRequired, priority, startDate, endDate } = req.body;
+    const { title, description, department, Location, availability, rolesRequired, priority, startDate, endDate } = req.body;
 
     // Allow rolesRequired to be sent as JSON string in multipart/form-data
     let parsedRolesRequired = rolesRequired;
@@ -80,6 +80,7 @@ const createProject = async (req, res) => {
       description,
       department,
       Location: Location,
+      availability,
       rolesRequired: parsedRolesRequired,
       priority: priority || undefined,
       startDate,
@@ -254,7 +255,7 @@ const updateProject = async (req, res) => {
     const updateOps = { $set: {}, $unset: {} };
 
     // Whitelist fields to set
-    const allowedSetFields = ['title','description','department','Location','rolesRequired','priority','startDate','endDate','status','assignedEmployees'];
+    const allowedSetFields = ['title','description','department','Location','availability','rolesRequired','priority','startDate','endDate','status','assignedEmployees'];
     for (const key of allowedSetFields) {
       if (Object.prototype.hasOwnProperty.call(updateData, key)) {
         updateOps.$set[key] = updateData[key];
