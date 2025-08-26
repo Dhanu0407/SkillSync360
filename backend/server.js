@@ -24,5 +24,8 @@ app.use('/api/projects', require('./routes/projectRoutes'));
  app.use('/api/application',require('./routes/applicationRoutes'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+
+app.use('/api/learning', require('./routes/learningRoutes')); // ✅ Added Learning Routes
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
