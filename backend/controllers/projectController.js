@@ -13,7 +13,7 @@ const createProject = async (req, res) => {
     console.log('[createProject] attachment.url:', req.body && (req.body['attachment.url'] || req.body['attachment[url]']));
     console.log('[createProject] attachmentUrl shorthand:', req.body && (req.body.attachmentUrl || req.body.attachment_url));
 
-    const { title, description, department, Location, availability, rolesRequired, priority, startDate, endDate } = req.body;
+    const { title, description, department, Location,availability, rolesRequired, priority, startDate, endDate } = req.body;
 
     // Allow rolesRequired to be sent as JSON string in multipart/form-data
     let parsedRolesRequired = rolesRequired;
