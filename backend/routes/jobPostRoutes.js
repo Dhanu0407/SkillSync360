@@ -12,7 +12,7 @@ const {
 router.post(
   "/create",
   protect,
-  authorizeRoles("admin", "projectManager"),
+  authorizeRoles("Admin", "Manager"),
   createJobPost
 );
 
@@ -22,7 +22,7 @@ router.get("/:id", protect, getJobPostById);
 router.delete(
   "/:id",
   protect,
-  authorizeRoles("admin", "projectManager"),
+  authorizeRoles("Admin", "Manager"),
   deleteJobPost
 );
 

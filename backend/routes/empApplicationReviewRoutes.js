@@ -12,7 +12,7 @@ const router = express.Router();
 router.post(
   "/:empAppId",
   protect,
-  authorizeRoles("projectManager"),
+  authorizeRoles("Manager"),
   createEmpAppReview
 );
 
