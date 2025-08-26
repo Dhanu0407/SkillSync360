@@ -18,11 +18,6 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
-app.use('/api/matches', require('./routes/matchesRoutes'));
-
-
-
-
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const PORT = process.env.PORT || 5000;

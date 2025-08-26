@@ -80,7 +80,6 @@ const createProject = async (req, res) => {
       description,
       department,
       Location: Location,
-      availability,
       rolesRequired: parsedRolesRequired,
       priority: priority || undefined,
       startDate,
