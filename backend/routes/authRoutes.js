@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { login } = require('../controllers/authController');
 
+
+
 // Login API
 router.post('/login', login);
 
