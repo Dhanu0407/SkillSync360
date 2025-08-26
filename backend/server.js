@@ -13,11 +13,15 @@ connectDB().then(() => {
 const app = express();
 app.use(express.json());
 
+app.use(express.urlencoded({ extended: true })); // for form data
+
+
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
+ app.use('/api/application',require('./routes/applicationRoutes'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const PORT = process.env.PORT || 5000;
