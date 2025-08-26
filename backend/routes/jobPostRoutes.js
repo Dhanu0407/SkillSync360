@@ -9,25 +9,20 @@ const {
   deleteJobPost,
 } = require("../controllers/jobPostController");
 
-router.post("/create", protect, authorizeRoles("Manager"), createJobPost);
-
-router.get(
-  "/",
+router.post(
+  "/create",
   protect,
-  authorizeRoles("Manager", "Admin", "Employee"),
-  getAllJobPosts
+  authorizeRoles("admin", "projectManager"),
+  createJobPost
 );
 
-router.get(
-  "/:id",
-  protect,
-  authorizeRoles("Manager", "Admin", "Employee"),
-  getJobPostById
-);
+router.get("/", protect, getAllJobPosts);
+
+router.get("/:id", protect, getJobPostById);
 router.delete(
   "/:id",
   protect,
-  authorizeRoles("Admin", "Manager"),
+  authorizeRoles("admin", "projectManager"),
   deleteJobPost
 );
 

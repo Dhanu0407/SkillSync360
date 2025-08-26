@@ -8,13 +8,15 @@ const {
 
 const router = express.Router();
 
+//Create a new employee application review
 router.post(
   "/:empAppId",
   protect,
-  authorizeRoles("Manager"),
+  authorizeRoles("projectManager"),
   createEmpAppReview
 );
 
+//Get employee application review by ID
 router.get("/:empAppId", protect, getEmpAppReviewById);
 
 module.exports = router;
