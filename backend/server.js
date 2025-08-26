@@ -15,6 +15,14 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true })); // for form data
 
+// Handle invalid JSON payloads gracefully
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ message: 'Invalid JSON payload' });
+  }
+  next(err);
+});
+
 
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
