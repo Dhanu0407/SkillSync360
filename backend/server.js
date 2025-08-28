@@ -12,7 +12,6 @@ connectDB().then(() => {
 
 const app = express();
 app.use(express.json());
-
 app.use(express.urlencoded({ extended: true })); // for form data
 
 // Handle invalid JSON payloads gracefully
@@ -23,20 +22,21 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
-
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
- app.use('/api/application',require('./routes/applicationRoutes'));
- app.use('/api/matches', require('./routes/matchesRoutes'));
+app.use('/api/application', require('./routes/applicationRoutes'));
+app.use('/api/matches', require('./routes/matchesRoutes'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+
+app.use('/api/employees', require('./routes/employeeRoutes'));
 app.use('/api/talent', require('./routes/talentRoutes'));
 
-app.use('/api/learning', require('./routes/learningRoutes')); // ✅ Added Learning Routes
+app.use('/api/learning', require('./routes/learningRoutes')); 
 app.use('/api/support', require('./routes/supportRoutes'));
-
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
