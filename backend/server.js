@@ -29,13 +29,13 @@ app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/api/application', require('./routes/applicationRoutes'));
 app.use('/api/matches', require('./routes/matchesRoutes'));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-app.use('/api/notifications', require('./routes/notificationRoutes'));
 
+app.use('/api/project-manager-profiles', require('./routes/projectManagerProfileRoutes'));
+app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.use('/api/employees', require('./routes/employeeRoutes'));
 app.use('/api/talent', require('./routes/talentRoutes'));
-
 app.use('/api/learning', require('./routes/learningRoutes')); 
 app.use('/api/support', require('./routes/supportRoutes'));
 
