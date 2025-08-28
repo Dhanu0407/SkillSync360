@@ -86,7 +86,13 @@ const getMatchingTalents = async (req, res) => {
       return res.status(404).json({ message: 'No matching talents found' });
     }
 
-    res.json(matches);
+    // Ensure no password leaks
+    const safeMatches = matches.map(m => {
+      const { password, __v, ...rest } = m;
+      return rest;
+    });
+
+    res.json(safeMatches);
   } catch (error) {
     console.error('Error finding matches:', error);
     res.status(500).json({ message: 'Error finding matches', error: error.message });
