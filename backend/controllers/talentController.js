@@ -176,5 +176,4 @@ const assignToProject = async (req, res) => {
     res.status(500).json({ message: 'Error assigning to project', error: error.message });
   }
 };
-
 module.exports = { getMatchingTalents, exportToExcel, assignToProject };
