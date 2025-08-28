@@ -32,7 +32,7 @@ app.use('/api/projects', require('./routes/projectRoutes'));
  app.use('/api/application',require('./routes/applicationRoutes'));
  app.use('/api/matches', require('./routes/matchesRoutes'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
+app.use('/api/employees', require('./routes/employeeRoutes'));
 
 app.use('/api/learning', require('./routes/learningRoutes')); // ✅ Added Learning Routes
 app.use('/api/support', require('./routes/supportRoutes'));
