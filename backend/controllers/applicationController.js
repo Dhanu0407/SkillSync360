@@ -85,7 +85,7 @@ const getMyApplications = async (req, res) => {
 
 const getAllApplications = async (req, res) => {
   try {
-    if (req.user.role !== "projectManager" && req.user.role !== "Admin") {
+    if (req.user.role !== "Manager" && req.user.role !== "Admin") {
       return res.status(403).json({ message: "Not authorized" });
     }
     const apps = await Application.find().populate("employeeId", "name email role")  .populate("managerFeedback");
@@ -97,7 +97,7 @@ const getAllApplications = async (req, res) => {
 
 const updateApplication = async (req, res) => {
   try {
-    if (!req.user || !["projectManager", "Admin", "employee"].includes(req.user.role)) {
+    if (!req.user || !["Manager", "Admin", "employee"].includes(req.user.role)) {
       return res.status(403).json({ message: "Not authorized" });
     }
 
