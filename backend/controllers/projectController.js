@@ -13,7 +13,7 @@ const createProject = async (req, res) => {
     console.log('[createProject] attachment.url:', req.body && (req.body['attachment.url'] || req.body['attachment[url]']));
     console.log('[createProject] attachmentUrl shorthand:', req.body && (req.body.attachmentUrl || req.body.attachment_url));
 
-    const { title, description, department, Location,availability, rolesRequired, priority, startDate, endDate } = req.body;
+    const { title, description, department, location,availability, rolesRequired, priority, startDate, endDate } = req.body;
 
     // Allow rolesRequired to be sent as JSON string in multipart/form-data
     let parsedRolesRequired = rolesRequired;
@@ -25,7 +25,7 @@ const createProject = async (req, res) => {
       }
     }
 
-    if (!title || !Location || !startDate || !endDate) {
+    if (!title || !location || !startDate || !endDate) {
       return res.status(400).json({ message: 'Title, Location, startDate, and endDate are required' });
     }
 
@@ -79,7 +79,7 @@ const createProject = async (req, res) => {
       title,
       description,
       department,
-      Location: Location,
+      location: location,
       availability,
       rolesRequired: parsedRolesRequired,
       priority: priority || undefined,
@@ -131,7 +131,7 @@ const updateProject = async (req, res) => {
 
     // Normalize location casing to match schema (Location)
     if (Object.prototype.hasOwnProperty.call(updateData, 'location') && !Object.prototype.hasOwnProperty.call(updateData, 'Location')) {
-      updateData.Location = updateData.location;
+      updateData.location = updateData.location;
       delete updateData.location;
     }
 
