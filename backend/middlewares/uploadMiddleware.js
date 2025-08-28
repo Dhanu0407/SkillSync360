@@ -1,46 +1,62 @@
-const multer = require('multer');
-const { CloudinaryStorage } = require('multer-storage-cloudinary');
-const configureCloudinary = require('../config/cloudinary');
+const multer = require("multer");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const configureCloudinary = require("../config/cloudinary");
 
-// Configure Cloudinary instance
 const cloudinary = configureCloudinary();
 
-// Allow common document and image types
+// Allowed MIME types
 const allowedMimeTypes = [
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'image/jpeg',
-  'image/png',
-  'image/gif'
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "image/jpeg",
+  "image/png",
+  "image/webp"
 ];
 
+// Shared Cloudinary storage logic
 const storage = new CloudinaryStorage({
   cloudinary,
   params: async (req, file) => {
+    let folder = "misc";
+
+    if (file.fieldname === "resume") {
+      folder = "applications/resumes";
+    } else if (file.fieldname === "certifications") {
+      folder = "applications/certifications";
+    } else if (file.fieldname === "attachment") {
+      folder = "projects/attachments"; // 👈 always for project files
+    }
+
     return {
-      folder: 'skillsync/project-attachments',
-      resource_type: 'auto',
-      public_id: `attachment_${Date.now()}`
+      folder,
+      resource_type: "auto", // auto-detect type (pdf, doc, image, etc.)
+      public_id: `${file.fieldname}_${Date.now()}`
     };
-  }
+  },
 });
 
 const fileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Allowed: pdf, doc, docx, xls, xlsx, jpg, png, gif'));
+    cb(new Error("Invalid file type. Allowed: pdf, doc, docx, jpg, png, webp"));
   }
 };
 
-const uploadAttachment = multer({
+const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 10 * 1024 * 1024 } // 10MB
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
 });
 
-module.exports = { uploadAttachment };
+// ✅ For Applications (resume + certifications)
+const applicationUpload = upload.fields([
+  { name: "resume", maxCount: 1 },
+  { name: "certifications", maxCount: 5 },
+]);
 
+// ✅ For Project Attachments (single file upload)
+const uploadAttachment = upload;
+
+module.exports = { applicationUpload, uploadAttachment };
