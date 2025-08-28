@@ -4,7 +4,7 @@ const projectSchema = new mongoose.Schema({
   title: { type: String, required: true },
   description: { type: String },
   department: { type: String },
-  Location: { type: String, required: true },
+  location: { type: String, required: true },
   availability: { type: String, enum: ['Onsite', 'Remote', 'Hybrid'], default: 'Onsite' },
 
 
