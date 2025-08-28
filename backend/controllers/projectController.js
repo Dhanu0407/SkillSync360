@@ -1,4 +1,6 @@
 const Project = require('../models/Project');
+const configureCloudinary = require('../config/cloudinary');
+const cloudinary = configureCloudinary();
 
 // Create new project
 const createProject = async (req, res) => {
@@ -11,7 +13,7 @@ const createProject = async (req, res) => {
     console.log('[createProject] attachment.url:', req.body && (req.body['attachment.url'] || req.body['attachment[url]']));
     console.log('[createProject] attachmentUrl shorthand:', req.body && (req.body.attachmentUrl || req.body.attachment_url));
 
-    const { title, description, department, rolesRequired, priority, startDate, endDate } = req.body;
+    const { title, description, department, location,availability, rolesRequired, priority, startDate, endDate } = req.body;
 
     // Allow rolesRequired to be sent as JSON string in multipart/form-data
     let parsedRolesRequired = rolesRequired;
@@ -23,8 +25,8 @@ const createProject = async (req, res) => {
       }
     }
 
-    if (!title || !startDate || !endDate) {
-      return res.status(400).json({ message: 'Title, startDate, and endDate are required' });
+    if (!title || !location || !startDate || !endDate) {
+      return res.status(400).json({ message: 'Title, Location, startDate, and endDate are required' });
     }
 
     // Build attachment from file upload or JSON fallback
@@ -77,6 +79,8 @@ const createProject = async (req, res) => {
       title,
       description,
       department,
+      location: location,
+      availability,
       rolesRequired: parsedRolesRequired,
       priority: priority || undefined,
       startDate,
@@ -120,19 +124,163 @@ const getProjectById = async (req, res) => {
 // Update project details
 const updateProject = async (req, res) => {
   try {
+    const project = await Project.findById(req.params.id);
+    if (!project) return res.status(404).json({ message: 'Project not found' });
+
     const updateData = { ...req.body };
 
-    // ✅ Fix: If priority is an empty string, remove it so default applies
+    // Normalize location casing to match schema (Location)
+    if (Object.prototype.hasOwnProperty.call(updateData, 'location') && !Object.prototype.hasOwnProperty.call(updateData, 'Location')) {
+      updateData.location = updateData.location;
+      delete updateData.location;
+    }
+
+    // Debug info
+    console.log('[updateProject] req.file:', !!req.file);
+    console.log('[updateProject] removeAttachment raw:', req.body && req.body.removeAttachment);
+
+    // Normalize rolesRequired if provided as a JSON string
+    if (typeof updateData.rolesRequired === 'string') {
+      try {
+        updateData.rolesRequired = JSON.parse(updateData.rolesRequired);
+      } catch (e) {
+        return res.status(400).json({ message: 'Invalid rolesRequired. Must be a valid JSON array.' });
+      }
+    }
+
+    // If priority is an empty string, remove it so default applies
     if (updateData.priority === "") {
       delete updateData.priority;
     }
 
-    const updatedProject = await Project.findByIdAndUpdate(req.params.id, updateData, {
+    // Build attachment update from file or body fallbacks
+    let newAttachment = undefined;
+    if (req.file) {
+      newAttachment = {
+        url: req.file.path || req.file.secure_url,
+        publicId: req.file.filename || req.file.public_id,
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size
+      };
+    } else if (req.body) {
+      if (updateData.attachment) {
+        let bodyAttachment = updateData.attachment;
+        if (typeof bodyAttachment === 'string') {
+          try {
+            bodyAttachment = JSON.parse(bodyAttachment);
+          } catch (e) {
+            return res.status(400).json({ message: 'Invalid attachment. Must be a valid JSON object.' });
+          }
+        }
+        if (bodyAttachment && (bodyAttachment.url || typeof bodyAttachment === 'string')) {
+          const urlFromObject = typeof bodyAttachment === 'string' ? bodyAttachment : bodyAttachment.url;
+          newAttachment = {
+            url: urlFromObject,
+            publicId: bodyAttachment.publicId,
+            originalName: bodyAttachment.originalName,
+            mimeType: bodyAttachment.mimeType,
+            size: bodyAttachment.size
+          };
+        }
+      } else {
+        const url = req.body['attachment.url'] || req.body['attachment[url]'] || req.body.attachmentUrl || req.body.attachment_url;
+        const publicId = req.body['attachment.publicId'] || req.body['attachment[publicId]'];
+        const originalName = req.body['attachment.originalName'] || req.body['attachment[originalName]'];
+        const mimeType = req.body['attachment.mimeType'] || req.body['attachment[mimeType]'];
+        const sizeRaw = req.body['attachment.size'] || req.body['attachment[size]'];
+        const size = sizeRaw ? Number(sizeRaw) : undefined;
+        if (url) {
+          newAttachment = { url, publicId, originalName, mimeType, size };
+        }
+      }
+    }
+
+    const candidates = [
+      req.body && req.body.removeAttachment,
+      req.body && req.body.remove_attachment,
+      req.body && req.body.attachmentRemove,
+      req.body && req.body['attachment.remove'],
+      req.body && req.body['attachment[remove]'],
+      req.query && req.query.removeAttachment,
+      req.query && req.query.remove_attachment,
+      req.query && req.query.attachmentRemove
+    ];
+    let removeAttachmentFlag = false;
+    for (const candidate of candidates) {
+      if (
+        candidate === true ||
+        candidate === 1 ||
+        candidate === '1' ||
+        (typeof candidate === 'string' && candidate.toLowerCase() === 'true') ||
+        (typeof candidate === 'string' && candidate.toLowerCase() === 'on')
+      ) {
+        removeAttachmentFlag = true;
+        break;
+      }
+    }
+    // Explicit nulls
+    if (updateData.attachment === null || updateData.attachment === 'null') {
+      removeAttachmentFlag = true;
+    }
+    // Empty URL signals in flat keys
+    const flatUrl = req.body && (req.body['attachment.url'] || req.body['attachment[url]']);
+    if (flatUrl !== undefined && (flatUrl === '' || flatUrl === 'null' || flatUrl === null)) {
+      removeAttachmentFlag = true;
+    }
+    // Empty object string signals
+    if (typeof updateData.attachment === 'string') {
+      try {
+        const parsed = JSON.parse(updateData.attachment);
+        if (parsed && (parsed.url === '' || parsed.url === null)) {
+          removeAttachmentFlag = true;
+        }
+      } catch (_) {}
+    }
+    console.log('[updateProject] removeAttachment parsed:', removeAttachmentFlag);
+
+    // If replacing or removing, delete old Cloudinary asset if present
+    if ((newAttachment || removeAttachmentFlag) && project.attachment && project.attachment.publicId) {
+      try {
+        const isImage = project.attachment.mimeType && project.attachment.mimeType.startsWith('image/');
+        const resourceType = isImage ? 'image' : 'raw';
+        await cloudinary.uploader.destroy(project.attachment.publicId, { resource_type: resourceType });
+      } catch (e) {
+        // Non-blocking
+        console.warn('Cloudinary destroy failed:', e.message);
+      }
+    }
+
+    // Build update operators
+    const updateOps = { $set: {}, $unset: {} };
+
+    // Whitelist fields to set
+    const allowedSetFields = ['title','description','department','Location','availability','rolesRequired','priority','startDate','endDate','status','assignedEmployees'];
+    for (const key of allowedSetFields) {
+      if (Object.prototype.hasOwnProperty.call(updateData, key)) {
+        updateOps.$set[key] = updateData[key];
+      }
+    }
+
+    if (newAttachment) {
+      updateOps.$set.attachment = newAttachment;
+    }
+    if (removeAttachmentFlag) {
+      updateOps.$unset.attachment = '';
+      // Ensure we don't also set attachment if both flags are present
+      if (updateOps.$set.attachment) delete updateOps.$set.attachment;
+    }
+
+    // Clean empty operators
+    if (Object.keys(updateOps.$set).length === 0) delete updateOps.$set;
+    if (Object.keys(updateOps.$unset).length === 0) delete updateOps.$unset;
+
+    console.log('[updateProject] updateOps:', JSON.stringify(updateOps));
+
+    const updatedProject = await Project.findByIdAndUpdate(req.params.id, updateOps, {
       new: true,
       runValidators: true
     });
-
-    if (!updatedProject) return res.status(404).json({ message: 'Project not found' });
 
     res.json({ message: 'Project updated successfully', project: updatedProject });
   } catch (error) {
@@ -143,9 +291,21 @@ const updateProject = async (req, res) => {
 // Delete project
 const deleteProject = async (req, res) => {
   try {
-    const deleted = await Project.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ message: 'Project not found' });
+    const project = await Project.findById(req.params.id);
+    if (!project) return res.status(404).json({ message: 'Project not found' });
 
+    // Cleanup Cloudinary asset if present
+    if (project.attachment && project.attachment.publicId) {
+      try {
+        const isImage = project.attachment.mimeType && project.attachment.mimeType.startsWith('image/');
+        const resourceType = isImage ? 'image' : 'raw';
+        await cloudinary.uploader.destroy(project.attachment.publicId, { resource_type: resourceType });
+      } catch (e) {
+        console.warn('Cloudinary destroy failed on delete:', e.message);
+      }
+    }
+
+    await Project.findByIdAndDelete(req.params.id);
     res.json({ message: 'Project deleted successfully' });
   } catch (error) {
     res.status(500).json({ message: 'Error deleting project', error: error.message });

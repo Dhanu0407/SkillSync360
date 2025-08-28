@@ -8,11 +8,11 @@ const findUserByIdOrEmployeeId = async (id) => {
     console.log('🔍 Helper function called with ID:', id);
     console.log('🔍 ID type:', typeof id);
     console.log('🔍 ID length:', id.length);
-
+    
     // Check if it's an employeeId (EMP001, MGR004, ADM001 format)
     const isEmployeeId = id.match(/^(EMP|MGR|ADM)\d{3}$/);
     console.log('🔍 Regex match result:', isEmployeeId);
-
+    
     if (isEmployeeId) {
       console.log('🔍 Detected as employeeId, searching by employeeId:', id);
       const user = await User.findOne({ employeeId: id });
@@ -27,19 +27,19 @@ const findUserByIdOrEmployeeId = async (id) => {
       }
       return user;
     }
-
+    
     // Otherwise treat as MongoDB _id
     console.log('🔍 Treating as MongoDB _id:', id);
     console.log('🔍 Checking if valid ObjectId format...');
-
+    
     // Check if it's a valid MongoDB ObjectId format
     const isValidObjectId = /^[0-9a-fA-F]{24}$/.test(id);
     console.log('🔍 Valid ObjectId format:', isValidObjectId);
-
+    
     if (!isValidObjectId) {
       console.log('🔍 Warning: ID does not match ObjectId format, but trying anyway...');
     }
-
+    
     const user = await User.findById(id);
     console.log('🔍 User found by _id:', user ? 'Yes' : 'No');
     if (user) {
@@ -74,7 +74,7 @@ const getAllUsers = async (req, res) => {
 const getSubroles = async (req, res) => {
   try {
     const subroles = [
-
+      
       'Software Developer',
       'Full Stack Developer',
       'Java Developer',
@@ -90,8 +90,8 @@ const getSubroles = async (req, res) => {
       'UI/UX Designer',
       'System Administrator',
       'Network Engineer',
-
-
+      
+     
     ];
     res.json({ subroles });
   } catch (error) {
@@ -103,7 +103,7 @@ const getSubroles = async (req, res) => {
 const generateEmployeeId = async (role) => {
   const prefix = role === 'Manager' ? 'MGR' : 'EMP';
   let counter = 1;
-
+  
   while (true) {
     const employeeId = `${prefix}${counter.toString().padStart(3, '0')}`;
     const existingUser = await User.findOne({ employeeId });
@@ -127,15 +127,15 @@ const createUser = async (req, res) => {
 
     // Validate subrole - only allowed for Employee role
     if (role !== 'Employee' && subrole) {
-      return res.status(400).json({
-        message: 'Subrole is only allowed for Employee role. Managers and Admins cannot have subroles.'
+      return res.status(400).json({ 
+        message: 'Subrole is only allowed for Employee role. Managers and Admins cannot have subroles.' 
       });
     }
 
     // Subrole is required for Employee role
     if (role === 'Employee' && !subrole) {
-      return res.status(400).json({
-        message: 'Subrole is required for Employee role'
+      return res.status(400).json({ 
+        message: 'Subrole is required for Employee role' 
       });
     }
 
@@ -157,14 +157,14 @@ const createUser = async (req, res) => {
     });
 
     const savedUser = await newUser.save();
-
+    
     // Send welcome email with credentials
     try {
       await sendWelcomeEmail(email, firstName, lastName, role, password, subrole);
     } catch (emailError) {
       console.log('⚠️ User created but email failed to send:', emailError.message);
     }
-
+    
     // Remove password from response
     const userResponse = savedUser.toObject();
     delete userResponse.password;
@@ -201,7 +201,7 @@ const updateUser = async (req, res) => {
     console.log('🔍 Calling helper function...');
     const existingUser = await findUserByIdOrEmployeeId(id);
     console.log('🔍 Helper function result:', existingUser ? 'User found' : 'User not found');
-
+    
     if (!existingUser) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -223,15 +223,15 @@ const updateUser = async (req, res) => {
 
     // Validate subrole - only allowed for Employee role
     if (role && role !== 'Employee' && subrole) {
-      return res.status(400).json({
-        message: 'Subrole is only allowed for Employee role. Managers and Admins cannot have subroles.'
+      return res.status(400).json({ 
+        message: 'Subrole is only allowed for Employee role. Managers and Admins cannot have subroles.' 
       });
     }
 
     // Subrole is required for Employee role
     if (role && role === 'Employee' && !subrole) {
-      return res.status(400).json({
-        message: 'Subrole is required for Employee role'
+      return res.status(400).json({ 
+        message: 'Subrole is required for Employee role' 
       });
     }
 
@@ -244,7 +244,7 @@ const updateUser = async (req, res) => {
     if (role) updateData.role = role;
     if (skills) updateData.skills = skills;
     if (status) updateData.status = status;
-
+    
     // Handle subrole based on role
     if (role === 'Employee') {
       updateData.subrole = subrole || '';
@@ -264,8 +264,8 @@ const updateUser = async (req, res) => {
 
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
-      existingUser._id,
-      updateData,
+      existingUser._id, 
+      updateData, 
       { new: true, runValidators: true }
     );
 
@@ -285,7 +285,7 @@ const updateUser = async (req, res) => {
     console.error('❌ Error message:', error.message);
     console.error('❌ Error stack:', error.stack);
     console.error('❌ Full error object:', error);
-
+    
     res.status(500).json({ message: 'Error updating user', error: error.message });
   }
 };
@@ -310,7 +310,7 @@ const deleteUser = async (req, res) => {
     console.log('🗑️ Calling helper function...');
     const existingUser = await findUserByIdOrEmployeeId(id);
     console.log('🗑️ Helper function result:', existingUser ? 'User found' : 'User not found');
-
+    
     if (!existingUser) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -353,7 +353,7 @@ const deleteUser = async (req, res) => {
     console.error('❌ Error message:', error.message);
     console.error('❌ Error stack:', error.stack);
     console.error('❌ Full error object:', error);
-
+    
     res.status(500).json({ message: 'Error deleting user', error: error.message });
   }
 };

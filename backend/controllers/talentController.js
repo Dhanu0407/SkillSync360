@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const Project = require('../models/Project');
+const Application = require('../models/ApplicationProject');
 const ExcelJS = require('exceljs');
 
 // -----------------------------
@@ -15,9 +16,9 @@ const calculateMatchScore = (talent, project) => {
     const skillMatchRatio = role.skills.length > 0 ? (commonSkills.length / role.skills.length) : 0;
     skillsScore += skillMatchRatio;
 
-    // Role match
-    if (talent.jobTitle && role.title && talent.jobTitle.toLowerCase() === role.title.toLowerCase()) {
-      roleScore += 1; // perfect role match
+    // Role match (compare with subrole)
+    if (talent.subrole && role.title && talent.subrole.toLowerCase() === role.title.toLowerCase()) {
+      roleScore += 1;
     }
   });
 
@@ -42,18 +43,24 @@ const calculateMatchScore = (talent, project) => {
 };
 
 // -----------------------------
-// Internal function to get matching talents
+// Internal: get applied talents only
 // -----------------------------
 const findMatchingTalentsInternal = async (projectId, filters = {}) => {
   const project = await Project.findById(projectId).populate('rolesRequired');
   if (!project) throw new Error('Project not found');
 
-  let matchQuery = { role: 'Employee', status: 'Active' };
+  // 1️⃣ Get employeeIds from applications
+  const applications = await Application.find({ projectId }).select('employeeId');
+  const appliedEmployeeIds = applications.map(a => a.employeeId);
+
+  // 2️⃣ Fetch only applied employees
+  let matchQuery = { _id: { $in: appliedEmployeeIds }, role: 'Employee', status: 'Active' };
   if (filters.location) matchQuery.location = filters.location;
   if (filters.availability) matchQuery.availability = filters.availability;
 
   const talents = await User.find(matchQuery);
 
+  // 3️⃣ Calculate match scores
   const matchedTalents = talents.map(talent => {
     const matchScore = calculateMatchScore(talent, project);
     return {
@@ -79,7 +86,13 @@ const getMatchingTalents = async (req, res) => {
       return res.status(404).json({ message: 'No matching talents found' });
     }
 
-    res.json(matches);
+    // Ensure no password leaks
+    const safeMatches = matches.map(m => {
+      const { password, __v, ...rest } = m;
+      return rest;
+    });
+
+    res.json(safeMatches);
   } catch (error) {
     console.error('Error finding matches:', error);
     res.status(500).json({ message: 'Error finding matches', error: error.message });
@@ -87,7 +100,7 @@ const getMatchingTalents = async (req, res) => {
 };
 
 // -----------------------------
-// Export matching talents to Excel
+// Export applied matching talents to Excel
 // -----------------------------
 const exportToExcel = async (req, res) => {
   try {
@@ -98,8 +111,14 @@ const exportToExcel = async (req, res) => {
       return res.status(404).json({ message: 'Project not found' });
     }
 
-    const talents = await User.find({ role: 'Employee', status: 'Active' });
+    // 1️⃣ Get applied employeeIds
+    const applications = await Application.find({ projectId }).select('employeeId');
+    const appliedEmployeeIds = applications.map(a => a.employeeId);
 
+    // 2️⃣ Fetch only applied employees
+    const talents = await User.find({ _id: { $in: appliedEmployeeIds }, role: 'Employee', status: 'Active' });
+
+    // 3️⃣ Calculate scores
     const matchedTalents = talents.map(talent => {
       const matchScore = calculateMatchScore(talent, project);
       return {
@@ -109,7 +128,7 @@ const exportToExcel = async (req, res) => {
       };
     }).sort((a, b) => b.matchScore - a.matchScore);
 
-    // Create workbook
+    // 4️⃣ Create workbook
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Matching Talents');
 
@@ -129,7 +148,7 @@ const exportToExcel = async (req, res) => {
     matchedTalents.forEach(match => {
       worksheet.addRow({
         employeeId: match.employeeId,
-        name: `${match.firstName} ${match.lastName}`,
+        name: `${match.firstName || ''} ${match.lastName || ''}`.trim(),
         email: match.email,
         skills: match.skills.join(', '),
         matchScore: `${match.matchScore}%`,

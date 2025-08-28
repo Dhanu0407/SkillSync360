@@ -9,7 +9,7 @@ const { uploadAttachment } = require('../middlewares/uploadMiddleware');
 router.post('/create', protect, authorizeRoles('Manager', 'Admin'), uploadAttachment.single('attachment'), createProject);
 router.get('/', protect, authorizeRoles('Manager', 'Admin'), getAllProjects);
 router.get('/:id', protect, authorizeRoles('Manager', 'Admin'), getProjectById);
-router.put('/:id', protect, authorizeRoles('Manager', 'Admin'), updateProject);
+router.put('/:id', protect, authorizeRoles('Manager', 'Admin'), uploadAttachment.single('attachment'), updateProject);
 router.delete('/:id', protect, authorizeRoles('Admin','Manager'), deleteProject); 
 
 module.exports = router;
