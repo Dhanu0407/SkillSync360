@@ -4,67 +4,91 @@ const Application = require('../models/ApplicationProject');
 const ExcelJS = require('exceljs');
 
 // -----------------------------
+// Config & Helpers
+// -----------------------------
+const MATCH_WEIGHTS = { skills: 0.5, role: 0.2, location: 0.15, availability: 0.15 };
+const normalize = str => (str ? str.trim().toLowerCase() : null);
+
+// -----------------------------
 // Helper: calculate match score
 // -----------------------------
 const calculateMatchScore = (talent, project) => {
-  let skillsScore = 0;
-  let roleScore = 0;
+  let skillsScore = 0, roleScore = 0;
 
-  project.rolesRequired.forEach(role => {
-    // Skills match
-    const commonSkills = talent.skills.filter(skill => role.skills.includes(skill));
-    const skillMatchRatio = role.skills.length > 0 ? (commonSkills.length / role.skills.length) : 0;
+  for (const role of project.rolesRequired ?? []) {
+    const roleSkills = new Set(role.skills ?? []);
+    const commonSkills = (talent.skills ?? []).filter(skill => roleSkills.has(skill));
+    const skillMatchRatio = roleSkills.size ? commonSkills.length / roleSkills.size : 0;
     skillsScore += skillMatchRatio;
 
-    // Role match (compare with subrole)
-    if (talent.subrole && role.title && talent.subrole.toLowerCase() === role.title.toLowerCase()) {
+    if (normalize(talent.subrole) === normalize(role.title)) {
       roleScore += 1;
     }
-  });
-
-  // Average across roles
-  skillsScore = skillsScore / project.rolesRequired.length;
-  roleScore = roleScore / project.rolesRequired.length;
-
-  // Location match
-  let locationScore = 0;
-  if (project.location && talent.location) {
-    locationScore = project.location.toLowerCase() === talent.location.toLowerCase() ? 1 : 0;
   }
 
-  // Availability match
-  let availabilityScore = 0;
-  if (project.availability && talent.availability) {
-    availabilityScore = project.availability.toLowerCase() === talent.availability.toLowerCase() ? 1 : 0;
-  }
+  const divisor = Math.max(project.rolesRequired?.length ?? 1, 1);
+  skillsScore /= divisor;
+  roleScore /= divisor;
 
-  // Weighted final score
-  return (skillsScore * 0.5 + roleScore * 0.2 + locationScore * 0.15 + availabilityScore * 0.15) * 100;
+  const locationScore = normalize(talent.location) === normalize(project.location) ? 1 : 0;
+  const availabilityScore = normalize(talent.availability) === normalize(project.availability) ? 1 : 0;
+
+  return (
+    skillsScore * MATCH_WEIGHTS.skills +
+    roleScore * MATCH_WEIGHTS.role +
+    locationScore * MATCH_WEIGHTS.location +
+    availabilityScore * MATCH_WEIGHTS.availability
+  ) * 100;
 };
 
 // -----------------------------
 // Internal: get applied talents only
 // -----------------------------
-const findMatchingTalentsInternal = async (projectId, filters = {}) => {
-  const project = await Project.findById(projectId).populate('rolesRequired');
+const findMatchingTalentsInternal = async (projectId, filters = {}, pagination = {}) => {
+  const project = await Project.findById(projectId).populate('rolesRequired').lean();
   if (!project) throw new Error('Project not found');
 
-  // 1️⃣ Get employeeIds from applications
-  const applications = await Application.find({ projectId }).select('employeeId');
-  const appliedEmployeeIds = applications.map(a => a.employeeId);
+  // 1️⃣ Get applications with populated employee
+  const applications = await Application.find({ projectId })
+    .populate('employeeId', 'firstName lastName email skills location availability role status subrole')
+    .lean();
 
-  // 2️⃣ Fetch only applied employees
-  let matchQuery = { _id: { $in: appliedEmployeeIds }, role: 'Employee', status: 'Active' };
-  if (filters.location) matchQuery.location = filters.location;
-  if (filters.availability) matchQuery.availability = filters.availability;
+  // 2️⃣ Filter valid employees
+  let validApps = applications.filter(app =>
+    app.employeeId && app.employeeId.role === 'Employee' && app.employeeId.status === 'Active'
+  );
 
-  const talents = await User.find(matchQuery);
+  // 3️⃣ Apply filters
+  if (filters.location) {
+    validApps = validApps.filter(app =>
+      (app.location || app.employeeId.location) === filters.location
+    );
+  }
+  if (filters.availability) {
+    validApps = validApps.filter(app =>
+      (app.availability || app.employeeId.availability) === filters.availability
+    );
+  }
 
-  // 3️⃣ Calculate match scores
-  const matchedTalents = talents.map(talent => {
+  // 4️⃣ Pagination
+  const { page = 1, limit = 50 } = pagination;
+  const skip = (page - 1) * limit;
+  const paginated = validApps.slice(skip, skip + limit);
+
+  // 5️⃣ Calculate match scores
+  const matchedTalents = paginated.map(app => {
+    const talent = app.employeeId;
     const matchScore = calculateMatchScore(talent, project);
+
     return {
-      ...talent.toObject(),
+      _id: talent._id,
+      firstName: talent.firstName,
+      lastName: talent.lastName,
+      email: talent.email,
+      skills: talent.skills || [],
+      subrole: talent.subrole || '',
+      location: app.location || talent.location || 'N/A',
+      availability: app.availability || talent.availability || 'N/A',
       matchScore: matchScore.toFixed(1)
     };
   });
@@ -78,21 +102,19 @@ const findMatchingTalentsInternal = async (projectId, filters = {}) => {
 const getMatchingTalents = async (req, res) => {
   try {
     const { projectId } = req.params;
-    const { location, availability } = req.query;
+    const { location, availability, page, limit } = req.query;
 
-    const matches = await findMatchingTalentsInternal(projectId, { location, availability });
+    const matches = await findMatchingTalentsInternal(
+      projectId,
+      { location, availability },
+      { page: parseInt(page) || 1, limit: parseInt(limit) || 50 }
+    );
 
     if (!matches || matches.length === 0) {
       return res.status(404).json({ message: 'No matching talents found' });
     }
 
-    // Ensure no password leaks
-    const safeMatches = matches.map(m => {
-      const { password, __v, ...rest } = m;
-      return rest;
-    });
-
-    res.json(safeMatches);
+    res.json(matches); // ✅ already safe
   } catch (error) {
     console.error('Error finding matches:', error);
     res.status(500).json({ message: 'Error finding matches', error: error.message });
@@ -106,61 +128,69 @@ const exportToExcel = async (req, res) => {
   try {
     const { projectId } = req.params;
 
-    const project = await Project.findById(projectId).populate('rolesRequired');
+    const project = await Project.findById(projectId).populate('rolesRequired').lean();
     if (!project) {
       return res.status(404).json({ message: 'Project not found' });
     }
 
-    // 1️⃣ Get applied employeeIds
-    const applications = await Application.find({ projectId }).select('employeeId');
-    const appliedEmployeeIds = applications.map(a => a.employeeId);
+    // 1️⃣ Get applications with populated employee
+    const applications = await Application.find({ projectId })
+      .populate('employeeId', 'firstName lastName email skills location availability role status subrole')
+      .lean();
 
-    // 2️⃣ Fetch only applied employees
-    const talents = await User.find({ _id: { $in: appliedEmployeeIds }, role: 'Employee', status: 'Active' });
+    // 2️⃣ Filter valid employees
+    const validApps = applications.filter(app =>
+      app.employeeId && app.employeeId.role === 'Employee' && app.employeeId.status === 'Active'
+    );
 
     // 3️⃣ Calculate scores
-    const matchedTalents = talents.map(talent => {
+    const matchedTalents = validApps.map(app => {
+      const talent = app.employeeId;
       const matchScore = calculateMatchScore(talent, project);
+
       return {
-        ...talent.toObject(),
-        matchScore: matchScore.toFixed(1),
-        assigned: project.assignedEmployees.includes(talent._id) ? 'Yes' : 'No'
+        employeeId: talent._id.toString(),
+        name: `${talent.firstName || ''} ${talent.lastName || ''}`.trim(),
+        email: talent.email || '',
+        skills: (talent.skills || []).join(', '),
+        location: app.location || talent.location || 'N/A',
+        availability: app.availability || talent.availability || 'N/A',
+        matchScore: `${matchScore.toFixed(1)}%`,
+        assigned: (project.assignedEmployees ?? [])
+          .map(String)
+          .includes(String(talent._id))
+          ? 'Yes'
+          : 'No'
       };
-    }).sort((a, b) => b.matchScore - a.matchScore);
+    }).sort((a, b) => parseFloat(b.matchScore) - parseFloat(a.matchScore));
 
     // 4️⃣ Create workbook
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Matching Talents');
 
-    // Add headers
     worksheet.columns = [
-      { header: 'Employee ID', key: 'employeeId', width: 15 },
+      { header: 'Employee ID', key: 'employeeId', width: 20 },
       { header: 'Name', key: 'name', width: 25 },
       { header: 'Email', key: 'email', width: 30 },
       { header: 'Skills', key: 'skills', width: 40 },
-      { header: 'Match Score', key: 'matchScore', width: 15 },
       { header: 'Location', key: 'location', width: 20 },
-      { header: 'Availability', key: 'availability', width: 15 },
+      { header: 'Availability', key: 'availability', width: 20 },
+      { header: 'Match Score', key: 'matchScore', width: 15 },
       { header: 'Assigned to Project', key: 'assigned', width: 20 }
     ];
 
-    // Add rows
-    matchedTalents.forEach(match => {
-      worksheet.addRow({
-        employeeId: match.employeeId,
-        name: `${match.firstName || ''} ${match.lastName || ''}`.trim(),
-        email: match.email,
-        skills: match.skills.join(', '),
-        matchScore: `${match.matchScore}%`,
-        location: match.location || 'N/A',
-        availability: match.availability || 'N/A',
-        assigned: match.assigned
-      });
-    });
+    worksheet.getRow(1).font = { bold: true };
 
-    // Response headers
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=talent-matches-${projectId}.xlsx`);
+    matchedTalents.forEach(match => worksheet.addRow(match));
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=talent-matches-${projectId}.xlsx`
+    );
 
     await workbook.xlsx.write(res);
     res.end();
@@ -186,6 +216,7 @@ const assignToProject = async (req, res) => {
 
     if (!project.assignedEmployees.includes(userId)) {
       project.assignedEmployees.push(userId);
+      project.lastAssignedAt = new Date();
       await project.save();
     }
 
@@ -195,4 +226,5 @@ const assignToProject = async (req, res) => {
     res.status(500).json({ message: 'Error assigning to project', error: error.message });
   }
 };
+
 module.exports = { getMatchingTalents, exportToExcel, assignToProject };
