@@ -5,7 +5,7 @@ const { protect } = require('../middlewares/authMiddleware');
 const { authorizeRoles } = require('../middlewares/roleMiddleware');
 
 // Admin only for now; employees read-only may be enabled later
-router.get('/', protect, authorizeRoles('Admin'), getAllCourses);
+router.get('/', protect, authorizeRoles('Admin',), getAllCourses);
 
 // Admin only: create with multiple uploads under key 'resources' (form-data)
 router.post('/', protect, authorizeRoles('Admin'), uploadResources, createCourse);
