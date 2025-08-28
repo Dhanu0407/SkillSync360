@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { sendWelcomeEmail } = require('../utils/sendEmail');
 
+
 // Helper function to find user by either MongoDB _id or employeeId
 const findUserByIdOrEmployeeId = async (id) => {
   try {
@@ -157,6 +158,9 @@ const createUser = async (req, res) => {
     });
 
     const savedUser = await newUser.save();
+
+
+   
     
     // Send welcome email with credentials
     try {
