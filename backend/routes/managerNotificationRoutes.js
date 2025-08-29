@@ -7,21 +7,24 @@ const {
   deleteManagerNotification
 } = require("../controllers/managerNotificationController");
 
+const { protect } = require("../middlewares/authMiddleware");
+const { authorizeRoles } = require("../middlewares/roleMiddleware");
+
 const router = express.Router();
 
-// Create a new manager notification
-router.post("/", createManagerNotification);
+// Manager can create notifications
+router.post("/", protect, authorizeRoles("Manager"), createManagerNotification);
 
-// Get notifications for a specific user
-router.get("/user/:userId", getManagerNotifications);
+// Admin & Employee can view notifications for a specific user
+router.get("/user/:userId", protect, authorizeRoles("Admin", "Employee"), getManagerNotifications);
 
-// Get all notifications (admin view)
-router.get("/", getAllManagerNotifications);
+// Only Admin can view ALL notifications
+router.get("/", protect, authorizeRoles("Admin"), getAllManagerNotifications);
 
-// Update notification by ID
-router.put("/:id", updateManagerNotification);
+// Manager can update their notifications
+router.put("/:id", protect, authorizeRoles("Manager"), updateManagerNotification);
 
-// Delete notification by ID
-router.delete("/:id", deleteManagerNotification);
+//  Manager can delete their notifications
+router.delete("/:id", protect, authorizeRoles("Manager"), deleteManagerNotification);
 
 module.exports = router;
