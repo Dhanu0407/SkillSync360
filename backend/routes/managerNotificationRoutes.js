@@ -19,7 +19,7 @@ router.post("/", protect, authorizeRoles("Manager"), createManagerNotification);
 router.get("/user/:userId", protect, authorizeRoles("Admin", "Employee"), getManagerNotifications);
 
 // Only Admin can view ALL notifications
-router.get("/", protect, authorizeRoles("Admin"), getAllManagerNotifications);
+router.get("/", protect, authorizeRoles("Admin", "Manager"), getAllManagerNotifications);
 
 // Manager can update their notifications
 router.put("/:id", protect, authorizeRoles("Manager"), updateManagerNotification);
