@@ -127,7 +127,7 @@ const getJobPostById = async (req, res) => {
 const deleteJobPost = async (req, res) => {
   try {
     const job = await JobPost.findById(req.params.id);
-    if (!job) return res.status(404).json({ message: "Project not found" });
+    if (!job) return res.status(404).json({ message: "JobPost not found" });
 
     await JobPost.findByIdAndDelete(req.params.id);
     res.json({ message: "JobPost deleted successfully" });
