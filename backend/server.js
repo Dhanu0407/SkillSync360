@@ -48,5 +48,8 @@ app.use(
   require("./routes/empApplicationReviewRoutes")
 );
 
+app.use("/api/manager-notifications", require("./routes/managerNotificationRoutes"));
+
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
