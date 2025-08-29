@@ -4,63 +4,60 @@ const Application = require("../models/ApplicationProject");
 
 
 
-const calculateMatchScore = (userSkills, projectSkills) => {
-  if (!projectSkills.length) return 0;
+const calculateMatchScore = (userSkills, projectRoles) => {
+  const projectSkills = projectRoles.flatMap(r => r.skills.map(s => s.toLowerCase()));
 
-  const userSkillsLower = userSkills.map(s => s.toLowerCase());
-  const projectSkillsLower = projectSkills.map(s => s.toLowerCase());
+  const matches = userSkills
+    .map(s => s.toLowerCase())
+    .filter(skill => projectSkills.includes(skill));
 
-  const matched = projectSkillsLower.filter(skill =>
-    userSkillsLower.includes(skill)
-  );
+  const matchScore =
+    projectSkills.length > 0
+      ? Math.round((matches.length / projectSkills.length) * 100)
+      : 0;
 
-  return Math.round((matched.length / projectSkillsLower.length) * 100);
+  return matchScore;
 };
+
 
 // Get Recommended Projects
 exports.getRecommendedProjects = async (req, res) => {
   try {
-    const { userId } = req.query;
+    const { userId } = req.query; 
+    const user = await User.findById(userId);
 
-    if (!userId) {
-      return res.status(400).json({ message: "userId is required" });
-    }
-
-    const employee = await User.findById(userId).lean();
-    if (!employee) {
-      return res.status(404).json({ message: "Employee not found" });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
 
     const projects = await Project.find()
-      .select("title description rolesRequired Location availability")
-      .lean();
+      .select("title description rolesRequired");
 
-    const recommended = projects.map((project) => {
-      const matchScore = calculateMatchScore(employee, project);
+
+    const recommended = projects.map(project => {
+      const matchScore = calculateMatchScore(user.skills, project.rolesRequired);
 
       return {
         _id: project._id,
         title: project.title,
         description: project.description,
-        roles: project.rolesRequired.map((r) => ({
+        roles: project.rolesRequired.map(r => ({
           role: r.role,
-          skills: r.skills,
+          skills: r.skills
         })),
-        matchScore: matchScore.toFixed(1), 
+        matchScore
       };
     });
 
-    // ✅ Sort by best match
+    // Sort projects by matchScore (highest first)
     recommended.sort((a, b) => b.matchScore - a.matchScore);
 
     res.json(recommended);
+
   } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Error fetching recommended projects", error: err.message });
+    res.status(500).json({ error: err.message });
   }
 };
-
 // 2. Get Project Details
 exports.getProjectDetails = async (req, res) => {
   try {
@@ -87,15 +84,14 @@ exports.applyProject = async (req, res) => {
       return res.status(400).json({ message: "employeeId and projectId are required" });
     }
 
-    // Fetch user info from User schema
-    const user = await User.findById(employeeId);
+    const user = await User.findOne({ employeeId: employeeId }); 
     if (!user) {
       return res.status(404).json({ message: "Employee not found" });
     }
 
-    // Create application including user details
+  
     const application = new Application({
-      employeeId,
+      employeeId: user.employeeId,
       projectId,
       firstName: user.firstName,
       lastName: user.lastName,
