@@ -4,6 +4,11 @@ const connectDB = require("./config/db");
 const seedAdmin = require("./seedAdmin");
 const path = require("path");
 
+// 🔔 dhananjay , added: http server + socket.io
+const http = require("http");
+const { Server } = require("socket.io");
+// --
+
 dotenv.config();
 
 connectDB().then(() => {
@@ -49,6 +54,33 @@ app.use(
 );
 
 app.use("/api/manager-notifications", require("./routes/managerNotificationRoutes"));
+
+// 🔔Dhananjay, create HTTP server + attach socket.io
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "*", // change to your frontend origin in production
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
+  },
+});
+
+// make io accessible in controllers/utils via req.app.get("io")
+app.set("io", io);
+
+// minimal join system
+io.on("connection", (socket) => {
+  socket.on("join", (employeeId) => {
+    if (employeeId) {
+      socket.join(`emp:${employeeId}`);
+      console.log(`✅ Socket joined room emp:${employeeId}`);
+    }
+  });
+
+  socket.on("disconnect", () => {
+    console.log("❌ Socket disconnected");
+  });
+});
+// --
 
 
 const PORT = process.env.PORT || 5000;
