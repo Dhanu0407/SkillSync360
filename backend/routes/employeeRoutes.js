@@ -14,6 +14,11 @@ const upload = require('../middlewares/upload');
 
 // ------------------- USER ROUTES -------------------
 
+
+router.get("/test", (req, res) => {
+  res.json({ message: "Employee route working" });
+});
+
 // 🔹 View own profile (Employee can only see their own)
 router.get('/profile', protect, getMyProfile);
 
@@ -30,3 +35,10 @@ router.put(
 );
 
 module.exports = router;
+
+
+
+
+
+
+

@@ -19,6 +19,7 @@ const employeeSchema = new mongoose.Schema(
       ref: "User",
       required: true, // links employee profile to user login
     },
+    
 
     skills: {
       type: [String],

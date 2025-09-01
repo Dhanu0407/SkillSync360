@@ -32,6 +32,7 @@ const updateMyProfile = async (req, res) => {
       currentProject,
       completedProjects,
       location,
+      
     } = req.body;
 
     // 🔹 Find employee profile by logged-in userId
@@ -131,11 +132,4 @@ module.exports = {
   getMyProfile,
   updateMyProfile,
 };
-
-
-
-
-
-
-
 
