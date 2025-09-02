@@ -1,3 +1,4 @@
+
 const express = require("express");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
@@ -18,6 +19,10 @@ connectDB().then(() => {
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // for form data
+
+app.get("/ping", (req, res) => {
+  res.json({ message: "pong" });
+});
 
 // Handle invalid JSON payloads gracefully
 app.use((err, req, res, next) => {
@@ -54,6 +59,7 @@ app.use(
 );
 
 app.use("/api/manager-notifications", require("./routes/managerNotificationRoutes"));
+
 
 // 🔔Dhananjay, create HTTP server + attach socket.io
 const server = http.createServer(app);
