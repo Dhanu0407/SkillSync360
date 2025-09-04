@@ -138,9 +138,39 @@ const deleteJobPost = async (req, res) => {
   }
 };
 
+// Update JobPost
+const updateJobPost = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // ✅ Validate request body before updating
+    const errors = validateJobPost(req.body);
+    if (errors.length > 0) {
+      return res.status(400).json({ errors });
+    }
+
+    const updatedJob = await JobPost.findByIdAndUpdate(
+      id,
+      { $set: req.body }, // only update provided fields
+      { new: true, runValidators: true } // return updated doc
+    ).populate("postedBy", "firstName lastName email role");
+
+    if (!updatedJob) {
+      return res.status(404).json({ message: "JobPost not found" });
+    }
+
+    res.json({ message: "JobPost updated successfully", job: updatedJob });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error updating JobPost", error: error.message });
+  }
+};
+
 module.exports = {
   createJobPost,
   getJobPostById,
   getAllJobPosts,
   deleteJobPost,
+  updateJobPost,
 };
