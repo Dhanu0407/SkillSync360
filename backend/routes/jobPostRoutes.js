@@ -7,6 +7,7 @@ const {
   getAllJobPosts,
   getJobPostById,
   deleteJobPost,
+  updateJobPost,
 } = require("../controllers/jobPostController");
 
 router.post(
@@ -25,5 +26,6 @@ router.delete(
   authorizeRoles("Admin", "Manager"),
   deleteJobPost
 );
+router.put("/:id", protect, authorizeRoles("Admin", "Manager"), updateJobPost);
 
 module.exports = router;
