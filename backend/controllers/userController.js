@@ -1,5 +1,5 @@
 const User = require('../models/User');
-const { sendWelcomeEmail } = require('../utils/sendEmail');
+const { sendWelcomeEmail, sendManagerNotificationEmail } = require('../utils/sendEmail');
 const Employee = require('../models/Employee');
 
 // Helper function to find user by either MongoDB _id or employeeId
@@ -100,6 +100,127 @@ const getSubroles = async (req, res) => {
   }
 };
 
+// Get all managers for dropdown (Admin only)
+const getAllManagers = async (req, res) => {
+  try {
+    const managers = await User.find({ role: 'Manager' }).select('_id firstName lastName employeeId email');
+    res.json({ managers });
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching managers', error: error.message });
+  }
+};
+
+// Test email functionality (Admin only) - for testing purposes
+const testEmail = async (req, res) => {
+  try {
+    const { email, firstName, lastName, role, subrole, managerId } = req.body;
+    
+    // Fetch manager details if provided
+    let managerDetails = null;
+    if (managerId) {
+      console.log('🔍 Test: Fetching manager with ID:', managerId);
+      managerDetails = await User.findById(managerId).select('firstName lastName email employeeId');
+      console.log('🔍 Test: Manager details:', managerDetails);
+      
+      if (!managerDetails) {
+        // Try by employeeId as fallback
+        managerDetails = await User.findOne({ employeeId: managerId }).select('firstName lastName email employeeId');
+        console.log('🔍 Test: Manager by employeeId:', managerDetails);
+      }
+      
+      if (!managerDetails) {
+        return res.status(400).json({ message: 'Manager not found' });
+      }
+    }
+    
+    // Send test email
+    const emailSent = await sendWelcomeEmail(email, firstName, lastName, role, 'TestPassword123', subrole, managerDetails);
+    
+    if (emailSent) {
+      res.json({ 
+        message: 'Test email sent successfully',
+        managerDetails: managerDetails
+      });
+    } else {
+      res.status(500).json({ message: 'Failed to send test email' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Error sending test email', error: error.message });
+  }
+};
+
+// Debug manager details (Admin only) - for debugging purposes
+const debugManager = async (req, res) => {
+  try {
+    const { managerId } = req.params;
+    
+    console.log('🔍 Debug: Looking for manager with ID:', managerId);
+    
+    // Try by _id first
+    let manager = await User.findById(managerId);
+    console.log('🔍 Debug: Manager by _id:', manager);
+    
+    if (!manager) {
+      // Try by employeeId
+      manager = await User.findOne({ employeeId: managerId });
+      console.log('🔍 Debug: Manager by employeeId:', manager);
+    }
+    
+    if (!manager) {
+      return res.status(404).json({ message: 'Manager not found with ID: ' + managerId });
+    }
+    
+    res.json({
+      message: 'Manager found',
+      manager: {
+        _id: manager._id,
+        firstName: manager.firstName,
+        lastName: manager.lastName,
+        email: manager.email,
+        employeeId: manager.employeeId,
+        role: manager.role
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error debugging manager', error: error.message });
+  }
+};
+
+// Test manager notification email (Admin only) - for testing purposes
+const testManagerEmail = async (req, res) => {
+  try {
+    const { managerEmail, managerFirstName, managerLastName, employeeFirstName, employeeLastName, employeeEmail, employeeSubrole } = req.body;
+    
+    // Send test manager notification email
+    const emailSent = await sendManagerNotificationEmail(
+      managerEmail, 
+      managerFirstName, 
+      managerLastName, 
+      employeeFirstName, 
+      employeeLastName, 
+      employeeEmail, 
+      employeeSubrole
+    );
+    
+    if (emailSent) {
+      res.json({ 
+        message: 'Manager notification email sent successfully',
+        details: {
+          managerEmail,
+          managerName: `${managerFirstName} ${managerLastName}`,
+          employeeName: `${employeeFirstName} ${employeeLastName}`,
+          employeeEmail,
+          employeeSubrole
+        }
+      });
+    } else {
+      res.status(500).json({ message: 'Failed to send manager notification email' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Error sending manager notification email', error: error.message });
+  }
+};
+
 // Generate unique employee ID
 const generateEmployeeId = async (role) => {
   const prefix = role === 'Manager' ? 'MGR' : 'EMP';
@@ -118,7 +239,7 @@ const generateEmployeeId = async (role) => {
 // Create new user (Admin only)
 const createUser = async (req, res) => {
   try {
-    const { firstName, lastName, email, department, role, subrole, skills, status, password } = req.body;
+    const { firstName, lastName, email, department, role, subrole, assignedManager, status, password } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -140,6 +261,23 @@ const createUser = async (req, res) => {
       });
     }
 
+    // Validate assignedManager - required for Employee role
+    if (role === 'Employee' && !assignedManager) {
+      return res.status(400).json({ 
+        message: 'Assigned manager is required for Employee role' 
+      });
+    }
+
+    // Validate that assignedManager is actually a manager
+    if (assignedManager) {
+      const manager = await User.findById(assignedManager);
+      if (!manager || manager.role !== 'Manager') {
+        return res.status(400).json({ 
+          message: 'Assigned manager must be a valid manager' 
+        });
+      }
+    }
+
     // Generate unique employee ID
     const employeeId = await generateEmployeeId(role);
 
@@ -152,7 +290,7 @@ const createUser = async (req, res) => {
       role,
       subrole: role === 'Employee' ? subrole : '', // Only set subrole for employees
       employeeId,
-      skills: skills || [],
+      assignedManager: role === 'Employee' ? assignedManager : undefined, // Only set for employees
       status: status || 'Active',
       password
     });
@@ -171,12 +309,58 @@ const createUser = async (req, res) => {
       await employeeDoc.save();
     }
    
+    // Fetch manager details if assigned
+    let managerDetails = null;
+    if (role === 'Employee' && assignedManager) {
+      console.log('🔍 Fetching manager details for ID:', assignedManager);
+      try {
+        managerDetails = await User.findById(assignedManager).select('firstName lastName email employeeId');
+        console.log('🔍 Manager details fetched:', managerDetails);
+        
+        // If manager not found by _id, try by employeeId
+        if (!managerDetails) {
+          console.log('🔍 Manager not found by _id, trying by employeeId...');
+          managerDetails = await User.findOne({ employeeId: assignedManager }).select('firstName lastName email employeeId');
+          console.log('🔍 Manager details by employeeId:', managerDetails);
+        }
+        
+        // Final validation
+        if (!managerDetails || !managerDetails.firstName || !managerDetails.lastName) {
+          console.log('⚠️ Manager details incomplete or missing:', managerDetails);
+          // Try one more time with a fresh query
+          managerDetails = await User.findById(assignedManager);
+          console.log('🔍 Fresh manager query result:', managerDetails);
+        }
+      } catch (error) {
+        console.error('❌ Error fetching manager details:', error);
+      }
+    }
     
     // Send welcome email with credentials
     try {
-      await sendWelcomeEmail(email, firstName, lastName, role, password, subrole);
+      console.log('📧 Sending email with manager details:', managerDetails);
+      await sendWelcomeEmail(email, firstName, lastName, role, password, subrole, managerDetails);
     } catch (emailError) {
       console.log('⚠️ User created but email failed to send:', emailError.message);
+    }
+    
+    // Send notification email to manager if employee is assigned
+    if (role === 'Employee' && managerDetails && managerDetails.firstName && managerDetails.lastName) {
+      try {
+        console.log('📧 Sending manager notification email...');
+        await sendManagerNotificationEmail(
+          managerDetails.email,
+          managerDetails.firstName,
+          managerDetails.lastName,
+          firstName,
+          lastName,
+          email,
+          subrole
+        );
+        console.log('✅ Manager notification email sent successfully');
+      } catch (managerEmailError) {
+        console.log('⚠️ Manager notification email failed to send:', managerEmailError.message);
+      }
     }
     
     // Remove password from response
@@ -197,7 +381,7 @@ const createUser = async (req, res) => {
 const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const { firstName, lastName, email, department, role, subrole, skills, status, password } = req.body;
+    const { firstName, lastName, email, department, role, subrole, assignedManager, status, password } = req.body;
 
     console.log('🔍 === UPDATE USER DEBUG ===');
     console.log('🔍 Route params:', req.params);
@@ -249,6 +433,23 @@ const updateUser = async (req, res) => {
       });
     }
 
+    // Validate assignedManager - required for Employee role
+    if (role && role === 'Employee' && !assignedManager) {
+      return res.status(400).json({ 
+        message: 'Assigned manager is required for Employee role' 
+      });
+    }
+
+    // Validate that assignedManager is actually a manager
+    if (assignedManager) {
+      const manager = await User.findById(assignedManager);
+      if (!manager || manager.role !== 'Manager') {
+        return res.status(400).json({ 
+          message: 'Assigned manager must be a valid manager' 
+        });
+      }
+    }
+
     // Prepare update object
     const updateData = {};
     if (firstName) updateData.firstName = firstName;
@@ -256,7 +457,6 @@ const updateUser = async (req, res) => {
     if (email) updateData.email = email;
     if (department) updateData.department = department;
     if (role) updateData.role = role;
-    if (skills) updateData.skills = skills;
     if (status) updateData.status = status;
     
     // Handle subrole based on role
@@ -264,6 +464,13 @@ const updateUser = async (req, res) => {
       updateData.subrole = subrole || '';
     } else {
       updateData.subrole = ''; // Clear subrole for non-employees
+    }
+
+    // Handle assignedManager based on role
+    if (role === 'Employee') {
+      updateData.assignedManager = assignedManager;
+    } else {
+      updateData.assignedManager = undefined; // Clear assignedManager for non-employees
     }
 
     // Hash password if provided
@@ -372,4 +579,4 @@ const deleteUser = async (req, res) => {
   }
 };
 
-module.exports = { getAllUsers, createUser, getSubroles, updateUser, deleteUser };
+module.exports = { getAllUsers, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser };

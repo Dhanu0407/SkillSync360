@@ -9,7 +9,11 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['Admin', 'Manager', 'Employee'], default: 'Employee' },
     subrole: { type: String, default: '' }, // For employees only
     employeeId: { type: String, unique: true }, // Auto-generated ID like EMP001, MGR001
-    skills: { type: [String], default: [] },
+    assignedManager: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'User',
+        required: function() { return this.role === 'Employee'; } // Required only for employees
+    },
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
     password: { type: String, required: true }
 });
