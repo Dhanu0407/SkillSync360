@@ -4,7 +4,7 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const seedAdmin = require("./seedAdmin");
 const path = require("path");
-
+// const reportRoutes = require("./routes/managerReportRoutes");
 // 🔔 dhananjay , added: http server + socket.io
 const http = require("http");
 const { Server } = require("socket.io");
@@ -59,6 +59,9 @@ app.use(
 );
 
 app.use("/api/manager-notifications", require("./routes/managerNotificationRoutes"));
+
+app.use('/api/reports' ,require('./routes/managerReportRoutes'));
+
 
 
 // 🔔Dhananjay, create HTTP server + attach socket.io
