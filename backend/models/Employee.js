@@ -67,6 +67,18 @@ const employeeSchema = new mongoose.Schema(
       days: { type: Number, default: 0 }
     },
 
+    // ✅ Birth Date (store as Date instead of years/months/days)
+    birthDate: {
+      type: Date,
+      required: false,
+    },
+
+    // ✅ Gender (restrict to values)
+    gender: {
+      type: String,
+      enum: ["Male", "Female", "Other"],
+      required: false,
+    },
     currentProject: { type: String, trim: true },
 
     completedProjects: {
@@ -78,6 +90,15 @@ const employeeSchema = new mongoose.Schema(
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
+
+employeeSchema.set("toJSON", {
+  transform: function (doc, ret) {
+    if (ret.birthDate) {
+      ret.birthDate = ret.birthDate.toISOString().split("T")[0]; // "1998-07-21"
+    }
+    return ret;
+  }
+});
 
 employeeSchema.virtual("experienceDetails").get(function () {
   const { years, months, days } = this.workExperience || {};
