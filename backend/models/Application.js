@@ -1,32 +1,35 @@
 const mongoose = require("mongoose");
+
 const fileSchema = new mongoose.Schema(
   {
     originalName: String,
     mimeType: String,
     size: Number,
-    url: String, // Cloudinary URL
-    path: String // optional (legacy)
+    url: String, 
+    path: String 
   },
   { _id: false }
 );
+
 const applicationSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true },
-    // name: { type: String, required: true, trim: true },
-    // phone: { type: String, required: true, trim: true },
-    // email: { type: String, required: true },
-    // currentRole: { type: String },
-    // department: { type: String },
+    jobPostId: { type: mongoose.Schema.Types.ObjectId, ref: "JobPost" },
+
     desiredRole: { type: String },
-    //skills: { type: [String], default: [] },
+
     achievements: { type: [String], default: [] },
     whyEligible: { type: String, trim: true },
     reasonForPromotion: { type: String, trim: true },
     prevExperience: { type: Boolean },
-    experienceDetails: { type: String, default: "" },
-    // resume: fileSchema,
-    // certifications: [fileSchema],
+ 
+    status: {
+      type: String,
+      enum: ["Pending", "Approved", "Rejected"],
+      default: "Pending"
+    },
+
     managerFeedback: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "EmpApplicationReview"
@@ -34,10 +37,5 @@ const applicationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-module.exports = mongoose.model("Application", applicationSchema);
-
-
-
-
-
-
+ 
+ module.exports = mongoose.model("Application", applicationSchema);
