@@ -32,6 +32,8 @@ const updateMyProfile = async (req, res) => {
       currentProject,
       completedProjects,
       location,
+       birthDate,   // ✅ new
+      gender,      // ✅ new
       
     } = req.body;
 
@@ -77,6 +79,27 @@ const updateMyProfile = async (req, res) => {
     if (currentProject !== undefined) employee.currentProject = currentProject;
     if (completedProjects !== undefined) employee.completedProjects = completedProjects;
     if (location !== undefined) employee.location = location;
+
+ // ---------------- NEW FIELDS ----------------
+
+     if (birthDate !== undefined) {
+      const parsedDate = new Date(birthDate);
+      if (!isNaN(parsedDate)) {
+        employee.birthDate = parsedDate;
+      } else {
+        return res.status(400).json({ message: "Invalid birthDate format" });
+      }
+    }
+
+    if (gender !== undefined) {
+      const allowedGenders = ["Male", "Female", "Other"];
+      if (allowedGenders.includes(gender)) {
+        employee.gender = gender;
+      } else {
+        return res.status(400).json({ message: "Invalid gender value" });
+      }
+    }
+
 
     // ---------------- FILE UPLOADS ----------------
     if (req.files) {
