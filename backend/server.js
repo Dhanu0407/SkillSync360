@@ -42,7 +42,7 @@ app.use("/api/matches", require("./routes/matchesRoutes"));
 
 app.use(
   "/api/project-manager-profiles",
-  require("./routes/projectManagerProfileRoutes")
+  require("./routes/ManagerProfileRoutes")
 );
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -60,7 +60,12 @@ app.use(
 
 app.use("/api/manager-notifications", require("./routes/managerNotificationRoutes"));
 
+
 app.use('/api/reports' ,require('./routes/managerReportRoutes'));
+
+
+// Manager employee management routes
+app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
 
 
