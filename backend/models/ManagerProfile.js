@@ -45,6 +45,19 @@ const ManagerProfileSchema = new Schema(
       },
     },
 
+    // Birth Date (optional)
+    birthDate: {
+      type: Date,
+      required: false,
+    },
+
+    // Gender (optional, restricted values)
+    gender: {
+      type: String,
+      enum: ['Male', 'Female', 'Other'],
+      required: false,
+    },
+
     // Cloudinary photo metadata
     photo: fileSchema,
 
@@ -61,5 +74,17 @@ const ManagerProfileSchema = new Schema(
   },
   { timestamps: true, collection: 'project_manager_profiles' }
 );
+
+// Ensure consistent birthDate serialization (YYYY-MM-DD) like Employee
+ManagerProfileSchema.set('toJSON', {
+  transform: function (doc, ret) {
+    if (ret.birthDate) {
+      try {
+        ret.birthDate = new Date(ret.birthDate).toISOString().split('T')[0];
+      } catch (_) {}
+    }
+    return ret;
+  },
+});
 
 module.exports = model('ManagerProfile', ManagerProfileSchema);

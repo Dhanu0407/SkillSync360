@@ -32,9 +32,9 @@ const updateMyProfile = async (req, res) => {
       currentProject,
       completedProjects,
       location,
-       birthDate,   // ✅ new
+      birthDate,   // ✅ new
       gender,      // ✅ new
-      
+
     } = req.body;
 
     // 🔹 Find employee profile by logged-in userId
@@ -80,9 +80,9 @@ const updateMyProfile = async (req, res) => {
     if (completedProjects !== undefined) employee.completedProjects = completedProjects;
     if (location !== undefined) employee.location = location;
 
- // ---------------- NEW FIELDS ----------------
+    // ---------------- NEW FIELDS ----------------
 
-     if (birthDate !== undefined) {
+    if (birthDate !== undefined) {
       const parsedDate = new Date(birthDate);
       if (!isNaN(parsedDate)) {
         employee.birthDate = parsedDate;

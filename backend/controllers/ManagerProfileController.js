@@ -29,7 +29,7 @@ const getMyManagerProfile = async (req, res) => {
 
 const updateMyManagerProfile = async (req, res) => {
   try {
-    const { address, linkedIn, skills, workExperience, currentProject, completedProjects, first_name, last_name } = req.body;
+    const { address, linkedIn, skills, workExperience, currentProject, completedProjects, first_name, last_name, birthDate, gender } = req.body;
 
     let profile = await ManagerProfile.findOne({ userId: req.user._id });
     if (!profile) {
@@ -71,6 +71,25 @@ const updateMyManagerProfile = async (req, res) => {
 
     if (currentProject !== undefined) profile.currentProject = currentProject;
     if (completedProjects !== undefined) profile.completedProjects = completedProjects;
+
+    // ---------------- NEW FIELDS ----------------
+    if (birthDate !== undefined) {
+      const parsedDate = new Date(birthDate);
+      if (!isNaN(parsedDate)) {
+        profile.birthDate = parsedDate;
+      } else {
+        return res.status(400).json({ message: 'Invalid birthDate format' });
+      }
+    }
+
+    if (gender !== undefined) {
+      const allowedGenders = ['Male', 'Female', 'Other'];
+      if (allowedGenders.includes(gender)) {
+        profile.gender = gender;
+      } else {
+        return res.status(400).json({ message: 'Invalid gender value' });
+      }
+    }
 
     // Optional: update name fields on both ManagerProfile and User
     if (first_name !== undefined) profile.first_name = first_name;
