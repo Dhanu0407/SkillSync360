@@ -1,3 +1,5 @@
+const mongoose = require('mongoose'); // Add this line at the top of your file
+const Course = require('../models/Course');
 const User = require('../models/User');
 const Project = require('../models/Project');
 const Application = require('../models/ApplicationProject');
@@ -214,10 +216,35 @@ const assignToProject = async (req, res) => {
       return res.status(404).json({ message: 'Project or user not found' });
     }
 
-    if (!project.assignedEmployees.includes(userId)) {
-      project.assignedEmployees.push(userId);
-      project.lastAssignedAt = new Date();
-      await project.save();
+    const Employee = require('../models/Employee');
+    const employee = await Employee.findOne({ userId });
+
+    // Check if employee already has a current project assigned
+    if (employee && employee.currentProject) {
+      const currentProjectName = project.name || project.title || project._id.toString();
+      if (employee.currentProject === currentProjectName) {
+        return res.status(400).json({
+          message: 'This employee is already assigned to this project.'
+        });
+      } else {
+        return res.status(400).json({
+          message: `Employee is currently working on another project: ${employee.currentProject}`
+        });
+      }
+    }
+
+    // Check if user is already assigned to this project
+    if (project.assignedEmployees.includes(userId)) {
+      return res.status(400).json({ message: 'Employee already assigned to this project.' });
+    }
+
+    project.assignedEmployees.push(userId);
+    project.lastAssignedAt = new Date();
+    await project.save();
+
+    if (employee) {
+      employee.currentProject = project.name || project.title || project._id.toString();
+      await employee.save();
     }
 
     res.json({ message: 'User assigned to project successfully' });
@@ -227,4 +254,61 @@ const assignToProject = async (req, res) => {
   }
 };
 
-module.exports = { getMatchingTalents, exportToExcel, assignToProject };
+
+const assignCourseToEmployee = async (req, res) => {
+  try {
+    const managerId = req.user._id;
+    const { employeeId, courseId } = req.body;
+
+    // Validate object IDs
+    if (!mongoose.Types.ObjectId.isValid(employeeId) || !mongoose.Types.ObjectId.isValid(managerId)) {
+      return res.status(400).json({ message: 'Invalid ID format.' });
+    }
+
+    // Find the employee's User document
+    const employeeUser = await User.findById(employeeId);
+
+    if (!employeeUser || employeeUser.role !== 'Employee') {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+
+    // Check if assignedManager exists and matches
+    if (!employeeUser.assignedManager) {
+      return res.status(403).json({ message: 'Employee does not have an assigned manager.' });
+    }
+
+    if (!employeeUser.assignedManager.equals(managerId)) {
+      return res.status(403).json({ message: 'You can only assign courses to your own employees.' });
+    }
+
+    // Find the course
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found.' });
+    }
+
+    // Find the Employee document
+    const Employee = require('../models/Employee');
+    const employee = await Employee.findOne({ userId: employeeId });
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee profile not found.' });
+    }
+
+    // Add course if not already assigned
+    if (!employee.courses) employee.courses = [];
+    const courseObjectId = new mongoose.Types.ObjectId(courseId);
+    if (!employee.courses.some(c => c.equals(courseObjectId))) {
+      employee.courses.push(courseObjectId);
+      await employee.save();
+    }
+
+    res.json({ message: 'Course assigned successfully.', employeeId, courseId });
+  } catch (error) {
+    console.error('Error in assignCourseToEmployee:', error);
+    res.status(500).json({ message: 'Error assigning course', error: error.message });
+  }
+};
+
+module.exports = assignCourseToEmployee;
+
+module.exports = { getMatchingTalents, exportToExcel, assignToProject, assignCourseToEmployee };
