@@ -30,10 +30,11 @@ exports.getRecommendedProjects = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // fetch all projects
     const projects = await Project.find()
       .select("title description rolesRequired");
 
-
+    // map projects with match scores
     const recommended = projects.map(project => {
       const matchScore = calculateMatchScore(user.skills, project.rolesRequired);
 
@@ -45,11 +46,11 @@ exports.getRecommendedProjects = async (req, res) => {
           role: r.role,
           skills: r.skills
         })),
-        matchScore
+        matchScore: Number(matchScore)  // store as number
       };
     });
 
-    // Sort projects by matchScore (highest first)
+    // sort by matchScore
     recommended.sort((a, b) => b.matchScore - a.matchScore);
 
     res.json(recommended);
@@ -75,40 +76,113 @@ exports.getProjectDetails = async (req, res) => {
   }
 };
 
-// 3. Apply to a project
+
 exports.applyProject = async (req, res) => {
   try {
-    const { employeeId, projectId, role, skills, location, availability, currentProject } = req.body;
+    const { 
+      employeeId, 
+      projectId, 
+      role, 
+      skills, 
+      location, 
+      availability, 
+      currentProject,
+      whyChooseThisProject 
+    } = req.body;
 
     if (!employeeId || !projectId) {
       return res.status(400).json({ message: "employeeId and projectId are required" });
     }
 
-    const user = await User.findOne({ employeeId: employeeId }); 
-    if (!user) {
+    const project = await Project.findById(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const employee = await User.findById(employeeId);
+    if (!employee) {
       return res.status(404).json({ message: "Employee not found" });
     }
 
-  
+    
     const application = new Application({
-      employeeId: user.employeeId,
+      employeeId,
       projectId,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      email: employee.email,
       role,
       skills,
       location,
       availability,
       currentProject,
+      resume: employee.resume || null,             
+      certifications: employee.certifications || [],
+      gitHub: employee.gitHub || "",
+      linkedIn: employee.linkedIn || "",
+      whyChooseThisProject,
+      status: "Pending",                         
+      appliedAt: new Date()
     });
 
+   await application.save();
+
+    res.status(201).json({
+      message: "Application submitted successfully (Pending Review)",
+      application
+    });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
+
+exports.updateApplicationStatus = async (req, res) => {
+  try {
+    const { _id } = req.params;  
+    const { status } = req.body;
+
+    if (!["Accepted", "Selected", "Rejected"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status update" });
+    }
+
+    const application = await Application.findById(_id);
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    application.status = status;
     await application.save();
 
-    res.json({
-      message: "Application submitted successfully",
-      application,
-    });
+    res.json({ message: `Application status updated to ${status}`, application });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
+exports.deleteApplication = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const employeeId = req.user._id; // from JWT (protect middleware)
+
+    // 1. Find application
+    const application = await Application.findById(id);
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // 2. Ensure employee owns this application
+    if (application.employeeId.toString() !== employeeId.toString()) {
+      return res.status(403).json({ message: "Not authorized to delete this application" });
+    }
+
+    // 3. Delete application
+    await application.deleteOne();
+
+    res.json({ message: "Application deleted successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
