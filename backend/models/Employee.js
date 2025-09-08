@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const fileSchema = new mongoose.Schema(
@@ -19,7 +18,6 @@ const employeeSchema = new mongoose.Schema(
       ref: "User",
       required: true, // links employee profile to user login
     },
-    
 
     skills: {
       type: [String],
@@ -36,7 +34,7 @@ const employeeSchema = new mongoose.Schema(
     phone: {
       type: String,
       trim: true,
-      //minlength: [10, "Phone No. must be 10 digit long"],
+      // minlength: [10, "Phone No. must be 10 digit long"],
     },
 
     linkedIn: {
@@ -67,18 +65,19 @@ const employeeSchema = new mongoose.Schema(
       days: { type: Number, default: 0 }
     },
 
-    // ✅ Birth Date (store as Date instead of years/months/days)
+    // ✅ Birth Date
     birthDate: {
       type: Date,
       required: false,
     },
 
-    // ✅ Gender (restrict to values)
+    // ✅ Gender
     gender: {
       type: String,
       enum: ["Male", "Female", "Other"],
       required: false,
     },
+
     currentProject: { type: String, trim: true },
 
     completedProjects: {
@@ -87,19 +86,61 @@ const employeeSchema = new mongoose.Schema(
     },
 
     location: { type: String, trim: true },
+
+    // ✅ New fields
+    nationalId: {
+      type: String,
+      trim: true,
+      unique: true, // optional, assuming each employee has a unique ID
+      sparse: true,
+    },
+
+    maritalStatus: {
+      type: String,
+      enum: ["Single", "Married", "Divorced", "Widowed", "Other"],
+      default: "Single",
+    },
+
+    nationality: { type: String, trim: true },
+
+    bloodGroup: {
+      type: String,
+      enum: [
+        "A+",
+        "A-",
+        "B+",
+        "B-",
+        "AB+",
+        "AB-",
+        "O+",
+        "O-",
+        "Other"
+      ],
+    },
+
+    joiningDate: {
+      type: Date,
+      required: false,
+    },
+
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
 
+// ✅ Custom birthDate formatting
 employeeSchema.set("toJSON", {
   transform: function (doc, ret) {
     if (ret.birthDate) {
       ret.birthDate = ret.birthDate.toISOString().split("T")[0]; // "1998-07-21"
     }
+    if (ret.joiningDate) {
+      ret.joiningDate = ret.joiningDate.toISOString().split("T")[0]; // "2023-04-15"
+    }
     return ret;
   }
 });
 
+// ✅ Virtual for experience details
 employeeSchema.virtual("experienceDetails").get(function () {
   const { years, months, days } = this.workExperience || {};
   return {

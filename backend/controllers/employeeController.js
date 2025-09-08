@@ -15,7 +15,9 @@ const getMyProfile = async (req, res) => {
     res.json(employee);
   } catch (error) {
     console.error("❌ Error fetching employee profile:", error);
-    res.status(500).json({ message: "Error fetching profile", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching profile", error: error.message });
   }
 };
 
@@ -32,9 +34,15 @@ const updateMyProfile = async (req, res) => {
       currentProject,
       completedProjects,
       location,
-      birthDate,   // ✅ new
-      gender,      // ✅ new
+      birthDate,
+      gender,
 
+      // 🔹 New fields
+      nationalId,
+      maritalStatus,
+      nationality,
+      bloodGroup,
+      joiningDate,
     } = req.body;
 
     // 🔹 Find employee profile by logged-in userId
@@ -66,7 +74,9 @@ const updateMyProfile = async (req, res) => {
     if (workExperience !== undefined) {
       if (
         typeof workExperience === "object" &&
-        ("years" in workExperience || "months" in workExperience || "days" in workExperience)
+        ("years" in workExperience ||
+          "months" in workExperience ||
+          "days" in workExperience)
       ) {
         employee.workExperience = {
           years: workExperience.years ?? employee.workExperience.years,
@@ -77,11 +87,11 @@ const updateMyProfile = async (req, res) => {
     }
 
     if (currentProject !== undefined) employee.currentProject = currentProject;
-    if (completedProjects !== undefined) employee.completedProjects = completedProjects;
+    if (completedProjects !== undefined)
+      employee.completedProjects = completedProjects;
     if (location !== undefined) employee.location = location;
 
     // ---------------- NEW FIELDS ----------------
-
     if (birthDate !== undefined) {
       const parsedDate = new Date(birthDate);
       if (!isNaN(parsedDate)) {
@@ -100,6 +110,52 @@ const updateMyProfile = async (req, res) => {
       }
     }
 
+    if (nationalId !== undefined) employee.nationalId = nationalId;
+
+    if (maritalStatus !== undefined) {
+      const allowedStatuses = [
+        "Single",
+        "Married",
+        "Divorced",
+        "Widowed",
+        "Other",
+      ];
+      if (allowedStatuses.includes(maritalStatus)) {
+        employee.maritalStatus = maritalStatus;
+      } else {
+        return res.status(400).json({ message: "Invalid maritalStatus value" });
+      }
+    }
+
+    if (nationality !== undefined) employee.nationality = nationality;
+
+    if (bloodGroup !== undefined) {
+      const allowedBloodGroups = [
+        "A+",
+        "A-",
+        "B+",
+        "B-",
+        "AB+",
+        "AB-",
+        "O+",
+        "O-",
+        "Other",
+      ];
+      if (allowedBloodGroups.includes(bloodGroup)) {
+        employee.bloodGroup = bloodGroup;
+      } else {
+        return res.status(400).json({ message: "Invalid bloodGroup value" });
+      }
+    }
+
+    if (joiningDate !== undefined) {
+      const parsedDate = new Date(joiningDate);
+      if (!isNaN(parsedDate)) {
+        employee.joiningDate = parsedDate;
+      } else {
+        return res.status(400).json({ message: "Invalid joiningDate format" });
+      }
+    }
 
     // ---------------- FILE UPLOADS ----------------
     if (req.files) {
@@ -147,7 +203,9 @@ const updateMyProfile = async (req, res) => {
     });
   } catch (error) {
     console.error("❌ Error updating employee profile:", error);
-    res.status(500).json({ message: "Error updating profile", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error updating profile", error: error.message });
   }
 };
 
@@ -155,4 +213,3 @@ module.exports = {
   getMyProfile,
   updateMyProfile,
 };
-
