@@ -30,10 +30,19 @@ const ManagerProfileSchema = new Schema(
 
     // Requested fields to mirror Employee profile
     address: { type: String, trim: true },
+    phone: {
+      type: String,
+      trim: true,
+    },
     linkedIn: {
       type: String,
       trim: true,
       match: [/^https?:\/\/(www\.)?linkedin\.com\/.*$/, 'Please enter a valid LinkedIn profile URL'],
+    },
+    gitHub: {
+      type: String,
+      trim: true,
+      match: [/^https?:\/\/(www\.)?github\.com\/.*$/, 'Please enter a valid GitHub profile URL'],
     },
     skills: {
       type: [String],
@@ -44,6 +53,11 @@ const ManagerProfileSchema = new Schema(
         message: 'You can specify up to 50 skills only',
       },
     },
+
+    // Files
+    resume: fileSchema,
+    certifications: [fileSchema],
+    photo: fileSchema,
 
     // Birth Date (optional)
     birthDate: {
@@ -58,8 +72,8 @@ const ManagerProfileSchema = new Schema(
       required: false,
     },
 
-    // Cloudinary photo metadata
-    photo: fileSchema,
+    // Location
+    location: { type: String, trim: true },
 
     // Experience details
     workExperience: {
@@ -71,6 +85,32 @@ const ManagerProfileSchema = new Schema(
     // Optional extras kept from previous model
     currentProject: { type: String, trim: true },
     completedProjects: { type: Number, min: [0, 'Completed projects cannot be negative'] },
+
+    // New fields mirroring Employee
+    nationalId: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
+
+    maritalStatus: {
+      type: String,
+      enum: ['Single', 'Married', 'Divorced', 'Widowed', 'Other'],
+      default: 'Single',
+    },
+
+    nationality: { type: String, trim: true },
+
+    bloodGroup: {
+      type: String,
+      enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Other'],
+    },
+
+    joiningDate: {
+      type: Date,
+      required: false,
+    },
   },
   { timestamps: true, collection: 'project_manager_profiles' }
 );
@@ -79,9 +119,16 @@ const ManagerProfileSchema = new Schema(
 ManagerProfileSchema.set('toJSON', {
   transform: function (doc, ret) {
     if (ret.birthDate) {
-      try {
-        ret.birthDate = new Date(ret.birthDate).toISOString().split('T')[0];
-      } catch (_) {}
+      const d = new Date(ret.birthDate);
+      if (!isNaN(d)) {
+        ret.birthDate = d.toISOString().split('T')[0];
+      }
+    }
+    if (ret.joiningDate) {
+      const j = new Date(ret.joiningDate);
+      if (!isNaN(j)) {
+        ret.joiningDate = j.toISOString().split('T')[0];
+      }
     }
     return ret;
   },

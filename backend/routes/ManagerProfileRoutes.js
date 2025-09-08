@@ -12,7 +12,11 @@ router.put(
   '/profile',
   protect,
   authorizeRoles('Manager'),
-  upload.fields([{ name: 'photo', maxCount: 1 }]),
+  upload.fields([
+    { name: 'photo', maxCount: 1 },
+    { name: 'resume', maxCount: 1 },
+    { name: 'certifications', maxCount: 10 },
+  ]),
   ctrl.updateMyManagerProfile
 );
 

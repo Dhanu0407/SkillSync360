@@ -29,7 +29,27 @@ const getMyManagerProfile = async (req, res) => {
 
 const updateMyManagerProfile = async (req, res) => {
   try {
-    const { address, linkedIn, skills, workExperience, currentProject, completedProjects, first_name, last_name, birthDate, gender } = req.body;
+    const {
+      address,
+      phone,
+      linkedIn,
+      gitHub,
+      skills,
+      workExperience,
+      currentProject,
+      completedProjects,
+      location,
+      first_name,
+      last_name,
+      birthDate,
+      gender,
+      // New fields to mirror Employee
+      nationalId,
+      maritalStatus,
+      nationality,
+      bloodGroup,
+      joiningDate,
+    } = req.body;
 
     let profile = await ManagerProfile.findOne({ userId: req.user._id });
     if (!profile) {
@@ -45,7 +65,9 @@ const updateMyManagerProfile = async (req, res) => {
     }
 
     if (address !== undefined) profile.address = address;
+    if (phone !== undefined) profile.phone = phone;
     if (linkedIn !== undefined) profile.linkedIn = linkedIn;
+    if (gitHub !== undefined) profile.gitHub = gitHub;
 
     if (skills !== undefined) {
       if (Array.isArray(skills)) {
@@ -71,6 +93,7 @@ const updateMyManagerProfile = async (req, res) => {
 
     if (currentProject !== undefined) profile.currentProject = currentProject;
     if (completedProjects !== undefined) profile.completedProjects = completedProjects;
+    if (location !== undefined) profile.location = location;
 
     // ---------------- NEW FIELDS ----------------
     if (birthDate !== undefined) {
@@ -91,6 +114,37 @@ const updateMyManagerProfile = async (req, res) => {
       }
     }
 
+    if (nationalId !== undefined) profile.nationalId = nationalId;
+
+    if (maritalStatus !== undefined) {
+      const allowedStatuses = ['Single', 'Married', 'Divorced', 'Widowed', 'Other'];
+      if (allowedStatuses.includes(maritalStatus)) {
+        profile.maritalStatus = maritalStatus;
+      } else {
+        return res.status(400).json({ message: 'Invalid maritalStatus value' });
+      }
+    }
+
+    if (nationality !== undefined) profile.nationality = nationality;
+
+    if (bloodGroup !== undefined) {
+      const allowedBloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Other'];
+      if (allowedBloodGroups.includes(bloodGroup)) {
+        profile.bloodGroup = bloodGroup;
+      } else {
+        return res.status(400).json({ message: 'Invalid bloodGroup value' });
+      }
+    }
+
+    if (joiningDate !== undefined) {
+      const parsedDate = new Date(joiningDate);
+      if (!isNaN(parsedDate)) {
+        profile.joiningDate = parsedDate;
+      } else {
+        return res.status(400).json({ message: 'Invalid joiningDate format' });
+      }
+    }
+
     // Optional: update name fields on both ManagerProfile and User
     if (first_name !== undefined) profile.first_name = first_name;
     if (last_name !== undefined) profile.last_name = last_name;
@@ -101,14 +155,34 @@ const updateMyManagerProfile = async (req, res) => {
       await User.findByIdAndUpdate(req.user._id, updateUserName, { new: true });
     }
 
-    // Handle Cloudinary photo upload via multer-storage-cloudinary
-    if (req.files && req.files.photo && req.files.photo[0]) {
-      profile.photo = {
-        url: req.files.photo[0].path,
-        originalName: req.files.photo[0].originalname,
-        mimeType: req.files.photo[0].mimetype,
-        size: req.files.photo[0].size,
-      };
+    // Handle Cloudinary uploads: photo, resume, certifications
+    if (req.files) {
+      if (req.files?.photo?.[0]) {
+        profile.photo = {
+          url: req.files.photo[0].path,
+          originalName: req.files.photo[0].originalname,
+          mimeType: req.files.photo[0].mimetype,
+          size: req.files.photo[0].size,
+        };
+      }
+
+      if (req.files?.resume?.[0]) {
+        profile.resume = {
+          url: req.files.resume[0].path,
+          originalName: req.files.resume[0].originalname,
+          mimeType: req.files.resume[0].mimetype,
+          size: req.files.resume[0].size,
+        };
+      }
+
+      if (req.files?.certifications) {
+        profile.certifications = req.files.certifications.map((file) => ({
+          url: file.path,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          size: file.size,
+        }));
+      }
     }
 
     await profile.save();
