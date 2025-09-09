@@ -260,55 +260,48 @@ const assignCourseToEmployee = async (req, res) => {
     const managerId = req.user._id;
     const { employeeId, courseId } = req.body;
 
-    // Validate object IDs
     if (!mongoose.Types.ObjectId.isValid(employeeId) || !mongoose.Types.ObjectId.isValid(managerId)) {
       return res.status(400).json({ message: 'Invalid ID format.' });
     }
 
-    // Find the employee's User document
     const employeeUser = await User.findById(employeeId);
-
     if (!employeeUser || employeeUser.role !== 'Employee') {
-      return res.status(404).json({ message: 'Employee not found' });
+      return res.status(404).json({ message: 'Employee not found.' });
     }
 
-    // Check if assignedManager exists and matches
-    if (!employeeUser.assignedManager) {
-      return res.status(403).json({ message: 'Employee does not have an assigned manager.' });
-    }
-
-    if (!employeeUser.assignedManager.equals(managerId)) {
+    if (!employeeUser.assignedManager || !employeeUser.assignedManager.equals(managerId)) {
       return res.status(403).json({ message: 'You can only assign courses to your own employees.' });
     }
 
-    // Find the course
     const course = await Course.findById(courseId);
-    if (!course) {
-      return res.status(404).json({ message: 'Course not found.' });
+    if (!course) return res.status(404).json({ message: 'Course not found.' });
+
+    const LearningPath = require('../models/LearningPath');
+
+    let learningPath = await LearningPath.findOne({ user: employeeId });
+
+    if (!learningPath) {
+      learningPath = new LearningPath({
+        user: employeeId,
+        courses: [{ course: courseId, status: 'not started', progress: 0 }]
+      });
+    } else if (!learningPath.courses.some(c => c.course.toString() === courseId)) {
+      learningPath.courses.push({ course: courseId, status: 'not started', progress: 0 });
     }
 
-    // Find the Employee document
-    const Employee = require('../models/Employee');
-    const employee = await Employee.findOne({ userId: employeeId });
-    if (!employee) {
-      return res.status(404).json({ message: 'Employee profile not found.' });
-    }
+    await learningPath.save();
 
-    // Add course if not already assigned
-    if (!employee.courses) employee.courses = [];
-    const courseObjectId = new mongoose.Types.ObjectId(courseId);
-    if (!employee.courses.some(c => c.equals(courseObjectId))) {
-      employee.courses.push(courseObjectId);
-      await employee.save();
-    }
-
-    res.json({ message: 'Course assigned successfully.', employeeId, courseId });
+    res.json({
+      message: 'Course assigned to employee learning path successfully.',
+      employeeId,
+      courseId
+    });
   } catch (error) {
-    console.error('Error in assignCourseToEmployee:', error);
+    console.error('Error assigning course to learning path:', error);
     res.status(500).json({ message: 'Error assigning course', error: error.message });
   }
 };
 
-module.exports = assignCourseToEmployee;
+
 
 module.exports = { getMatchingTalents, exportToExcel, assignToProject, assignCourseToEmployee };
