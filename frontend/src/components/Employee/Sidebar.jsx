@@ -37,13 +37,7 @@ const Sidebar = () => {
         <button className="collapse-btn" onClick={toggleSidebar}>
           <FaBars />
         </button>
-        {!collapsed && (
-              <img
-            src="/Logo1.png"
-            alt="SkillSync360 Logo"
-            className="sidebar-logo"
-          />
-        )}
+     
       </div>
 
       {/* Navigation */}
