@@ -19,12 +19,12 @@ function Topbar() {
 
   return (
     <div className="topbar">
-      {/* Left Section */}
+
       <div className="topbar-left">
  
       </div>
 
-      {/* Center Section (Search Bar) */}
+
       <div className="topbar-center">
         <form onSubmit={handleSearch} className="search-form">
           <input
