@@ -27,8 +27,29 @@ const AuthService = {
   },
 
   logout() {
-    localStorage.removeItem(STORAGE_KEYS.TOKEN)
-    localStorage.removeItem(STORAGE_KEYS.USER)
+    try {
+      // Clear all auth-related data
+      localStorage.removeItem(STORAGE_KEYS.TOKEN)
+      localStorage.removeItem(STORAGE_KEYS.USER)
+      
+      // Clear any other potential auth data
+      localStorage.removeItem('auth_token')
+      localStorage.removeItem('auth_user')
+      localStorage.removeItem('user')
+      localStorage.removeItem('token')
+      
+      // Clear session storage as well
+      sessionStorage.clear()
+      
+      // Remove any axios interceptors or pending requests
+      if (api.defaults.headers.common['Authorization']) {
+        delete api.defaults.headers.common['Authorization']
+      }
+      
+      console.log('User logged out successfully')
+    } catch (error) {
+      console.error('Error during logout cleanup:', error)
+    }
   },
 
   getCurrentUser() {
