@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { getAllUsers, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser } = require('../controllers/userController');
+const { getAllUsers, getUserById, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser } = require('../controllers/userController');
 const { protect } = require('../middlewares/authMiddleware');
 const { authorizeRoles } = require('../middlewares/roleMiddleware');
 
 router.get('/', protect, authorizeRoles('Admin'), getAllUsers);
+router.get('/:id', protect, authorizeRoles('Admin'), getUserById);
 router.get('/subroles', protect, authorizeRoles('Admin'), getSubroles);
 router.get('/managers', protect, authorizeRoles('Admin'), getAllManagers);
 router.get('/debug-manager/:managerId', protect, authorizeRoles('Admin'), debugManager);
