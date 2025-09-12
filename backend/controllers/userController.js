@@ -71,6 +71,40 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+// Get single user by ID (Admin only)
+const getUserById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log('🔍 Getting user by ID:', id);
+    
+    const user = await findUserByIdOrEmployeeId(id);
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      employeeId: user.employeeId,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+      subrole: user.subrole,
+      assignedManager: user.assignedManager,
+      isActive: user.isActive,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    };
+    
+    res.json(userResponse);
+  } catch (error) {
+    console.error('❌ Error getting user by ID:', error);
+    res.status(500).json({ message: 'Error fetching user', error: error.message });
+  }
+};
+
 // Get available subroles for employees
 const getSubroles = async (req, res) => {
   try {
@@ -579,4 +613,4 @@ const deleteUser = async (req, res) => {
   }
 };
 
-module.exports = { getAllUsers, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser };
+module.exports = { getAllUsers, getUserById, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser };
