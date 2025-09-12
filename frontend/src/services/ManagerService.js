@@ -7,6 +7,7 @@ const api = axios.create({
 // Add auth token to requests
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('auth_token')
+  console.log('🔍 API Request - Token present:', !!token)
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -204,14 +205,20 @@ const ManagerService = {
     }
   },
 
-  // Projects (placeholder for future implementation)
+  // Projects
   async getProjects() {
     try {
+      console.log('🔍 ManagerService: Fetching projects from /api/projects')
       const response = await api.get('/projects')
-      return response.data
+      console.log('🔍 ManagerService: Projects response status:', response.status)
+      console.log('🔍 ManagerService: Projects response data:', response.data)
+      console.log('🔍 ManagerService: Projects response headers:', response.headers)
+      return response.data || []
     } catch (error) {
       console.error('Error fetching projects:', error)
-      throw error
+      console.error('Error response:', error.response?.data)
+      console.error('Error status:', error.response?.status)
+      return []
     }
   },
 

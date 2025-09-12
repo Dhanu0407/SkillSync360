@@ -10,7 +10,9 @@ import {
   LogOut,
   Target,
   X,
-  User
+  User,
+  Search,
+  MessageCircle
 } from 'lucide-react'
 import ManagerService from '../../services/ManagerService'
 import './Sidebar.css'
@@ -79,11 +81,29 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
           id: 'analytics',
           active: currentPage === 'analytics'
         },
+        {
+          name: 'Talent Discovery',
+          icon: Search,
+          id: 'talent-discovery',
+          active: currentPage === 'talent-discovery'
+        },
+        {
+          name: 'Internal Gig Board',
+          icon: Briefcase,
+          id: 'internal-gig-board',
+          active: currentPage === 'internal-gig-board'
+        },
         { 
           name: 'Notifications', 
           icon: Bell, 
           id: 'notifications',
           active: currentPage === 'notifications'
+        },
+        { 
+          name: 'Messages', 
+          icon: MessageCircle, 
+          id: 'messages',
+          active: currentPage === 'messages'
         }
       ]
     },
@@ -128,7 +148,6 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
       <nav className="sidebar-nav">
         {menuItems.map((section, sectionIndex) => (
           <div key={sectionIndex} className="nav-section">
-            <div className="nav-section-title">{section.section}</div>
             {section.items.map((item, itemIndex) => (
               <div key={itemIndex} className="nav-item">
                 <button 

@@ -25,6 +25,7 @@ const Header = ({ currentPage, user, onLogout, onSettings }) => {
       'projects': 'Project Management',
       'applications': 'Application Review',
       'analytics': 'Analytics & Reports',
+      'talent-discovery': 'Talent Discovery',
       'notifications': 'Notifications',
       'settings': 'Settings'
     }

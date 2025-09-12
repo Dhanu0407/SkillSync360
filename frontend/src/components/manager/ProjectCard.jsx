@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, Edit, Trash2, Users, Calendar, MapPin, Clock, Target, FileText } from 'lucide-react';
+import { Users, Calendar, MapPin, Clock, Target, FileText, Eye, Edit, Trash2 } from 'lucide-react';
 import './ProjectCard.css';
 
 const ProjectCard = ({ project, onEdit, onDelete, onView }) => {
@@ -62,44 +62,37 @@ const ProjectCard = ({ project, onEdit, onDelete, onView }) => {
         </div>
         <div className="header-right">
           <div className="status-section">
-            <div 
-              className="status-badge" 
-              style={{ backgroundColor: getStatusColor(project.status) }}
-            >
-              <span className="status-icon">{getStatusIcon(project.status)}</span>
+            <div className="status-badge">
               <span className="status-text">{project.status || 'Draft'}</span>
             </div>
             {project.priority && (
-              <div 
-                className="priority-badge" 
-                style={{ backgroundColor: getPriorityColor(project.priority) }}
-              >
+              <div className="priority-badge">
                 {project.priority}
               </div>
             )}
           </div>
-          {/* Action Buttons in Top Right */}
-          <div className="card-actions-top">
+          {/* Action Buttons positioned in header right */}
+          <div className="card-actions-inline">
             <button 
-              className="action-btn-top view-btn" 
+              className="action-btn-inline view-btn" 
               onClick={() => onView(project)}
               title="View Project Details"
             >
-              <Eye className="btn-icon" />
+              <Eye className="btn-icon" size={16} />
             </button>
             <button 
-              className="action-btn-top edit-btn" 
+              className="action-btn-inline edit-btn" 
               onClick={() => onEdit(project)}
               title="Edit Project"
             >
-              <Edit className="btn-icon" />
+              <Edit className="btn-icon" size={16} />
             </button>
             <button 
-              className="action-btn-top delete-btn" 
+              className="action-btn-inline delete-btn" 
               onClick={() => onDelete(project._id)}
               title="Delete Project"
             >
-              <Trash2 className="btn-icon" />
+              <Trash2 className="btn-icon" size={16} />
             </button>
           </div>
         </div>

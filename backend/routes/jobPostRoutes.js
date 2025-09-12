@@ -8,6 +8,10 @@ const {
   getJobPostById,
   deleteJobPost,
   updateJobPost,
+  getJobApplications,
+  approveApplication,
+  rejectApplication,
+  submitApplicationFeedback,
 } = require("../controllers/jobPostController");
 
 router.post(
@@ -27,5 +31,11 @@ router.delete(
   deleteJobPost
 );
 router.put("/:id", protect, authorizeRoles("Admin", "Manager"), updateJobPost);
+
+// Application management routes
+router.get("/:id/applications", protect, getJobApplications);
+router.put("/:id/applications/:applicationId/approve", protect, authorizeRoles("Admin", "Manager"), approveApplication);
+router.put("/:id/applications/:applicationId/reject", protect, authorizeRoles("Admin", "Manager"), rejectApplication);
+router.post("/:id/applications/:applicationId/feedback", protect, authorizeRoles("Admin", "Manager"), submitApplicationFeedback);
 
 module.exports = router;

@@ -31,7 +31,7 @@
 }
 
 .section-header svg {
-  color: #3b82f6;
+  color: var(--primary-color);
   width: 24px;
   height: 24px;
 }
@@ -111,8 +111,8 @@
 .form-select:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.1);
   transform: translateY(-1px);
 }
 
@@ -148,8 +148,8 @@
 }
 
 .role-item:hover {
-  border-color: #3b82f6;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.1);
   transform: translateY(-2px);
 }
 
@@ -232,7 +232,7 @@
 }
 
 .add-role:hover {
-  border-color: #3b82f6;
+  border-color: var(--primary-color);
   background: #f1f5f9;
 }
 
@@ -248,14 +248,14 @@
 }
 
 .add-role-btn {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  background: var(--primary-color);
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 14px 20px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -266,9 +266,9 @@
 }
 
 .add-role-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #1e40af);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 
 .add-role-btn svg {
@@ -303,26 +303,29 @@
 }
 
 .cancel-btn {
-  background: #f1f5f9;
-  color: #64748b;
-  border: 2px solid #e2e8f0;
+  background: transparent;
+  color: #92400e;
+  border: 1px solid #fbbf24;
 }
 
 .cancel-btn:hover {
-  background: #e2e8f0;
-  color: #475569;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  border-color: #fbbf24;
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 
 .save-btn {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  background: var(--primary-color);
   color: white;
+  border: 1px solid var(--primary-color);
 }
 
 .save-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #1e40af);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 
 .save-btn:disabled {

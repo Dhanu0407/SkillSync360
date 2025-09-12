@@ -1,0 +1,404 @@
+import React, { useState, useEffect } from 'react'
+import { 
+  X, 
+  User, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Calendar, 
+  CheckCircle, 
+  XCircle, 
+  Clock, 
+  FileText, 
+  Star,
+  MessageSquare,
+  Download,
+  Filter,
+  Search
+} from 'lucide-react'
+import JobService from '../../services/JobService'
+import './ApplicationManagement.css'
+
+const ApplicationManagement = ({ jobPost, onClose }) => {
+  const [applications, setApplications] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [filterStatus, setFilterStatus] = useState('all')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedApplication, setSelectedApplication] = useState(null)
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const [actionType, setActionType] = useState('') // 'approve', 'reject', 'feedback'
+
+  useEffect(() => {
+    if (jobPost) {
+      loadApplications()
+    }
+  }, [jobPost])
+
+  const loadApplications = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      console.log('Loading applications for job post:', jobPost._id)
+      const data = await JobService.getJobApplications(jobPost._id)
+      console.log('Received applications data:', data)
+      setApplications(data)
+    } catch (err) {
+      console.error('Error loading applications:', err)
+      setError(err.message || 'Failed to load applications')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleApprove = async (application) => {
+    setSelectedApplication(application)
+    setActionType('approve')
+    setFeedback('')
+    setShowFeedbackModal(true)
+  }
+
+  const handleReject = async (application) => {
+    setSelectedApplication(application)
+    setActionType('reject')
+    setFeedback('')
+    setShowFeedbackModal(true)
+  }
+
+  const handleFeedback = async (application) => {
+    setSelectedApplication(application)
+    setActionType('feedback')
+    setFeedback(application.feedback || '')
+    setShowFeedbackModal(true)
+  }
+
+  const handleSubmitAction = async () => {
+    if (!selectedApplication) return
+
+    try {
+      let response
+      switch (actionType) {
+        case 'approve':
+          response = await JobService.approveApplication(jobPost._id, selectedApplication._id, feedback)
+          break
+        case 'reject':
+          response = await JobService.rejectApplication(jobPost._id, selectedApplication._id, feedback)
+          break
+        case 'feedback':
+          response = await JobService.submitApplicationFeedback(jobPost._id, selectedApplication._id, feedback)
+          break
+        default:
+          return
+      }
+
+      // Update the application in the local state
+      setApplications(prev => 
+        prev.map(app => 
+          app._id === selectedApplication._id 
+            ? { ...app, ...response.application }
+            : app
+        )
+      )
+
+      setShowFeedbackModal(false)
+      setSelectedApplication(null)
+      setFeedback('')
+      setActionType('')
+    } catch (err) {
+      console.error('Error performing action:', err)
+    }
+  }
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'approved':
+        return <CheckCircle size={20} className="status-approved" />
+      case 'rejected':
+        return <XCircle size={20} className="status-rejected" />
+      default:
+        return <Clock size={20} className="status-pending" />
+    }
+  }
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'approved':
+        return 'status-approved'
+      case 'rejected':
+        return 'status-rejected'
+      default:
+        return 'status-pending'
+    }
+  }
+
+  const filteredApplications = applications.filter(app => {
+    const matchesStatus = filterStatus === 'all' || app.status === filterStatus
+    const matchesSearch = app.applicant.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         app.applicant.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         app.applicant.email.toLowerCase().includes(searchTerm.toLowerCase())
+    return matchesStatus && matchesSearch
+  })
+
+  if (loading) {
+    return (
+      <div className="application-management-overlay">
+        <div className="application-management-container">
+          <div className="loading-state">
+            <div className="loading-spinner"></div>
+            <p>Loading applications...</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="application-management-overlay">
+        <div className="application-management-container">
+          <div className="error-state">
+            <XCircle size={48} />
+            <h3>Error Loading Applications</h3>
+            <p>{error}</p>
+            <button className="btn-primary" onClick={loadApplications}>
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="application-management-overlay">
+      <div className="application-management-container">
+        <div className="application-management-header">
+          <div className="header-content">
+            <h2>Job Applications</h2>
+            <p>{jobPost?.title} - {jobPost?.position}</p>
+          </div>
+          <button className="close-btn" onClick={onClose}>
+            <X size={24} />
+          </button>
+        </div>
+
+        <div className="application-management-filters">
+          <div className="search-bar">
+            <Search size={20} />
+            <input
+              type="text"
+              placeholder="Search applicants..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          
+          <div className="filter-group">
+            <Filter size={20} />
+            <select 
+              value={filterStatus} 
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="filter-select"
+            >
+              <option value="all">All Applications</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div className="application-count">
+            {filteredApplications.length} application{filteredApplications.length !== 1 ? 's' : ''}
+          </div>
+        </div>
+
+        <div className="applications-list">
+          {filteredApplications.length === 0 ? (
+            <div className="empty-state">
+              <User size={48} />
+              <h3>No Applications Found</h3>
+              <p>No applications match the current filter criteria.</p>
+            </div>
+          ) : (
+            filteredApplications.map((application) => (
+              <div key={application._id} className="application-card">
+                <div className="application-header">
+                  <div className="applicant-info">
+                    <div className="applicant-avatar">
+                      {application.applicant.firstName.charAt(0)}{application.applicant.lastName.charAt(0)}
+                    </div>
+                    <div className="applicant-details">
+                      <h3>{application.applicant.firstName} {application.applicant.lastName}</h3>
+                      <div className="applicant-meta">
+                        <div className="meta-item">
+                          <Mail size={16} />
+                          <span>{application.applicant.email}</span>
+                        </div>
+                        <div className="meta-item">
+                          <Phone size={16} />
+                          <span>{application.applicant.phone}</span>
+                        </div>
+                        <div className="meta-item">
+                          <MapPin size={16} />
+                          <span>{application.applicant.location}</span>
+                        </div>
+                        <div className="meta-item">
+                          <Calendar size={16} />
+                          <span>{new Date(application.appliedAt).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="application-status">
+                    {getStatusIcon(application.status)}
+                    <span className={getStatusColor(application.status)}>
+                      {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="application-content">
+                  <div className="skills-section">
+                    <h4>Skills</h4>
+                    <div className="skills-list">
+                      {application.applicant.skills.map((skill, index) => (
+                        <span key={index} className="skill-tag">{skill}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="experience-rating">
+                    <div className="experience">
+                      <span className="label">Experience:</span>
+                      <span className="value">{application.applicant.experience} years</span>
+                    </div>
+                    <div className="rating">
+                      <Star size={16} className="star-icon" />
+                      <span>{application.applicant.rating}</span>
+                    </div>
+                  </div>
+
+                  <div className="cover-letter">
+                    <h4>Cover Letter</h4>
+                    <p>{application.coverLetter}</p>
+                  </div>
+
+                  {application.feedback && (
+                    <div className="feedback-section">
+                      <h4>Feedback</h4>
+                      <p>{application.feedback}</p>
+                    </div>
+                  )}
+
+                  <div className="resume-section">
+                    <FileText size={16} />
+                    <span>{application.resume}</span>
+                    <button className="download-btn">
+                      <Download size={16} />
+                      Download
+                    </button>
+                  </div>
+                </div>
+
+                <div className="application-actions">
+                  {application.status === 'pending' && (
+                    <>
+                      <button 
+                        className="btn-approve"
+                        onClick={() => handleApprove(application)}
+                      >
+                        <CheckCircle size={20} />
+                        Approve
+                      </button>
+                      <button 
+                        className="btn-reject"
+                        onClick={() => handleReject(application)}
+                      >
+                        <XCircle size={20} />
+                        Reject
+                      </button>
+                    </>
+                  )}
+                  <button 
+                    className="btn-feedback"
+                    onClick={() => handleFeedback(application)}
+                  >
+                    <MessageSquare size={20} />
+                    {application.feedback ? 'Edit Feedback' : 'Add Feedback'}
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Feedback Modal */}
+        {showFeedbackModal && (
+          <div className="feedback-modal-overlay">
+            <div className="feedback-modal">
+              <div className="feedback-modal-header">
+                <h3>
+                  {actionType === 'approve' && 'Approve Application'}
+                  {actionType === 'reject' && 'Reject Application'}
+                  {actionType === 'feedback' && 'Application Feedback'}
+                </h3>
+                <button 
+                  className="close-btn"
+                  onClick={() => setShowFeedbackModal(false)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              
+              <div className="feedback-modal-content">
+                <div className="applicant-info">
+                  <strong>{selectedApplication?.applicant.firstName} {selectedApplication?.applicant.lastName}</strong>
+                  <span>{selectedApplication?.applicant.email}</span>
+                </div>
+                
+                <div className="feedback-input">
+                  <label htmlFor="feedback">
+                    {actionType === 'approve' && 'Approval Notes (Optional)'}
+                    {actionType === 'reject' && 'Rejection Reason (Optional)'}
+                    {actionType === 'feedback' && 'Feedback'}
+                  </label>
+                  <textarea
+                    id="feedback"
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                    placeholder={
+                      actionType === 'approve' ? 'Add notes about why this candidate was approved...' :
+                      actionType === 'reject' ? 'Add reason for rejection...' :
+                      'Add your feedback about this application...'
+                    }
+                    rows={4}
+                  />
+                </div>
+              </div>
+              
+              <div className="feedback-modal-actions">
+                <button 
+                  className="btn-secondary"
+                  onClick={() => setShowFeedbackModal(false)}
+                >
+                  Cancel
+                </button>
+                <button 
+                  className={`btn-primary ${actionType === 'approve' ? 'approve' : actionType === 'reject' ? 'reject' : ''}`}
+                  onClick={handleSubmitAction}
+                >
+                  {actionType === 'approve' && 'Approve Application'}
+                  {actionType === 'reject' && 'Reject Application'}
+                  {actionType === 'feedback' && 'Submit Feedback'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default ApplicationManagement

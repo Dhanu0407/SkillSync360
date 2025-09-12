@@ -1,8 +1,8 @@
 import React from 'react'
-import { User, Mail, Phone, MapPin, Calendar, Award } from 'lucide-react'
+import { User, Mail, Phone, MapPin, Calendar, Award, Eye } from 'lucide-react'
 import './EmployeeCard.css'
 
-const EmployeeCard = ({ employee, onViewDetails, onEdit }) => {
+const EmployeeCard = ({ employee, onViewDetails }) => {
   return (
     <div className="employee-card">
       <div className="employee-avatar">
@@ -60,14 +60,10 @@ const EmployeeCard = ({ employee, onViewDetails, onEdit }) => {
         <button 
           className="action-btn primary"
           onClick={() => onViewDetails(employee)}
+          title="View Employee Details"
         >
-          View Details
-        </button>
-        <button 
-          className="action-btn secondary"
-          onClick={() => onEdit(employee)}
-        >
-          Edit
+          <Eye size={16} />
+          <span>View</span>
         </button>
       </div>
     </div>

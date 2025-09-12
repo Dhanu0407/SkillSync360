@@ -1,13 +1,65 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 
-const TeamChart = () => {
-  const data = [
-    { name: 'Frontend', value: 35, color: '#667eea' },
-    { name: 'Backend', value: 28, color: '#764ba2' },
-    { name: 'Design', value: 20, color: '#f093fb' },
-    { name: 'DevOps', value: 12, color: '#4facfe' },
-    { name: 'QA', value: 15, color: '#43e97b' }
-  ]
+const TeamChart = ({ employees = [], projects = [] }) => {
+  const [hoveredSegment, setHoveredSegment] = useState(null)
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (employees.length > 0 || projects.length > 0) {
+      generateTeamData()
+    } else {
+      setLoading(false)
+    }
+  }, [employees, projects])
+
+  const generateTeamData = () => {
+    // Count employees by department/role
+    const departmentCount = {}
+    const roleCount = {}
+    
+    // Count from employees
+    employees.forEach(emp => {
+      const dept = emp.department || 'Other'
+      const role = emp.role || 'Employee'
+      
+      departmentCount[dept] = (departmentCount[dept] || 0) + 1
+      roleCount[role] = (roleCount[role] || 0) + 1
+    })
+
+    // Count from project roles required
+    projects.forEach(project => {
+      if (project.rolesRequired) {
+        project.rolesRequired.forEach(role => {
+          const roleName = role.role || 'Other'
+          roleCount[roleName] = (roleCount[roleName] || 0) + (role.count || 0)
+        })
+      }
+    })
+
+    // Create chart data from role distribution
+    const colors = ['#fbbf24', '#f59e0b', '#d97706', '#92400e', '#78350f', '#451a03', '#1f2937']
+    const chartData = Object.entries(roleCount)
+      .filter(([role, count]) => count > 0)
+      .map(([role, count], index) => ({
+        name: role,
+        value: count,
+        color: colors[index % colors.length]
+      }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6) // Show top 6 roles
+
+    setData(chartData)
+    setLoading(false)
+  }
+
+  if (loading) {
+    return (
+      <div className="team-chart-container">
+        <div className="chart-loading">Loading team data...</div>
+      </div>
+    )
+  }
 
   const total = data.reduce((sum, item) => sum + item.value, 0)
 
@@ -30,6 +82,8 @@ const TeamChart = () => {
                   transform: `rotate(${rotation}deg)`,
                   animationDelay: `${index * 0.2}s`
                 }}
+                onMouseEnter={() => setHoveredSegment(item)}
+                onMouseLeave={() => setHoveredSegment(null)}
               ></div>
             )
           })}
@@ -42,18 +96,16 @@ const TeamChart = () => {
         </div>
       </div>
       
-      <div className="team-legend">
-        {data.map((item, index) => (
-          <div key={index} className="legend-item">
-            <div 
-              className="legend-color" 
-              style={{ backgroundColor: item.color }}
-            ></div>
-            <span className="legend-name">{item.name}</span>
-            <span className="legend-value">{item.value}</span>
+      {hoveredSegment && (
+        <div className="hovered-segment-info">
+          <div className="segment-color" style={{ backgroundColor: hoveredSegment.color }}></div>
+          <div className="segment-details">
+            <span className="segment-name">{hoveredSegment.name}</span>
+            <span className="segment-value">{hoveredSegment.value}</span>
+            <span className="segment-percentage">{((hoveredSegment.value / total) * 100).toFixed(1)}%</span>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
