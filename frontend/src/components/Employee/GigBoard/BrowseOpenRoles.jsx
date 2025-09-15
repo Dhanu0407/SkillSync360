@@ -102,7 +102,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import AuthService from "../../../services/AuthService"; 
-import ApplyForm from "./ApplyForm"; // Same folder
+import ApplyForm from "./ApplyForm"; 
+import ApplicationStatus from "./ApplicationStatus"; 
 import "./BrowseOpenRoles.css"; 
 
 const BrowseOpenRoles = () => {
@@ -113,7 +114,7 @@ const BrowseOpenRoles = () => {
   const [selectedJob, setSelectedJob] = useState(null);
   const [message, setMessage] = useState("");
 
-  // Fetch all job posts
+
   useEffect(() => {
     const fetchJobPosts = async () => {
       try {
@@ -161,6 +162,8 @@ const BrowseOpenRoles = () => {
     <div className="browse-open-roles">
       <h2>Browse Open Roles</h2>
 
+   
+
       {message && <p className="success-message">{message}</p>}
 
       {loading ? (
@@ -192,16 +195,16 @@ const BrowseOpenRoles = () => {
             <h2>Apply for: {selectedJob.title}</h2>
             <ApplyForm
               prefillRole={selectedJob.title}
-               onSuccess={(msg) => {
-    setShowForm(false);
-    setSelectedJob(null);
-    setMessage(msg);
+              onSuccess={(msg) => {
+                setShowForm(false);
+                setSelectedJob(null);
+                setMessage(msg);
 
-    // Auto-hide message after 5 seconds
-    setTimeout(() => {
-      setMessage("");
-    }, 5000);
-  }}
+                // Auto-hide message after 5 seconds
+                setTimeout(() => {
+                  setMessage("");
+                }, 5000);
+              }}
             />
           </div>
         </div>
