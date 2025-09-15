@@ -16,6 +16,36 @@ import InternalGigBoard from '../components/manager/InternalGigBoard.jsx'
 import Chat from '../components/manager/Chat.jsx'
 import './ManagerDashboardLayout.css'
 
+// Utility function for consistent status handling
+const normalizeProjectStatus = (status) => {
+  if (!status) return 'draft'
+  const normalized = status.toLowerCase()
+  switch (normalized) {
+    case 'active':
+    case 'in-progress':
+    case 'in progress':
+      return 'active'
+    case 'completed':
+    case 'done':
+    case 'finished':
+      return 'completed'
+    case 'on-hold':
+    case 'on hold':
+    case 'paused':
+      return 'pending'
+    case 'draft':
+    case 'new':
+    default:
+      return 'draft'
+  }
+}
+
+// Utility function to check if project is active
+const isProjectActive = (project) => {
+  const status = normalizeProjectStatus(project.status)
+  return status === 'active'
+}
+
 // Icons (using Lucide React for modern icons)
 import { 
   LayoutDashboard, 
@@ -119,7 +149,7 @@ function ManagerDashboard() {
     try {
       setLoading(true)
       // Load all dashboard data in parallel
-      const [employeesData, notificationsData, projectsData, profileData, analyticsData] = await Promise.all([
+      const [employeesData, notificationsData, projectsData, profileData] = await Promise.all([
         ManagerService.getMyEmployees(),
         ManagerService.getNotifications(),
         ManagerService.getProjects(),
@@ -139,6 +169,7 @@ function ManagerDashboard() {
       if (projects.length > 0) {
         console.log('First project structure:', projects[0])
         console.log('First project assignedEmployees:', projects[0].assignedEmployees)
+        console.log('Project statuses:', projects.map(p => ({ title: p.title, status: p.status })))
       }
       
       setEmployees(employees)
@@ -154,10 +185,23 @@ function ManagerDashboard() {
       console.log('Recent projects:', recentProjects)
       setRecentProjects(recentProjects)
       
-      // Calculate dashboard metrics
+      // Calculate dashboard metrics with proper status filtering
+      const activeProjectsCount = projects.filter(isProjectActive).length
+      
+      console.log('🔍 Active Projects Calculation:')
+      console.log('Total projects:', projects.length)
+      console.log('Active projects count:', activeProjectsCount)
+      console.log('Active projects:', projects.filter(isProjectActive))
+      console.log('All project statuses:', projects.map(p => ({ 
+        title: p.title, 
+        status: p.status, 
+        normalized: normalizeProjectStatus(p.status),
+        isActive: isProjectActive(p)
+      })))
+      
       setDashboardData({
         totalEmployees: employees.length,
-        activeProjects: projects.filter(p => p.status === 'in-progress').length,
+        activeProjects: activeProjectsCount,
         pendingApplications: 0, // Will be implemented when application data is available
         totalCourses: 0, // Will be implemented when course data is available
         notifications: notifications.filter(n => !n.isRead).length,
@@ -336,20 +380,6 @@ function ManagerDashboard() {
     setShowSidebarProfileModal(false)
   }
 
-  const getPageTitle = (page) => {
-    const titles = {
-      'dashboard': 'Dashboard Overview',
-      'employees': 'Employee Management',
-      'projects': 'Project Management',
-      'applications': 'Application Review',
-      'analytics': 'Analytics & Reports',
-      'talent-discovery': 'Talent Discovery',
-      'internal-gig-board': 'Internal Gig Board',
-      'notifications': 'Notifications',
-      'settings': 'Settings'
-    }
-    return titles[page] || 'Dashboard'
-  }
 
   const filteredEmployees = (Array.isArray(employees) ? employees : []).filter(employee => {
     const matchesSearch = employee.firstName?.toLowerCase().includes(employeeSearchTerm.toLowerCase()) ||
@@ -817,34 +847,6 @@ function ManagerDashboard() {
 
       {/* Main Content */}
       <main className="main-content">
-        <div className="topbar">
-          <div className="topbar-left">
-            <h1>{getPageTitle(activeTab)}</h1>
-          </div>
-          <div className="topbar-right">
-            <button 
-              className="topbar-btn"
-              onClick={() => setShowNotificationModal(true)}
-              title="Notifications"
-            >
-              <Bell size={20} />
-            </button>
-            <button 
-              className="topbar-btn"
-              onClick={() => setActiveTab('settings')}
-              title="Settings"
-            >
-              <Settings size={20} />
-            </button>
-            <button 
-              className="topbar-btn logout-btn"
-              onClick={handleLogout}
-              title="Logout"
-            >
-              <LogOut size={20} />
-            </button>
-          </div>
-        </div>
         <div className="content">
           {renderContent()}
         </div>

@@ -121,37 +121,37 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
   ]
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-header">
-        <div className="user-profile-header" onClick={onProfileClick}>
-          <div className="profile-avatar">
+    <aside className="manager-sidebar">
+      <div className="manager-sidebar-header">
+        <div className="manager-user-profile-header" onClick={onProfileClick}>
+          <div className="manager-profile-avatar">
             {profile?.photo?.url ? (
               <img src={profile.photo.url} alt={profile.first_name || user?.firstName} />
             ) : (
-              <div className="avatar-placeholder">
+              <div className="manager-avatar-placeholder">
                 {(profile?.first_name || user?.firstName)?.charAt(0)}{(profile?.last_name || user?.lastName)?.charAt(0)}
               </div>
             )}
           </div>
-          <div className="profile-info">
+          <div className="manager-profile-info">
             <h3>{profile?.first_name || user?.firstName} {profile?.last_name || user?.lastName}</h3>
             <p>Project Manager</p>
           </div>
         </div>
         {onClose && (
-          <button className="sidebar-close" onClick={onClose}>
+          <button className="manager-sidebar-close" onClick={onClose}>
             <X size={24} />
           </button>
         )}
       </div>
 
-      <nav className="sidebar-nav">
+      <nav className="manager-sidebar-nav">
         {menuItems.map((section, sectionIndex) => (
-          <div key={sectionIndex} className="nav-section">
+          <div key={sectionIndex} className="manager-nav-section">
             {section.items.map((item, itemIndex) => (
-              <div key={itemIndex} className="nav-item">
+              <div key={itemIndex} className="manager-nav-item">
                 <button 
-                  className={`nav-link ${item.active ? 'active' : ''}`}
+                  className={`manager-nav-link ${item.active ? 'active' : ''}`}
                   onClick={() => {
                     setCurrentPage(item.id)
                     if (onClose) onClose()
@@ -166,9 +166,28 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
         ))}
       </nav>
 
-      <div className="sidebar-footer">
+      <div className="manager-sidebar-footer">
         <button 
-          className="logout-btn" 
+          className="manager-logout-btn" 
+          style={{
+            backgroundColor: '#ffc635',
+            border: '1px solid #ffc635',
+            color: 'white',
+            borderRadius: '8px',
+            padding: '0.75rem 1rem',
+            fontSize: '0.9rem',
+            fontWeight: '500',
+            width: '100%',
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            position: 'relative',
+            overflow: 'hidden',
+            backdropFilter: 'blur(10px)',
+            fontFamily: 'inherit'
+          }}
           disabled={logoutLoading}
           onClick={async () => {
             if (window.confirm('Are you sure you want to logout?')) {

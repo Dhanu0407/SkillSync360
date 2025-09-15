@@ -1,9 +1,35 @@
 import React, { useState, useEffect } from 'react'
 import ManagerService from '../../services/ManagerService'
 
+// Utility function for consistent status handling
+const normalizeProjectStatus = (status) => {
+  if (!status) return 'draft'
+  const normalized = status.toLowerCase()
+  switch (normalized) {
+    case 'active':
+    case 'in-progress':
+    case 'in progress':
+      return 'active'
+    case 'completed':
+    case 'done':
+    case 'finished':
+      return 'completed'
+    case 'on-hold':
+    case 'on hold':
+    case 'paused':
+      return 'pending'
+    case 'draft':
+    case 'new':
+    default:
+      return 'draft'
+  }
+}
+
 const ProjectChart = ({ projects = [] }) => {
   const [chartData, setChartData] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [totalProjects, setTotalProjects] = useState(0)
 
   useEffect(() => {
     if (projects.length > 0) {
@@ -14,55 +40,129 @@ const ProjectChart = ({ projects = [] }) => {
   }, [projects])
 
   const generateChartData = () => {
-    // Group projects by month for the last 6 months
-    const last6Months = []
-    const currentDate = new Date()
-    
-    for (let i = 5; i >= 0; i--) {
-      const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
-      last6Months.push({
-        name: date.toLocaleDateString('en-US', { month: 'short' }),
-        month: date.getMonth(),
-        year: date.getFullYear(),
-        completed: 0,
-        active: 0,
-        pending: 0,
-        draft: 0
-      })
-    }
-
-    // Count projects by status and month
-    projects.forEach(project => {
-      const projectDate = new Date(project.createdAt || project.created_at)
-      const projectMonth = projectDate.getMonth()
-      const projectYear = projectDate.getFullYear()
+    try {
+      setError(null)
       
-      const monthData = last6Months.find(m => m.month === projectMonth && m.year === projectYear)
-      if (monthData) {
-        const status = project.status?.toLowerCase() || 'draft'
-        if (status === 'completed') monthData.completed++
-        else if (status === 'active') monthData.active++
-        else if (status === 'on-hold') monthData.pending++
-        else monthData.draft++
+      // Group projects by month for the last 6 months
+      const last6Months = []
+      const currentDate = new Date()
+      
+      for (let i = 5; i >= 0; i--) {
+        const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
+        last6Months.push({
+          name: date.toLocaleDateString('en-US', { month: 'short' }),
+          fullName: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+          month: date.getMonth(),
+          year: date.getFullYear(),
+          completed: 0,
+          active: 0,
+          pending: 0,
+          draft: 0
+        })
       }
-    })
 
-    setChartData(last6Months)
-    setLoading(false)
+      // Count projects by status and month
+      let totalCount = 0
+      projects.forEach(project => {
+        totalCount++
+        const projectDate = new Date(project.createdAt || project.created_at)
+        const projectMonth = projectDate.getMonth()
+        const projectYear = projectDate.getFullYear()
+        
+        const monthData = last6Months.find(m => m.month === projectMonth && m.year === projectYear)
+        if (monthData) {
+          const normalizedStatus = normalizeProjectStatus(project.status)
+          if (normalizedStatus === 'completed') monthData.completed++
+          else if (normalizedStatus === 'active') monthData.active++
+          else if (normalizedStatus === 'pending') monthData.pending++
+          else monthData.draft++
+        }
+      })
+
+      setTotalProjects(totalCount)
+      setChartData(last6Months)
+      setLoading(false)
+    } catch (err) {
+      console.error('Error generating chart data:', err)
+      setError('Failed to process chart data')
+      setLoading(false)
+    }
   }
 
   if (loading) {
     return (
       <div className="chart-container">
-        <div className="chart-loading">Loading chart data...</div>
+        <div className="chart-loading">
+          <div className="loading-spinner"></div>
+          <p>Loading project data...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="chart-container">
+        <div className="chart-error">
+          <div className="error-icon">⚠️</div>
+          <p>{error}</p>
+          <button 
+            className="retry-btn" 
+            onClick={() => window.location.reload()}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (totalProjects === 0) {
+    return (
+      <div className="chart-container">
+        <div className="chart-empty">
+          <div className="empty-icon">📊</div>
+          <h3>No Projects Found</h3>
+          <p>Create your first project to see progress analytics</p>
+        </div>
       </div>
     )
   }
 
   const maxValue = Math.max(...chartData.map(d => d.completed + d.active + d.pending + d.draft), 1)
+  const hasData = chartData.some(month => month.completed + month.active + month.pending + month.draft > 0)
+
+  if (!hasData) {
+    return (
+      <div className="chart-container">
+        <div className="chart-empty">
+          <div className="empty-icon">📈</div>
+          <h3>No Recent Activity</h3>
+          <p>Projects will appear here once they're created</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="chart-container">
+      {/* Chart Summary */}
+      <div className="chart-summary">
+        <div className="summary-item">
+          <span className="summary-label">Total Projects</span>
+          <span className="summary-value">{totalProjects}</span>
+        </div>
+        <div className="summary-item">
+          <span className="summary-label">Active</span>
+          <span className="summary-value active">{chartData.reduce((sum, month) => sum + month.active, 0)}</span>
+        </div>
+        <div className="summary-item">
+          <span className="summary-label">Completed</span>
+          <span className="summary-value completed">{chartData.reduce((sum, month) => sum + month.completed, 0)}</span>
+        </div>
+      </div>
+
+      {/* Chart Visualization */}
       <div className="chart-bars">
         {chartData.map((item, index) => (
           <div key={index} className="chart-bar-group">
@@ -73,32 +173,48 @@ const ProjectChart = ({ projects = [] }) => {
                   height: `${(item.completed / maxValue) * 200}px`,
                   animationDelay: `${index * 0.1}s`
                 }}
-                title={`Completed: ${item.completed}`}
-              ></div>
+                title={`${item.fullName} - Completed: ${item.completed}`}
+              >
+                {item.completed > 0 && (
+                  <span className="chart-value">{item.completed}</span>
+                )}
+              </div>
               <div 
                 className="chart-bar active" 
                 style={{ 
                   height: `${(item.active / maxValue) * 200}px`,
                   animationDelay: `${index * 0.1 + 0.1}s`
                 }}
-                title={`Active: ${item.active}`}
-              ></div>
+                title={`${item.fullName} - Active: ${item.active}`}
+              >
+                {item.active > 0 && (
+                  <span className="chart-value">{item.active}</span>
+                )}
+              </div>
               <div 
                 className="chart-bar pending" 
                 style={{ 
                   height: `${(item.pending / maxValue) * 200}px`,
                   animationDelay: `${index * 0.1 + 0.2}s`
                 }}
-                title={`On-Hold: ${item.pending}`}
-              ></div>
+                title={`${item.fullName} - On-Hold: ${item.pending}`}
+              >
+                {item.pending > 0 && (
+                  <span className="chart-value">{item.pending}</span>
+                )}
+              </div>
               <div 
                 className="chart-bar draft" 
                 style={{ 
                   height: `${(item.draft / maxValue) * 200}px`,
                   animationDelay: `${index * 0.1 + 0.3}s`
                 }}
-                title={`Draft: ${item.draft}`}
-              ></div>
+                title={`${item.fullName} - Draft: ${item.draft}`}
+              >
+                {item.draft > 0 && (
+                  <span className="chart-value">{item.draft}</span>
+                )}
+              </div>
             </div>
             <div className="chart-label">{item.name}</div>
           </div>

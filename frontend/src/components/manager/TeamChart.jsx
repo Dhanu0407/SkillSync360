@@ -37,8 +37,17 @@ const TeamChart = ({ employees = [], projects = [] }) => {
       }
     })
 
-    // Create chart data from role distribution
-    const colors = ['#fbbf24', '#f59e0b', '#d97706', '#92400e', '#78350f', '#451a03', '#1f2937']
+    // Create chart data from role distribution with professional color scheme
+    const colors = [
+      '#3B82F6', // Professional Blue
+      '#10B981', // Success Green
+      '#F59E0B', // Warning Amber
+      '#EF4444', // Error Red
+      '#8B5CF6', // Purple
+      '#06B6D4', // Cyan
+      '#84CC16', // Lime
+      '#F97316'  // Orange
+    ]
     const chartData = Object.entries(roleCount)
       .filter(([role, count]) => count > 0)
       .map(([role, count], index) => ({
@@ -96,12 +105,27 @@ const TeamChart = ({ employees = [], projects = [] }) => {
         </div>
       </div>
       
+      {/* Legend */}
+      <div className="pie-chart-legend">
+        {data.map((item, index) => (
+          <div key={index} className="legend-item">
+            <div 
+              className="legend-color" 
+              style={{ backgroundColor: item.color }}
+            ></div>
+            <span className="legend-label">{item.name}</span>
+            <span className="legend-value">{item.value}</span>
+            <span className="legend-percentage">{((item.value / total) * 100).toFixed(1)}%</span>
+          </div>
+        ))}
+      </div>
+
       {hoveredSegment && (
         <div className="hovered-segment-info">
           <div className="segment-color" style={{ backgroundColor: hoveredSegment.color }}></div>
           <div className="segment-details">
             <span className="segment-name">{hoveredSegment.name}</span>
-            <span className="segment-value">{hoveredSegment.value}</span>
+            <span className="segment-value">{hoveredSegment.value} members</span>
             <span className="segment-percentage">{((hoveredSegment.value / total) * 100).toFixed(1)}%</span>
           </div>
         </div>

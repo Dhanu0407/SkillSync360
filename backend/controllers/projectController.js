@@ -106,15 +106,7 @@ const getAllProjects = async (req, res) => {
       .populate('createdBy', 'firstName lastName email role')
       .populate('assignedEmployees', 'firstName lastName email role');
     
-    // Debug logging
-    console.log('🔍 Backend Projects Debug:')
-    console.log('Total projects found:', projects.length);
-    if (projects.length > 0) {
-      console.log('First project structure:', JSON.stringify(projects[0], null, 2));
-      console.log('First project assignedEmployees:', projects[0].assignedEmployees);
-    } else {
-      console.log('No projects found in database');
-    }
+   
     
     res.json(projects);
   } catch (error) {

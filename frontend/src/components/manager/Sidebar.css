@@ -1,11 +1,35 @@
-/* Sidebar Component Styles */
-.sidebar {
-  width: var(--sidebar-width);
+/* Manager Sidebar Component Styles - Updated 2024 */
+
+:root {
+  --primary-color: #fbbf24;
+  --primary-dark: #f59e0b;
+  --secondary-color: #f3f4f6;
+  --accent-color: #fef3c7;
+  --success-color: #10b981; 
+  --warning-color: #fbbf24;
+  --danger-color: #ef4444;
+  --info-color: #3b82f6;
+  
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9fafb;
+  
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  
+  --border-color: #e5e7eb;
+  --border-hover: #d1d5db;
+}
+.manager-sidebar {
+  width: 280px;
   background: linear-gradient(180deg, #ddd, #FFF2C0 60%);
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
+  max-height: 100vh;
   z-index: 1000;
   border-right: 1px solid var(--border-color);
   transition: transform 0.3s ease;
@@ -15,8 +39,8 @@
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
 }
 
-.sidebar-header {
-  padding: 1rem; /* Reduced padding */
+.manager-sidebar-header {
+  padding: 1.5rem 1rem; /* Consistent padding */
   border-bottom: 1px solid var(--border-color);
   position: relative;
   display: flex;
@@ -24,23 +48,23 @@
   align-items: flex-start;
 }
 
-.user-profile-header {
+.manager-user-profile-header {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem; /* Reduced gap */
   cursor: pointer;
-  padding: 0.25rem; /* Reduced padding */
+  padding: 0.25rem;; /*Reduced padding */
   border-radius: 8px; /* Smaller border radius */
   transition: all 0.3s ease;
   flex: 1;
 }
 
-.user-profile-header:hover {
+.manager-user-profile-header:hover {
   background: rgba(255, 255, 255, 0.05);
   transform: translateY(-1px); /* Reduced transform */
 }
 
-.profile-avatar {
+.manager-profile-avatar {
   width: 50px; /* Reduced size */
   height: 50px; /* Reduced size */
   border-radius: 50%;
@@ -57,19 +81,19 @@
   transition: all 0.3s ease;
 }
 
-.user-profile-header:hover .profile-avatar {
+.manager-user-profile-header:hover .manager-profile-avatar {
   transform: scale(1.05);
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-.profile-avatar img {
+.manager-profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 50%;
 }
 
-.avatar-placeholder {
+.manager-avatar-placeholder {
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -82,12 +106,12 @@
   color: white;
 }
 
-.profile-info {
+.manager-profile-info {
   flex: 1;
   min-width: 0;
 }
 
-.profile-info h3 {
+.manager-profile-info h3 {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -97,7 +121,7 @@
   text-overflow: ellipsis;
 }
 
-.profile-info p {
+.manager-profile-info p {
   font-size: 0.875rem;
   color: var(--text-secondary);
   margin-bottom: 0.75rem;
@@ -105,7 +129,7 @@
 }
 
 
-.sidebar-close {
+.manager-sidebar-close {
   display: none;
   background: transparent;
   border: none;
@@ -117,48 +141,46 @@
   flex-shrink: 0;
 }
 
-.sidebar-close:hover {
+.manager-sidebar-close:hover {
   background: rgba(255, 255, 255, 0.1);
 }
 
 @media (max-width: 768px) {
-  .sidebar-close {
+  .manager-sidebar-close {
     display: block;
   }
   
-  .sidebar-header {
-    padding: 1rem;
+  .manager-sidebar-header {
+    padding: 1.5rem 1rem;
   }
   
-  .user-profile-header {
+  .manager-user-profile-header {
     gap: 0.75rem;
   }
   
-  .profile-avatar {
+  .manager-profile-avatar {
     width: 50px;
     height: 50px;
     font-size: 1.25rem;
   }
   
-  .profile-info h3 {
+  .manager-profile-info h3 {
     font-size: 1rem;
   }
   
 }
 
-.sidebar-nav {
-  padding: 0.5rem 0 6rem 0; /* Reduced top padding */
+.manager-sidebar-nav {
+  padding: 0.5rem 35px 6rem 0;/* Reduced top padding */
   flex: 1;
-  overflow-y: auto;
+  overflow-y: hidden;
   min-height: 0;
-}
-
-.nav-section {
+section {
   margin-bottom: 0.5rem; /* Reduced margin between sections */
 }
 
 /* Add border after specific sections */
-.nav-section:nth-child(2)::after {
+.manager-nav-section:nth-child(2)::after {
   content: '';
   display: block;
   height: 1px;
@@ -167,7 +189,7 @@
   opacity: 0.6;
 }
 
-.nav-section:nth-child(3)::after {
+.manager-nav-section:nth-child(3)::after {
   content: '';
   display: block;
   height: 1px;
@@ -176,7 +198,7 @@
   opacity: 0.6;
 }
 
-.nav-section-title {
+.manager-nav-section-title {
   padding: 0 1.5rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -185,11 +207,11 @@
   color: var(--text-secondary);
 }
 
-.nav-item {
+.manager-nav-item {
   margin: 0.125rem 1rem; /* Reduced margin */
 }
 
-.nav-link {
+.manager-nav-link {
   display: flex;
   align-items: center;
   gap: 0.75rem; /* Reduced gap */
@@ -206,7 +228,7 @@
   position: relative;
 }
 
-.nav-link::before {
+.manager-nav-link::before {
   content: '';
   position: absolute;
   top: 0;
@@ -220,17 +242,17 @@
   z-index: -1;
 }
 
-.nav-link:hover::before,
-.nav-link.active::before {
+.manager-nav-link:hover::before,
+.manager-nav-link.active::before {
   opacity: 1;
 }
 
-.nav-link:hover {
+.manager-nav-link:hover {
   color: white;
   transform: translateX(8px);
 }
 
-.nav-link.active {
+.manager-nav-link.active {
   color: white;
 }
 
@@ -240,7 +262,7 @@
   flex-shrink: 0;
 }
 
-.sidebar-footer {
+.manager-sidebar-footer {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -252,70 +274,74 @@
   z-index: 10;
 }
 
-.logout-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem; /* Reduced gap */
-  padding: 0.75rem 1rem; /* Reduced padding */
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px; /* Smaller border radius */
-  color: var(--text-primary);
-  width: 100%;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 0.9rem; /* Reduced font size */
-  font-weight: 500;
-  position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(10px);
+/* Override global button styles for logout button */
+.manager-sidebar .manager-sidebar-footer .manager-logout-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  padding: 0.75rem 1rem !important;
+  background: rgba(255, 198, 53, 0.1) !important;
+  border: 1px solid rgba(255, 198, 53, 0.2) !important;
+  border-radius: 8px !important;
+  color: #ffc635 !important;
+  width: 100% !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  backdrop-filter: blur(10px) !important;
+  font-family: inherit !important;
 }
 
-.logout-btn::before {
+.manager-logout-btn::before {
   content: '';
   position: absolute;
   top: 0;
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  background-color: #ffc635;
+ 
   transition: left 0.5s ease;
 }
 
-.logout-btn:hover::before {
+.manager-logout-btn:hover::before {
   left: 100%;
 }
 
-.logout-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-  color: white;
+.manager-sidebar .manager-sidebar-footer .manager-logout-btn:hover {
+  background: #ffc635 !important;
+  border-color: #ffc635 !important;
+  transform: translateY(-2px) !important;
+  color: white !important;
+  box-shadow: 0 4px 12px rgba(255, 198, 53, 0.3) !important;
 }
 
-.logout-btn:active {
+.manager-logout-btn:active {
   transform: translateY(0);
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .sidebar {
+  .manager-sidebar {
     transform: translateX(-100%);
   }
   
-  .sidebar.open {
+  .manager-sidebar.open {
     transform: translateX(0);
   }
   
 }
 
 /* Animation for profile hover */
-.user-profile-header {
+.manager-user-profile-header {
   position: relative;
   overflow: hidden;
 }
 
-.user-profile-header::before {
+.manager-user-profile-header::before {
   content: '';
   position: absolute;
   top: 0;
@@ -326,79 +352,61 @@
   transition: left 0.5s ease;
 }
 
-.user-profile-header:hover::before {
+.manager-user-profile-header:hover::before {
   left: 100%;
 }
 
 /* Focus states for accessibility */
-.nav-link:focus,
-.logout-btn:focus,
-.sidebar-close:focus {
+.manager-nav-link:focus,
+.manager-logout-btn:focus,
+.manager-sidebar-close:focus {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
 
-/* Custom scrollbar */
-.sidebar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sidebar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 3px;
-}
-
-.sidebar::-webkit-scrollbar-thumb:hover {
-  background: var(--border-hover);
-}
+/* Custom scrollbar removed - using default browser scrollbar */
 
 /* Ensure proper spacing and layout */
-.sidebar-header {
+.manager-sidebar-header {
   flex-shrink: 0;
 }
 
-.sidebar-nav {
+.manager-sidebar-nav {
   min-height: 0; /* Allow flex shrinking */
 }
 
 /* Loading state for logout */
-.logout-btn:disabled {
+.manager-logout-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none !important;
   pointer-events: none;
 }
 
-.logout-btn:disabled:hover {
-  background: transparent;
-  border-color: var(--border-color);
-  color: var(--text-primary);
+.manager-sidebar .manager-sidebar-footer .manager-logout-btn:disabled:hover {
+  background: rgba(255, 198, 53, 0.1) !important;
+  border-color: rgba(255, 198, 53, 0.2) !important;
+  color: #ffc635 !important;
   transform: none !important;
+  box-shadow: none !important;
 }
 
-.logout-btn:disabled::before {
+.manager-logout-btn:disabled::before {
   display: none;
 }
 
 /* Ensure proper height and footer positioning */
-.sidebar {
+.manager-sidebar {
   height: 100vh;
   max-height: 100vh;
 }
 
 /* Mobile improvements */
 @media (max-width: 768px) {
-  .sidebar-footer {
+  .manager-sidebar-footer {
     padding: 1rem;
   }
   
-  .logout-btn {
-    padding: 0.875rem 1rem;
-    font-size: 0.9rem;
-  }
+  /* Mobile logout button styles removed to avoid conflicts */
 }
 

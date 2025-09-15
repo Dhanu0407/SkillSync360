@@ -213,11 +213,26 @@ const ManagerService = {
       console.log('🔍 ManagerService: Projects response status:', response.status)
       console.log('🔍 ManagerService: Projects response data:', response.data)
       console.log('🔍 ManagerService: Projects response headers:', response.headers)
-      return response.data || []
+      
+      // Validate and normalize project data
+      const projects = response.data || []
+      const validatedProjects = projects.map(project => ({
+        ...project,
+        status: project.status || 'Draft',
+        createdAt: project.createdAt || project.created_at,
+        title: project.title || 'Untitled Project',
+        department: project.department || 'General',
+        location: project.location || 'Not Specified'
+      }))
+      
+      console.log('🔍 ManagerService: Validated projects:', validatedProjects.length)
+      return validatedProjects
     } catch (error) {
       console.error('Error fetching projects:', error)
       console.error('Error response:', error.response?.data)
       console.error('Error status:', error.response?.status)
+      
+      // Return empty array with error info for debugging
       return []
     }
   },
