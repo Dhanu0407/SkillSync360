@@ -8,6 +8,7 @@ import ProfileManager from '../components/manager/ProfileManager.jsx'
 import ProjectModal from '../components/manager/ProjectModal.jsx'
 import Sidebar from '../components/manager/Sidebar.jsx'
 import ProjectChart from '../components/manager/ProjectChart.jsx'
+import AnalyticsReports from '../components/manager/AnalyticsReports.jsx'
 import TeamChart from '../components/manager/TeamChart.jsx'
 import ManagerProfile from '../components/manager/ManagerProfile.jsx'
 import SidebarProfileEdit from '../components/manager/SidebarProfileEdit.jsx'
@@ -724,51 +725,7 @@ function ManagerDashboard() {
     </div>
   )
 
-  const renderAnalytics = () => (
-    <div className="dashboard-content">
-      <div className="dashboard-header">
-        <div className="header-left">
-          <h1>Analytics & Reports</h1>
-          <p>View detailed insights about your team's performance and productivity.</p>
-        </div>
-      </div>
-      
-      <div className="analytics-grid">
-        <div className="analytics-card">
-          <div className="card-header">
-            <h3>Team Performance</h3>
-            <Download size={20} />
-          </div>
-          <div className="chart-placeholder">
-            <BarChart3 size={48} />
-            <p>Performance metrics will be displayed here</p>
-          </div>
-        </div>
-        
-        <div className="analytics-card">
-          <div className="card-header">
-            <h3>Project Status</h3>
-            <Download size={20} />
-          </div>
-          <div className="chart-placeholder">
-            <Target size={48} />
-            <p>Project status overview</p>
-          </div>
-        </div>
-        
-        <div className="analytics-card">
-          <div className="card-header">
-            <h3>Resource Utilization</h3>
-            <Download size={20} />
-          </div>
-          <div className="chart-placeholder">
-            <TrendingUp size={48} />
-            <p>Resource allocation charts</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+  
 
   const renderTalentDiscovery = () => (
     <TalentDiscovery />
@@ -786,6 +743,12 @@ function ManagerDashboard() {
           setUser(prev => ({ ...prev, ...updatedProfile }))
         }}
       />
+    </div>
+  )
+
+  const renderAnalytics = () => (
+    <div className="dashboard-content">
+      <AnalyticsReports />
     </div>
   )
 

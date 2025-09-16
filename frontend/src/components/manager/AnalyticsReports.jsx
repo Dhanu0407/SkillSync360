@@ -1,0 +1,442 @@
+import React, { useEffect, useMemo, useState } from 'react'
+import ManagerService from '../../services/ManagerService.js'
+import './AnalyticsReports.css'
+import { Download, TrendingUp, Users } from 'lucide-react'
+import * as XLSX from 'xlsx'
+import { saveAs } from 'file-saver'
+
+function AnalyticsReports() {
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [projectSummary, setProjectSummary] = useState([])
+  const [roleFillRate, setRoleFillRate] = useState([])
+  const [employees, setEmployees] = useState([])
+  const [filterRole, setFilterRole] = useState('')
+  const [status, setStatus] = useState('All')
+  const [selectedProjectId, setSelectedProjectId] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    async function fetchReports() {
+      try {
+        setLoading(true)
+        setError('')
+        const [summary, roles, emps] = await Promise.all([
+          ManagerService.getProjectStaffingSummary(status),
+          ManagerService.getRoleFillRate({ status, role: filterRole || undefined }),
+          ManagerService.getMyEmployees()
+        ])
+        if (cancelled) return
+        setProjectSummary(Array.isArray(summary) ? summary : [])
+        setRoleFillRate(Array.isArray(roles) ? roles : [])
+        setEmployees(Array.isArray(emps) ? emps : [])
+      } catch (e) {
+        if (cancelled) return
+        setError('Failed to load reports')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    fetchReports()
+    return () => { cancelled = true }
+  }, [status])
+
+  // Auto-select first project for the assigned employees card
+  useEffect(() => {
+    if (!selectedProjectId && Array.isArray(projectSummary) && projectSummary.length > 0) {
+      setSelectedProjectId(String(projectSummary[0].projectId))
+    }
+  }, [projectSummary, selectedProjectId])
+
+  const filteredRoleFill = useMemo(() => {
+    if (!filterRole) return roleFillRate
+    return roleFillRate.filter(r => r.role?.toLowerCase().includes(filterRole.toLowerCase()))
+  }, [roleFillRate, filterRole])
+
+  const benchEmployees = useMemo(() => {
+    try {
+      const assignedSet = new Set()
+      ;(projectSummary || []).forEach(p => {
+        const assigned = Array.isArray(p.assignedEmployees) ? p.assignedEmployees : []
+        assigned.forEach(a => {
+          if (a?.email) assignedSet.add(String(a.email).toLowerCase())
+          if (a?._id) assignedSet.add(String(a._id))
+        })
+      })
+      return (employees || []).filter(emp => {
+        const emailKey = emp?.email ? String(emp.email).toLowerCase() : undefined
+        const idKey = emp?._id ? String(emp._id) : undefined
+        if (emailKey && assignedSet.has(emailKey)) return false
+        if (idKey && assignedSet.has(idKey)) return false
+        return true
+      })
+    } catch {
+      return []
+    }
+  }, [employees, projectSummary])
+
+  const exportProjectSummary = async () => {
+    try {
+      const rows = projectSummary.map(p => ({
+        Project: p.title,
+        StartDate: p.startDate ? new Date(p.startDate).toLocaleDateString() : '',
+        EndDate: p.endDate ? new Date(p.endDate).toLocaleDateString() : '',
+        RequiredTotal: Number(p.requiredTotal) || 0,
+        AssignedEmployees: typeof p.filledCount === 'number' ? p.filledCount : (Array.isArray(p.assignedEmployees) ? p.assignedEmployees.length : 0),
+        FillPercentage: `${p.fillPercentage}%`
+      }))
+      await exportAsXlsx(rows, 'Project Staffing Summary', 'project-staffing-summary.xlsx')
+    } catch (e) {
+      console.error('Export failed', e)
+    }
+  }
+
+  const exportRoleFill = async () => {
+    try {
+      const rows = filteredRoleFill.map(r => ({
+        Role: r.role,
+        Required: r.requiredCount,
+        Filled: r.filledCount,
+        FillRate: `${r.fillRate}%`
+      }))
+      await exportAsXlsx(rows, 'Role Fill Rate', 'role-fill-rate.xlsx')
+    } catch (e) {
+      console.error('Export failed', e)
+    }
+  }
+
+  const exportAssignedEmployeesForProject = async () => {
+    try {
+      const project = projectSummary.find(p => String(p.projectId) === String(selectedProjectId))
+      if (!project) return
+      const assigned = Array.isArray(project.assignedEmployees) ? project.assignedEmployees : []
+      const rows = (assigned.length ? assigned : [{ name: '', email: '', role: '' }]).map(e => ({
+        Project: project.title,
+        EmployeeName: e.name || '',
+        EmployeeEmail: e.email || '',
+        EmployeeRole: e.role || ''
+      }))
+      await exportAsXlsx(rows, 'Assigned Employees', `assigned-${sanitizeFileName(project.title)}.xlsx`)
+    } catch (e) {
+      console.error('Export assigned employees failed', e)
+    }
+  }
+
+  const sanitizeFileName = (name) => {
+    return (name || 'project')
+      .toString()
+      .replace(/[^a-z0-9\-\s_]/gi, '')
+      .replace(/\s+/g, '-')
+      .slice(0, 60)
+      .toLowerCase()
+  }
+
+  const exportBenchReport = async () => {
+    try {
+      const rows = (benchEmployees.length ? benchEmployees : [{ first_name: '', last_name: '', email: '' }]).map(e => {
+        const name = [e.first_name || e.firstName, e.last_name || e.lastName].filter(Boolean).join(' ') || e.name || ''
+        const role = e.subrole || e.role || e.position || e.jobTitle || e.title || ''
+        const department = e.department || (e.profile && e.profile.department) || e.dept || e.team || ''
+        const location = (e.profile && (e.profile.location || e.profile.address)) || e.location || e.city || e.officeLocation || e.country || e.address || ''
+        return {
+          Name: name,
+          Email: e.email || '',
+          Role: role,
+          Department: department,
+          Location: location
+        }
+      })
+      await exportAsXlsx(rows, 'Bench Report', 'bench-report.xlsx')
+    } catch (err) {
+      console.error('Export bench report failed', err)
+    }
+  }
+
+  const exportAsXlsx = (jsonRows, sheetName, fileName) => {
+    if (!Array.isArray(jsonRows) || jsonRows.length === 0) return
+    const worksheet = XLSX.utils.json_to_sheet(jsonRows)
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, sanitizeSheetName(sheetName) || 'Sheet1')
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' })
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    saveAs(blob, fileName || 'report.xlsx')
+  }
+
+  const sanitizeSheetName = (name) => {
+    const fallback = 'Sheet1'
+    if (!name) return fallback
+    // Remove invalid characters: : \ / ? * [ ]
+    const cleaned = name.replace(/[:\\\/\?\*\[\]]/g, '').trim()
+    // Excel sheet name max length is 31
+    let trimmed = cleaned.slice(0, 31)
+    // Avoid empty or names that end with a single quote
+    if (!trimmed) trimmed = fallback
+    if (trimmed.endsWith("'")) trimmed = trimmed.slice(0, -1)
+    return trimmed
+  }
+
+  const downloadCsv = (jsonRows, baseName) => {
+    if (!Array.isArray(jsonRows) || jsonRows.length === 0) return
+    const headers = Object.keys(jsonRows[0])
+    const csv = [headers.join(','), ...jsonRows.map(row => headers.map(h => toCsvCell(row[h])).join(','))].join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${baseName}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
+  const toCsvCell = (value) => {
+    if (value === null || value === undefined) return ''
+    const stringValue = String(value)
+    if (/[",\n]/.test(stringValue)) {
+      return '"' + stringValue.replace(/"/g, '""') + '"'
+    }
+    return stringValue
+  }
+
+  if (loading) {
+    return (
+      <div className="analytics-reports">
+        <div className="header">
+          <div className="header-left">
+            <h1>Analytics & Reports</h1>
+            <p>Loading latest insights...</p>
+          </div>
+        </div>
+        <div className="skeleton-grid">
+          <div className="skeleton-card" />
+          <div className="skeleton-card" />
+          <div className="skeleton-card" />
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="analytics-reports">
+        <div className="error-banner">{error}</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="analytics-reports">
+      <div className="header">
+        <div className="header-left">
+          <h1>Analytics & Reports</h1>
+          <p>Project staffing and role fill rate insights.</p>
+        </div>
+        <div className="actions">
+          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option>All</option>
+            <option>Active</option>
+            <option>Draft</option>
+            <option>Completed</option>
+            <option>On hold</option>
+            <option>Pending</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid">
+        <div className="card">
+          <div className="card-top">
+            <div className="title">
+              <Users size={20} />
+              <h3>Project Staffing Summary</h3>
+            </div>
+            <button className="btn btn-gradient" onClick={exportProjectSummary}>
+              <Download size={18} />
+              <span>Download Excel</span>
+            </button>
+          </div>
+          <div className="table-wrapper">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Required</th>
+                  <th>Filled</th>
+                  <th>Fill %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {projectSummary.length === 0 && (
+                  <tr><td colSpan="6" className="empty">No active projects</td></tr>
+                )}
+                {projectSummary.map(p => (
+                  <tr key={p.projectId}>
+                    <td>{p.title}</td>
+                    <td>{p.startDate ? new Date(p.startDate).toLocaleDateString() : '-'}</td>
+                    <td>{p.endDate ? new Date(p.endDate).toLocaleDateString() : '-'}</td>
+                    <td>{p.requiredTotal}</td>
+                    <td>{p.filledCount}</td>
+                    <td>
+                      <span className={`badge ${p.fillPercentage >= 100 ? 'success' : p.fillPercentage >= 50 ? 'warn' : 'danger'}`}>
+                        {p.fillPercentage}%
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-top">
+            <div className="title">
+              <TrendingUp size={20} />
+              <h3>Role Fill Rate</h3>
+            </div>
+            <div className="actions">
+              <input
+                type="text"
+                placeholder="Filter role..."
+                value={filterRole}
+                onChange={(e) => setFilterRole(e.target.value)}
+                className="input"
+              />
+              <button className="btn btn-gradient" onClick={exportRoleFill}>
+                <Download size={18} />
+                <span>Download Excel</span>
+              </button>
+            </div>
+          </div>
+          <div className="table-wrapper">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Required</th>
+                  <th>Filled</th>
+                  <th>Fill %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRoleFill.length === 0 && (
+                  <tr><td colSpan="4" className="empty">No role data</td></tr>
+                )}
+                {filteredRoleFill.map(r => (
+                  <tr key={r.role}>
+                    <td>{r.role}</td>
+                    <td>{r.requiredCount}</td>
+                    <td>{r.filledCount}</td>
+                    <td>
+                      <span className={`badge ${r.fillRate >= 100 ? 'success' : r.fillRate >= 50 ? 'warn' : 'danger'}`}>
+                        {r.fillRate}%
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-top">
+            <div className="title">
+              <Users size={20} />
+              <h3>Assigned Employees (Project-wise)</h3>
+            </div>
+            <div className="actions">
+              <select
+                className="input"
+                value={selectedProjectId}
+                onChange={(e) => setSelectedProjectId(e.target.value)}
+              >
+                <option value="">Select project</option>
+                {projectSummary.map(p => (
+                  <option key={p.projectId} value={p.projectId}>{p.title}</option>
+                ))}
+              </select>
+              <button
+                className="btn btn-gradient"
+                onClick={exportAssignedEmployeesForProject}
+                disabled={!selectedProjectId}
+              >
+                <Download size={18} />
+                <span>Download Excel</span>
+              </button>
+            </div>
+          </div>
+          <div className="assigned-wrapper">
+            {!selectedProjectId && (
+              <div className="empty">Pick a project to view assigned employees</div>
+            )}
+            {selectedProjectId && (() => {
+              const project = projectSummary.find(p => String(p.projectId) === String(selectedProjectId))
+              const assigned = project && Array.isArray(project.assignedEmployees) ? project.assignedEmployees : []
+              if (!assigned.length) {
+                return <div className="empty">No employees assigned</div>
+              }
+              return (
+                <ul className="assigned-list">
+                  {assigned.map((e, idx) => (
+                    <li key={`${e.email || idx}`} className="assigned-item">
+                      <div className="assigned-avatar">{(e.name || '?').charAt(0).toUpperCase()}</div>
+                      <div className="assigned-meta">
+                        <div className="assigned-name">{e.name || '—'}</div>
+                        <div className="assigned-sub">{e.email || ''}</div>
+                      </div>
+                      <span className="chip-role">{e.role || 'Member'}</span>
+                    </li>
+                  ))}
+                </ul>
+              )
+            })()}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-top">
+            <div className="title">
+              <Users size={20} />
+              <h3>Bench Report (Unassigned Employees)</h3>
+            </div>
+            <div className="actions bench-actions">
+              <span className="bench-label">Unassigned</span>
+              <div className="actions-right">
+                <div className="bench-count">{benchEmployees.length}</div>
+                <button className="btn btn-gradient" onClick={exportBenchReport}>
+                  <Download size={18} />
+                  <span>Download Excel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="assigned-wrapper">
+            {benchEmployees.length === 0 ? (
+              <div className="empty">No unassigned employees</div>
+            ) : (
+              <ul className="assigned-list">
+                {benchEmployees.map((e, idx) => (
+                  <li key={e._id || e.email || idx} className="assigned-item">
+                    <div className="assigned-avatar">{(e.name || e.first_name || '?').charAt(0).toUpperCase()}</div>
+                    <div className="assigned-meta">
+                      <div className="assigned-name">{[e.first_name || e.firstName, e.last_name || e.lastName].filter(Boolean).join(' ') || e.name || '—'}</div>
+                      <div className="assigned-sub">{e.email || ''}</div>
+                    </div>
+                    <span className="chip-role">{e.role || 'Employee'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default AnalyticsReports
+

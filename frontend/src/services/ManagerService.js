@@ -158,9 +158,12 @@ const ManagerService = {
   },
 
   // Reports
-  async getProjectStaffingSummary() {
+  async getProjectStaffingSummary(status = 'Active') {
     try {
-      const response = await api.get('/reports/project-staffing-summary')
+      const params = {}
+      if (status && status.toLowerCase() !== 'all') params.status = status
+      else params.status = 'all'
+      const response = await api.get('/reports/project-staffing-summary', { params })
       return response.data.data || []
     } catch (error) {
       console.error('Error fetching project staffing summary:', error)
@@ -168,9 +171,13 @@ const ManagerService = {
     }
   },
 
-  async getRoleFillRate() {
+  async getRoleFillRate({ role, status = 'Active' } = {}) {
     try {
-      const response = await api.get('/reports/role-fill-rate')
+      const params = {}
+      if (role) params.role = role
+      if (status && status.toLowerCase() !== 'all') params.status = status
+      else params.status = 'all'
+      const response = await api.get('/reports/role-fill-rate', { params })
       return response.data.data || []
     } catch (error) {
       console.error('Error fetching role fill rate:', error)

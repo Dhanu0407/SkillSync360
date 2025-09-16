@@ -5,7 +5,15 @@ const Report = require('../models/managerReport'); // optional
 // GET /api/reports/project-staffing-summary
 exports.projectStaffingSummary = async (req, res) => {
   try {
-    const projects = await Project.find({ status: 'Active' })
+    const statusQuery = (req.query.status || '').trim()
+    const match = {}
+    if (statusQuery && statusQuery.toLowerCase() !== 'all') {
+      match.status = statusQuery
+    } else {
+      match // no-op, include all
+    }
+
+    const projects = await Project.find(match)
       .select('title startDate endDate rolesRequired assignedEmployees')
       .populate({ path: 'assignedEmployees', select: 'firstName lastName email role' })
       .lean();
@@ -34,7 +42,7 @@ exports.projectStaffingSummary = async (req, res) => {
     });
 
     // Optionally save to DB
-    await Report.create({ type: 'ProjectStaffingSummary', data: summary, generatedBy: req.user._id });
+    await Report.create({ type: 'ProjectStaffingSummary', filters: { status: statusQuery || 'all' }, data: summary, generatedBy: req.user._id });
 
     return res.json({ success: true, data: summary });
   } catch (error) {
@@ -43,13 +51,18 @@ exports.projectStaffingSummary = async (req, res) => {
   }
 };
 
-// GET /api/reports/role-fill-rate?role=<roleName>
+// GET /api/reports/role-fill-rate?role=<roleName>&status=<status|all>
 exports.roleFillRate = async (req, res) => {
   try {
     const filterRole = req.query.role;
+    const statusQuery = (req.query.status || '').trim()
+    const matchProjectStatus = {}
+    if (statusQuery && statusQuery.toLowerCase() !== 'all') {
+      matchProjectStatus.status = statusQuery
+    }
 
     const requiredAgg = await Project.aggregate([
-      { $match: { status: 'Active' } },
+      { $match: Object.keys(matchProjectStatus).length ? matchProjectStatus : {} },
       { $unwind: '$rolesRequired' },
       { $group: { _id: '$rolesRequired.role', requiredCount: { $sum: '$rolesRequired.count' } } },
       { $project: { role: '$_id', requiredCount: 1, _id: 0 } }
@@ -65,7 +78,7 @@ exports.roleFillRate = async (req, res) => {
       { $match: matchApp },
       { $lookup: { from: 'projects', localField: 'projectId', foreignField: '_id', as: 'project' } },
       { $unwind: '$project' },
-      { $match: { 'project.status': 'Active' } },
+      { $match: Object.keys(matchProjectStatus).length ? { 'project.status': matchProjectStatus.status } : {} },
       { $group: { _id: '$role', filledCount: { $sum: 1 } } },
       { $project: { role: '$_id', filledCount: 1, _id: 0 } }
     ]);
@@ -84,7 +97,7 @@ exports.roleFillRate = async (req, res) => {
     const final = filterRole ? result.filter(r => r.role === filterRole) : result;
 
     // Optionally save to DB
-    await Report.create({ type: 'RoleFillRate', filters: { role: filterRole }, data: final, generatedBy: req.user._id });
+    await Report.create({ type: 'RoleFillRate', filters: { role: filterRole, status: statusQuery || 'all' }, data: final, generatedBy: req.user._id });
 
     return res.json({ success: true, data: final });
   } catch (error) {

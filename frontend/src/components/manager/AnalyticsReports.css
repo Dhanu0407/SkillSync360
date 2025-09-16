@@ -1,0 +1,304 @@
+.analytics-reports {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analytics-reports .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.analytics-reports .header .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+.analytics-reports .header-left h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.analytics-reports .header-left p {
+  margin: 4px 0 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.analytics-reports .grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .analytics-reports .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.analytics-reports .card {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+  padding: 16px;
+}
+
+.analytics-reports .card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.analytics-reports .title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.analytics-reports h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.analytics-reports .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.analytics-reports .bench-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.analytics-reports .actions-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analytics-reports .input {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px 10px;
+  outline: none;
+  min-width: 180px;
+  background: #fff;
+}
+
+.analytics-reports .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 8px 14px;
+  color: #111827;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.analytics-reports .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(255, 154, 60, 0.45);
+}
+
+.analytics-reports .table-wrapper {
+  overflow: auto;
+}
+
+.analytics-reports .table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.analytics-reports .table th,
+.analytics-reports .table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+.analytics-reports .table thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.analytics-reports .empty {
+  color: #9ca3af;
+  text-align: center;
+}
+
+.analytics-reports .badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+  background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+  color: #374151;
+}
+
+.analytics-reports .badge.success {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+}
+
+.analytics-reports .badge.warn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #111827;
+}
+
+.analytics-reports .badge.danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+}
+
+.analytics-reports .error-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fef2f2, #fee2e2);
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.analytics-reports .skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .analytics-reports .skeleton-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.analytics-reports .skeleton-card {
+  height: 240px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+/* Assigned Employees card */
+.analytics-reports .assigned-wrapper {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.analytics-reports .assigned-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.analytics-reports .assigned-item {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(249, 250, 251, 0.9));
+  border: 1px solid #eef2f7;
+}
+
+.analytics-reports .assigned-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #111827;
+  font-weight: 700;
+}
+
+.analytics-reports .assigned-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-reports .assigned-name {
+  font-weight: 600;
+}
+
+.analytics-reports .assigned-sub {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.analytics-reports .chip-role {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+  font-size: 12px;
+  color: #374151;
+}
+
+.analytics-reports .bench-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-width: 64px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #111827;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.25);
+  user-select: none;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: box-shadow 0.15s ease, transform 0.12s ease, filter 0.15s ease;
+}
+
+.analytics-reports .bench-count::before {
+  content: "";
+}
+
+.analytics-reports .bench-count:hover {
+  box-shadow: 0 10px 22px rgba(255, 154, 60, 0.35);
+  filter: brightness(1.03);
+}
+
+.analytics-reports .bench-count:active {
+  transform: translateY(1px);
+  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.28);
+}
+
+.analytics-reports .bench-count:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 180, 87, 0.35), 0 6px 16px rgba(255, 154, 60, 0.25);
+}
+
+.analytics-reports .bench-label {
+  color: #374151;
+  font-weight: 600;
+  margin-right: 6px;
+}
+
