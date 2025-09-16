@@ -79,7 +79,11 @@ const employeeSchema = new mongoose.Schema(
       required: false,
     },
 
-    currentProject: { type: String, trim: true },
+    currentProject: { 
+  type: mongoose.Schema.Types.ObjectId, 
+  ref: "Project", 
+  default: null 
+},
 
     completedProjects: {
       type: Number,

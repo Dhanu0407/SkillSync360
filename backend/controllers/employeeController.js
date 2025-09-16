@@ -9,7 +9,13 @@ const path = require("path");
 const getMyProfile = async (req, res) => {
   try {
     const employee = await Employee.findOne({ userId: req.user._id })
+      // ✅ Populate currentProject with only the title
       .populate({
+        path: "currentProject",
+        select: "title", // fetch only project name
+      })
+    
+    .populate({
     path: "userId",
     select: "-password",
     populate: { // nested populate
@@ -22,8 +28,10 @@ const getMyProfile = async (req, res) => {
     if (!employee) {
       return res.status(404).json({ message: "Employee profile not found" });
     }
-
-    res.json(employee);
+  // ✅ Optional: return only the project title to frontend
+    const employeeObj = employee.toObject();
+    employeeObj.currentProject = employeeObj.currentProject?.title || null;
+    res.json(employeeObj);
   } catch (error) {
     console.error("❌ Error fetching employee profile:", error);
     res
