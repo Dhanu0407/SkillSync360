@@ -10,6 +10,7 @@ import {
   FaQuestionCircle,
   FaBars,
   FaTachometerAlt,
+  FaHome 
 } from "react-icons/fa";
 import "./Sidebar.css";
 
@@ -41,8 +42,8 @@ const Sidebar = () => {
       <nav className="sidebar-nav">
         <div className="sidebar-section">
           <NavLink to="/employee/dashboard" className="sidebar-link">
-            <FaTachometerAlt className="icon" />
-            {!collapsed && "Dashboard"}
+            <FaHome className="icon" />
+            {!collapsed && "Home"}
           </NavLink>
         </div>
 

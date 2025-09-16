@@ -36,7 +36,7 @@
 }
 .dashboard-card {
   flex: 1;
-  background: linear-gradient(180deg, rgba(255, 252, 240, 0.92), rgba(255, 247, 225, 0.88));
+  background: none;
   padding: 12px;
   border-radius: 14px;
   box-shadow: 0 20px 40px rgba(12, 18, 30, 0.06), 0 6px 14px rgba(12, 18, 30, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -111,7 +111,7 @@
 /* ---------- Course Progress ---------- */
 .course-progress-card {
   margin-top: 30px;
-  background: linear-gradient(180deg, rgba(255, 250, 230, 0.95), rgba(255, 246, 215, 0.9));
+  background: none;
   padding: 20px;
   border-radius: 14px;
   border: 1px solid rgba(255, 200, 120, 0.18);
@@ -133,7 +133,7 @@
 /* ---------- Upcoming Deadlines ---------- */
 .upcoming-deadlines-card {
   flex: 1;
-  background: linear-gradient(180deg, rgba(255, 250, 230, 0.95), rgba(255, 246, 215, 0.9));
+  background: none;
   padding: 20px;
   border-radius: 14px;
   border: 1px solid rgba(255, 200, 120, 0.18);
@@ -141,7 +141,7 @@
 }
 .upcoming-deadlines-card h3 {
   margin-bottom: 15px;
-  font-size: 18px;
+  font-size: 30px;
 }
 .upcoming-deadlines-card ul {
   list-style: none;
@@ -172,7 +172,7 @@
 /* ---------- Top Matches ---------- */
 .top-matches-card {
   margin-top: 20px;
-  background: linear-gradient(180deg, rgba(255, 250, 230, 0.95), rgba(255, 246, 215, 0.9));
+  background: none;
   border: 1px solid rgba(255, 200, 120, 0.18);
   border-radius: 14px;
   padding: 22px;

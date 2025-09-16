@@ -109,7 +109,7 @@ const ApplicationStatus = () => {
         })}
       </div>
 
-      <div style={{ marginTop: 12 }}>
+      {/* <div style={{ marginTop: 12 }}>
         <button onClick={() => setShowDebug((s) => !s)}>
           {showDebug ? "Hide debug" : "Show debug"}
         </button>
@@ -127,7 +127,7 @@ const ApplicationStatus = () => {
         >
           {JSON.stringify(applications, null, 2)}
         </pre>
-      )}
+      )} */}
     </div>
   );
 };
