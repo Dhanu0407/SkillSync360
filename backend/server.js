@@ -67,6 +67,9 @@ app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 // Manager employee management routes
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
+// Message routes
+app.use("/api/messages", require("./routes/messageRoutes"));
+
 
 
 // 🔔Dhananjay, create HTTP server + attach socket.io
@@ -81,8 +84,11 @@ const io = new Server(server, {
 // make io accessible in controllers/utils via req.app.get("io")
 app.set("io", io);
 
-// minimal join system
+// Socket.IO connection handling
 io.on("connection", (socket) => {
+  console.log("✅ New socket connection:", socket.id);
+
+  // Join employee room for notifications
   socket.on("join", (employeeId) => {
     if (employeeId) {
       socket.join(`emp:${employeeId}`);
@@ -90,8 +96,25 @@ io.on("connection", (socket) => {
     }
   });
 
+  // Join user room for messaging
+  socket.on("join-user", (userId) => {
+    if (userId) {
+      socket.join(`user:${userId}`);
+      console.log(`✅ Socket joined user room: ${userId}`);
+    }
+  });
+
+  // Handle message status updates
+  socket.on("message:read", (data) => {
+    const { messageId, userId } = data;
+    if (messageId && userId) {
+      // Emit read receipt to sender
+      socket.to(`user:${userId}`).emit("message:read", { messageId });
+    }
+  });
+
   socket.on("disconnect", () => {
-    console.log("❌ Socket disconnected");
+    console.log("❌ Socket disconnected:", socket.id);
   });
 });
 // --
