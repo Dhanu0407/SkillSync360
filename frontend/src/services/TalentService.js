@@ -1,96 +1,90 @@
-import axios from 'axios';
+import axios from 'axios'
 
-// 🔑 Axios instance with relative URL for Vite proxy
 const api = axios.create({
-  baseURL: '/api', // Vite proxy will forward to backend
-});
+  baseURL: '/api',
+})
 
-// 🔑 Attach token to every request
+// Add auth token to requests
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+  const token = localStorage.getItem('auth_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
 
 class TalentService {
-  // -----------------------------
-  // Get matching talents with pagination
-  // -----------------------------
+  // Get matching talents for a project
   static async getMatchingTalents(projectId, filters = {}) {
     try {
-      const response = await api.get(`/talent/match/${projectId}`, {
-        params: filters, // include location, availability, page, limit
-      });
+      const params = {}
+      
+      if (filters.location) params.location = filters.location
+      if (filters.availability) params.availability = filters.availability
+      if (filters.page) params.page = filters.page
+      if (filters.limit) params.limit = filters.limit
 
-      // ✅ returns { talents, total, assignedEmployees }
-      return response.data;
-    } catch (err) {
-      console.error('Error fetching matching talents:', err);
-      throw err.response?.data || err;
-    }
-  }
-
-  // -----------------------------
-  // Export matching talents to Excel
-  // -----------------------------
-  static async exportToExcel(projectId, filters = {}) {
-    try {
-      const response = await api.get(`/talent/export/${projectId}`, {
-        params: {
-          location: filters.location,
-          availability: filters.availability,
-        },
-        responseType: 'blob', // Excel comes as blob
-      });
-
-      const blob = new Blob([response.data], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      });
-
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `talent-matches-${projectId}.xlsx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      return { success: true };
+      const response = await api.get(`/talents/match/${projectId}`, { params })
+      return response.data
     } catch (error) {
-      console.error('Error exporting to Excel:', error);
-      throw error.response?.data || error;
+      console.error('Error fetching matching talents:', error)
+      throw error
     }
   }
 
-  // -----------------------------
-  // Assign employee to project
-  // -----------------------------
+  // Export talents to Excel
+  static async exportToExcel(projectId) {
+    try {
+      const response = await api.get(`/talents/export/${projectId}`, {
+        responseType: 'blob'
+      })
+
+      // Create blob from response
+      const blob = new Blob([response.data], { 
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+      })
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `talent-matches-${projectId}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+      return { success: true }
+    } catch (error) {
+      console.error('Error exporting to Excel:', error)
+      throw error
+    }
+  }
+
+  // Assign talent to project
   static async assignToProject(projectId, userId) {
     try {
-      const response = await api.post(`/talent/assign/${projectId}/${userId}`);
-      return response.data;
+      const response = await api.post(`/talents/assign/${projectId}/${userId}`)
+      return response.data
     } catch (error) {
-      console.error('Error assigning talent to project:', error);
-      throw error.response?.data || error;
+      console.error('Error assigning talent to project:', error)
+      throw error
     }
   }
 
-  // -----------------------------
   // Assign course to employee
-  // -----------------------------
   static async assignCourseToEmployee(employeeId, courseId) {
     try {
-      const response = await api.post('/talent/assignCourse', {
+      const response = await api.post('/talents/assignCourse', {
         employeeId,
-        courseId,
-      });
-      return response.data;
+        courseId
+      })
+      return response.data
     } catch (error) {
-      console.error('Error assigning course to employee:', error);
-      throw error.response?.data || error;
+      console.error('Error assigning course to employee:', error)
+      throw error
     }
   }
 }
 
-export default TalentService;
+export default TalentService
