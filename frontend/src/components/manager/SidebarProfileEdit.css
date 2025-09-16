@@ -8,13 +8,15 @@
 
 .sidebar-profile-edit {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
+  border: none;
+  border-radius: 0;
   padding: 1.5rem;
-  max-width: 500px;
-  margin: 0 auto;
-  max-height: 80vh;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 90vh;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .sidebar-profile-loading {

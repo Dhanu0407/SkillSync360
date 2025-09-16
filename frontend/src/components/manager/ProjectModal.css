@@ -248,7 +248,7 @@
 }
 
 .add-role-btn {
-  background: var(--primary-color);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -266,7 +266,7 @@
 }
 
 .add-role-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
@@ -309,7 +309,7 @@
 }
 
 .cancel-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-color: #fbbf24;
   transform: translateY(-1px);
@@ -317,13 +317,13 @@
 }
 
 .save-btn {
-  background: var(--primary-color);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border: 1px solid var(--primary-color);
 }
 
 .save-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }

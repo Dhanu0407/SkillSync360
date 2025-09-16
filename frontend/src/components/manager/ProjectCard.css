@@ -153,7 +153,7 @@
 }
 
 .action-btn-inline.view-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: #ffffff;
   border-color: #f59e0b;
 }
@@ -165,7 +165,7 @@
 }
 
 .action-btn-inline.edit-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: #ffffff;
   border-color: #f59e0b;
 }
@@ -263,7 +263,7 @@
 }
 
 .action-btn-top.view-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-color: #fbbf24;
   box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
@@ -277,7 +277,7 @@
 }
 
 .action-btn-top.edit-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-color: #fbbf24;
   box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);

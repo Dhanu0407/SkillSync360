@@ -92,7 +92,7 @@
 }
 
 .btn-edit {
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
 }
 

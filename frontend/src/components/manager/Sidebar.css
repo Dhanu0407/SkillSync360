@@ -24,19 +24,25 @@
 }
 .manager-sidebar {
   width: 280px;
-  background: linear-gradient(180deg, #ddd, #FFF2C0 60%);
+  background: linear-gradient(
+    135deg,
+    #C9CED6 0%,
+    #E9EDF2 18%,
+    #FBF7EF 50%,
+    #FFF6DC 75%
+  );
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
   max-height: 100vh;
   z-index: 1000;
-  border-right: 1px solid var(--border-color);
+  border-right: none;
   transition: transform 0.3s ease;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  box-shadow: inset -1px 0 0 rgba(0,0,0,0.04);
 }
 
 .manager-sidebar-header {
@@ -235,7 +241,7 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--primary-color);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
   border-radius: 8px;
@@ -254,6 +260,7 @@ section {
 
 .manager-nav-link.active {
   color: white;
+  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.25);
 }
 
 .nav-icon {
@@ -280,10 +287,10 @@ section {
   align-items: center !important;
   gap: 0.75rem !important;
   padding: 0.75rem 1rem !important;
-  background: rgba(255, 198, 53, 0.1) !important;
-  border: 1px solid rgba(255, 198, 53, 0.2) !important;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%) !important;
+  border: 1px solid transparent !important;
   border-radius: 8px !important;
-  color: #ffc635 !important;
+  color: #ffffff !important;
   width: 100% !important;
   cursor: pointer !important;
   transition: all 0.3s ease !important;
@@ -312,11 +319,11 @@ section {
 }
 
 .manager-sidebar .manager-sidebar-footer .manager-logout-btn:hover {
-  background: #ffc635 !important;
-  border-color: #ffc635 !important;
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%) !important;
+  border-color: transparent !important;
   transform: translateY(-2px) !important;
   color: white !important;
-  box-shadow: 0 4px 12px rgba(255, 198, 53, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.35) !important;
 }
 
 .manager-logout-btn:active {
@@ -384,9 +391,9 @@ section {
 }
 
 .manager-sidebar .manager-sidebar-footer .manager-logout-btn:disabled:hover {
-  background: rgba(255, 198, 53, 0.1) !important;
-  border-color: rgba(255, 198, 53, 0.2) !important;
-  color: #ffc635 !important;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
   transform: none !important;
   box-shadow: none !important;
 }
@@ -408,5 +415,4 @@ section {
   }
   
   /* Mobile logout button styles removed to avoid conflicts */
-}
-
+}}
