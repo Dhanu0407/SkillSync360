@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Search, Filter, Download, UserPlus, MapPin, Clock, Briefcase,
   CheckCircle, XCircle, AlertCircle, Users, BookOpen
@@ -27,23 +27,10 @@ const TalentDiscovery = () => {
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [selectedTalent, setSelectedTalent] = useState(null);
 
-  useEffect(() => { loadProjects(); }, []);
-
-  useEffect(() => { 
-    if (activeTab === "talents" && selectedProject) loadTalents(); 
-  }, [selectedProject, filters, pagination.page, activeTab]);
-
-  useEffect(() => {
-    if (activeTab === "courses") {
-      loadEmployees();
-      loadCourses();
-    }
-  }, [activeTab]);
-
   // -----------------------------
   // Load all projects
   // -----------------------------
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async () => {
     try {
       const data = await ManagerService.getProjects();
       setProjects(data || []);
@@ -51,12 +38,12 @@ const TalentDiscovery = () => {
       console.error('Error loading projects:', err);
       setError('Failed to load projects');
     }
-  };
+  }, []);
 
   // -----------------------------
   // Load talents for selected project
   // -----------------------------
-  const loadTalents = async () => {
+  const loadTalents = useCallback(async () => {
     if (!selectedProject) return;
     try {
       setLoading(true);
@@ -95,12 +82,12 @@ const TalentDiscovery = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedProject, filters, pagination.page, pagination.limit]);
 
   // -----------------------------
   // Load employees & courses
   // -----------------------------
-  const loadEmployees = async () => {
+  const loadEmployees = useCallback(async () => {
     try {
       const res = await ManagerService.getMyEmployees();
       setEmployees(res || []);
@@ -108,9 +95,9 @@ const TalentDiscovery = () => {
       console.error("Error fetching employees:", err);
       setError("Failed to fetch employees");
     }
-  };
+  }, []);
 
-  const loadCourses = async () => {
+  const loadCourses = useCallback(async () => {
     try {
       const res = await ManagerService.getCourses();
       setCourses(res || []);
@@ -118,7 +105,23 @@ const TalentDiscovery = () => {
       console.error("Error fetching courses:", err);
       setError("Failed to fetch courses");
     }
-  };
+  }, []);
+
+  // -----------------------------
+  // useEffects
+  // -----------------------------
+  useEffect(() => { loadProjects(); }, [loadProjects]);
+
+  useEffect(() => { 
+    if (activeTab === "talents" && selectedProject) loadTalents(); 
+  }, [activeTab, selectedProject, filters, pagination.page, loadTalents]);
+
+  useEffect(() => {
+    if (activeTab === "courses") {
+      loadEmployees();
+      loadCourses();
+    }
+  }, [activeTab, loadEmployees, loadCourses]);
 
   // -----------------------------
   // Handle project selection
