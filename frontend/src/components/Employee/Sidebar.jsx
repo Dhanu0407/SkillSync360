@@ -61,22 +61,20 @@ const Sidebar = () => {
           </button>
           {!collapsed && openMenus.profile && (
             <div className="sidebar-submenu">
-              <NavLink to="/employee/profile/skills" className="sidebar-sublink">
-                View/Edit Skills
+              <NavLink to="/employee/profile" className="sidebar-sublink">
+                View/Edit Profile
               </NavLink>
               <NavLink to="/employee/profile/certifications" className="sidebar-sublink">
                 Certifications
               </NavLink>
-              <NavLink to="/employee/profile/resume" className="sidebar-sublink">
-                Resume & LinkedIn Sync
-              </NavLink>
+              
             </div>
           )}
           {collapsed && hoveredMenu === "profile" && (
             <div className="tooltip-submenu">
-              <NavLink to="/employee/profile/skills">View/Edit Skills</NavLink>
+              <NavLink to="/employee/profile/skills">View/Edit Profile</NavLink>
               <NavLink to="/employee/profile/certifications">Certifications</NavLink>
-              <NavLink to="/employee/profile/resume">Resume & LinkedIn Sync</NavLink>
+              
             </div>
           )}
         </div>

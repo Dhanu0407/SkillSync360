@@ -1,0 +1,241 @@
+.employee-profile-container {
+  display: flex;
+  min-height: 100vh;
+  background: transparent; /* Dashboard background shows through */
+  justify-content: center;
+  padding: 20px;
+}
+
+/* Profile Header (photo + name + ID) */
+.profile-header {
+  width: 100%;
+  max-width: 950px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 50px;
+  background: transparent;
+   text-align: center;
+}
+
+.profile-pic-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-direction: column;  /* stack vertically */
+}
+
+.profile-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ccc;
+  display: black;
+}
+.profile-photo-wrapper {
+  position: relative;
+  display: inline-block;
+}
+/* 
+.profile-placeholder {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #4a90e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #fff;
+} */
+
+.profile-placeholder {
+  display: inline-block;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: #eee;
+  text-align: center;
+  line-height: 120px;
+  font-size: 50px;
+  color: #aaa;
+}
+.photo-edit-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: #fff; /* optional: makes it visible on photo */
+  border-radius: 50%;
+  padding: 5px;
+  cursor: pointer;
+  box-shadow: 0 0 4px rgba(0,0,0,0.3);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2; /* above photo */
+}
+
+/* .photo-menu {
+  position: absolute;
+  top: 130%;
+  right: 0;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  width: 180px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  z-index: 10;
+} */
+
+.photo-menu {
+  position: absolute;
+  top: 50%;          /* aligns vertically next to photo */
+  left: 110%;        /* slightly to the right of photo */
+  transform: translateY(-50%);
+  background-color: whitw;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  border-radius: 5px;
+  z-index: 10;
+  min-width: 160px;
+}
+
+.photo-menu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.photo-menu-item:hover {
+  background-color: #f0f0f0;
+}
+
+.profile-pic-section h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.profile-pic-section p {
+  margin: 0;
+  font-size: 14px;
+  color: #777;
+}
+
+/* Main Form */
+.profile-form {
+  width: 100%;
+  max-width: 2050px;
+  padding: 25px 30px;
+  border-radius: 15px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+/* Form Section: Two-column layout */
+.form-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(300px, 2fr));
+  column-gap: 30px;
+  row-gap: 20px;
+  margin-bottom: 20px;
+}
+
+.form-section h3 {
+  grid-column: 1 / -1;
+  margin-bottom: 20px;
+  font-size: 30px;
+  color: #444;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+}
+
+/* Form Rows */
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.form-row label {
+  width: 160px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  text-align: left;
+  margin-bottom: 0;
+}
+
+.form-row input,
+.form-row select {
+  width: 70%;
+  flex: 1;
+  padding: 6px 15px;
+  border: 1px solid #ccc;
+  border-radius: 2px;
+  font-size: 16px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: #0177bd;
+  outline: none;
+  box-shadow: 0 0 5px rgba(1, 119, 189, 0.2);
+}
+
+/* Save Button */
+.save-btn {
+  background: #ff7700;
+  color: #fff;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.save-btn:hover {
+  background: #e66900;
+}
+
+/* Work Experience Grid */
+.experience-grid {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+}
+
+.experience-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 20px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.experience-field input {
+  width: 70px;
+  padding: 5px;
+  text-align: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .form-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .experience-grid {
+    flex-direction: column;
+  }
+}

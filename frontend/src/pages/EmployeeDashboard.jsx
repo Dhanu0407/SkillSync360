@@ -5,7 +5,8 @@ import Sidebar from "../components/Employee/Sidebar.jsx";
 import Topbar from "../components/Employee/Topbar.jsx";
 import "./EmployeeDashboard.css";
 import GigBoard from "../components/Employee/GigBoard/GigBoard.jsx";
-
+import EmployeeProfile from "../components/Employee/Profile/EmployeeProfile.jsx";
+import Certifications from "../components/Employee/Profile/EmployeeDoccuments.jsx";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 
@@ -209,13 +210,10 @@ function EmployeeDashboard() {
           />
 
           {/* Profile */}
-          <Route path="profile/skills" element={<h2>Skills Page</h2>} />
-          <Route
-            path="profile/certifications"
-            element={<h2>Certifications Page</h2>}
-          />
-          <Route path="profile/resume" element={<h2>Resume Page</h2>} />
-
+          <Route path="profile" element={<EmployeeProfile />} />
+           <Route path="profile/certifications" element={<Certifications />} />
+                 
+                 
           {/* Matches */}
           <Route
             path="matches/recommended"

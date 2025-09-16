@@ -5,7 +5,8 @@ import ManagerDashboard from "./pages/ManagerDashboard.jsx";
 import EmployeeDashboard from "./pages/EmployeeDashboard.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import GigBoard from "./components/Employee/GigBoard/GigBoard.jsx";
-
+import EmployeeProfile from "./components/Employee/Profile/EmployeeProfile.jsx";
+//import Certifications from "./components/Employee/EmployeeProfile/EmployeeDoccuments.jsx";
 function App() {
   return (
     <Routes>
@@ -37,7 +38,13 @@ function App() {
       >
         {/* 👇 Nested under EmployeeDashboard so sidebar/topbar stay */}
         <Route path="gig/*" element={<GigBoard />} />
+         {/* Profile Pages (no Outlet, each has full page) */}
+        <Route path="profile" element={<EmployeeProfile />} />
+       
+
+     
       </Route>
+      
 
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
