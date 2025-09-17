@@ -1,1 +1,988 @@
+/* Talent Discovery Styles - Matching Theme Design */
+.talent-discovery {
+  padding: 2rem;
+  background: transparent;
+  min-height: 100vh;
+  position: relative;
+}
 
+/* Tabs */
+.talent-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.talent-tab {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 600;
+  color: #6b7280;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.talent-tab::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.5s;
+}
+
+.talent-tab:hover::before {
+  left: 100%;
+}
+
+.talent-tab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-color: #FFB457;
+}
+
+.talent-tab.active {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #ffffff;
+  border-color: #FF9A3C;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(255, 154, 60, 0.4), 0 10px 10px -5px rgba(255, 154, 60, 0.1);
+}
+
+/* Error Message */
+.talent-error {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 2px solid #fecaca;
+  color: #dc2626;
+  padding: 1rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+  position: relative;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Controls */
+.talent-controls {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+
+.talent-controls::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  border-radius: 20px 20px 0 0;
+}
+
+/* Project Selector */
+.talent-project-selector {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.talent-project-select {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.talent-project-select:focus {
+  outline: none;
+  border-color: #FFB457;
+  box-shadow: 0 0 0 4px rgba(255, 180, 87, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Filters */
+.talent-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.talent-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.talent-filter-select {
+  padding: 10px 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.talent-filter-select:focus {
+  outline: none;
+  border-color: #FFB457;
+  box-shadow: 0 0 0 3px rgba(255, 180, 87, 0.1);
+}
+
+/* Export Button */
+.talent-export-btn {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #111827;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 14px 0 rgba(255, 154, 60, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.talent-export-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.talent-export-btn:hover::before {
+  left: 100%;
+}
+
+.talent-export-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -5px rgba(255, 154, 60, 0.4);
+}
+
+/* Talents Section */
+.talent-talents-section {
+  position: relative;
+}
+
+/* Loading State */
+.talent-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border-radius: 20px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.talent-loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #FFB457;
+  border-radius: 50%;
+  animation: talent-spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes talent-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.talent-loading-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+/* Empty State */
+.talent-empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border-radius: 20px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.talent-empty-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 2rem;
+  box-shadow: 0 8px 25px -5px rgba(255, 154, 60, 0.3);
+}
+
+.talent-empty-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.talent-empty-description {
+  color: #6b7280;
+  font-size: 1rem;
+}
+
+/* No Project State */
+.talent-no-project-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border-radius: 20px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* Talents Grid */
+.talent-talents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Talent Card - Matching Project Card Style */
+.talent-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1.5rem;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.talent-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  border-radius: 20px 20px 0 0;
+}
+
+.talent-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255, 180, 87, 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.talent-card:hover::after {
+  opacity: 1;
+}
+
+.talent-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-color: #FFB457;
+}
+
+/* Talent Header */
+.talent-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f1f5f9;
+  position: relative;
+}
+
+.talent-header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  border-radius: 1px;
+}
+
+/* Talent Avatar */
+.talent-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 1.2rem;
+  box-shadow: 0 8px 16px rgba(255, 154, 60, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.talent-avatar::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: talent-shine 3s infinite;
+}
+
+@keyframes talent-shine {
+  0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+/* Talent Info */
+.talent-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.talent-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talent-email {
+  font-size: 0.875rem;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Match Score */
+.talent-match-score {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  box-shadow: 0 4px 14px 0 rgba(255, 154, 60, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.talent-match-score::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: talent-score-shine 2s infinite;
+}
+
+@keyframes talent-score-shine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Talent Details */
+.talent-details {
+  margin-bottom: 1rem;
+}
+
+.talent-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.875rem;
+}
+
+.talent-detail-item:last-child {
+  border-bottom: none;
+}
+
+.talent-detail-label {
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.talent-detail-value {
+  color: #1f2937;
+  font-weight: 500;
+}
+
+/* Talent Skills */
+.talent-skills {
+  margin-bottom: 1.5rem;
+}
+
+.talent-skills h4 {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 0.75rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.talent-skills h4::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 16px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-radius: 2px;
+}
+
+.talent-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.talent-skill-tag {
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  color: #374151;
+  padding: 0.375rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border: 1px solid #d1d5db;
+}
+
+.talent-skill-tag:hover {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 154, 60, 0.3);
+}
+
+.talent-skill-tag.more {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #111827;
+  border-color: #FFB457;
+}
+
+/* Talent Actions */
+.talent-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.talent-assign-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 14px 0 rgba(255, 154, 60, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.talent-assign-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.talent-assign-btn:hover::before {
+  left: 100%;
+}
+
+.talent-assign-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -5px rgba(255, 154, 60, 0.4);
+}
+
+.talent-assign-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Pagination */
+.talent-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.talent-pagination button {
+  padding: 0.75rem 1rem;
+  border: 2px solid #e5e7eb;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  color: #374151;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.talent-pagination button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  border-color: #FF9A3C;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px -3px rgba(255, 154, 60, 0.3);
+}
+
+.talent-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.talent-pagination .talent-page-info {
+  padding: 0.75rem 1rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Courses Section */
+.talent-courses-section {
+  margin-top: 2rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.talent-courses-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  border-radius: 20px 20px 0 0;
+}
+
+.talent-courses-section h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.talent-courses-section h3::before {
+  content: '📚';
+  font-size: 1.5rem;
+}
+
+/* Manager Employee Cards - Enhanced Design */
+.talent-manager-employees-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.talent-manager-employee-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 1.5rem;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.talent-manager-employee-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  border-radius: 24px 24px 0 0;
+}
+
+.talent-manager-employee-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255, 180, 87, 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.talent-manager-employee-card:hover::after {
+  opacity: 1;
+}
+
+.talent-manager-employee-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-color: #FFB457;
+}
+
+.talent-manager-employee-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f1f5f9;
+  position: relative;
+}
+
+.talent-manager-employee-header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  border-radius: 1px;
+}
+
+.talent-manager-employee-title-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.talent-manager-employee-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.talent-manager-employee-email {
+  font-size: 0.875rem;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.talent-manager-employee-id {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  font-weight: 600;
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  display: inline-block;
+  border: 1px solid #d1d5db;
+}
+
+.talent-manager-assign-section {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+}
+
+.talent-manager-select-dropdown {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  color: #374151;
+}
+
+.talent-manager-select-dropdown:focus {
+  outline: none;
+  border-color: #FFB457;
+  box-shadow: 0 0 0 4px rgba(255, 180, 87, 0.1);
+  transform: translateY(-1px);
+}
+
+.talent-manager-select-dropdown:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.talent-manager-assign-btn {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 0.875rem;
+  box-shadow: 0 4px 14px 0 rgba(255, 154, 60, 0.3);
+  position: relative;
+  overflow: hidden;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.talent-manager-assign-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.talent-manager-assign-btn:hover::before {
+  left: 100%;
+}
+
+.talent-manager-assign-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -5px rgba(255, 154, 60, 0.4);
+}
+
+.talent-manager-assign-btn:active {
+  transform: translateY(0);
+}
+
+.talent-manager-assign-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Assigned Courses List */
+.talent-assigned-courses-list {
+  margin-top: 0;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.talent-assigned-courses-list h5 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.talent-assigned-courses-list h5::before {
+  content: '📋';
+  position: absolute;
+  left: 0;
+  font-size: 1.25rem;
+}
+
+.talent-assigned-courses-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.talent-assigned-courses-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e5e7eb;
+}
+
+.talent-assigned-courses-list li:hover {
+  transform: translateX(8px);
+  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-color: #FFB457;
+}
+
+.talent-assigned-courses-list li span {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.875rem;
+  flex: 1;
+  padding-right: 1rem;
+}
+
+.talent-assigned-courses-list li button {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #111827;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(255, 154, 60, 0.3);
+  position: relative;
+  overflow: hidden;
+  min-width: 80px;
+}
+
+.talent-assigned-courses-list li button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.talent-assigned-courses-list li button:hover::before {
+  left: 100%;
+}
+
+.talent-assigned-courses-list li button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(255, 154, 60, 0.4);
+}
+
+.talent-assigned-courses-list li button:active {
+  transform: scale(0.95);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .talent-discovery {
+    padding: 1rem;
+  }
+  
+  .talent-tabs {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .talent-talents-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .talent-filters {
+    grid-template-columns: 1fr;
+  }
+  
+  .talent-controls {
+    padding: 1rem;
+  }
+  
+  .talent-manager-employees-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .talent-manager-assign-section {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .talent-manager-select-dropdown,
+  .talent-manager-assign-btn {
+    width: 100%;
+  }
+  
+  .talent-manager-employee-card {
+    padding: 1rem;
+  }
+  
+  .talent-manager-employee-name {
+    font-size: 1.1rem;
+  }
+}

@@ -19,7 +19,7 @@ import {
 import JobService from '../../services/JobService'
 import './ApplicationManagement.css'
 
-const ApplicationManagement = ({ jobPost, onClose }) => {
+const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -29,6 +29,9 @@ const ApplicationManagement = ({ jobPost, onClose }) => {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [actionType, setActionType] = useState('') // 'approve', 'reject', 'feedback'
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [successMessage, setSuccessMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     if (jobPost) {
@@ -77,16 +80,23 @@ const ApplicationManagement = ({ jobPost, onClose }) => {
     if (!selectedApplication) return
 
     try {
+      setIsSubmitting(true)
+      setErrorMessage('')
+      setSuccessMessage('')
+
       let response
       switch (actionType) {
         case 'approve':
           response = await JobService.approveApplication(jobPost._id, selectedApplication._id, feedback)
+          setSuccessMessage('Application approved successfully!')
           break
         case 'reject':
           response = await JobService.rejectApplication(jobPost._id, selectedApplication._id, feedback)
+          setSuccessMessage('Application rejected successfully!')
           break
         case 'feedback':
           response = await JobService.submitApplicationFeedback(jobPost._id, selectedApplication._id, feedback)
+          setSuccessMessage('Feedback submitted successfully!')
           break
         default:
           return
@@ -96,10 +106,26 @@ const ApplicationManagement = ({ jobPost, onClose }) => {
       setApplications(prev => 
         prev.map(app => 
           app._id === selectedApplication._id 
-            ? { ...app, ...response.application }
+            ? { 
+                ...app, 
+                status: response.application?.status || app.status,
+                feedback: response.application?.feedback || feedback,
+                reviewedBy: response.application?.reviewedBy || app.reviewedBy,
+                reviewedAt: response.application?.reviewedAt || app.reviewedAt
+              }
             : app
         )
       )
+
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setSuccessMessage('')
+      }, 3000)
+
+      // Notify parent component about application update
+      if (onApplicationUpdate) {
+        onApplicationUpdate()
+      }
 
       setShowFeedbackModal(false)
       setSelectedApplication(null)
@@ -107,6 +133,14 @@ const ApplicationManagement = ({ jobPost, onClose }) => {
       setActionType('')
     } catch (err) {
       console.error('Error performing action:', err)
+      setErrorMessage(err.response?.data?.message || 'An error occurred. Please try again.')
+      
+      // Clear error message after 5 seconds
+      setTimeout(() => {
+        setErrorMessage('')
+      }, 5000)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -212,6 +246,21 @@ const ApplicationManagement = ({ jobPost, onClose }) => {
             {filteredApplications.length} application{filteredApplications.length !== 1 ? 's' : ''}
           </div>
         </div>
+
+        {/* Success and Error Messages */}
+        {successMessage && (
+          <div className="success-message">
+            <CheckCircle size={20} />
+            <span>{successMessage}</span>
+          </div>
+        )}
+        
+        {errorMessage && (
+          <div className="error-message">
+            <XCircle size={20} />
+            <span>{errorMessage}</span>
+          </div>
+        )}
 
         <div className="applications-list">
           {filteredApplications.length === 0 ? (

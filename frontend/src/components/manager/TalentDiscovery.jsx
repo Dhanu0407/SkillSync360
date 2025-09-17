@@ -222,15 +222,15 @@ const TalentDiscovery = () => {
   return (
     <div className="talent-discovery">
       {/* Tabs */}
-      <div className="tabs">
+      <div className="talent-tabs">
         <button 
-          className={activeTab === "talents" ? "tab active" : "tab"} 
+          className={activeTab === "talents" ? "talent-tab active" : "talent-tab"} 
           onClick={() => setActiveTab("talents")}
         >
           Talent Discovery
         </button>
         <button 
-          className={activeTab === "courses" ? "tab active" : "tab"} 
+          className={activeTab === "courses" ? "talent-tab active" : "talent-tab"} 
           onClick={() => setActiveTab("courses")}
         >
           Assigned Courses
@@ -239,7 +239,7 @@ const TalentDiscovery = () => {
 
       {/* Error */}
       {error && (
-        <div className="error-message">
+        <div className="talent-error">
           <AlertCircle size={16} />
           <span>{error}</span>
         </div>
@@ -250,9 +250,9 @@ const TalentDiscovery = () => {
         <>
           {/* Project & Filters */}
           <div className="talent-controls">
-            <div className="project-selector">
+            <div className="talent-project-selector">
               <label htmlFor="project-select">Select Project</label>
-              <select id="project-select" value={selectedProject} onChange={handleProjectChange} className="project-select">
+              <select id="project-select" value={selectedProject} onChange={handleProjectChange} className="talent-project-select">
                 <option value="">Choose a project...</option>
                 {projects.map(p => (
                   <option key={p._id} value={p._id}>{p.title || p.name}</option>
@@ -261,10 +261,10 @@ const TalentDiscovery = () => {
             </div>
 
             {selectedProject && (
-              <div className="filters">
-                <div className="filter-group">
+              <div className="talent-filters">
+                <div className="talent-filter-group">
                   <Filter size={16} />
-                  <select value={filters.location} onChange={e => handleFilterChange('location', e.target.value)} className="filter-select">
+                  <select value={filters.location} onChange={e => handleFilterChange('location', e.target.value)} className="talent-filter-select">
                     <option value="">All Locations</option>
                     <option value="Remote">Remote</option>
                     <option value="On-site">On-site</option>
@@ -272,9 +272,9 @@ const TalentDiscovery = () => {
                   </select>
                 </div>
 
-                <div className="filter-group">
+                <div className="talent-filter-group">
                   <Clock size={16} />
-                  <select value={filters.availability} onChange={e => handleFilterChange('availability', e.target.value)} className="filter-select">
+                  <select value={filters.availability} onChange={e => handleFilterChange('availability', e.target.value)} className="talent-filter-select">
                     <option value="">All Availability</option>
                     <option value="Immediate">Immediate</option>
                     <option value="1-2 weeks">1-2 weeks</option>
@@ -283,7 +283,7 @@ const TalentDiscovery = () => {
                   </select>
                 </div>
 
-                <button className="export-btn" onClick={handleExport} disabled={loading || talents.length === 0}>
+                <button className="talent-export-btn" onClick={handleExport} disabled={loading || talents.length === 0}>
                   <Download size={16} /> Export to Excel
                 </button>
               </div>
@@ -292,55 +292,57 @@ const TalentDiscovery = () => {
 
           {/* Talents Section */}
           {selectedProject && (
-            <div className="talents-section">
+            <div className="talent-talents-section">
               {loading ? (
-                <div className="loading-state">
-                  <div className="loading-spinner"></div>
-                  <p>Loading talents...</p>
+                <div className="talent-loading-state">
+                  <div className="talent-loading-spinner"></div>
+                  <p className="talent-loading-text">Loading talents...</p>
                 </div>
               ) : talents.length === 0 ? (
-                <div className="empty-state">
-                  <Users size={48} />
-                  <h3>No talents found</h3>
-                  <p>Try adjusting your filters or select a different project.</p>
+                <div className="talent-empty-state">
+                  <div className="talent-empty-icon">
+                    <Users size={48} />
+                  </div>
+                  <h3 className="talent-empty-title">No talents found</h3>
+                  <p className="talent-empty-description">Try adjusting your filters or select a different project.</p>
                 </div>
               ) : (
-                <div className="talents-grid">
+                <div className="talent-talents-grid">
                   {talents.map((talent) => {
                     const isAssigned = assignedTalentIds.includes(talent.employeeId?._id);
                     const emp = talent.employee;
 
                     return (
-                      <div key={talent._id} className="talent-card glass-card">
+                      <div key={talent._id} className="talent-card">
                         <div className="talent-header">
                           <div className="talent-avatar">{emp.firstName?.charAt(0)}{emp.lastName?.charAt(0)}</div>
                           <div className="talent-info">
-                            <h3>{emp.firstName} {emp.lastName}</h3>
+                            <h3 className="talent-name">{emp.firstName} {emp.lastName}</h3>
                             <p className="talent-email">{emp.email}</p>
                           </div>
-                          <div className="match-score" style={{ color: isAssigned ? '#10b981' : getMatchScoreColor(talent) }}>
+                          <div className="talent-match-score" style={{ color: 'white' }}>
                             {isAssigned ? <CheckCircle size={16} /> : getMatchScoreIcon(talent)}
                             <span>{isAssigned ? 'Assigned' : `${talent.matchScore}%`}</span>
                           </div>
                         </div>
 
                         <div className="talent-details">
-                          <div className="detail-item"><MapPin size={16} /><span>{emp.location || 'N/A'}</span></div>
-                          <div className="detail-item"><Clock size={16} /><span>{emp.availability || 'N/A'}</span></div>
-                          <div className="detail-item"><Briefcase size={16} /><span>{emp.subrole || 'N/A'}</span></div>
+                          <div className="talent-detail-item"><MapPin size={16} /><span className="talent-detail-label">Location:</span><span className="talent-detail-value">{emp.location || 'N/A'}</span></div>
+                          <div className="talent-detail-item"><Clock size={16} /><span className="talent-detail-label">Availability:</span><span className="talent-detail-value">{emp.availability || 'N/A'}</span></div>
+                          <div className="talent-detail-item"><Briefcase size={16} /><span className="talent-detail-label">Role:</span><span className="talent-detail-value">{emp.subrole || 'N/A'}</span></div>
                         </div>
 
                         <div className="talent-skills">
                           <h4>Skills</h4>
-                          <div className="skills-list">
-                            {emp.skills?.slice(0,3).map((skill, i) => <span key={i} className="skill-tag">{skill}</span>)}
-                            {emp.skills?.length > 3 && <span className="skill-tag more">+{emp.skills.length - 3} more</span>}
+                          <div className="talent-skills-list">
+                            {emp.skills?.slice(0,3).map((skill, i) => <span key={i} className="talent-skill-tag">{skill}</span>)}
+                            {emp.skills?.length > 3 && <span className="talent-skill-tag more">+{emp.skills.length - 3} more</span>}
                           </div>
                         </div>
 
                         {!isAssigned && (
                           <div className="talent-actions">
-                            <button className="assign-btn" onClick={() => { setSelectedTalent(talent); setIsAssignModalOpen(true); }} disabled={loading}>
+                            <button className="talent-assign-btn" onClick={() => { setSelectedTalent(talent); setIsAssignModalOpen(true); }} disabled={loading}>
                               <UserPlus size={16} /> Assign to Project
                             </button>
                           </div>
@@ -353,9 +355,9 @@ const TalentDiscovery = () => {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="pagination">
+                <div className="talent-pagination">
                   <button onClick={() => setPagination(prev => ({ ...prev, page: Math.max(prev.page-1,1) }))} disabled={pagination.page === 1}>Prev</button>
-                  <span>Page {pagination.page} of {totalPages}</span>
+                  <span className="talent-page-info">Page {pagination.page} of {totalPages}</span>
                   <button onClick={() => setPagination(prev => ({ ...prev, page: Math.min(prev.page+1,totalPages) }))} disabled={pagination.page === totalPages}>Next</button>
                 </div>
               )}
@@ -363,7 +365,7 @@ const TalentDiscovery = () => {
           )}
 
           {!selectedProject && (
-            <div className="no-project-state">
+            <div className="talent-no-project-state">
               <Briefcase size={64} />
               <h2>Select a Project</h2>
               <p>Choose a project from the dropdown above to discover matching talents.</p>
@@ -374,29 +376,35 @@ const TalentDiscovery = () => {
 
       {/* Courses Tab */}
       {activeTab === "courses" && (
-        <div className="courses-section">
-          <h2><BookOpen size={20}/> Assign Courses to Employees</h2>
+        <div className="talent-courses-section">
+          <h3><BookOpen size={20}/> Assign Courses to Employees</h3>
 
           {employees.length === 0 ? (
-            <div className="empty-state">
-              <Users size={48} />
-              <h3>No employees found</h3>
-              <p>There are no employees under this manager yet.</p>
+            <div className="talent-empty-state">
+              <div className="talent-empty-icon">
+                <Users size={48} />
+              </div>
+              <h3 className="talent-empty-title">No employees found</h3>
+              <p className="talent-empty-description">There are no employees under this manager yet.</p>
             </div>
           ) : (
-            <div className="employees-list">
+            <div className="talent-manager-employees-list">
               {employees.map(emp => (
-                <div key={emp._id} className="employee-card glass-card">
-                  <h4>{emp.firstName} {emp.lastName}</h4>
-                  <p>{emp.email}</p>
+                <div key={emp._id} className="talent-manager-employee-card">
+                  <div className="talent-manager-employee-header">
+                    <div className="talent-manager-employee-title-section">
+                      <h4 className="talent-manager-employee-name">{emp.firstName} {emp.lastName}</h4>
+                      <p className="talent-manager-employee-email">{emp.email}</p>
+                    </div>
+                  </div>
 
-                  <div className="assign-course">
-                    <select value={selectedCourses[emp._id] || ""} onChange={e => setSelectedCourses(prev => ({ ...prev, [emp._id]: e.target.value }))}>
+                  <div className="talent-manager-assign-section">
+                    <select value={selectedCourses[emp._id] || ""} onChange={e => setSelectedCourses(prev => ({ ...prev, [emp._id]: e.target.value }))} className="talent-manager-select-dropdown">
                       <option value="">Select Course...</option>
                       {courses.map(course => (<option key={course._id} value={course._id}>{course.title}</option>))}
                     </select>
 
-                    <button className="assign-btn" onClick={() => {
+                    <button className="talent-manager-assign-btn" onClick={() => {
                       const courseId = selectedCourses[emp._id];
                       if (!courseId) return alert("Please select a course first");
                       handleAssignCourse(emp._id, courseId);
@@ -407,10 +415,10 @@ const TalentDiscovery = () => {
                   </div>
 
                   {emp.assignedCourses?.length > 0 && (
-                    <div className="assigned-courses-list">
+                    <div className="talent-assigned-courses-list">
                       <h5>Assigned Courses ({emp.assignedCourses.length})</h5>
                       <ul>
-                        {emp.assignedCourses.map(course => (<li key={course._id}>{course.title}</li>))}
+                        {emp.assignedCourses.map(course => (<li key={course._id}><span>{course.title}</span><button onClick={() => handleRemoveCourse(emp._id, course._id)}>Remove</button></li>))}
                       </ul>
                     </div>
                   )}

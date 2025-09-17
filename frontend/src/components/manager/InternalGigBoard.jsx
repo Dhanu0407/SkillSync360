@@ -31,6 +31,7 @@ const InternalGigBoard = () => {
   const [showApplications, setShowApplications] = useState(false)
   const [selectedJob, setSelectedJob] = useState(null)
   const [editingJob, setEditingJob] = useState(null)
+  const [applicationCounts, setApplicationCounts] = useState({})
 
   useEffect(() => {
     loadJobPosts()
@@ -41,6 +42,19 @@ const InternalGigBoard = () => {
       setLoading(true)
       const data = await JobService.getAllJobPosts()
       setJobPosts(data)
+      
+      // Fetch application counts for each job
+      const counts = {}
+      for (const job of data) {
+        try {
+          const applications = await JobService.getJobApplications(job._id)
+          counts[job._id] = applications.length
+        } catch (error) {
+          console.error(`Error fetching applications for job ${job._id}:`, error)
+          counts[job._id] = 0
+        }
+      }
+      setApplicationCounts(counts)
     } catch (error) {
       console.error('Error loading job posts:', error)
     } finally {
@@ -78,6 +92,19 @@ const InternalGigBoard = () => {
     loadJobPosts()
     setShowJobForm(false)
     setEditingJob(null)
+  }
+
+  const handleApplicationUpdate = async (jobId) => {
+    // Refresh application count for the specific job
+    try {
+      const applications = await JobService.getJobApplications(jobId)
+      setApplicationCounts(prev => ({
+        ...prev,
+        [jobId]: applications.length
+      }))
+    } catch (error) {
+      console.error(`Error refreshing applications for job ${jobId}:`, error)
+    }
   }
 
   const filteredJobs = jobPosts.filter(job => {
@@ -269,7 +296,7 @@ const InternalGigBoard = () => {
                   <div className="job-stats">
                     <div className="stat-item">
                       <Users size={16} />
-                      <span>0 Applications</span>
+                      <span>{applicationCounts[job._id] || 0} Application{(applicationCounts[job._id] || 0) !== 1 ? 's' : ''}</span>
                     </div>
                     <div className="stat-item">
                       <Calendar size={16} />
@@ -301,6 +328,7 @@ const InternalGigBoard = () => {
             setShowApplications(false)
             setSelectedJob(null)
           }}
+          onApplicationUpdate={() => handleApplicationUpdate(selectedJob._id)}
         />
       )}
     </div>
