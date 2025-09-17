@@ -94,7 +94,6 @@ const ManagerProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   }
 
   const handleFileChange = (field, file) => {
-    console.log('File change:', field, file)
     setFormData(prev => ({
       ...prev,
       [field]: file
@@ -184,7 +183,6 @@ const ManagerProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         return
       }
       
-      console.log('Sending profile data:', cleanedFormData)
       
       const updatedProfile = await ManagerService.updateMyProfile(cleanedFormData)
       setProfile(updatedProfile.profile)

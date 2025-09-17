@@ -31,9 +31,12 @@
 }
 
 .section-header svg {
-  color: var(--primary-color);
+  color: white;
   width: 24px;
   height: 24px;
+  padding: 6px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
 }
 
 .section-header h3 {
@@ -86,10 +89,13 @@
 }
 
 .form-label svg {
-  color: #6b7280;
+  color: white;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
+  padding: 4px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
 }
 
 /* Form Inputs */
@@ -188,7 +194,7 @@
 }
 
 .skill-tag {
-  background: #e2e8f0;
+  background:linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%) ;
   color: #64748b;
   padding: 4px 10px;
   border-radius: 16px;

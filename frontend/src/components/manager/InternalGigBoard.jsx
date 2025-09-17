@@ -70,7 +70,6 @@ const InternalGigBoard = () => {
   }
 
   const handleViewApplications = (job) => {
-    console.log('Opening applications for job:', job)
     setSelectedJob(job)
     setShowApplications(true)
   }

@@ -10,7 +10,6 @@ const protect = async (req, res, next) => {
   }
 
   if (!token) {
-    console.log('❌ No token provided');
     return res.status(401).json({ message: 'Not authorized, no token' });
   }
 
@@ -18,10 +17,9 @@ const protect = async (req, res, next) => {
     const jwtSecret = process.env.JWT_SECRET || 'default-jwt-secret-change-in-production';
     const decoded = jwt.verify(token, jwtSecret);
     req.user = await User.findById(decoded.id).select('-password');
-    console.log('✅ User authenticated:', req.user?.email, 'Role:', req.user?.role);
     next();
   } catch (error) {
-    console.log('❌ Token verification failed:', error.message);
+    
     res.status(401).json({ message: 'Token failed' });
   }
 };

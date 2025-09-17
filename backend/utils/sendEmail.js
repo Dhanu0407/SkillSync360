@@ -89,8 +89,7 @@ const sendWelcomeEmail = async (userEmail, firstName, lastName, role, password, 
 		};
 
 		await transporter.sendMail(mailOptions);
-		console.log('✅ Welcome email sent successfully to:', userEmail);
-		console.log('📧 Email sent via: Gmail Service');
+		
 		return true;
 	} catch (error) {
 		console.error('❌ Error sending welcome email:', error.message);
@@ -101,8 +100,7 @@ const sendWelcomeEmail = async (userEmail, firstName, lastName, role, password, 
 // Send manager notification email when employee is assigned
 const sendManagerNotificationEmail = async (managerEmail, managerFirstName, managerLastName, employeeFirstName, employeeLastName, employeeEmail, employeeSubrole) => {
 	try {
-		console.log('📧 Sending manager notification email to:', managerEmail);
-		console.log('📧 Employee details:', { employeeFirstName, employeeLastName, employeeEmail, employeeSubrole });
+		
 		
 		const transporter = createTransporter();
 
@@ -169,7 +167,7 @@ const sendManagerNotificationEmail = async (managerEmail, managerFirstName, mana
 		};
 
 		await transporter.sendMail(mailOptions);
-		console.log('✅ Manager notification email sent successfully to:', managerEmail);
+		
 		return true;
 	} catch (error) {
 		console.error('❌ Error sending manager notification email:', error.message);

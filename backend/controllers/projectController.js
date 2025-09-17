@@ -100,7 +100,6 @@ const createProject = async (req, res) => {
 // Get all projects (Manager/Admin)
 const getAllProjects = async (req, res) => {
   try {
-    console.log('🔍 getAllProjects called by user:', req.user);
     
     const projects = await Project.find()
       .populate('createdBy', 'firstName lastName email role')
@@ -145,8 +144,7 @@ const updateProject = async (req, res) => {
     }
 
     // Debug info
-    console.log('[updateProject] req.file:', !!req.file);
-    console.log('[updateProject] removeAttachment raw:', req.body && req.body.removeAttachment);
+    
 
     // Normalize rolesRequired if provided as a JSON string
     if (typeof updateData.rolesRequired === 'string') {
@@ -246,7 +244,7 @@ const updateProject = async (req, res) => {
         }
       } catch (_) {}
     }
-    console.log('[updateProject] removeAttachment parsed:', removeAttachmentFlag);
+    
 
     // If replacing or removing, delete old Cloudinary asset if present
     if ((newAttachment || removeAttachmentFlag) && project.attachment && project.attachment.publicId) {
@@ -284,7 +282,7 @@ const updateProject = async (req, res) => {
     if (Object.keys(updateOps.$set).length === 0) delete updateOps.$set;
     if (Object.keys(updateOps.$unset).length === 0) delete updateOps.$unset;
 
-    console.log('[updateProject] updateOps:', JSON.stringify(updateOps));
+    
 
     const updatedProject = await Project.findByIdAndUpdate(req.params.id, updateOps, {
       new: true,

@@ -86,13 +86,11 @@ app.set("io", io);
 
 // Socket.IO connection handling
 io.on("connection", (socket) => {
-  console.log("✅ New socket connection:", socket.id);
 
   // Join employee room for notifications
   socket.on("join", (employeeId) => {
     if (employeeId) {
       socket.join(`emp:${employeeId}`);
-      console.log(`✅ Socket joined room emp:${employeeId}`);
     }
   });
 
@@ -100,7 +98,6 @@ io.on("connection", (socket) => {
   socket.on("join-user", (userId) => {
     if (userId) {
       socket.join(`user:${userId}`);
-      console.log(`✅ Socket joined user room: ${userId}`);
     }
   });
 
@@ -114,11 +111,10 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
-    console.log("❌ Socket disconnected:", socket.id);
   });
 });
 // --
 
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+server.listen(PORT);

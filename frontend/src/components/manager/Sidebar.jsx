@@ -19,7 +19,7 @@ import './Sidebar.css'
 
 const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfileClick }) => {
   const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
 
   useEffect(() => {
@@ -63,12 +63,6 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
           icon: Briefcase, 
           id: 'projects',
           active: currentPage === 'projects'
-        },
-        { 
-          name: 'Applications', 
-          icon: FileText, 
-          id: 'applications',
-          active: currentPage === 'applications'
         }
       ]
     },

@@ -149,7 +149,7 @@
 .action-btn-inline.view-btn {
   color: #92400e;
   border-color: #fbbf24;
-  background: #fef3c7;
+  background:linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%)
 }
 
 .action-btn-inline.view-btn:hover {
@@ -439,7 +439,7 @@
 }
 
 .role-tag {
-  background: var(--primary-color);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   padding: 6px 12px;
   border-radius: 20px;

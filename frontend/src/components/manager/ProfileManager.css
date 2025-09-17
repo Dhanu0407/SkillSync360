@@ -243,8 +243,8 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
   border-radius: 20px;
   font-size: 14px;
   font-weight: 500;

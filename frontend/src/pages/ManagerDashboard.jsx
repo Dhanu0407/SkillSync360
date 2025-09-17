@@ -163,15 +163,7 @@ function ManagerDashboard() {
       const notifications = Array.isArray(notificationsData) ? notificationsData : []
       const projects = Array.isArray(projectsData) ? projectsData : []
       
-      // Debug logging
-      console.log('🔍 Dashboard Data Debug:')
-      console.log('Projects data:', projects)
-      console.log('Projects count:', projects.length)
-      if (projects.length > 0) {
-        console.log('First project structure:', projects[0])
-        console.log('First project assignedEmployees:', projects[0].assignedEmployees)
-        console.log('Project statuses:', projects.map(p => ({ title: p.title, status: p.status })))
-      }
+      
       
       setEmployees(employees)
       setNotifications(notifications)
@@ -183,22 +175,12 @@ function ManagerDashboard() {
         .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
         .slice(0, 3)
       
-      console.log('Recent projects:', recentProjects)
       setRecentProjects(recentProjects)
       
       // Calculate dashboard metrics with proper status filtering
       const activeProjectsCount = projects.filter(isProjectActive).length
       
-      console.log('🔍 Active Projects Calculation:')
-      console.log('Total projects:', projects.length)
-      console.log('Active projects count:', activeProjectsCount)
-      console.log('Active projects:', projects.filter(isProjectActive))
-      console.log('All project statuses:', projects.map(p => ({ 
-        title: p.title, 
-        status: p.status, 
-        normalized: normalizeProjectStatus(p.status),
-        isActive: isProjectActive(p)
-      })))
+      
       
       setDashboardData({
         totalEmployees: employees.length,
@@ -298,7 +280,6 @@ function ManagerDashboard() {
   }
 
   const handleProjectView = (project) => {
-    console.log('View project:', project)
     setEditingProject(project)
     setIsViewMode(true)
     setShowProjectModal(true)
@@ -511,6 +492,37 @@ function ManagerDashboard() {
                 
                 <p className="project-description">{project.description || 'No description available'}</p>
                 
+                {/* Project quick details */}
+                <div className="card-details" style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                  gap: '8px',
+                  marginBottom: '12px'
+                }}>
+                  <div>
+                    <small style={{ color: '#6b7280' }}>Department</small>
+                    <div style={{ color: '#111827', fontWeight: 600 }}>{project.department || 'N/A'}</div>
+                  </div>
+                  <div>
+                    <small style={{ color: '#6b7280' }}>Location</small>
+                    <div style={{ color: '#111827', fontWeight: 600 }}>{project.location || project.Location || 'N/A'}</div>
+                  </div>
+                  <div>
+                    <small style={{ color: '#6b7280' }}>Start</small>
+                    <div style={{ color: '#111827', fontWeight: 600 }}>{project.startDate ? new Date(project.startDate).toLocaleDateString() : '—'}</div>
+                  </div>
+                  <div>
+                    <small style={{ color: '#6b7280' }}>End</small>
+                    <div style={{ color: '#111827', fontWeight: 600 }}>{project.endDate ? new Date(project.endDate).toLocaleDateString() : '—'}</div>
+                  </div>
+                  {project.priority ? (
+                    <div>
+                      <small style={{ color: '#6b7280' }}>Priority</small>
+                      <div style={{ color: '#111827', fontWeight: 600 }}>{project.priority}</div>
+                    </div>
+                  ) : null}
+                </div>
+
                 <div className="project-team">
                   <div className="team-avatars">
                     {project.assignedEmployees && project.assignedEmployees.length > 0 ? (
@@ -532,16 +544,10 @@ function ManagerDashboard() {
                 
                 <div className="project-actions">
                   <button 
-                    className="btn-secondary" 
+                    className="btn-primary" 
                     onClick={() => handleProjectView(project)}
                   >
                     View Details
-                  </button>
-                  <button 
-                    className="btn-secondary" 
-                    onClick={() => handleProjectEdit(project)}
-                  >
-                    Edit
                   </button>
                 </div>
               </div>
@@ -752,6 +758,22 @@ function ManagerDashboard() {
     </div>
   )
 
+  const renderApplications = () => (
+    <div className="dashboard-content">
+      <div className="dashboard-header">
+        <div className="header-left">
+          <h1>Applications</h1>
+          <p>Review and manage job applications.</p>
+        </div>
+      </div>
+      <div className="empty-state">
+        <FileText size={48} />
+        <h3>No application view configured</h3>
+        <p>Select a project to manage applications, or add this view later.</p>
+      </div>
+    </div>
+  )
+
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
@@ -762,6 +784,8 @@ function ManagerDashboard() {
         return renderProjects()
       case 'analytics':
         return renderAnalytics()
+      case 'applications':
+        return renderApplications()
       case 'talent-discovery':
         return renderTalentDiscovery()
       case 'internal-gig-board':

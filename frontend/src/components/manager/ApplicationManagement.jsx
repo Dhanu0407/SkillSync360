@@ -40,9 +40,9 @@ const ApplicationManagement = ({ jobPost, onClose }) => {
     try {
       setLoading(true)
       setError(null)
-      console.log('Loading applications for job post:', jobPost._id)
+      
       const data = await JobService.getJobApplications(jobPost._id)
-      console.log('Received applications data:', data)
+      
       setApplications(data)
     } catch (err) {
       console.error('Error loading applications:', err)

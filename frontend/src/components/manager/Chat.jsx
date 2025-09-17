@@ -59,7 +59,6 @@ const Chat = () => {
       if (socket) {
       // Listen for new messages
       socketService.onMessageReceived((newMessage) => {
-        console.log('New message received:', newMessage)
         
         // Add message to the appropriate conversation
         setMessages(prev => ({
@@ -89,7 +88,6 @@ const Chat = () => {
       
       // Listen for message read receipts
       socketService.onMessageRead((data) => {
-        console.log('Message read:', data)
         // Update message status to read
         setMessages(prev => {
           const updated = { ...prev }
@@ -140,15 +138,12 @@ const Chat = () => {
 
   const loadConversations = async () => {
     try {
-      console.log('Loading conversations...')
       const data = await MessageService.getConversations()
-      console.log('Conversations loaded:', data)
       
       // If we have conversations, use them; otherwise keep employees
       if (data && data.length > 0) {
         setChats(data)
       } else {
-        console.log('No conversations found, keeping employees list')
       }
     } catch (err) {
       console.error('Error loading conversations:', err)
@@ -160,9 +155,7 @@ const Chat = () => {
     try {
       setLoading(true)
       setError(null)
-      console.log('Loading employees for messaging...')
       const employees = await MessageService.getEmployees()
-      console.log('Employees loaded:', employees)
       
       // Convert employees to chat format
       const employeeChats = employees.map(emp => ({

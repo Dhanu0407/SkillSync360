@@ -96,7 +96,6 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
   }
 
   const handleFileChange = (field, file) => {
-    console.log('File change:', field, file)
     setFormData(prev => ({
       ...prev,
       [field]: file
@@ -213,7 +212,7 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
         return
       }
       
-      console.log('Sending profile data:', cleanedFormData)
+      
       
       const updatedProfile = await ManagerService.updateMyProfile(cleanedFormData)
       setProfile(updatedProfile.profile)

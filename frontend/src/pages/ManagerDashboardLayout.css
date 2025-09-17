@@ -427,7 +427,7 @@ body {
 }
 
 .stat-card {
-  background: var(--background-primary);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1rem;
@@ -512,7 +512,7 @@ body {
 }
 
 .chart-card {
-  background: var(--background-primary);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1rem;
@@ -879,7 +879,7 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--primary-color);
+  background:linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -920,6 +920,25 @@ body {
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   border-color: #fbbf24;
   color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+}
+
+/* Primary button theme for actions */
+.btn-primary {
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
@@ -1564,7 +1583,7 @@ body {
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: var(--primary-color);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   border-radius: 20px 20px 0 0;
   position: sticky;
   top: 0;

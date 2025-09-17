@@ -5,52 +5,20 @@ const Employee = require('../models/Employee');
 // Helper function to find user by either MongoDB _id or employeeId
 const findUserByIdOrEmployeeId = async (id) => {
   try {
-    console.log('🔍 === HELPER FUNCTION DEBUG ===');
-    console.log('🔍 Helper function called with ID:', id);
-    console.log('🔍 ID type:', typeof id);
-    console.log('🔍 ID length:', id.length);
     
     // Check if it's an employeeId (EMP001, MGR004, ADM001 format)
     const isEmployeeId = id.match(/^(EMP|MGR|ADM)\d{3}$/);
-    console.log('🔍 Regex match result:', isEmployeeId);
     
     if (isEmployeeId) {
-      console.log('🔍 Detected as employeeId, searching by employeeId:', id);
       const user = await User.findOne({ employeeId: id });
-      console.log('🔍 User found by employeeId:', user ? 'Yes' : 'No');
-      if (user) {
-        console.log('🔍 Found user details:', {
-          _id: user._id,
-          employeeId: user.employeeId,
-          email: user.email,
-          role: user.role
-        });
-      }
       return user;
     }
     
     // Otherwise treat as MongoDB _id
-    console.log('🔍 Treating as MongoDB _id:', id);
-    console.log('🔍 Checking if valid ObjectId format...');
-    
     // Check if it's a valid MongoDB ObjectId format
     const isValidObjectId = /^[0-9a-fA-F]{24}$/.test(id);
-    console.log('🔍 Valid ObjectId format:', isValidObjectId);
-    
-    if (!isValidObjectId) {
-      console.log('🔍 Warning: ID does not match ObjectId format, but trying anyway...');
-    }
     
     const user = await User.findById(id);
-    console.log('🔍 User found by _id:', user ? 'Yes' : 'No');
-    if (user) {
-      console.log('🔍 Found user details:', {
-        _id: user._id,
-        employeeId: user.employeeId,
-        email: user.email,
-        role: user.role
-      });
-    }
     return user;
   } catch (error) {
     console.error('❌ === HELPER FUNCTION ERROR ===');
@@ -75,7 +43,6 @@ const getAllUsers = async (req, res) => {
 const getUserById = async (req, res) => {
   try {
     const { id } = req.params;
-    console.log('🔍 Getting user by ID:', id);
     
     const user = await findUserByIdOrEmployeeId(id);
     
@@ -152,14 +119,11 @@ const testEmail = async (req, res) => {
     // Fetch manager details if provided
     let managerDetails = null;
     if (managerId) {
-      console.log('🔍 Test: Fetching manager with ID:', managerId);
       managerDetails = await User.findById(managerId).select('firstName lastName email employeeId');
-      console.log('🔍 Test: Manager details:', managerDetails);
       
       if (!managerDetails) {
         // Try by employeeId as fallback
         managerDetails = await User.findOne({ employeeId: managerId }).select('firstName lastName email employeeId');
-        console.log('🔍 Test: Manager by employeeId:', managerDetails);
       }
       
       if (!managerDetails) {
@@ -188,16 +152,12 @@ const debugManager = async (req, res) => {
   try {
     const { managerId } = req.params;
     
-    console.log('🔍 Debug: Looking for manager with ID:', managerId);
-    
     // Try by _id first
     let manager = await User.findById(managerId);
-    console.log('🔍 Debug: Manager by _id:', manager);
     
     if (!manager) {
       // Try by employeeId
       manager = await User.findOne({ employeeId: managerId });
-      console.log('🔍 Debug: Manager by employeeId:', manager);
     }
     
     if (!manager) {
@@ -346,24 +306,18 @@ const createUser = async (req, res) => {
     // Fetch manager details if assigned
     let managerDetails = null;
     if (role === 'Employee' && assignedManager) {
-      console.log('🔍 Fetching manager details for ID:', assignedManager);
       try {
         managerDetails = await User.findById(assignedManager).select('firstName lastName email employeeId');
-        console.log('🔍 Manager details fetched:', managerDetails);
         
         // If manager not found by _id, try by employeeId
         if (!managerDetails) {
-          console.log('🔍 Manager not found by _id, trying by employeeId...');
           managerDetails = await User.findOne({ employeeId: assignedManager }).select('firstName lastName email employeeId');
-          console.log('🔍 Manager details by employeeId:', managerDetails);
         }
         
         // Final validation
         if (!managerDetails || !managerDetails.firstName || !managerDetails.lastName) {
-          console.log('⚠️ Manager details incomplete or missing:', managerDetails);
           // Try one more time with a fresh query
           managerDetails = await User.findById(assignedManager);
-          console.log('🔍 Fresh manager query result:', managerDetails);
         }
       } catch (error) {
         console.error('❌ Error fetching manager details:', error);
@@ -372,7 +326,6 @@ const createUser = async (req, res) => {
     
     // Send welcome email with credentials
     try {
-      console.log('📧 Sending email with manager details:', managerDetails);
       await sendWelcomeEmail(email, firstName, lastName, role, password, subrole, managerDetails);
     } catch (emailError) {
       console.log('⚠️ User created but email failed to send:', emailError.message);
@@ -381,7 +334,6 @@ const createUser = async (req, res) => {
     // Send notification email to manager if employee is assigned
     if (role === 'Employee' && managerDetails && managerDetails.firstName && managerDetails.lastName) {
       try {
-        console.log('📧 Sending manager notification email...');
         await sendManagerNotificationEmail(
           managerDetails.email,
           managerDetails.firstName,
@@ -391,7 +343,6 @@ const createUser = async (req, res) => {
           email,
           subrole
         );
-        console.log('✅ Manager notification email sent successfully');
       } catch (managerEmailError) {
         console.log('⚠️ Manager notification email failed to send:', managerEmailError.message);
       }
