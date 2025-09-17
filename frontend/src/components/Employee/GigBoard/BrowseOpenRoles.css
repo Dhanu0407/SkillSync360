@@ -1,0 +1,274 @@
+/* -------------------- Container & Background -------------------- */
+.browse-open-roles {
+  min-height: 100vh;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  background: linear-gradient(
+    135deg,
+    #C9CED6 0%,
+    #E9EDF2 18%,
+    #FBF7EF 50%,
+    #FFF6DC 75%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.browse-open-roles::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at top left,
+    rgba(255, 255, 255, 0.4),
+    transparent 40%
+  );
+}
+
+/* -------------------- Job Cards Grid -------------------- */
+.job-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* bigger cards */
+  gap: 4rem; 
+  width: 100%;
+  max-width: 1400px;
+  margin-top: 2rem;
+  box-sizing: border-box;
+  padding: 0 1.5rem; 
+}
+
+.job-card {
+  background: none;
+  padding: 1.8rem 2rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+   width: 300px;
+   height: 500px;
+}
+
+.job-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.job-card h3 {
+  margin-bottom: 0.75rem;
+  font-size: 120; 
+  font-weight: bold;
+  font-weight: 600;
+  color: #222;
+}
+
+.job-card p {
+  margin: 0.35rem 0;
+  font-size: 100%; 
+  color: #555;
+  line-height: 1.5;
+}
+
+.job-card button {
+  margin-top: 1.2rem;
+  padding: 0.7rem 1.5rem;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.job-card button:hover {
+  transform: scale(1.05);
+  opacity: 0.95;
+}
+
+/* -------------------- Modal Form Styles -------------------- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-content {
+  background-color: #ffffff;
+  padding: 2rem 2.5rem;
+  border-radius: 16px;
+  width: 500px;
+  max-width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  position: relative;
+  animation: slideIn 0.3s ease-in-out;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 22px;
+  font-weight: bold;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #555;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: #000;
+}
+
+.modal-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-content label {
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.modal-content input[type="text"],
+.modal-content textarea {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 100%;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.modal-content input[type="text"]:focus,
+.modal-content textarea:focus {
+  border-color: #667eea;
+  outline: none;
+}
+
+.modal-content button[type="submit"] {
+  padding: 10px 20px;
+  background-color: #667eea;
+  color: white;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.modal-content button[type="submit"]:hover {
+  background-color: #764ba2;
+}
+
+.modal-content input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+/* -------------------- Messages -------------------- */
+.success-message {
+  color: green;
+  font-weight: bold;
+  margin-bottom: 10px;
+  opacity: 1;
+  animation: fadeOut 0.5s ease forwards 4.5s; 
+}
+
+.modal-content p {
+  color: red;
+  font-weight: 500;
+}
+/* -------------------- Track Application Status -------------------- */
+.applications-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+  gap: 2rem; 
+  margin-top: 2rem;
+}
+
+.application-card {
+  background: none;
+  border-radius: 14px;
+  padding: 1.5rem 2rem; 
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.application-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.application-card h4 {
+  margin-bottom: 0.75rem;
+  font-size: 1.4rem; 
+  color: #222;
+}
+
+.application-card p {
+  margin: 0.35rem 0;
+  font-size: 1rem; 
+  color: #555;
+ 
+}
+
+
+.status-pending span {
+  color: #e67e22;
+  font-weight: bold;
+}
+.status-approved span {
+  color: #27ae60;
+  font-weight: bold;
+}
+.status-rejected span {
+  color: #c0392b;
+  font-weight: bold;
+}
+
+
+
+/* -------------------- Animations -------------------- */
+@keyframes fadeIn {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+@keyframes slideIn {
+  from {transform: translateY(-20px);}
+  to {transform: translateY(0);}
+}
+
+@keyframes fadeOut {
+  from {opacity: 1;}
+  to {opacity: 0;}
+}
+
+/* -------------------- Responsive Tweaks -------------------- */
+@media (max-width: 600px) {
+  .modal-content {
+    width: 95%;
+    padding: 1.5rem 1.8rem;
+  }
+
+  .job-cards-container {
+    gap: 1rem;
+    padding: 0 0.5rem;
+  }
+}

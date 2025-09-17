@@ -1,0 +1,100 @@
+.employee-profile-container {
+  display: flex;
+  min-height: 100vh;
+  background: transparent;
+  justify-content: center;
+  padding: 20px;
+}
+
+.form-section1 {
+  width: 100%;
+  max-width: 2050px;
+  padding: 25px 30px;
+  border-radius: 15px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  border: 1px solid #e0e0e0;
+  background: transparent;
+}
+
+.form-section1 h3 {
+  font-size: 20px;
+  color: #444;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+
+.form-section1 h4 {
+  font-size: 16px;
+  color: #333;
+  margin: 20px 0 10px;
+}
+
+/* Upload Button */
+.add-btn {
+  background-color: #0177bd;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  background-color: #0264a0;
+}
+
+/* Documents Table */
+.documents-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.documents-table th,
+.documents-table td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  font-size: 14px;
+}
+
+.documents-table th {
+  background-color: #f8f8f8;
+  font-weight: 600;
+}
+
+/* Actions (Download, Delete, Edit) */
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions svg {
+  cursor: pointer;
+  color: #555;
+}
+
+.actions svg:hover {
+  color: #0177bd;
+}
+
+/* Photo Preview */
+.photo-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .form-section1 {
+    padding: 20px;
+  }
+}

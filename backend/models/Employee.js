@@ -6,7 +6,8 @@ const fileSchema = new mongoose.Schema(
     mimeType: String,
     size: Number,
     url: String, // Cloudinary URL
-    path: String // optional (legacy)
+    path: String, // optional (legacy)
+     publicId: String // ✅ store Cloudinary public_id
   },
   { _id: false }
 );
@@ -78,7 +79,11 @@ const employeeSchema = new mongoose.Schema(
       required: false,
     },
 
-    currentProject: { type: String, trim: true },
+    currentProject: { 
+  type: mongoose.Schema.Types.ObjectId, 
+  ref: "Project", 
+  default: null 
+},
 
     completedProjects: {
       type: Number,

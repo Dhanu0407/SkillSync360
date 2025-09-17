@@ -2,7 +2,7 @@
   width: 230px;
   height: 100vh;
   background: linear-gradient(135deg, #c9ced6 0%, #e9edf2 18%, #fbf7ef 50%, #fff6dc 75%);
-  border-right: 1px solid rgba(18,23,30,0.06);
+ 
   display: flex;
   flex-direction: column;
   transition: width 0.28s ease, background 0.28s ease;
@@ -12,8 +12,7 @@
   z-index: 30;
   overflow: hidden;
   backdrop-filter: blur(10px) saturate(120%);
-  box-shadow: 8px 0 36px rgba(12,18,30,0.06);
-  border-radius: 0 18px 18px 0;
+ 
 }
 /* collapsed state */
 .sidebar.collapsed {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import {
   FaUser,
   FaProjectDiagram,
@@ -8,8 +8,9 @@ import {
   FaEnvelope,
   FaBell,
   FaQuestionCircle,
-  FaTachometerAlt,
   FaBars,
+  FaTachometerAlt,
+  FaHome 
 } from "react-icons/fa";
 import "./Sidebar.css";
 
@@ -32,17 +33,19 @@ const Sidebar = () => {
 
   return (
     <div className={`sidebar ${collapsed ? "collapsed" : ""}`}>
-      {/* Header */}
       <div className="sidebar-header">
         <button className="collapse-btn" onClick={toggleSidebar}>
           <FaBars />
         </button>
-     
       </div>
 
-      {/* Navigation */}
       <nav className="sidebar-nav">
-      
+        <div className="sidebar-section">
+          <NavLink to="/employee/dashboard" className="sidebar-link">
+            <FaHome className="icon" />
+            {!collapsed && "Home"}
+          </NavLink>
+        </div>
 
         {/* My Profile */}
         <div
@@ -59,22 +62,20 @@ const Sidebar = () => {
           </button>
           {!collapsed && openMenus.profile && (
             <div className="sidebar-submenu">
-              <Link to="/profile/skills" className="sidebar-sublink">
-                View/Edit Skills
-              </Link>
-              <Link to="/profile/certifications" className="sidebar-sublink">
+              <NavLink to="/employee/profile" className="sidebar-sublink">
+                View/Edit Profile
+              </NavLink>
+              <NavLink to="/employee/profile/certifications" className="sidebar-sublink">
                 Certifications
-              </Link>
-              <Link to="/profile/resume" className="sidebar-sublink">
-                Resume & LinkedIn Sync
-              </Link>
+              </NavLink>
+              
             </div>
           )}
           {collapsed && hoveredMenu === "profile" && (
             <div className="tooltip-submenu">
-              <Link to="/profile/skills">View/Edit Skills</Link>
-              <Link to="/profile/certifications">Certifications</Link>
-              <Link to="/profile/resume">Resume & LinkedIn Sync</Link>
+              <NavLink to="/employee/profile/skills">View/Edit Profile</NavLink>
+              <NavLink to="/employee/profile/certifications">Certifications</NavLink>
+              
             </div>
           )}
         </div>
@@ -94,22 +95,22 @@ const Sidebar = () => {
           </button>
           {!collapsed && openMenus.matches && (
             <div className="sidebar-submenu">
-              <Link to="/matches/recommended" className="sidebar-sublink">
+              <NavLink to="/employee/matches/recommended" className="sidebar-sublink">
                 Recommended Projects
-              </Link>
-              <Link to="/matches/scores" className="sidebar-sublink">
+              </NavLink>
+              <NavLink to="/employee/matches/scores" className="sidebar-sublink">
                 Match Scores
-              </Link>
-              <Link to="/matches/apply" className="sidebar-sublink">
+              </NavLink>
+              <NavLink to="/employee/matches/apply" className="sidebar-sublink">
                 View Details / Apply
-              </Link>
+              </NavLink>
             </div>
           )}
           {collapsed && hoveredMenu === "matches" && (
             <div className="tooltip-submenu">
-              <Link to="/matches/recommended">Recommended Projects</Link>
-              <Link to="/matches/scores">Match Scores</Link>
-              <Link to="/matches/apply">View Details / Apply</Link>
+              <NavLink to="/employee/matches/recommended">Recommended Projects</NavLink>
+              <NavLink to="/employee/matches/scores">Match Scores</NavLink>
+              <NavLink to="/employee/matches/apply">View Details / Apply</NavLink>
             </div>
           )}
         </div>
@@ -129,22 +130,22 @@ const Sidebar = () => {
           </button>
           {!collapsed && openMenus.gigboard && (
             <div className="sidebar-submenu">
-              <Link to="/gig/openroles" className="sidebar-sublink">
+              <NavLink to="/employee/gig/openroles" className="sidebar-sublink">
                 Browse Open Roles
-              </Link>
-              <Link to="/gig/status" className="sidebar-sublink">
+              </NavLink>
+              <NavLink to="/employee/gig/status" className="sidebar-sublink">
                 Application Status
-              </Link>
-              <Link to="/gig/feedback" className="sidebar-sublink">
+              </NavLink>
+              <NavLink to="/employee/gig/feedback" className="sidebar-sublink">
                 Post-Project Feedback
-              </Link>
+              </NavLink>
             </div>
           )}
           {collapsed && hoveredMenu === "gigboard" && (
             <div className="tooltip-submenu">
-              <Link to="/gig/openroles">Browse Open Roles</Link>
-              <Link to="/gig/status">Application Status</Link>
-              <Link to="/gig/feedback">Post-Project Feedback</Link>
+              <NavLink to="/employee/gig/openroles">Browse Open Roles</NavLink>
+              <NavLink to="/employee/gig/status">Application Status</NavLink>
+              <NavLink to="/employee/gig/feedback">Post-Project Feedback</NavLink>
             </div>
           )}
         </div>
@@ -164,48 +165,45 @@ const Sidebar = () => {
           </button>
           {!collapsed && openMenus.learning && (
             <div className="sidebar-submenu">
-              <Link to="/learning/courses" className="sidebar-sublink">
+              <NavLink to="/employee/learning/courses" className="sidebar-sublink">
                 Suggested Courses
-              </Link>
-              <Link to="/learning/path" className="sidebar-sublink">
+              </NavLink>
+              <NavLink to="/employee/learning/path" className="sidebar-sublink">
                 My Learning Path
-              </Link>
-              <Link to="/learning/integrations" className="sidebar-sublink">
+              </NavLink>
+              <NavLink to="/employee/learning/integrations" className="sidebar-sublink">
                 External Integrations
-              </Link>
+              </NavLink>
             </div>
           )}
           {collapsed && hoveredMenu === "learning" && (
             <div className="tooltip-submenu">
-              <Link to="/learning/courses">Suggested Courses</Link>
-              <Link to="/learning/path">My Learning Path</Link>
-              <Link to="/learning/integrations">External Integrations</Link>
+              <NavLink to="/employee/learning/courses">Suggested Courses</NavLink>
+              <NavLink to="/employee/learning/path">My Learning Path</NavLink>
+              <NavLink to="/employee/learning/integrations">External Integrations</NavLink>
             </div>
           )}
         </div>
 
-        {/* Messages */}
         <div className="sidebar-section">
-          <Link to="/messages" className="sidebar-link">
+          <NavLink to="/employee/messages" className="sidebar-link">
             <FaEnvelope className="icon" />
             {!collapsed && "Messages"}
-          </Link>
+          </NavLink>
         </div>
 
-        {/* Notifications */}
         <div className="sidebar-section">
-          <Link to="/notifications" className="sidebar-link">
+          <NavLink to="/employee/notifications" className="sidebar-link">
             <FaBell className="icon" />
             {!collapsed && "Notifications"}
-          </Link>
+          </NavLink>
         </div>
 
-        {/* Help & Support */}
         <div className="sidebar-section">
-          <Link to="/help" className="sidebar-link">
+          <NavLink to="/employee/help" className="sidebar-link">
             <FaQuestionCircle className="icon" />
             {!collapsed && "Help & Support"}
-          </Link>
+          </NavLink>
         </div>
       </nav>
     </div>

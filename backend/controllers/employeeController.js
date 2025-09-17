@@ -1,18 +1,37 @@
+
 // controllers/employeeController.js
 const Employee = require("../models/Employee");
 const User = require("../models/User");
+const fs = require("fs");
+const path = require("path");
 
 // ✅ Get logged-in employee profile
 const getMyProfile = async (req, res) => {
   try {
     const employee = await Employee.findOne({ userId: req.user._id })
-      .populate("userId", "-password");
+      // ✅ Populate currentProject with only the title
+      .populate({
+        path: "currentProject",
+        select: "title", // fetch only project name
+      })
+    
+    .populate({
+    path: "userId",
+    select: "-password",
+    populate: { // nested populate
+      path: "assignedManager",
+      select: "firstName lastName email employeeId role"
+    }
+  });
+      
 
     if (!employee) {
       return res.status(404).json({ message: "Employee profile not found" });
     }
-
-    res.json(employee);
+  // ✅ Optional: return only the project title to frontend
+    const employeeObj = employee.toObject();
+    employeeObj.currentProject = employeeObj.currentProject?.title || null;
+    res.json(employeeObj);
   } catch (error) {
     console.error("❌ Error fetching employee profile:", error);
     res
@@ -24,6 +43,7 @@ const getMyProfile = async (req, res) => {
 // ✅ Update logged-in employee profile
 const updateMyProfile = async (req, res) => {
   try {
+    
     const {
       address,
       phone,
@@ -166,6 +186,7 @@ const updateMyProfile = async (req, res) => {
           originalName: req.files.photo[0].originalname,
           mimeType: req.files.photo[0].mimetype,
           size: req.files.photo[0].size,
+          uploadedBy: req.user.firstName + " " + req.user.lastName
         };
       }
 
@@ -176,25 +197,24 @@ const updateMyProfile = async (req, res) => {
           originalName: req.files.resume[0].originalname,
           mimeType: req.files.resume[0].mimetype,
           size: req.files.resume[0].size,
+          uploadedBy: req.user.firstName + " " + req.user.lastName
         };
       }
 
-      // Certifications (multiple)
-      if (req.files.certifications) {
-        employee.certifications = req.files.certifications.map((file) => ({
-          url: file.path,
+       if (req.files.certifications?.length > 0) {
+        // Merge new certifications with existing ones
+        const existingCerts = employee.certifications || [];
+        const newCerts = req.files.certifications.map(file => ({
           originalName: file.originalname,
           mimeType: file.mimetype,
           size: file.size,
+          url: file.path,
+          uploadedBy: req.user.firstName + " " + req.user.lastName
         }));
-      }
-    }
-
-    // Debug logs
-    console.log("Incoming body:", req.body);
-    console.log("Incoming files:", req.files);
-    console.log("Final employee before save:", employee);
-
+        // Limit total to 5
+        employee.certifications = [...existingCerts, ...newCerts].slice(0, 5);
+      }}
+    
     await employee.save();
 
     res.json({
@@ -208,8 +228,65 @@ const updateMyProfile = async (req, res) => {
       .json({ message: "Error updating profile", error: error.message });
   }
 };
+// ✅ Delete resume or photo
+const deleteDocument = async (req, res) => {
+  const { field } = req.params;
+  try {
+    const employee = await Employee.findOne({ userId: req.user._id });
+    if (!employee) return res.status(404).json({ message: "Employee not found" });
+
+    if (!["photo", "resume"].includes(field)) {
+      return res.status(400).json({ message: "Invalid field to delete" });
+    }
+
+      // Delete file from disk
+    const filePath = employee[field]?.url;
+    if (filePath && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
+    employee[field] = null;
+    await employee.save();
+
+    res.json({ message: `${field} deleted successfully` });
+  } catch (err) {
+    console.error("❌ Delete error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// ✅ Delete certification by ID
+// ✅ Delete certification by ID
+// Delete certification by URL
+const deleteCertification = async (req, res) => {
+  try {
+    const { url } = req.params; // encoded URL
+    const decodedUrl = decodeURIComponent(url);
+
+    const employee = await Employee.findOne({ userId: req.user._id });
+    if (!employee) return res.status(404).json({ message: "Employee not found" });
+
+    // Find cert by URL
+    const cert = employee.certifications.find(c => c.url === decodedUrl);
+    if (!cert) return res.status(404).json({ message: "Certification not found" });
+
+    // Optional: delete from Cloudinary if you store publicId
+    // if (cert.publicId) await cloudinary.uploader.destroy(cert.publicId);
+
+    // Remove from array
+    employee.certifications = employee.certifications.filter(c => c.url !== decodedUrl);
+    await employee.save();
+
+    res.json({ message: "Certification deleted successfully" });
+  } catch (err) {
+    console.error("❌ Delete certification error:", err);
+    res.status(500).json({ message: "Failed to delete certification" });
+  }
+};
 
 module.exports = {
   getMyProfile,
   updateMyProfile,
+  deleteDocument,       // ⬅️ export new controller
+  deleteCertification,  // ⬅️ export new controller
 };

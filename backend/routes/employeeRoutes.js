@@ -1,4 +1,5 @@
 
+
 const express = require('express');
 const router = express.Router();
 
@@ -6,6 +7,8 @@ const router = express.Router();
 const {
   getMyProfile,
   updateMyProfile,
+   deleteDocument,
+  deleteCertification,
 } = require('../controllers/employeeController');
 
 // ✅ Import middlewares
@@ -15,9 +18,6 @@ const upload = require('../middlewares/upload');
 // ------------------- USER ROUTES -------------------
 
 
-router.get("/test", (req, res) => {
-  res.json({ message: "Employee route working" });
-});
 
 // 🔹 View own profile (Employee can only see their own)
 router.get('/profile', protect, getMyProfile);
@@ -25,16 +25,40 @@ router.get('/profile', protect, getMyProfile);
 // 🔹 Update own profile (Employee updates their own data)
 router.put(
   '/profile',
-  protect,
+  
+protect, // your auth middleware
+  (req, res, next) => {
+    console.log("Route hit!"); // <-- log here to check if request reaches route
+    next(); // pass control to next middleware (Multer)
+  },
   upload.fields([
     { name: 'photo', maxCount: 1 },
     { name: 'resume', maxCount: 1 },
     { name: 'certifications', maxCount: 5 },
   ]),
+    (req, res, next) => {
+    console.log("Files received:", req.files);
+    next();
+  },
   updateMyProfile
 );
 
+
+// ------------------- DELETE ROUTES -------------------
+
+// 🔹 DELETE resume or photo
+router.delete("/profile/documents/:field", protect, deleteDocument);
+
+// 🔹 DELETE certification by ID
+router.delete("/profile/documents/certifications/:url", protect, deleteCertification);
+
 module.exports = router;
+
+
+
+
+
+
 
 
 
