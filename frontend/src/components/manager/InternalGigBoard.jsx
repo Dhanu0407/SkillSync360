@@ -129,7 +129,7 @@ const InternalGigBoard = () => {
   }
 
   return (
-    <div className="dashboard-content">
+    <div className="manager-internal-gigboard dashboard-content">
       <div className="dashboard-header">
         <div className="header-left">
           <h1>Internal Gig Board</h1>

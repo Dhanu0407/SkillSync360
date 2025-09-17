@@ -44,11 +44,24 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
     certifications: []
   })
   const [saving, setSaving] = useState(false)
+  const [imagePreviewSrc, setImagePreviewSrc] = useState(null)
+  const [localPhotoUrl, setLocalPhotoUrl] = useState(null)
   const [newSkill, setNewSkill] = useState('')
 
   useEffect(() => {
     loadProfile()
   }, [])
+
+  // Maintain a stable object URL for local selected photo
+  useEffect(() => {
+    if (formData.photo instanceof File) {
+      const url = URL.createObjectURL(formData.photo)
+      setLocalPhotoUrl(url)
+      return () => URL.revokeObjectURL(url)
+    } else {
+      setLocalPhotoUrl(null)
+    }
+  }, [formData.photo])
 
   const loadProfile = async () => {
     try {
@@ -261,6 +274,7 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
   }
 
   return (
+    <>
     <div className="sidebar-profile-edit">
       <div className="sidebar-profile-header">
         <h2>Edit Profile</h2>
@@ -273,7 +287,14 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
         {/* Profile Photo Section */}
         <div className="sidebar-photo-section">
           <div className="sidebar-photo-container">
-            <div className="sidebar-photo-display">
+            <div
+              className="sidebar-photo-display"
+              onClick={() => {
+                const src = localPhotoUrl || profile?.photo?.url || null
+                if (src) setImagePreviewSrc(src)
+              }}
+              style={{ cursor: (localPhotoUrl || profile?.photo?.url) ? 'zoom-in' : 'default' }}
+            >
               {profile?.photo?.url ? (
                 <img 
                   src={profile.photo.url} 
@@ -282,7 +303,7 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
                 />
               ) : formData.photo ? (
                 <img 
-                  src={URL.createObjectURL(formData.photo)} 
+                  src={localPhotoUrl || ''} 
                   alt="Profile Preview" 
                   className="sidebar-profile-photo"
                 />
@@ -712,6 +733,18 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
         </div>
       </div>
     </div>
+
+    {imagePreviewSrc && (
+      <div className="sidebar-image-preview-overlay" onClick={() => setImagePreviewSrc(null)}>
+        <div className="sidebar-image-preview" onClick={(e) => e.stopPropagation()}>
+          <button className="sidebar-image-preview-close" onClick={() => setImagePreviewSrc(null)} aria-label="Close preview">
+            <X size={20} />
+          </button>
+          <img src={imagePreviewSrc} alt="Profile Full Preview" />
+        </div>
+      </div>
+    )}
+  </>
   )
 }
 

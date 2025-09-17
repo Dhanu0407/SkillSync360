@@ -1,6 +1,6 @@
 /* Internal Gig Board - Using Dashboard Layout */
 
-.job-card {
+.manager-internal-gigboard .job-card {
   background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 20px;
@@ -11,7 +11,7 @@
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-.job-card::before {
+.manager-internal-gigboard .job-card::before {
   content: '';
   position: absolute;
   top: 0;
@@ -22,31 +22,31 @@
   border-radius: 20px 20px 0 0;
 }
 
-.job-card:hover {
+.manager-internal-gigboard .job-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
   border-color: var(--primary-color);
 }
 
-.job-header {
+.manager-internal-gigboard .job-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 1rem;
 }
 
-.job-header-right {
+.manager-internal-gigboard .job-header-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
 }
 
-.job-title-section {
+.manager-internal-gigboard .job-title-section {
   flex: 1;
 }
 
-.job-title {
+.manager-internal-gigboard .job-title {
   margin: 0 0 0.5rem 0;
   color: var(--text-primary);
   font-size: 1.125rem;
@@ -54,20 +54,20 @@
   line-height: 1.3;
 }
 
-.job-meta {
+.manager-internal-gigboard .job-meta {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   position: relative;
 }
 
-.job-position {
+.manager-internal-gigboard .job-position {
   color: var(--text-secondary);
   font-size: 0.9rem;
   font-weight: 500;
 }
 
-.work-type {
+.manager-internal-gigboard .work-type {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -78,29 +78,29 @@
   width: fit-content;
 }
 
-.work-type-remote {
+.manager-internal-gigboard .work-type-remote {
   background: rgba(16, 185, 129, 0.1);
   color: #10b981;
 }
 
-.work-type-onsite {
+.manager-internal-gigboard .work-type-onsite {
   background: rgba(59, 130, 246, 0.1);
   color: #3b82f6;
 }
 
-.work-type-hybrid {
+.manager-internal-gigboard .work-type-hybrid {
   background: rgba(168, 85, 247, 0.1);
   color: #a855f7;
 }
 
 /* Right Side Action Buttons for Job Cards */
-.job-actions-right {
+.manager-internal-gigboard .job-actions-right {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.action-btn-inline {
+.manager-internal-gigboard .action-btn-inline {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -120,7 +120,7 @@
   visibility: visible;
 }
 
-.action-btn-inline::before {
+.manager-internal-gigboard .action-btn-inline::before {
   content: '';
   position: absolute;
   top: 0;
@@ -132,16 +132,16 @@
   z-index: -1;
 }
 
-.action-btn-inline:hover {
+.manager-internal-gigboard .action-btn-inline:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.action-btn-inline:hover::before {
+.manager-internal-gigboard .action-btn-inline:hover::before {
   left: 100%;
 }
 
-.action-btn-inline .btn-icon {
+.manager-internal-gigboard .action-btn-inline .btn-icon {
   width: 16px;
   height: 16px;
   z-index: 2;
@@ -156,48 +156,48 @@
   flex-shrink: 0;
 }
 
-.action-btn-inline.view-btn {
+.manager-internal-gigboard .action-btn-inline.view-btn {
   color: #92400e;
   border-color: #fbbf24;
   background: #fef3c7;
 }
 
-.action-btn-inline.view-btn:hover {
+.manager-internal-gigboard .action-btn-inline.view-btn:hover {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: #ffffff;
   border-color: #f59e0b;
 }
 
-.action-btn-inline.edit-btn {
+.manager-internal-gigboard .action-btn-inline.edit-btn {
   color: #92400e;
   border-color: #fbbf24;
   background: #fef3c7;
 }
 
-.action-btn-inline.edit-btn:hover {
+.manager-internal-gigboard .action-btn-inline.edit-btn:hover {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: #ffffff;
   border-color: #f59e0b;
 }
 
-.action-btn-inline.delete-btn {
+.manager-internal-gigboard .action-btn-inline.delete-btn {
   color: #dc2626;
   border-color: #fca5a5;
   background: #fef2f2;
 }
 
-.action-btn-inline.delete-btn:hover {
+.manager-internal-gigboard .action-btn-inline.delete-btn:hover {
   background: linear-gradient(135deg, #ef4444, #dc2626);
   color: #ffffff;
   border-color: #dc2626;
 }
 
-.job-status {
+.manager-internal-gigboard .job-status {
   display: flex;
   align-items: center;
 }
 
-.status-badge {
+.manager-internal-gigboard .status-badge {
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -205,26 +205,26 @@
   text-transform: capitalize;
 }
 
-.status-badge.active {
+.manager-internal-gigboard .status-badge.active {
   background: rgba(16, 185, 129, 0.1);
   color: #10b981;
 }
 
-.status-badge.closed {
+.manager-internal-gigboard .status-badge.closed {
   background: rgba(107, 114, 128, 0.1);
   color: #6b7280;
 }
 
-.status-badge.draft {
+.manager-internal-gigboard .status-badge.draft {
   background: rgba(245, 158, 11, 0.1);
   color: #f59e0b;
 }
 
-.job-content {
+.manager-internal-gigboard .job-content {
   margin-bottom: 1rem;
 }
 
-.job-description {
+.manager-internal-gigboard .job-description {
   color: var(--text-secondary);
   font-size: 0.875rem;
   margin-bottom: 1.5rem;
@@ -235,7 +235,7 @@
   overflow: hidden;
 }
 
-.job-details {
+.manager-internal-gigboard .job-details {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -246,7 +246,7 @@
   border: 1px solid var(--border-color);
 }
 
-.detail-item {
+.manager-internal-gigboard .detail-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -255,14 +255,14 @@
   padding: 4px 0;
 }
 
-.detail-item svg {
+.manager-internal-gigboard .detail-item svg {
   color: var(--primary-color);
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 
-.skills-section {
+.manager-internal-gigboard .skills-section {
   margin-bottom: 16px;
   padding: 12px;
   background: #f8fafc;
@@ -270,7 +270,7 @@
   border: 1px solid var(--border-color);
 }
 
-.skills-section h4 {
+.manager-internal-gigboard .skills-section h4 {
   margin: 0 0 8px 0;
   color: var(--text-primary);
   font-size: 13px;
@@ -280,13 +280,13 @@
   gap: 6px;
 }
 
-.skills-list {
+.manager-internal-gigboard .skills-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.skill-tag {
+.manager-internal-gigboard .skill-tag {
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   padding: 4px 8px;
@@ -296,14 +296,14 @@
   box-shadow: 0 2px 4px rgba(251, 191, 36, 0.2);
 }
 
-.skill-more {
+.manager-internal-gigboard .skill-more {
   color: var(--text-secondary);
   font-size: 11px;
   font-weight: 500;
   padding: 4px 6px;
 }
 
-.job-footer {
+.manager-internal-gigboard .job-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -312,12 +312,12 @@
   margin-top: 16px;
 }
 
-.job-stats {
+.manager-internal-gigboard .job-stats {
   display: flex;
   gap: 16px;
 }
 
-.stat-item {
+.manager-internal-gigboard .stat-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -326,14 +326,14 @@
   font-weight: 500;
 }
 
-.stat-item svg {
+.manager-internal-gigboard .stat-item svg {
   color: var(--primary-color);
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 
-.job-actions {
+.manager-internal-gigboard .job-actions {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -342,7 +342,7 @@
   z-index: 10;
 }
 
-.action-btn-top {
+.manager-internal-gigboard .action-btn-top {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -362,7 +362,7 @@
   visibility: visible;
 }
 
-.action-btn-top::before {
+.manager-internal-gigboard .action-btn-top::before {
   content: '';
   position: absolute;
   top: 0;
@@ -373,11 +373,11 @@
   transition: left 0.3s;
 }
 
-.action-btn-top:hover::before {
+.manager-internal-gigboard .action-btn-top:hover::before {
   left: 100%;
 }
 
-.action-btn-top .btn-icon {
+.manager-internal-gigboard .action-btn-top .btn-icon {
   width: 18px;
   height: 18px;
   z-index: 11;
@@ -392,19 +392,19 @@
   flex-shrink: 0;
 }
 
-.action-btn-top:hover {
+.manager-internal-gigboard .action-btn-top:hover {
   transform: translateY(-1px) scale(1.1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* View Button */
-.action-btn-top.view-btn {
+.manager-internal-gigboard .action-btn-top.view-btn {
   color: #92400e;
   border-color: #fbbf24;
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(146, 64, 14, 0.15));
 }
 
-.action-btn-top.view-btn:hover {
+.manager-internal-gigboard .action-btn-top.view-btn:hover {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: white;
   border-color: #fbbf24;
@@ -412,13 +412,13 @@
 }
 
 /* Edit Button */
-.action-btn-top.edit-btn {
+.manager-internal-gigboard .action-btn-top.edit-btn {
   color: #92400e;
   border-color: #fbbf24;
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(146, 64, 14, 0.15));
 }
 
-.action-btn-top.edit-btn:hover {
+.manager-internal-gigboard .action-btn-top.edit-btn:hover {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: white;
   border-color: #fbbf24;
@@ -426,20 +426,20 @@
 }
 
 /* Delete Button */
-.action-btn-top.delete-btn {
+.manager-internal-gigboard .action-btn-top.delete-btn {
   color: #dc2626;
   border-color: #ef4444;
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.15));
 }
 
-.action-btn-top.delete-btn:hover {
+.manager-internal-gigboard .action-btn-top.delete-btn:hover {
   background: linear-gradient(135deg, #ef4444, #dc2626);
   color: white;
   border-color: #ef4444;
   box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
 }
 
-.loading-state {
+.manager-internal-gigboard .loading-state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -448,7 +448,7 @@
   color: var(--text-secondary);
 }
 
-.loading-spinner {
+.manager-internal-gigboard .loading-spinner {
   width: 50px;
   height: 50px;
   border: 4px solid var(--border-color);
@@ -463,7 +463,7 @@
   100% { transform: rotate(360deg); }
 }
 
-.empty-state {
+.manager-internal-gigboard .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -474,51 +474,51 @@
   grid-column: 1 / -1;
 }
 
-.empty-state svg {
+.manager-internal-gigboard .empty-state svg {
   color: var(--primary-color);
   margin-bottom: 1rem;
 }
 
-.empty-state h3 {
+.manager-internal-gigboard .empty-state h3 {
   margin: 0 0 0.5rem 0;
   color: var(--text-primary);
   font-size: 1.5rem;
   font-weight: 700;
 }
 
-.empty-state p {
+.manager-internal-gigboard .empty-state p {
   margin: 0 0 1.5rem 0;
   font-size: 1rem;
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .job-card {
+  .manager-internal-gigboard .job-card {
     padding: 1rem;
   }
   
-  .job-header {
+  .manager-internal-gigboard .job-header {
     flex-direction: column;
     gap: 1rem;
   }
   
-  .job-header-right {
+  .manager-internal-gigboard .job-header-right {
     align-items: flex-start;
     width: 100%;
   }
   
-  .job-actions-right {
+  .manager-internal-gigboard .job-actions-right {
     justify-content: flex-start;
     width: 100%;
   }
   
-  .job-footer {
+  .manager-internal-gigboard .job-footer {
     flex-direction: column;
     gap: 1rem;
     align-items: stretch;
   }
   
-  .job-actions {
+  .manager-internal-gigboard .job-actions {
     justify-content: center;
   }
 }

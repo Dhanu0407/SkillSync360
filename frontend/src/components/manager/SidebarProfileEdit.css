@@ -10,7 +10,7 @@
   background: var(--bg-card);
   border: none;
   border-radius: 0;
-  padding: 1.5rem;
+  padding: 1.5rem 2rem;
   width: 100%;
   max-width: 100%;
   height: auto;
@@ -28,7 +28,8 @@
   color: var(--text-secondary);
 }
 
-.loading-spinner {
+.manager-dashboard .loading-spinner,
+.sidebar-profile-edit .loading-spinner {
   display: inline-block;
   width: 32px;
   height: 32px;
@@ -111,6 +112,49 @@
 .sidebar-profile-photo:hover {
   transform: scale(1.05);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Fullscreen image preview */
+.sidebar-image-preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: 24px;
+}
+
+.sidebar-image-preview {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.sidebar-image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.sidebar-image-preview-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
 }
 
 .sidebar-photo-placeholder {
@@ -203,6 +247,14 @@
   gap: 1rem;
 }
 
+@media (min-width: 900px) {
+  .sidebar-profile-edit .sidebar-form-grid {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 16px;
+    row-gap: 12px;
+  }
+}
+
 .sidebar-form-group {
   display: flex;
   flex-direction: column;
@@ -223,6 +275,23 @@
   color: var(--text-primary);
   font-size: 0.875rem;
   transition: all 0.3s ease;
+}
+
+/* Unified hover/focus border effect for all fields */
+.sidebar-profile-edit .sidebar-form-group input:hover,
+.sidebar-profile-edit .sidebar-form-group select:hover,
+.sidebar-profile-edit .sidebar-form-group textarea:hover,
+.sidebar-profile-edit .sidebar-file-input:hover {
+  border-color: #FFB457;
+}
+
+.sidebar-profile-edit .sidebar-form-group input:focus,
+.sidebar-profile-edit .sidebar-form-group select:focus,
+.sidebar-profile-edit .sidebar-form-group textarea:focus,
+.sidebar-profile-edit .sidebar-file-input:focus {
+  outline: none;
+  border-color: #FFB457;
+  box-shadow: 0 0 0 3px rgba(255, 180, 87, 0.25);
 }
 
 .sidebar-form-group input:focus {
@@ -314,19 +383,20 @@
 .sidebar-skill-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  background: var(--primary-color);
-  color: white;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  gap: 0.35rem;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #ffffff;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(255, 154, 60, 0.25);
 }
 
 .sidebar-remove-skill {
   background: none;
   border: none;
-  color: white;
+  color: #ffffff;
   cursor: pointer;
   padding: 0;
   display: flex;
@@ -445,33 +515,10 @@
   transition: all 0.3s ease;
 }
 
-.sidebar-btn-edit {
-  background: var(--primary-color);
-  color: white;
-}
-
-.sidebar-btn-edit:hover {
-  background: var(--primary-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
 .sidebar-edit-actions {
   display: flex;
   gap: 0.75rem;
 }
-
-.sidebar-btn-save {
-  background: var(--success-color);
-  color: white;
-}
-
-.sidebar-btn-save:hover:not(:disabled) {
-  background: #059669;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
 .sidebar-btn-save:disabled {
   background: var(--text-secondary);
   cursor: not-allowed;
@@ -479,15 +526,29 @@
   box-shadow: none;
 }
 
-.sidebar-btn-cancel {
-  background: var(--danger-color);
-  color: white;
+/* Unified button theme for all form buttons */
+.sidebar-profile-edit .sidebar-btn-edit,
+.sidebar-profile-edit .sidebar-btn-save:not(:disabled),
+.sidebar-profile-edit .sidebar-btn-cancel,
+.sidebar-profile-edit .sidebar-photo-upload-btn,
+.sidebar-profile-edit .sidebar-remove-photo-btn,
+.sidebar-profile-edit .sidebar-add-skill-btn,
+.sidebar-profile-edit .retry-btn {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.25);
 }
 
-.sidebar-btn-cancel:hover {
-  background: #dc2626;
+.sidebar-profile-edit .sidebar-btn-edit:hover,
+.sidebar-profile-edit .sidebar-btn-save:hover:not(:disabled),
+.sidebar-profile-edit .sidebar-btn-cancel:hover,
+.sidebar-profile-edit .sidebar-photo-upload-btn:hover,
+.sidebar-profile-edit .sidebar-remove-photo-btn:hover,
+.sidebar-profile-edit .sidebar-add-skill-btn:hover,
+.sidebar-profile-edit .retry-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 22px rgba(255, 154, 60, 0.35);
 }
 
 /* Responsive Design */

@@ -59,7 +59,7 @@
   align-items: flex-start;
   gap: 0.75rem; /* Reduced gap */
   cursor: pointer;
-  padding: 0.25rem;; /*Reduced padding */
+  padding: 0.25rem; /*Reduced padding */
   border-radius: 8px; /* Smaller border radius */
   transition: all 0.3s ease;
   flex: 1;
@@ -263,7 +263,7 @@ section {
   box-shadow: 0 4px 12px rgba(255, 154, 60, 0.25);
 }
 
-.nav-icon {
+.manager-sidebar .nav-icon {
   width: 20px;
   height: 20px;
   flex-shrink: 0;

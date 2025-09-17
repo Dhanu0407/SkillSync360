@@ -135,7 +135,7 @@ function ManagerDashboard() {
   // Close sidebar on mobile when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (sidebarOpen && !event.target.closest('.sidebar') && !event.target.closest('.menu-btn')) {
+      if (sidebarOpen && !event.target.closest('.manager-sidebar') && !event.target.closest('.menu-btn')) {
         setSidebarOpen(false)
       }
     }
@@ -821,7 +821,7 @@ function ManagerDashboard() {
       </button>
 
       {/* Sidebar */}
-      <div className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+      <div className={`manager-sidebar-container ${sidebarOpen ? 'open' : ''}`}>
         <Sidebar 
           currentPage={activeTab}
           setCurrentPage={setActiveTab}

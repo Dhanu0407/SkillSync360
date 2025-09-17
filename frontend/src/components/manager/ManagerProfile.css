@@ -39,7 +39,8 @@
   color: var(--text-secondary);
 }
 
-.loading-spinner {
+.manager-dashboard .loading-spinner,
+.manager-profile .loading-spinner {
   display: inline-block;
   width: 40px;
   height: 40px;

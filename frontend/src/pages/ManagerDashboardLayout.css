@@ -1,4 +1,5 @@
 /* Modern Manager Dashboard - Clean Design */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 * {
   margin: 0;
   padding: 0;
@@ -37,7 +38,6 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: linear-gradient(
     135deg,
     #C9CED6 0%,
@@ -49,6 +49,12 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   min-height: 100vh;
+}
+
+/* Ensure all manager dashboard elements use Inter */
+.manager-dashboard,
+.manager-dashboard * {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Main Dashboard Container */
@@ -160,7 +166,7 @@ body {
 /* Sidebar footer and logout button styles are handled in Sidebar.css */
 
 /* Main Content */
-.main-content {
+.manager-dashboard .main-content {
   flex: 1;
   margin-left: 280px;
   background: transparent;
@@ -170,7 +176,7 @@ body {
 }
 
 /* Topbar */
-.topbar {
+.manager-dashboard .topbar {
   background: linear-gradient(
     135deg,
     #C9CED6 0%,
@@ -236,7 +242,7 @@ body {
 }
 
 /* Header */
-.header {
+.manager-dashboard .header {
   background: linear-gradient(
     135deg,
     #C9CED6 0%,
@@ -394,7 +400,7 @@ body {
 }
 
 /* Content Area */
-.content {
+.manager-dashboard .content {
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
@@ -419,7 +425,7 @@ body {
 }
 
 /* Dashboard Grid */
-.dashboard-grid {
+.manager-dashboard .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 1rem;
@@ -732,7 +738,7 @@ body {
 }
 
 /* Projects Section */
-.projects-section {
+.manager-dashboard .projects-section {
   margin-bottom: 2rem;
 }
 
@@ -749,7 +755,7 @@ body {
   color: var(--text-primary);
 }
 
-.btn-primary {
+.manager-dashboard .btn-primary {
   padding: 0.75rem 1.5rem;
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   border: none;
@@ -769,20 +775,20 @@ body {
   box-shadow: var(--shadow-lg);
 }
 
-.projects-grid {
+.manager-dashboard .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 1.5rem;
 }
 
-.employees-grid {
+.manager-dashboard .employees-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 10px;
   justify-items: stretch;
 }
 
-.project-card {
+.manager-dashboard .project-card {
   background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 20px;
@@ -793,7 +799,7 @@ body {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-.project-card::before {
+.manager-dashboard .project-card::before {
   content: '';
   position: absolute;
   top: 0;
@@ -804,27 +810,27 @@ body {
   border-radius: 20px 20px 0 0;
 }
 
-.project-card:hover {
+.manager-dashboard .project-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
   border-color: var(--primary-color);
 }
 
-.project-header {
+.manager-dashboard .project-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 1rem;
 }
 
-.project-title {
+.manager-dashboard .project-title {
   font-size: 1.125rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
   color: var(--text-primary);
 }
 
-.project-status {
+.manager-dashboard .project-status {
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 0.75rem;
@@ -836,26 +842,26 @@ body {
   color: #ffffff;
 }
 
-.project-status.active,
-.project-status.pending,
-.project-status.completed {
+.manager-dashboard .project-status.active,
+.manager-dashboard .project-status.pending,
+.manager-dashboard .project-status.completed {
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: #ffffff;
   border-color: transparent;
 }
 
-.project-description {
+.manager-dashboard .project-description {
   color: var(--text-secondary);
   font-size: 0.875rem;
   margin-bottom: 1.5rem;
   line-height: 1.5;
 }
 
-.project-progress {
+.manager-dashboard .project-progress {
   margin-bottom: 1.5rem;
 }
 
-.progress-header {
+.manager-dashboard .progress-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -863,19 +869,19 @@ body {
 }
 
 
-.project-team {
+.manager-dashboard .project-team {
   display: flex;
   align-items: center;
   gap: 1rem;
   margin-bottom: 1rem;
 }
 
-.team-avatars {
+.manager-dashboard .team-avatars {
   display: flex;
   align-items: center;
 }
 
-.team-avatar {
+.manager-dashboard .team-avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -890,22 +896,22 @@ body {
   color: white;
 }
 
-.team-avatar:first-child {
+.manager-dashboard .team-avatar:first-child {
   margin-left: 0;
 }
 
-.team-count {
+.manager-dashboard .team-count {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
-.project-actions {
+.manager-dashboard .project-actions {
   display: flex;
   gap: 8px;
   margin-top: 16px;
 }
 
-.btn-secondary {
+.manager-dashboard .btn-secondary {
   padding: 0.5rem 1rem;
   background: transparent;
   border: 1px solid #fbbf24;
@@ -916,7 +922,7 @@ body {
   transition: all 0.3s ease;
 }
 
-.btn-secondary:hover {
+.manager-dashboard .btn-secondary:hover {
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   border-color: #fbbf24;
   color: white;
@@ -925,7 +931,7 @@ body {
 }
 
 /* Primary button theme for actions */
-.btn-primary {
+.manager-dashboard .btn-primary {
   padding: 0.5rem 1rem;
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   border: none;
@@ -937,21 +943,21 @@ body {
   transition: all 0.2s ease;
 }
 
-.btn-primary:hover {
+.manager-dashboard .btn-primary:hover {
   background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 
 /* Chart Components */
-.chart-container {
+.manager-dashboard .chart-container {
   height: 250px;
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.chart-bars {
+.manager-dashboard .chart-bars {
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -960,14 +966,14 @@ body {
   padding: 1rem 0;
 }
 
-.chart-bar-group {
+.manager-dashboard .chart-bar-group {
   display: flex;
   flex-direction: column;
   align-items: center;
   flex: 1;
 }
 
-.chart-bar-container {
+.manager-dashboard .chart-bar-container {
   display: flex;
   align-items: end;
   gap: 2px;
@@ -976,7 +982,7 @@ body {
   position: relative;
 }
 
-.chart-bar {
+.manager-dashboard .chart-bar {
   width: 20px;
   border-radius: 2px 2px 0 0;
   animation: growUp 0.8s ease-out;
@@ -984,28 +990,28 @@ body {
   position: relative;
 }
 
-.chart-bar.completed {
+.manager-dashboard .chart-bar.completed {
   background: linear-gradient(to top, #10b981, #059669);
 }
 
-.chart-bar.active {
+.manager-dashboard .chart-bar.active {
   background: linear-gradient(to top, var(--primary-color), #f59e0b);
 }
 
-.chart-bar.pending {
+.manager-dashboard .chart-bar.pending {
   background: linear-gradient(to top, #f59e0b, #d97706);
 }
 
-.chart-bar.draft {
+.manager-dashboard .chart-bar.draft {
   background: linear-gradient(to top, #6b7280, #4b5563);
 }
 
-.chart-bar:hover {
+.manager-dashboard .chart-bar:hover {
   transform: scaleY(1.05);
   filter: brightness(1.1);
 }
 
-.chart-value {
+.manager-dashboard .chart-value {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1017,41 +1023,41 @@ body {
   z-index: 10;
 }
 
-.chart-label {
+.manager-dashboard .chart-label {
   font-size: 0.75rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
 
-.chart-legend {
+.manager-dashboard .chart-legend {
   display: flex;
   justify-content: center;
   gap: 2rem;
   margin-top: 1rem;
 }
 
-.legend-item {
+.manager-dashboard .legend-item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
 }
 
-.legend-color {
+.manager-dashboard .legend-color {
   width: 12px;
   height: 12px;
   border-radius: 2px;
 }
 
-.legend-color.completed {
+.manager-dashboard .legend-color.completed {
   background: #10b981;
 }
 
-.legend-color.active {
+.manager-dashboard .legend-color.active {
   background: var(--primary-color);
 }
 
-.legend-color.pending {
+.manager-dashboard .legend-color.pending {
   background: #6b7280;
 }
 
@@ -1330,7 +1336,7 @@ body {
 }
 
 /* Loading States */
-.loading-container {
+.manager-dashboard .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1339,7 +1345,7 @@ body {
   gap: 1rem;
 }
 
-.loading-spinner {
+.manager-dashboard .loading-spinner {
   display: inline-block;
   width: 40px;
   height: 40px;
@@ -1354,7 +1360,7 @@ body {
 }
 
 /* Empty States */
-.empty-state {
+.manager-dashboard .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1375,11 +1381,11 @@ body {
 }
 
 /* Dashboard Content Layout */
-.dashboard-content {
+.manager-dashboard .dashboard-content {
   padding: 2rem;
 }
 
-.dashboard-header {
+.manager-dashboard .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -1387,12 +1393,12 @@ body {
   gap: 2rem;
 }
 
-.header-left {
+.manager-dashboard .header-left {
   flex: 1;
   min-width: 0;
 }
 
-.dashboard-header h1 {
+.manager-dashboard .dashboard-header h1 {
   font-size: 2rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -1400,14 +1406,14 @@ body {
   text-align: left;
 }
 
-.dashboard-header p {
+.manager-dashboard .dashboard-header p {
   color: var(--text-secondary);
   font-size: 1rem;
   margin: 0;
   text-align: left;
 }
 
-.dashboard-header .create-project-btn {
+.manager-dashboard .dashboard-header .create-project-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1422,14 +1428,14 @@ body {
   margin-top: 1rem;
 }
 
-.dashboard-header .create-project-btn:hover {
+.manager-dashboard .dashboard-header .create-project-btn:hover {
   background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   transform: translateY(-1px);
   box-shadow: var(--shadow-lg);
 }
 
 /* Search and Filters */
-.search-filters {
+.manager-dashboard .search-filters {
   display: flex;
   gap: 0.75rem;
   margin-bottom: 2rem;
@@ -1440,7 +1446,7 @@ body {
   margin-left: auto;
 }
 
-.search-bar {
+.manager-dashboard .search-bar {
   display: flex;
   align-items: center;
   background: var(--background-primary);
@@ -1454,12 +1460,12 @@ body {
   transition: all 0.2s ease;
 }
 
-.search-bar:focus-within {
+.manager-dashboard .search-bar:focus-within {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
-.search-bar svg {
+.manager-dashboard .search-bar svg {
   margin-right: 0.5rem;
   color: var(--text-secondary);
   flex-shrink: 0;
@@ -1467,7 +1473,7 @@ body {
   height: 16px;
 }
 
-.search-bar input {
+.manager-dashboard .search-bar input {
   background: transparent;
   border: none;
   color: var(--text-primary);
@@ -1478,12 +1484,12 @@ body {
   line-height: 1.4;
 }
 
-.search-bar input::placeholder {
+.manager-dashboard .search-bar input::placeholder {
   color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
-.filter-dropdown {
+.manager-dashboard .filter-dropdown {
   display: flex;
   align-items: center;
   background: var(--background-primary);
@@ -1497,12 +1503,12 @@ body {
   transition: all 0.2s ease;
 }
 
-.filter-dropdown:focus-within {
+.manager-dashboard .filter-dropdown:focus-within {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
-.filter-dropdown svg {
+.manager-dashboard .filter-dropdown svg {
   margin-right: 0.5rem;
   color: var(--text-secondary);
   flex-shrink: 0;
@@ -1510,7 +1516,7 @@ body {
   height: 16px;
 }
 
-.filter-dropdown select {
+.manager-dashboard .filter-dropdown select {
   background: transparent;
   border: none;
   color: var(--text-primary);
@@ -1522,7 +1528,7 @@ body {
   line-height: 1.4;
 }
 
-.filter-dropdown select option {
+.manager-dashboard .filter-dropdown select option {
   background: var(--background-primary);
   color: var(--text-primary);
   padding: 0.5rem;
@@ -1685,13 +1691,21 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
+/* Make sidebar profile modal content stretch nearly full width */
+.modal-content.sidebar-profile-modal-content {
+  width: 95%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
 /* Sidebar Profile Modal Styles */
 .sidebar-profile-modal-content {
   padding: 0;
   background: transparent;
   border: none;
   box-shadow: none;
-  max-width: 600px;
+  width: 100%;
+  max-width: none;
   max-height: 90vh;
   overflow-y: auto;
 }
