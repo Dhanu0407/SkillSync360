@@ -315,7 +315,7 @@
 }
 
 .talent-card:hover {
-  transform: translateY(-8px) scale(1.02);
+  transform: translateY(-6px); /* Avoid overlap by removing scale */
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   border-color: #FFB457;
 }
@@ -644,6 +644,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 1.5rem;
+  align-items: stretch; /* Keep cards equal height per row */
   margin-top: 1.5rem;
 }
 
@@ -656,6 +657,9 @@
   position: relative;
   overflow: hidden;
   box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  height: 100%;            /* Fill grid row height */
+  display: flex;           /* Maintain vertical layout */
+  flex-direction: column;  /* Header, content, actions */
 }
 
 .talent-manager-employee-card::before {
@@ -687,7 +691,7 @@
 }
 
 .talent-manager-employee-card:hover {
-  transform: translateY(-8px) scale(1.02);
+  transform: translateY(-6px); /* Avoid overlap by removing scale */
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   border-color: #FFB457;
 }
@@ -754,6 +758,7 @@
   display: flex;
   gap: 1rem;
   align-items: stretch;
+  flex-wrap: wrap;              /* Prevent overflow; wrap controls nicely */
   margin-bottom: 1.5rem;
   padding: 1rem;
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
@@ -762,7 +767,7 @@
 }
 
 .talent-manager-select-dropdown {
-  flex: 1;
+  flex: 1 1 260px;              /* Grow but keep a sensible min width */
   padding: 0.75rem 1rem;
   border: 2px solid #e5e7eb;
   border-radius: 12px;
@@ -799,11 +804,12 @@
   box-shadow: 0 4px 14px 0 rgba(255, 154, 60, 0.3);
   position: relative;
   overflow: hidden;
-  min-width: 140px;
+  min-width: 160px;             /* Slightly wider for label + icon */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  flex: 0 0 auto;               /* Keep button size stable */
 }
 
 .talent-manager-assign-btn::before {
@@ -879,6 +885,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;               /* Allow content + button to wrap nicely */
   padding: 1rem;
   background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
   border-radius: 12px;
@@ -914,7 +921,9 @@
   box-shadow: 0 2px 4px rgba(255, 154, 60, 0.3);
   position: relative;
   overflow: hidden;
-  min-width: 80px;
+  min-width: 100px;              /* Better tap target */
+  flex: 0 0 auto;                /* Prevent shrinking */
+  margin-left: auto;             /* Align button to the right when wrapping */
 }
 
 .talent-assigned-courses-list li button::before {

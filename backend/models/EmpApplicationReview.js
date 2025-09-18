@@ -20,7 +20,10 @@ const EmpApplicationReviewSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { 
+    timestamps: true,
+    collection: 'empapplicationreviews' // Explicitly set collection name
+  }
 );
 
 module.exports = mongoose.model(

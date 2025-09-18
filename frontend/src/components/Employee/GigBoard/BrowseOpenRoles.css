@@ -164,7 +164,7 @@
 
 .modal-content button[type="submit"] {
   padding: 10px 20px;
-  background-color: #667eea;
+  background-color:  linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-radius: 8px;
   border: none;
@@ -174,7 +174,7 @@
 }
 
 .modal-content button[type="submit"]:hover {
-  background-color: #764ba2;
+  background-color:  linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
 }
 
 .modal-content input[type="checkbox"] {

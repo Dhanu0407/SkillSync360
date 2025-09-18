@@ -2,13 +2,13 @@
 .chat-container {
   display: flex;
   height: 100vh;
-  background: linear-gradient(
+  /* background: linear-gradient(
     135deg,
     #C9CED6 0%,
     #E9EDF2 18%,
     #FBF7EF 50%,
     #FFF6DC 75%
-  );
+  ); */
   overflow: hidden;
   position: fixed;
   top: 0;
@@ -28,7 +28,7 @@
   flex-direction: column;
   box-shadow: 0 8px 20px rgba(0,0,0,0.06);
   border-radius: 16px 0 0 16px;
-  margin: 8px 0 8px 8px;
+  /* margin: 8px 0 8px 8px; */
   overflow: hidden;
 }
 
@@ -379,7 +379,7 @@
 
 .message.me {
   justify-content: flex-end;
-  flex-direction: row-reverse;
+  /* flex-direction: row-reverse; */
 }
 
 .message.other {
@@ -398,7 +398,7 @@
 
 .message.me .message-bubble {
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
-  color: #111827;
+  color: #ffffff;
   border-bottom-right-radius: 4px;
   margin-left: 0;
   margin-right: 0.5rem;
@@ -521,8 +521,8 @@
 }
 
 .chat-input-btn {
-  width: 32px;
-  height: 32px;
+  /* width: 32px; */
+  /* height: 32px; */
   border: none;
   background: transparent;
   color: var(--text-secondary);
@@ -543,7 +543,7 @@
   width: 40px;
   height: 40px;
   border: none;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  /* background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%); */
   color: #111827;
   border-radius: 50%;
   display: flex;
@@ -551,18 +551,18 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
+  /* box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35); */
   font-weight: 600;
 }
 
 .chat-send-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF8C00 100%);
+  /* background: linear-gradient(135deg, #FF9A3C 0%, #FF8C00 100%); */
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(255, 154, 60, 0.45);
+  /* box-shadow: 0 10px 20px rgba(255, 154, 60, 0.45); */
 }
 
 .chat-send-btn:disabled {
-  background: #ccc;
+  /* background: #ccc; */
   cursor: not-allowed;
   transform: none;
   box-shadow: none;

@@ -48,14 +48,14 @@ const isProjectActive = (project) => {
 }
 
 // Icons (using Lucide React for modern icons)
-import { 
-  LayoutDashboard, 
-  Users, 
-  Briefcase, 
-  FileText, 
-  BarChart3, 
-  Bell, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  FileText,
+  BarChart3,
+  Bell,
+  Settings,
   LogOut,
   Plus,
   Eye,
@@ -157,31 +157,31 @@ function ManagerDashboard() {
         ManagerService.getMyProfile(),
         ManagerService.getDashboardData()
       ])
-      
+
       // Ensure data is always an array
       const employees = Array.isArray(employeesData) ? employeesData : []
       const notifications = Array.isArray(notificationsData) ? notificationsData : []
       const projects = Array.isArray(projectsData) ? projectsData : []
-      
-      
-      
+
+
+
       setEmployees(employees)
       setNotifications(notifications)
       setProjects(projects)
       setManagerProfile(profileData)
-      
+
       // Get recent projects (last 3 projects sorted by creation date)
       const recentProjects = projects
         .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
         .slice(0, 3)
-      
+
       setRecentProjects(recentProjects)
-      
+
       // Calculate dashboard metrics with proper status filtering
       const activeProjectsCount = projects.filter(isProjectActive).length
-      
-      
-      
+
+
+
       setDashboardData({
         totalEmployees: employees.length,
         activeProjects: activeProjectsCount,
@@ -205,14 +205,14 @@ function ManagerDashboard() {
     try {
       // Show loading state
       setLoading(true)
-      
+
       // Clear any pending operations
       setSidebarOpen(false)
       setShowUserMenu(false)
-      
+
       // Clear local storage and auth data
       AuthService.logout()
-      
+
       // Clear all state
       setUser(null)
       setDashboardData({
@@ -227,10 +227,10 @@ function ManagerDashboard() {
       setNotifications([])
       setProjects([])
       setManagerProfile(null)
-      
+
       // Small delay to ensure cleanup
       await new Promise(resolve => setTimeout(resolve, 100))
-      
+
       // Redirect to login
       window.location.href = '/login'
     } catch (error) {
@@ -262,7 +262,7 @@ function ManagerDashboard() {
   const handleNotificationMarkAsRead = async (notificationId) => {
     try {
       await ManagerService.updateNotification(notificationId, { isRead: true })
-      setNotifications(prev => 
+      setNotifications(prev =>
         prev.map(n => n._id === notificationId ? { ...n, isRead: true } : n)
       )
     } catch (error) {
@@ -297,7 +297,7 @@ function ManagerDashboard() {
         await ManagerService.deleteProject(projectId)
         const updatedProjects = projects.filter(p => p._id !== projectId)
         setProjects(updatedProjects)
-        
+
         // Update recent projects
         const recentProjects = updatedProjects
           .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
@@ -322,7 +322,7 @@ function ManagerDashboard() {
         const updatedProject = await ManagerService.updateProject(editingProject._id, projectData)
         const updatedProjects = projects.map(p => p._id === editingProject._id ? updatedProject : p)
         setProjects(updatedProjects)
-        
+
         // Update recent projects
         const recentProjects = updatedProjects
           .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
@@ -333,7 +333,7 @@ function ManagerDashboard() {
         const newProject = await ManagerService.createProject(projectData)
         const updatedProjects = [...projects, newProject]
         setProjects(updatedProjects)
-        
+
         // Update recent projects
         const recentProjects = updatedProjects
           .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
@@ -365,23 +365,23 @@ function ManagerDashboard() {
 
   const filteredEmployees = (Array.isArray(employees) ? employees : []).filter(employee => {
     const matchesSearch = employee.firstName?.toLowerCase().includes(employeeSearchTerm.toLowerCase()) ||
-                         employee.lastName?.toLowerCase().includes(employeeSearchTerm.toLowerCase()) ||
-                         employee.email?.toLowerCase().includes(employeeSearchTerm.toLowerCase())
+      employee.lastName?.toLowerCase().includes(employeeSearchTerm.toLowerCase()) ||
+      employee.email?.toLowerCase().includes(employeeSearchTerm.toLowerCase())
     const matchesFilter = employeeFilterStatus === 'all' || employee.status === employeeFilterStatus
     return matchesSearch && matchesFilter
   })
 
   const filteredNotifications = (Array.isArray(notifications) ? notifications : []).filter(notification => {
     const matchesSearch = notification.title?.toLowerCase().includes(notificationSearchTerm.toLowerCase()) ||
-                         notification.message?.toLowerCase().includes(notificationSearchTerm.toLowerCase())
+      notification.message?.toLowerCase().includes(notificationSearchTerm.toLowerCase())
     return matchesSearch
   })
 
   const filteredProjects = (Array.isArray(projects) ? projects : []).filter(project => {
     const matchesSearch = project.title?.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
-                         project.description?.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
-                         project.department?.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
-                         project.location?.toLowerCase().includes(projectSearchTerm.toLowerCase())
+      project.description?.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
+      project.department?.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
+      project.location?.toLowerCase().includes(projectSearchTerm.toLowerCase())
     const matchesFilter = projectFilterStatus === 'all' || project.status?.toLowerCase() === projectFilterStatus.toLowerCase()
     return matchesSearch && matchesFilter
   })
@@ -459,7 +459,7 @@ function ManagerDashboard() {
             </div>
             <ProjectChart projects={projects} />
           </div>
-          
+
           <div className="chart-card">
             <div className="chart-header">
               <h3 className="chart-title">Team Distribution</h3>
@@ -477,7 +477,7 @@ function ManagerDashboard() {
               New Project
             </button>
           </div>
-          
+
           <div className="projects-grid">
             {recentProjectsData.length > 0 ? recentProjectsData.map((project) => (
               <div key={project._id || project.id} className="project-card slide-in">
@@ -489,9 +489,9 @@ function ManagerDashboard() {
                     </span>
                   </div>
                 </div>
-                
+
                 <p className="project-description">{project.description || 'No description available'}</p>
-                
+
                 {/* Project quick details */}
                 <div className="card-details" style={{
                   display: 'grid',
@@ -528,9 +528,9 @@ function ManagerDashboard() {
                     {project.assignedEmployees && project.assignedEmployees.length > 0 ? (
                       project.assignedEmployees.slice(0, 3).map((member, index) => (
                         <div key={index} className="team-avatar" title={typeof member === 'object' && member.firstName ? `${member.firstName} ${member.lastName || ''}` : 'Unknown'}>
-                          {typeof member === 'string' ? member.charAt(0).toUpperCase() : 
-                           typeof member === 'object' && member.firstName ? 
-                           `${member.firstName.charAt(0)}${member.lastName?.charAt(0) || ''}` : 'U'}
+                          {typeof member === 'string' ? member.charAt(0).toUpperCase() :
+                            typeof member === 'object' && member.firstName ?
+                              `${member.firstName.charAt(0)}${member.lastName?.charAt(0) || ''}` : 'U'}
                         </div>
                       ))
                     ) : (
@@ -541,10 +541,10 @@ function ManagerDashboard() {
                     {project.assignedEmployees ? project.assignedEmployees.length : 0} members
                   </span>
                 </div>
-                
+
                 <div className="project-actions">
-                  <button 
-                    className="btn-primary" 
+                  <button
+                    className="btn-primary"
                     onClick={() => handleProjectView(project)}
                   >
                     View Details
@@ -598,7 +598,7 @@ function ManagerDashboard() {
           </div>
         </div>
       </div>
-      
+
       <div className="employees-grid">
         {filteredEmployees.map((employee, index) => (
           <EmployeeCard
@@ -608,7 +608,7 @@ function ManagerDashboard() {
           />
         ))}
       </div>
-      
+
       {filteredEmployees.length === 0 && (
         <div className="empty-state">
           <Users size={48} />
@@ -638,7 +638,7 @@ function ManagerDashboard() {
           </div>
         </div>
       </div>
-      
+
       <div className="notifications-list">
         {filteredNotifications.map((notification, index) => (
           <NotificationCard
@@ -649,7 +649,7 @@ function ManagerDashboard() {
           />
         ))}
       </div>
-      
+
       {filteredNotifications.length === 0 && (
         <div className="empty-state">
           <Bell size={48} />
@@ -696,7 +696,7 @@ function ManagerDashboard() {
           </div>
         </div>
       </div>
-      
+
       <div className="projects-grid">
         {filteredProjects.map((project, index) => (
           <ProjectCard
@@ -708,7 +708,7 @@ function ManagerDashboard() {
           />
         ))}
       </div>
-      
+
       {filteredProjects.length === 0 && projects.length > 0 && (
         <div className="empty-state">
           <Briefcase size={48} />
@@ -716,7 +716,7 @@ function ManagerDashboard() {
           <p>Try adjusting your search or filter criteria.</p>
         </div>
       )}
-      
+
       {projects.length === 0 && (
         <div className="empty-state">
           <Briefcase size={48} />
@@ -731,7 +731,7 @@ function ManagerDashboard() {
     </div>
   )
 
-  
+
 
   const renderTalentDiscovery = () => (
     <TalentDiscovery />
@@ -743,8 +743,8 @@ function ManagerDashboard() {
 
   const renderSettings = () => (
     <div className="dashboard-content">
-      <ProfileManager 
-        user={user} 
+      <ProfileManager
+        user={user}
         onUpdate={(updatedProfile) => {
           setUser(prev => ({ ...prev, ...updatedProfile }))
         }}
@@ -760,17 +760,7 @@ function ManagerDashboard() {
 
   const renderApplications = () => (
     <div className="dashboard-content">
-      <div className="dashboard-header">
-        <div className="header-left">
-          <h1>Applications</h1>
-          <p>Review and manage job applications.</p>
-        </div>
-      </div>
-      <div className="empty-state">
-        <FileText size={48} />
-        <h3>No application view configured</h3>
-        <p>Select a project to manage applications, or add this view later.</p>
-      </div>
+      <InternalGigBoard />
     </div>
   )
 
@@ -813,7 +803,7 @@ function ManagerDashboard() {
   return (
     <div className="manager-dashboard">
       {/* Mobile Menu Button */}
-      <button 
+      <button
         className="menu-btn"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
@@ -822,7 +812,7 @@ function ManagerDashboard() {
 
       {/* Sidebar */}
       <div className={`manager-sidebar-container ${sidebarOpen ? 'open' : ''}`}>
-        <Sidebar 
+        <Sidebar
           currentPage={activeTab}
           setCurrentPage={setActiveTab}
           user={user}
@@ -845,7 +835,7 @@ function ManagerDashboard() {
           <div className="modal-content profile-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Manager Profile</h2>
-              <button 
+              <button
                 className="modal-close"
                 onClick={() => setShowProfileModal(false)}
               >
@@ -853,8 +843,8 @@ function ManagerDashboard() {
               </button>
             </div>
             <div className="modal-body">
-              <ManagerProfile 
-                user={user} 
+              <ManagerProfile
+                user={user}
                 onUpdate={handleProfileUpdate}
                 onClose={() => setShowProfileModal(false)}
                 isModal={true}
@@ -868,7 +858,7 @@ function ManagerDashboard() {
       {showSidebarProfileModal && (
         <div className="modal-overlay" onClick={() => setShowSidebarProfileModal(false)}>
           <div className="modal-content sidebar-profile-modal-content" onClick={(e) => e.stopPropagation()}>
-            <SidebarProfileEdit 
+            <SidebarProfileEdit
               user={user}
               onUpdate={handleSidebarProfileUpdate}
               onClose={() => setShowSidebarProfileModal(false)}
@@ -885,7 +875,7 @@ function ManagerDashboard() {
               <h2>
                 {isViewMode ? 'View Project' : editingProject ? 'Edit Project' : 'Create Project'}
               </h2>
-              <button 
+              <button
                 className="modal-close"
                 onClick={() => {
                   setShowProjectModal(false)
@@ -896,7 +886,7 @@ function ManagerDashboard() {
                 <X size={24} />
               </button>
             </div>
-            <ProjectModal 
+            <ProjectModal
               project={editingProject}
               onSave={handleProjectSave}
               onCancel={() => {
@@ -918,7 +908,7 @@ function ManagerDashboard() {
               <h2>
                 {isEditMode ? 'Edit Employee' : 'Employee Details'}
               </h2>
-              <button 
+              <button
                 className="modal-close"
                 onClick={handleEmployeeModalClose}
               >
@@ -936,7 +926,7 @@ function ManagerDashboard() {
                     </div>
                   )}
                 </div>
-                
+
                 <div className="employee-modal-info">
                   <h3>{selectedEmployee.firstName} {selectedEmployee.lastName}</h3>
                   <p className="employee-modal-position">{selectedEmployee.subrole || selectedEmployee.department || 'Employee'}</p>

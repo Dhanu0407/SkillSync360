@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react'
-import { 
-  X, 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Calendar, 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
-  FileText, 
+import {
+  X,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  CheckCircle,
+  XCircle,
+  Clock,
+  FileText,
   Star,
   MessageSquare,
   Download,
@@ -32,6 +32,7 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+  const [editingStatusId, setEditingStatusId] = useState(null)
 
   useEffect(() => {
     if (jobPost) {
@@ -43,9 +44,9 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
     try {
       setLoading(true)
       setError(null)
-      
+
       const data = await JobService.getJobApplications(jobPost._id)
-      
+
       setApplications(data)
     } catch (err) {
       console.error('Error loading applications:', err)
@@ -85,14 +86,16 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
       setSuccessMessage('')
 
       let response
+      const previousStatus = selectedApplication.status
+      const newStatus = actionType === 'approve' ? 'approved' : actionType === 'reject' ? 'rejected' : previousStatus
       switch (actionType) {
         case 'approve':
           response = await JobService.approveApplication(jobPost._id, selectedApplication._id, feedback)
-          setSuccessMessage('Application approved successfully!')
+          setSuccessMessage(selectedApplication.status === 'approved' ? 'Application re-approved successfully!' : 'Application approved successfully!')
           break
         case 'reject':
           response = await JobService.rejectApplication(jobPost._id, selectedApplication._id, feedback)
-          setSuccessMessage('Application rejected successfully!')
+          setSuccessMessage(selectedApplication.status === 'rejected' ? 'Application re-rejected successfully!' : 'Application rejected successfully!')
           break
         case 'feedback':
           response = await JobService.submitApplicationFeedback(jobPost._id, selectedApplication._id, feedback)
@@ -103,19 +106,22 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
       }
 
       // Update the application in the local state
-      setApplications(prev => 
-        prev.map(app => 
-          app._id === selectedApplication._id 
-            ? { 
-                ...app, 
-                status: response.application?.status || app.status,
-                feedback: response.application?.feedback || feedback,
-                reviewedBy: response.application?.reviewedBy || app.reviewedBy,
-                reviewedAt: response.application?.reviewedAt || app.reviewedAt
-              }
+      setApplications(prev =>
+        prev.map(app =>
+          app._id === selectedApplication._id
+            ? {
+              ...app,
+              status: response?.application?.status || newStatus,
+              feedback: response.application?.feedback || feedback,
+              reviewedBy: response.application?.reviewedBy || app.reviewedBy,
+              reviewedAt: response.application?.reviewedAt || new Date().toISOString()
+            }
             : app
         )
       )
+
+      // Exit edit mode after successful change
+      setEditingStatusId(null)
 
       // Clear success message after 3 seconds
       setTimeout(() => {
@@ -134,7 +140,7 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
     } catch (err) {
       console.error('Error performing action:', err)
       setErrorMessage(err.response?.data?.message || 'An error occurred. Please try again.')
-      
+
       // Clear error message after 5 seconds
       setTimeout(() => {
         setErrorMessage('')
@@ -169,8 +175,8 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
   const filteredApplications = applications.filter(app => {
     const matchesStatus = filterStatus === 'all' || app.status === filterStatus
     const matchesSearch = app.applicant.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         app.applicant.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         app.applicant.email.toLowerCase().includes(searchTerm.toLowerCase())
+      app.applicant.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      app.applicant.email.toLowerCase().includes(searchTerm.toLowerCase())
     return matchesStatus && matchesSearch
   })
 
@@ -227,11 +233,11 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          
+
           <div className="filter-group">
             <Filter size={20} />
-            <select 
-              value={filterStatus} 
+            <select
+              value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
               className="filter-select"
             >
@@ -254,7 +260,7 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
             <span>{successMessage}</span>
           </div>
         )}
-        
+
         {errorMessage && (
           <div className="error-message">
             <XCircle size={20} />
@@ -301,11 +307,24 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                   </div>
                   <div className="application-status">
                     {getStatusIcon(application.status)}
-                    <span className={getStatusColor(application.status)}>
+                    <span className={`status-badge ${getStatusColor(application.status)}`}>
                       {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
                     </span>
+                    {application.status !== 'pending' && (
+                      <span className="status-timestamp">
+                        {new Date(application.updatedAt || application.createdAt).toLocaleDateString()}
+                      </span>
+                    )}
                   </div>
                 </div>
+                {/* Status message placed prominently below header */}
+                {application.status !== 'pending' && (
+                  <div className={`status-info ${application.status}`}>
+                    <span className="status-message">
+                      {application.status === 'approved' ? 'Application Approved' : 'Application Rejected'}
+                    </span>
+                  </div>
+                )}
 
                 <div className="application-content">
                   <div className="skills-section">
@@ -351,27 +370,52 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                 </div>
 
                 <div className="application-actions">
-                  {application.status === 'pending' && (
-                    <>
-                      <button 
-                        className="btn-approve"
-                        onClick={() => handleApprove(application)}
+                  <div className="action-buttons">
+                    {(application.status === 'pending' || editingStatusId === application._id) ? (
+                      <>
+                        <button
+                          className="btn-approve"
+                          onClick={() => handleApprove(application)}
+                          title="Approve this application"
+                        >
+                          <CheckCircle size={20} />
+                          Approve
+                        </button>
+                        <button
+                          className="btn-reject"
+                          onClick={() => handleReject(application)}
+                          title="Reject this application"
+                        >
+                          <XCircle size={20} />
+                          Reject
+                        </button>
+                        {editingStatusId === application._id && (
+                          <button
+                            className="btn-cancel-edit"
+                            onClick={() => setEditingStatusId(null)}
+                            title="Cancel editing status"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <button
+                        className="btn-edit-status"
+                        onClick={() => setEditingStatusId(application._id)}
+                        title="Edit status"
                       >
-                        <CheckCircle size={20} />
-                        Approve
+                        Edit Status
                       </button>
-                      <button 
-                        className="btn-reject"
-                        onClick={() => handleReject(application)}
-                      >
-                        <XCircle size={20} />
-                        Reject
-                      </button>
-                    </>
-                  )}
-                  <button 
+                    )}
+                  </div>
+
+                  
+
+                  <button
                     className="btn-feedback"
                     onClick={() => handleFeedback(application)}
+                    title={application.feedback ? 'Edit existing feedback' : 'Add new feedback'}
                   >
                     <MessageSquare size={20} />
                     {application.feedback ? 'Edit Feedback' : 'Add Feedback'}
@@ -388,24 +432,24 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
             <div className="feedback-modal">
               <div className="feedback-modal-header">
                 <h3>
-                  {actionType === 'approve' && 'Approve Application'}
-                  {actionType === 'reject' && 'Reject Application'}
+                  {actionType === 'approve' && (selectedApplication?.status === 'approved' ? 'Re-Approve Application' : 'Approve Application')}
+                  {actionType === 'reject' && (selectedApplication?.status === 'rejected' ? 'Re-Reject Application' : 'Reject Application')}
                   {actionType === 'feedback' && 'Application Feedback'}
                 </h3>
-                <button 
+                <button
                   className="close-btn"
                   onClick={() => setShowFeedbackModal(false)}
                 >
                   <X size={20} />
                 </button>
               </div>
-              
+
               <div className="feedback-modal-content">
                 <div className="applicant-info">
                   <strong>{selectedApplication?.applicant.firstName} {selectedApplication?.applicant.lastName}</strong>
                   <span>{selectedApplication?.applicant.email}</span>
                 </div>
-                
+
                 <div className="feedback-input">
                   <label htmlFor="feedback">
                     {actionType === 'approve' && 'Approval Notes (Optional)'}
@@ -418,22 +462,22 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                     onChange={(e) => setFeedback(e.target.value)}
                     placeholder={
                       actionType === 'approve' ? 'Add notes about why this candidate was approved...' :
-                      actionType === 'reject' ? 'Add reason for rejection...' :
-                      'Add your feedback about this application...'
+                        actionType === 'reject' ? 'Add reason for rejection...' :
+                          'Add your feedback about this application...'
                     }
                     rows={4}
                   />
                 </div>
               </div>
-              
+
               <div className="feedback-modal-actions">
-                <button 
+                <button
                   className="btn-secondary"
                   onClick={() => setShowFeedbackModal(false)}
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   className={`btn-primary ${actionType === 'approve' ? 'approve' : actionType === 'reject' ? 'reject' : ''}`}
                   onClick={handleSubmitAction}
                 >

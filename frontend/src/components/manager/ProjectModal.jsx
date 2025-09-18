@@ -84,44 +84,53 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
     <div className="project-modal">
       <form onSubmit={handleSubmit} className="project-form">
         <div className="form-section">
-          <div className="section-header">
-            <FileText size={24} />
-            <h3>Basic Information</h3>
-          </div>
-          
-          <div className="form-grid">
-            <div className="form-group">
-              <label className="form-label">
-                <span className="label-text">Project Title</span>
-                <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) => handleInputChange('title', e.target.value)}
-                required
-                placeholder="Enter project title"
-                className="form-input"
-                readOnly={isViewMode}
-              />
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">
-                <span className="label-text">Department</span>
-              </label>
-              <input
-                type="text"
-                value={formData.department}
-                onChange={(e) => handleInputChange('department', e.target.value)}
-                placeholder="Enter department"
-                className="form-input"
-                readOnly={isViewMode}
-              />
-            </div>
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Project Title</span>
+              <span className="required">*</span>
+            </label>
+            <input
+              type="text"
+              value={formData.title}
+              onChange={(e) => handleInputChange('title', e.target.value)}
+              required
+              placeholder="Enter project title"
+              className="form-input"
+              readOnly={isViewMode}
+            />
           </div>
 
-          <div className="form-group full-width">
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Department</span>
+            </label>
+            <input
+              type="text"
+              value={formData.department}
+              onChange={(e) => handleInputChange('department', e.target.value)}
+              placeholder="Enter department"
+              className="form-input"
+              readOnly={isViewMode}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Location</span>
+              <span className="required">*</span>
+            </label>
+            <input
+              type="text"
+              value={formData.location}
+              onChange={(e) => handleInputChange('location', e.target.value)}
+              required
+              placeholder="Enter location"
+              className="form-input"
+              readOnly={isViewMode}
+            />
+          </div>
+
+          <div className="form-group">
             <label className="form-label">
               <span className="label-text">Description</span>
             </label>
@@ -135,144 +144,112 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
             />
           </div>
 
-          <div className="form-grid">
-            <div className="form-group">
-              <label className="form-label">
-                <MapPin size={18} />
-                <span className="label-text">Location</span>
-                <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.location}
-                onChange={(e) => handleInputChange('location', e.target.value)}
-                required
-                placeholder="Enter location"
-                className="form-input"
-                readOnly={isViewMode}
-              />
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">
-                <span className="label-text">Availability</span>
-              </label>
-              <select
-                value={formData.availability}
-                onChange={(e) => handleInputChange('availability', e.target.value)}
-                className="form-select"
-                disabled={isViewMode}
-              >
-                <option value="Onsite">Onsite</option>
-                <option value="Remote">Remote</option>
-                <option value="Hybrid">Hybrid</option>
-              </select>
-            </div>
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Work Arrangement</span>
+            </label>
+            <select
+              value={formData.availability}
+              onChange={(e) => handleInputChange('availability', e.target.value)}
+              className="form-select"
+              disabled={isViewMode}
+            >
+              <option value="Onsite">Onsite</option>
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
           </div>
         </div>
 
         <div className="form-section">
-          <div className="section-header">
-            <Target size={24} />
-            <h3>Project Details</h3>
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Start Date</span>
+              <span className="required">*</span>
+            </label>
+            <input
+              type="date"
+              value={formData.startDate}
+              onChange={(e) => handleInputChange('startDate', e.target.value)}
+              required
+              className="form-input"
+              disabled={isViewMode}
+            />
           </div>
           
-          <div className="form-grid">
-            <div className="form-group">
-              <label className="form-label">
-                <span className="label-text">Priority</span>
-              </label>
-              <select
-                value={formData.priority}
-                onChange={(e) => handleInputChange('priority', e.target.value)}
-                className="form-select"
-                disabled={isViewMode}
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Critical">Critical</option>
-              </select>
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">
-                <span className="label-text">Status</span>
-              </label>
-              <select
-                value={formData.status}
-                onChange={(e) => {
-                  const newStatus = e.target.value
-                  if (project && project.status !== newStatus) {
-                    // Show confirmation for status changes
-                    const statusMessages = {
-                      'Draft': 'Project will be saved as draft and not visible to employees',
-                      'Active': 'Project will be activated and visible to employees',
-                      'Completed': 'Project will be marked as completed',
-                      'On-Hold': 'Project will be put on hold'
-                    }
-                    
-                    if (window.confirm(`${statusMessages[newStatus] || 'Change project status'}?\n\nCurrent: ${project.status}\nNew: ${newStatus}`)) {
-                      handleInputChange('status', newStatus)
-                    } else {
-                      // Reset to original value if cancelled
-                      e.target.value = formData.status
-                    }
-                  } else {
-                    handleInputChange('status', newStatus)
-                  }
-                }}
-                className="form-select"
-                disabled={isViewMode}
-              >
-                <option value="Draft">Draft</option>
-                <option value="Active">Active</option>
-                <option value="Completed">Completed</option>
-                <option value="On-Hold">On Hold</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-grid">
-            <div className="form-group">
-              <label className="form-label">
-                <Calendar size={18} />
-                <span className="label-text">Start Date</span>
-                <span className="required">*</span>
-              </label>
-              <input
-                type="date"
-                value={formData.startDate}
-                onChange={(e) => handleInputChange('startDate', e.target.value)}
-                required
-                className="form-input"
-                disabled={isViewMode}
-              />
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">
-                <Calendar size={18} />
-                <span className="label-text">End Date</span>
-                <span className="required">*</span>
-              </label>
-              <input
-                type="date"
-                value={formData.endDate}
-                onChange={(e) => handleInputChange('endDate', e.target.value)}
-                required
-                className="form-input"
-                disabled={isViewMode}
-              />
-            </div>
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">End Date</span>
+              <span className="required">*</span>
+            </label>
+            <input
+              type="date"
+              value={formData.endDate}
+              onChange={(e) => handleInputChange('endDate', e.target.value)}
+              required
+              className="form-input"
+              disabled={isViewMode}
+            />
           </div>
         </div>
 
         <div className="form-section">
-          <div className="section-header">
-            <Users size={24} />
-            <h3>Required Roles</h3>
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Priority Level</span>
+            </label>
+            <select
+              value={formData.priority}
+              onChange={(e) => handleInputChange('priority', e.target.value)}
+              className="form-select"
+              disabled={isViewMode}
+            >
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
           </div>
+          
+          <div className="form-group">
+            <label className="form-label">
+              <span className="label-text">Project Status</span>
+            </label>
+            <select
+              value={formData.status}
+              onChange={(e) => {
+                const newStatus = e.target.value
+                if (project && project.status !== newStatus) {
+                  // Show confirmation for status changes
+                  const statusMessages = {
+                    'Draft': 'Project will be saved as draft and not visible to employees',
+                    'Active': 'Project will be activated and visible to employees',
+                    'Completed': 'Project will be marked as completed',
+                    'On-Hold': 'Project will be put on hold'
+                  }
+                  
+                  if (window.confirm(`${statusMessages[newStatus] || 'Change project status'}?\n\nCurrent: ${project.status}\nNew: ${newStatus}`)) {
+                    handleInputChange('status', newStatus)
+                  } else {
+                    // Reset to original value if cancelled
+                    e.target.value = formData.status
+                  }
+                } else {
+                  handleInputChange('status', newStatus)
+                }
+              }}
+              className="form-select"
+              disabled={isViewMode}
+            >
+              <option value="Draft">Draft</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="On-Hold">On Hold</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="form-section">
           
           <div className="roles-container">
             {formData.rolesRequired.map((role, index) => (
@@ -302,61 +279,53 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
 
           {!isViewMode && (
             <div className="add-role">
-              <div className="add-role-header">
-                <h4>Add New Role</h4>
+              <div className="form-group">
+                <label className="form-label">
+                  <span className="label-text">Role Title</span>
+                </label>
+                <input
+                  type="text"
+                  value={newRole.role}
+                  onChange={(e) => setNewRole(prev => ({ ...prev, role: e.target.value }))}
+                  placeholder="e.g., Frontend Developer"
+                  className="form-input"
+                />
               </div>
               
-              <div className="form-grid">
-                <div className="form-group">
-                  <label className="form-label">
-                    <span className="label-text">Role Title</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={newRole.role}
-                    onChange={(e) => setNewRole(prev => ({ ...prev, role: e.target.value }))}
-                    placeholder="e.g., Frontend Developer"
-                    className="form-input"
-                  />
-                </div>
-                
-                <div className="form-group">
-                  <label className="form-label">
-                    <span className="label-text">Skills (comma-separated)</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={newRole.skills}
-                    onChange={(e) => setNewRole(prev => ({ ...prev, skills: e.target.value }))}
-                    placeholder="e.g., React, JavaScript, CSS"
-                    className="form-input"
-                  />
-                </div>
-                
-                <div className="form-group">
-                  <label className="form-label">
-                    <span className="label-text">Number of Positions</span>
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={newRole.count}
-                    onChange={(e) => setNewRole(prev => ({ ...prev, count: parseInt(e.target.value) || 1 }))}
-                    className="form-input"
-                  />
-                </div>
-                
-                <div className="form-group">
-                  <label className="form-label">&nbsp;</label>
-                  <button
-                    type="button"
-                    className="add-role-btn"
-                    onClick={handleRoleAdd}
-                  >
-                    <Users size={18} />
-                    Add Role
-                  </button>
-                </div>
+              <div className="form-group">
+                <label className="form-label">
+                  <span className="label-text">Skills (comma-separated)</span>
+                </label>
+                <input
+                  type="text"
+                  value={newRole.skills}
+                  onChange={(e) => setNewRole(prev => ({ ...prev, skills: e.target.value }))}
+                  placeholder="e.g., React, JavaScript, CSS"
+                  className="form-input"
+                />
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label">
+                  <span className="label-text">Number of Positions</span>
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={newRole.count}
+                  onChange={(e) => setNewRole(prev => ({ ...prev, count: parseInt(e.target.value) || 1 }))}
+                  className="form-input"
+                />
+              </div>
+              
+              <div className="form-group">
+                <button
+                  type="button"
+                  className="add-role-btn"
+                  onClick={handleRoleAdd}
+                >
+                  Add Role
+                </button>
               </div>
             </div>
           )}

@@ -2,6 +2,7 @@ const JobPost = require("../models/JobPost");
 const Application = require("../models/Application");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
+const EmpApplicationReview = require("../models/EmpApplicationReview");
 
 const validateJobPost = (data) => {
   const errors = [];
@@ -175,10 +176,27 @@ const getJobApplications = async (req, res) => {
   try {
     const { id } = req.params;
     
+    console.log('🔍 Fetching applications for job post ID:', id);
+    
     // Find the job post
     const jobPost = await JobPost.findById(id);
     if (!jobPost) {
+      console.log('❌ Job post not found for ID:', id);
       return res.status(404).json({ message: "Job post not found" });
+    }
+    
+    console.log('✅ Job post found:', jobPost.title);
+
+    // Debug: Check all applications in database first
+    const allApplications = await Application.find({});
+    console.log('📊 Total applications in database:', allApplications.length);
+    
+    // Debug: Check applications for this specific job
+    const applicationsForJob = await Application.find({ jobPostId: id });
+    console.log('📋 Applications for this job:', applicationsForJob.length);
+    
+    if (applicationsForJob.length > 0) {
+      console.log('📄 Sample application for this job:', applicationsForJob[0]);
     }
 
     // Find applications for this job post with populated user and employee data
@@ -188,14 +206,7 @@ const getJobApplications = async (req, res) => {
       .populate('managerFeedback', 'feedback reviewedBy reviewedAt')
       .sort({ createdAt: -1 });
 
-    console.log('Job Post ID:', id);
-    console.log('Found applications:', applications.length);
-    console.log('Applications:', applications);
-    
-    // Debug: Check all applications in database
-    const allApplications = await Application.find({}).limit(5);
-    console.log('Total applications in database:', allApplications.length);
-    console.log('Sample applications:', allApplications);
+    console.log('✅ Populated applications found:', applications.length);
 
     // Transform the data to match frontend expectations
     let transformedApplications = applications.map(app => ({
@@ -237,39 +248,64 @@ const getJobApplications = async (req, res) => {
   }
 };
 
-// Approve application
+// Approve application (supports multiple edits)
 const approveApplication = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
-    const { feedback } = req.body;
+    const { feedback, decisionNote } = req.body;
 
-    // Update the application status in the database
+    // Check if application exists
+    const application = await Application.findById(applicationId);
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // Check if review already exists
+    let review = await EmpApplicationReview.findOne({ empApplicationId: applicationId });
+    let isUpdate = false;
+    
+    if (review) {
+      // Update existing review (allows editing)
+      isUpdate = true;
+      review = await EmpApplicationReview.findByIdAndUpdate(
+        review._id,
+        {
+          status: 'approved',
+          feedback: feedback || review.feedback || 'Application approved',
+          decisionNote: decisionNote || review.decisionNote || 'Application approved by manager',
+          updatedAt: new Date()
+        },
+        { new: true }
+      ).populate('empApplicationId')
+       .populate('reviewedBy', 'firstName lastName email');
+    } else {
+      // Create new review
+      review = new EmpApplicationReview({
+        status: 'approved',
+        feedback: feedback || 'Application approved',
+        decisionNote: decisionNote || 'Application approved by manager',
+        empApplicationId: applicationId,
+        reviewedBy: req.user.id
+      });
+      await review.save();
+    }
+
+    // Update application status
     const updatedApplication = await Application.findByIdAndUpdate(
       applicationId,
       { 
-        status: 'Approved'
+        status: 'Approved',
+        managerFeedback: review._id
       },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department position skills experience rating location');
 
-    if (!updatedApplication) {
-      return res.status(404).json({ message: "Application not found" });
-    }
-
-    // Transform the response to match frontend expectations
-    const transformedApplication = {
-      _id: updatedApplication._id,
-      jobId: id,
-      status: 'approved',
-      feedback: feedback || 'Application approved',
-      reviewedBy: req.user.id,
-      reviewedAt: new Date()
-    };
-
     res.json({ 
-      message: "Application approved successfully", 
-      application: transformedApplication 
+      message: isUpdate ? "Application approval updated successfully" : "Application approved successfully", 
+      application: updatedApplication,
+      review: review,
+      action: isUpdate ? 'updated' : 'created'
     });
   } catch (error) {
     console.error('Error approving application:', error);
@@ -277,39 +313,64 @@ const approveApplication = async (req, res) => {
   }
 };
 
-// Reject application
+// Reject application (supports multiple edits)
 const rejectApplication = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
-    const { feedback } = req.body;
+    const { feedback, decisionNote } = req.body;
 
-    // Update the application status in the database
+    // Check if application exists
+    const application = await Application.findById(applicationId);
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // Check if review already exists
+    let review = await EmpApplicationReview.findOne({ empApplicationId: applicationId });
+    let isUpdate = false;
+    
+    if (review) {
+      // Update existing review (allows editing)
+      isUpdate = true;
+      review = await EmpApplicationReview.findByIdAndUpdate(
+        review._id,
+        {
+          status: 'rejected',
+          feedback: feedback || review.feedback || 'Application rejected',
+          decisionNote: decisionNote || review.decisionNote || 'Application rejected by manager',
+          updatedAt: new Date()
+        },
+        { new: true }
+      ).populate('empApplicationId')
+       .populate('reviewedBy', 'firstName lastName email');
+    } else {
+      // Create new review
+      review = new EmpApplicationReview({
+        status: 'rejected',
+        feedback: feedback || 'Application rejected',
+        decisionNote: decisionNote || 'Application rejected by manager',
+        empApplicationId: applicationId,
+        reviewedBy: req.user.id
+      });
+      await review.save();
+    }
+
+    // Update application status
     const updatedApplication = await Application.findByIdAndUpdate(
       applicationId,
       { 
-        status: 'Rejected'
+        status: 'Rejected',
+        managerFeedback: review._id
       },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department position skills experience rating location');
 
-    if (!updatedApplication) {
-      return res.status(404).json({ message: "Application not found" });
-    }
-
-    // Transform the response to match frontend expectations
-    const transformedApplication = {
-      _id: updatedApplication._id,
-      jobId: id,
-      status: 'rejected',
-      feedback: feedback || 'Application rejected',
-      reviewedBy: req.user.id,
-      reviewedAt: new Date()
-    };
-
     res.json({ 
-      message: "Application rejected successfully", 
-      application: transformedApplication 
+      message: isUpdate ? "Application rejection updated successfully" : "Application rejected successfully", 
+      application: updatedApplication,
+      review: review,
+      action: isUpdate ? 'updated' : 'created'
     });
   } catch (error) {
     console.error('Error rejecting application:', error);
@@ -317,47 +378,100 @@ const rejectApplication = async (req, res) => {
   }
 };
 
-// Submit application feedback
+// Submit application feedback (supports multiple edits)
 const submitApplicationFeedback = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
-    const { feedback } = req.body;
+    const { feedback, decisionNote } = req.body;
 
     if (!feedback || feedback.trim().length === 0) {
       return res.status(400).json({ message: "Feedback is required" });
     }
 
-    // Update the application feedback in the database
+    // Check if application exists
+    const application = await Application.findById(applicationId);
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // Check if review already exists
+    let review = await EmpApplicationReview.findOne({ empApplicationId: applicationId });
+    let isUpdate = false;
+    
+    if (review) {
+      // Update existing review with feedback (allows editing)
+      isUpdate = true;
+      review = await EmpApplicationReview.findByIdAndUpdate(
+        review._id,
+        {
+          feedback: feedback.trim(),
+          decisionNote: decisionNote || review.decisionNote || 'Feedback provided by manager',
+          updatedAt: new Date()
+        },
+        { new: true }
+      ).populate('empApplicationId')
+       .populate('reviewedBy', 'firstName lastName email');
+    } else {
+      // Create new review with feedback
+      review = new EmpApplicationReview({
+        status: 'pending',
+        feedback: feedback.trim(),
+        decisionNote: decisionNote || 'Feedback provided by manager',
+        empApplicationId: applicationId,
+        reviewedBy: req.user.id
+      });
+      await review.save();
+    }
+
+    // Update application with review reference
     const updatedApplication = await Application.findByIdAndUpdate(
       applicationId,
       { 
-        // For now, just update the application without feedback since managerFeedback is a reference
-        // You might want to create a separate feedback collection or modify the model
+        managerFeedback: review._id
       },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department position skills experience rating location');
 
-    if (!updatedApplication) {
-      return res.status(404).json({ message: "Application not found" });
-    }
-
-    // Transform the response to match frontend expectations
-    const transformedApplication = {
-      _id: updatedApplication._id,
-      jobId: id,
-      feedback: feedback.trim(),
-      reviewedBy: req.user.id,
-      reviewedAt: new Date()
-    };
-
     res.json({ 
-      message: "Feedback submitted successfully", 
-      application: transformedApplication 
+      message: isUpdate ? "Feedback updated successfully" : "Feedback submitted successfully", 
+      application: updatedApplication,
+      review: review,
+      action: isUpdate ? 'updated' : 'created'
     });
   } catch (error) {
     console.error('Error submitting feedback:', error);
     res.status(500).json({ message: "Error submitting feedback", error: error.message });
+  }
+};
+
+
+// Debug function to check all applications
+const debugAllApplications = async (req, res) => {
+  try {
+    const applications = await Application.find({})
+      .populate('userId', 'firstName lastName email')
+      .populate('employeeId', 'department position')
+      .populate('jobPostId', 'title position')
+      .sort({ createdAt: -1 });
+    
+    console.log('🔍 Debug - All applications in database:', applications.length);
+    
+    res.json({
+      message: "Debug: All applications",
+      count: applications.length,
+      applications: applications.map(app => ({
+        _id: app._id,
+        userId: app.userId,
+        employeeId: app.employeeId,
+        jobPostId: app.jobPostId,
+        status: app.status,
+        createdAt: app.createdAt
+      }))
+    });
+  } catch (error) {
+    console.error('Error in debug function:', error);
+    res.status(500).json({ message: "Error fetching applications", error: error.message });
   }
 };
 
@@ -371,4 +485,5 @@ module.exports = {
   approveApplication,
   rejectApplication,
   submitApplicationFeedback,
+  debugAllApplications,
 };

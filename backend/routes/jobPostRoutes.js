@@ -12,6 +12,7 @@ const {
   approveApplication,
   rejectApplication,
   submitApplicationFeedback,
+  debugAllApplications,
 } = require("../controllers/jobPostController");
 
 router.post(
@@ -37,5 +38,8 @@ router.get("/:id/applications", protect, getJobApplications);
 router.put("/:id/applications/:applicationId/approve", protect, authorizeRoles("Admin", "Manager"), approveApplication);
 router.put("/:id/applications/:applicationId/reject", protect, authorizeRoles("Admin", "Manager"), rejectApplication);
 router.post("/:id/applications/:applicationId/feedback", protect, authorizeRoles("Admin", "Manager"), submitApplicationFeedback);
+
+// Debug route
+router.get("/debug/applications", protect, debugAllApplications);
 
 module.exports = router;

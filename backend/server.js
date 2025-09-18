@@ -52,7 +52,7 @@ app.use("/api/talent", require("./routes/talentRoutes"));
 app.use("/api/learning", require("./routes/learningRoutes"));
 app.use("/api/support", require("./routes/supportRoutes"));
 
-app.use("/api/jobPosts", require("./routes/jobPostRoutes")); // Import JobPost model
+app.use("/api/jobposts", require("./routes/jobPostRoutes")); // Import JobPost model
 app.use(
   "/api/empApplicationReviews",
   require("./routes/empApplicationReviewRoutes")

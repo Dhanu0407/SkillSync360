@@ -11,7 +11,7 @@
   --primary-dark: #f59e0b;
   --secondary-color: #f3f4f6;
   --accent-color: #fef3c7;
-  --success-color: #10b981; 
+ 
   --warning-color: #fbbf24;
   --danger-color: #ef4444;
   --info-color: #3b82f6;
@@ -783,9 +783,10 @@ body {
 
 .manager-dashboard .employees-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
   justify-items: stretch;
+  align-items: stretch; /* Equal card heights per row */
 }
 
 .manager-dashboard .project-card {
@@ -838,15 +839,15 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border: 1px solid transparent;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
-  color: #ffffff;
+  background: transparent; /* No background */
+  color: #000000; /* Black text */
 }
 
 .manager-dashboard .project-status.active,
 .manager-dashboard .project-status.pending,
 .manager-dashboard .project-status.completed {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
-  color: #ffffff;
+  background: transparent; /* No background */
+  color: #000000; /* Black text */
   border-color: transparent;
 }
 
@@ -1424,14 +1425,8 @@ body {
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
   margin-top: 1rem;
-}
-
-.manager-dashboard .dashboard-header .create-project-btn:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 2px 4px rgba(255, 154, 60, 0.3);
 }
 
 /* Search and Filters */

@@ -31,7 +31,7 @@
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
 }
 
@@ -144,18 +144,31 @@
 }
 
 .application-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%);
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1.5rem;
   margin-bottom: 1rem;
   transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.application-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-radius: 16px 16px 0 0;
 }
 
 .application-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
   border-color: var(--primary-color);
 }
 
@@ -189,8 +202,12 @@
 .applicant-details h3 {
   margin: 0 0 0.5rem 0;
   color: var(--text-primary);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 700;
+  background: linear-gradient(135deg, #111827, #374151);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .applicant-meta {
@@ -213,27 +230,89 @@
 
 .application-status {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  gap: 4px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.status-badge {
+  padding: 4px 12px;
   border-radius: 20px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+}
+
+.status-timestamp {
+  font-size: 0.65rem;
+  opacity: 0.8;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .status-pending {
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
+  color: #ffffff;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-color: transparent;
 }
 
 .status-approved {
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
+  color: #ffffff;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: transparent;
 }
 
 .status-rejected {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: #ffffff;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border-color: transparent;
+}
+
+.status-info {
+  display: inline-flex;        /* Shrink to content */
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin: 8px auto;            /* Center within card */
+  width: auto;                 /* Not full width */
+  max-width: 100%;
+}
+
+/* Status info variants */
+.status-info.approved {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.status-info.rejected {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.status-message {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.status-info.approved .status-message {
+  color: #059669;
+}
+
+.status-info.rejected .status-message {
+  color: #dc2626;
 }
 
 .application-content {
@@ -361,35 +440,99 @@
   flex: 1;
   color: var(--text-primary);
   font-weight: 500;
+  white-space: nowrap;          /* Prevent wrap */
+  overflow: hidden;             /* Truncate long names */
+  text-overflow: ellipsis;      /* Ellipsis for overflow */
 }
 
 .download-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-  color: white;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: #ffffff;            /* Ensure text is white */
   border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;        /* Match approve/reject */
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
+  line-height: 1;
+  white-space: nowrap;
+  height: 38px;                 /* Match approve/reject */
+  margin-left: auto;            /* Align to right */
+  box-shadow: 0 2px 6px rgba(255, 154, 60, 0.25);
+  min-width: 140px;            /* Similar presence */
+}
+
+/* Force white text/icon inside the download button */
+.download-btn *,
+.download-btn {
+  color: #ffffff !important;
 }
 
 .download-btn:hover {
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 6px 14px rgba(255, 154, 60, 0.35);
+}
+
+.download-btn svg {
+  width: 16px;
+  height: 16px;
+  color: #ffffff;            /* Ensure icon matches text */
+  stroke: currentColor;
 }
 
 .application-actions {
   display: flex;
+  flex-direction: column;
   gap: 0.75rem;
-  justify-content: flex-end;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
   flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Edit status flow buttons */
+.btn-edit-status {
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 0.875rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(255, 154, 60, 0.25);
+}
+
+.btn-edit-status:hover {
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  transform: translateY(-1px);
+}
+
+.btn-cancel-edit {
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.5rem 0.875rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel-edit:hover {
+  background: #f9fafb;
 }
 
 .btn-approve,
@@ -398,43 +541,103 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0.5rem 1rem;
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .btn-approve {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
 }
 
 .btn-approve:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .btn-reject {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
 }
 
 .btn-reject:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .btn-feedback {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
+  padding: 0.5rem 0.875rem;
+  border-radius: 8px;
+  min-width: 150px;             /* Balanced width */
+  height: 38px;                 /* Consistent height */
+  align-self: center;           /* Center within actions */
+  box-shadow: 0 2px 6px rgba(255, 154, 60, 0.25);
 }
 
 .btn-feedback:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(255, 154, 60, 0.35);
+}
+
+.btn-feedback:hover {
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+}
+
+/* Re-approve and Re-reject button styles */
+.btn-re-approve {
+  background: linear-gradient(135deg, #059669, #047857) !important;
+  border: 2px solid #10b981 !important;
+  position: relative;
+}
+
+.btn-re-approve::before {
+  content: "↻";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #10b981;
+  color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.btn-re-reject {
+  background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+  border: 2px solid #ef4444 !important;
+  position: relative;
+}
+
+.btn-re-reject::before {
+  content: "↻";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ef4444;
+  color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
 }
 
 /* Feedback Modal */
@@ -469,7 +672,7 @@
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-radius: 16px 16px 0 0;
 }
@@ -540,37 +743,46 @@
 }
 
 .btn-secondary {
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #ffffff, #f9fafb);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid #fbbf24;
   border-radius: 8px;
+  color: #92400e;
+  font-size: 0.875rem;
   font-weight: 600;
-  font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .btn-secondary:hover {
-  background: linear-gradient(135deg, #f9fafb, #f3f4f6);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-color: #fbbf24;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 
 .btn-primary {
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-  color: white;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   border: none;
   border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 600;
-  font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 

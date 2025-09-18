@@ -595,7 +595,7 @@ const Chat = () => {
                         </span>
                       </div>
                     )}
-                    <div className={`message ${isMyMessage(message) ? 'me' : 'other'}`}>
+                    <div className={`message ${isMyMessage(message) ? 'other' : 'me'}`}>
                       <div className="message-bubble">
                         {/* Message text */}
                         {message.content && <p>{message.content}</p>}
