@@ -374,6 +374,7 @@ import Sidebar from "../components/Employee/Sidebar.jsx";
 import "./EmployeeDashboard.css";
 import GigBoard from "../components/Employee/GigBoard/GigBoard.jsx";
 import EmployeeProfile from "../components/Employee/Profile/EmployeeProfile.jsx";
+import HelpAndSupport from "../components/Employee/Help/HelpAndSupport.jsx";
 import Certifications from "../components/Employee/Profile/EmployeeDoccuments.jsx";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
@@ -757,7 +758,7 @@ const completion = profile ? calculateProfileCompletion(profile) : 0;
           {/* Misc */}
           <Route path="messages" element={<h2>Messages</h2>} />
           <Route path="notifications" element={<h2>Notifications</h2>} />
-          <Route path="help" element={<h2>Help & Support</h2>} />
+          <Route path="help" element={<HelpAndSupport />} />
         </Routes>
       </div>
     </div>

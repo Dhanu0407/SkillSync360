@@ -6,6 +6,7 @@ import EmployeeDashboard from "./pages/EmployeeDashboard.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import GigBoard from "./components/Employee/GigBoard/GigBoard.jsx";
 import EmployeeProfile from "./components/Employee/Profile/EmployeeProfile.jsx";
+import HelpAndSupport from "./components/Employee/Help/HelpAndSupport.jsx";
 import InterestPage from "./pages/InterestPage.jsx";   // ✅ Import new page
 //import Certifications from "./components/Employee/EmployeeProfile/EmployeeDoccuments.jsx";
 function App() {
@@ -50,6 +51,7 @@ function App() {
         <Route path="gig/*" element={<GigBoard />} />
          {/* Profile Pages (no Outlet, each has full page) */}
         {/* <Route path="profile" element={<EmployeeProfile />} /> */}
+        <Route path="help" element={<HelpAndSupport />} />
        
 
      
