@@ -1,10 +1,70 @@
-.learning-container {
-  padding: 20px;
-  background: #f5f7fa;
+/* Overall Layout */
+.learning-layout {
+  display: flex;
   min-height: 100vh;
+  background: #f5f7fa;
   font-family: "Segoe UI", sans-serif;
 }
 
+/* Sidebar is fixed → leave space for it */
+.learning-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: 240px; /* must match your Sidebar width */
+}
+
+/* Topbar alignment */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 240px; /* start right after Sidebar */
+  width: calc(100% - 240px);
+  height: 70px; /* adjust based on your design */
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* space out left & right parts */
+  padding: 0 20px;
+  background: #fffbe9; /* beige theme */
+  border-bottom: 1px solid #eee;
+  border-radius: 0; /* avoid overlap with sidebar curve */
+  box-sizing: border-box;
+}
+
+/* Right section of topbar (user + logout) */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Logout button */
+.logout-btn {
+  background: #ff4d4f;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: #d9363e;
+}
+
+/* Push page content below Topbar */
+.learning-content {
+  padding: 20px;
+  flex: 1;
+  margin-top: 70px; /* same as Topbar height */
+}
+
+/* Title */
 .learning-title {
   margin-bottom: 20px;
   font-size: 22px;
@@ -16,8 +76,8 @@
 /* Summary Section */
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 18px;
   margin-bottom: 25px;
 }
 
@@ -52,19 +112,19 @@
 /* Courses Section */
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 22px;
   margin-bottom: 30px;
 }
 
 .course-card {
-  padding: 14px;
-  border-radius: 12px;
+  padding: 16px;
+  border-radius: 14px;
   background: #fff;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
-  min-height: 100px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  min-height: 120px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -114,6 +174,8 @@
   color: #333;
   text-align: center;
 }
+
+/* Course Metadata */
 .course-meta {
   font-size: 12px;
   color: #666;
@@ -147,25 +209,27 @@
   font-weight: 600;
 }
 
+/* Continue Button */
 .continue-btn {
   width: 100%;
-  padding: 6px 10px;
-  background: #3399ff;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: background 0.3s ease, transform 0.1s ease;
+  box-shadow: 0 6px 14px rgba(255, 154, 60, 0.22);
 }
 
 .continue-btn:hover:not(:disabled) {
-  background: #267acc;
+  background: rgb(105, 130, 218);
+  transform: translateY(-2px);
 }
 
 .continue-btn:disabled {
   background: #ccc;
   cursor: not-allowed;
 }
-
