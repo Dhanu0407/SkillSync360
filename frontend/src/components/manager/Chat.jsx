@@ -41,6 +41,7 @@ const Chat = () => {
   const messagesEndRef = useRef(null)
   const fileInputRef = useRef(null)
   const mediaRecorderRef = useRef(null)
+  const [toast, setToast] = useState({ visible: false, text: '', senderId: null })
 
   // Error boundary for socket connection
   const handleSocketError = (error) => {
@@ -70,11 +71,11 @@ const Chat = () => {
         }))
         
         // Update conversation list with new last message
-        setChats(prev => 
-          prev.map(chat => 
-            chat._id === newMessage.senderId._id 
-              ? { 
-                  ...chat, 
+        setChats(prev => {
+          const updated = prev.map(chat =>
+            chat._id === newMessage.senderId._id
+              ? {
+                  ...chat,
                   lastMessage: {
                     content: newMessage.content,
                     createdAt: newMessage.createdAt
@@ -83,7 +84,30 @@ const Chat = () => {
                 }
               : chat
           )
-        )
+          // Move the updated chat to the top by sorting by lastMessage time desc
+          return [...updated].sort((a, b) => {
+            const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+            const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+            return bTime - aTime
+          })
+        })
+
+        // Show in-app toast popup (like WhatsApp) for incoming employee messages
+        try {
+          const currentUser = AuthService.getCurrentUser()
+          const sender = newMessage.senderId
+          const senderId = typeof sender === 'string' ? sender : sender?._id
+          if (!currentUser || (currentUser && senderId !== currentUser._id)) {
+            const chatEntry = (chats || []).find(c => c._id === senderId)
+            const senderName = chatEntry?.name || sender?.name || 'New message'
+            const preview = newMessage.content || '📎 Attachment'
+            setToast({ visible: true, text: `${senderName}: ${preview}`, senderId })
+            // Auto-hide after 3.5s
+            setTimeout(() => setToast(t => ({ ...t, visible: false })), 3500)
+          }
+        } catch (e) {
+          // no-op
+        }
       })
       
       // Listen for message read receipts
@@ -142,7 +166,12 @@ const Chat = () => {
       
       // If we have conversations, use them; otherwise keep employees
       if (data && data.length > 0) {
-        setChats(data)
+        const sorted = [...data].sort((a, b) => {
+          const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+          const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+          return bTime - aTime
+        })
+        setChats(sorted)
       } else {
       }
     } catch (err) {
@@ -189,6 +218,29 @@ const Chat = () => {
         ...prev,
         [userId]: data
       }))
+
+      // After loading, update lastMessage and keep chat order by recent
+      const last = (data && data.length > 0) ? data[data.length - 1] : null
+      if (last) {
+        setChats(prev => {
+          const updated = prev.map(chat =>
+            chat._id === userId
+              ? {
+                  ...chat,
+                  lastMessage: {
+                    content: last.content || (last.attachments?.length ? '📎 Attachment' : ''),
+                    createdAt: last.createdAt
+                  }
+                }
+              : chat
+          )
+          return [...updated].sort((a, b) => {
+            const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+            const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+            return bTime - aTime
+          })
+        })
+      }
     } catch (err) {
       console.error('Error loading messages:', err)
     }
@@ -250,11 +302,11 @@ const Chat = () => {
         }))
 
         // Update conversation list with new last message
-        setChats(prev => 
-          prev.map(chat => 
-            chat._id === selectedChat._id 
-              ? { 
-                  ...chat, 
+        setChats(prev => {
+          const updated = prev.map(chat =>
+            chat._id === selectedChat._id
+              ? {
+                  ...chat,
                   lastMessage: {
                     content: messageContent || (selectedFiles.length > 0 ? `📎 ${selectedFiles.length} file(s)` : ''),
                     createdAt: new Date()
@@ -262,7 +314,13 @@ const Chat = () => {
                 }
               : chat
           )
-        )
+          // Sort to move this chat to the top
+          return [...updated].sort((a, b) => {
+            const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+            const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+            return bTime - aTime
+          })
+        })
 
         // Clear selected files
         setSelectedFiles([])
@@ -359,7 +417,10 @@ const Chat = () => {
 
   const isMyMessage = (message) => {
     const currentUser = AuthService.getCurrentUser()
-    return currentUser && message.senderId === currentUser._id
+    if (!currentUser) return false
+    const sender = message.senderId
+    const senderId = typeof sender === 'string' ? sender : sender?._id
+    return senderId === currentUser._id
   }
 
   // Helper function to check if two messages are on different days
@@ -551,6 +612,19 @@ const Chat = () => {
       <div className="chat-main">
         {selectedChat ? (
           <>
+            {toast.visible && (
+              <div className="chat-toast" onClick={() => {
+                if (toast.senderId) {
+                  const chat = chats.find(c => c._id === toast.senderId)
+                  if (chat) handleChatSelect(chat)
+                }
+                setToast({ visible: false, text: '', senderId: null })
+              }}>
+                <MessageCircle size={18} />
+                <span className="chat-toast-text">{toast.text}</span>
+                <X size={16} className="chat-toast-close" onClick={(e) => { e.stopPropagation(); setToast({ visible: false, text: '', senderId: null }) }} />
+              </div>
+            )}
             <div className="chat-main-header">
               <div className="chat-main-user">
                 <div className="chat-avatar">
@@ -595,7 +669,7 @@ const Chat = () => {
                         </span>
                       </div>
                     )}
-                    <div className={`message ${isMyMessage(message) ? 'other' : 'me'}`}>
+                    <div className={`message ${isMyMessage(message) ? 'me' : 'other'}`}>
                       <div className="message-bubble">
                         {/* Message text */}
                         {message.content && <p>{message.content}</p>}

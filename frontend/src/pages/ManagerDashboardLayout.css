@@ -402,7 +402,7 @@ body {
 /* Content Area */
 .manager-dashboard .content {
   flex: 1;
-  padding: 2rem;
+  padding: 0.7rem;
   overflow-y: auto;
   position: relative;
 }

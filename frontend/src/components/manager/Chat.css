@@ -1,7 +1,7 @@
 /* Chat Component Styles */
 .chat-container {
   display: flex;
-  height: 100vh;
+  height: 97.3vh;
   /* background: linear-gradient(
     135deg,
     #C9CED6 0%,
@@ -255,6 +255,7 @@
   box-shadow: 0 8px 20px rgba(0,0,0,0.06);
   margin: 8px;
   overflow: hidden;
+  position: relative; /* For toast positioning */
 }
 
 .chat-main-header {
@@ -333,6 +334,43 @@
   gap: 0.5rem;
 }
 
+/* Incoming message toast */
+.chat-toast {
+  position: absolute;
+  left: 16px;               /* Left side like WhatsApp */
+  bottom: 72px;             /* Above input */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  color: #111827;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.chat-toast-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  max-width: 380px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-toast-close {
+  margin-left: 4px;
+  color: #6b7280;
+}
+
+.chat-toast:hover {
+  border-color: #FFB457;
+  box-shadow: 0 10px 20px rgba(255, 154, 60, 0.25);
+}
+
 /* Date Separator */
 .date-separator {
   display: flex;
@@ -407,7 +445,7 @@
 }
 
 .message.other .message-bubble {
-  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
   color: #111827;
   border: 1px solid #e5e7eb;
   border-bottom-left-radius: 4px;
