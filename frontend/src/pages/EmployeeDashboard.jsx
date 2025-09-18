@@ -379,6 +379,8 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 // near other imports at the top of EmployeeDashboard.jsx
 import MyLearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
+import LearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
+import MyLearningCourses from "../components/Employee/Learning Section/SuggestedCourses.jsx";
 
 import {
   FaUserCheck,
@@ -748,9 +750,9 @@ const completion = profile ? calculateProfileCompletion(profile) : 0;
           <Route path="gig/*" element={<GigBoard />} />
 
           {/* Learning */}
-          <Route path="learning/courses" element={<h2>Suggested Courses</h2>} />
-          <Route path="learning/path" element={<h2>Learning Path</h2>} />
-          <Route path="learning/integrations" element={<h2>Integrations</h2>} />
+          <Route path="learning/courses" element={<MyLearningCourses/>} />
+          <Route path="learning/path" element={<LearningPath/>} />
+
 
           {/* Misc */}
           <Route path="messages" element={<h2>Messages</h2>} />

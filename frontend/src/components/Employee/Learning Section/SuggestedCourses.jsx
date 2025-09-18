@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react"
-import AuthService from "../../../services/AuthService";
-import LearningService from "../../../services/LearningService";
+import { useNavigate } from "react-router-dom"
+import AuthService from "../../../services/AuthService"
+import LearningService from "../../../services/LearningService"
 import "./SuggestedCourses.css"
+import Sidebar from "../Sidebar"
 
 function SuggestedCourses() {
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [applyingId, setApplyingId] = useState(null)
-  const [searchQuery, setSearchQuery] = useState("") // 🔹 state for search
+  const [searchQuery, setSearchQuery] = useState("")
   const user = AuthService.getCurrentUser()
+  const navigate = useNavigate()
 
   useEffect(() => {
     let mounted = true
@@ -39,7 +42,11 @@ function SuggestedCourses() {
     }
   }
 
-  // 🔹 Filtered courses based on search
+  const handleViewDetails = (courseId) => {
+    // navigate to a new route like /courses/:id
+    navigate(`/courses/${courseId}`)
+  }
+
   const filteredCourses = courses.filter((course) => {
     const query = searchQuery.toLowerCase()
     return (
@@ -50,76 +57,101 @@ function SuggestedCourses() {
     )
   })
 
-  if (loading) return <p className="suggested-container">Loading...</p>
-  if (error) return <p className="suggested-container">{error}</p>
-
   return (
-    <div className="suggested-container">
-      <h2 className="suggested-title">Suggested Courses</h2>
+    <div className="dashboard-container">
+      <Sidebar />
+      <div className="dashboard-main">
+        <div className="dashboard-content">
 
-      {/* 🔹 Search Bar */}
-      <div className="search-bar">
-        <input
-          type="text"
-          placeholder="Search Courses"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
+          <h2 className="suggested-title">Suggested Courses</h2>
 
-      <div className="course-grid">
-        {filteredCourses.length > 0 ? (
-          filteredCourses.map((course) => {
-            const prereq = Array.isArray(course.prerequisites) ? course.prerequisites : []
-            const skills = Array.isArray(course.skillsCovered) ? course.skillsCovered : []
-            const tags = Array.isArray(course.tags) ? course.tags : []
+          {/* Search Bar */}
+          <div className="search-bar">
+            <input
+              type="text"
+              placeholder="Search Courses"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
 
-            return (
-              <div key={course._id} className="course-card">
-                <h3>{course.title || course.name}</h3>
-                <p className="course-description">{course.description}</p>
+          {loading && <p>Loading...</p>}
+          {error && <p>{error}</p>}
 
-                <div className="course-info">
-                  <div><strong>Category:</strong> {course.category || "General"}</div>
-                  <div><strong>Level:</strong> {course.level || "beginner"}</div>
-                  {course.durationHours && (
-                    <div><strong>Duration:</strong> {course.durationHours} hours</div>
-                  )}
-                </div>
+          <div className="course-grid">
+            {filteredCourses.length > 0 ? (
+              filteredCourses.map((course) => {
+                const prereq = Array.isArray(course.prerequisites) ? course.prerequisites : []
+                const skills = Array.isArray(course.skillsCovered) ? course.skillsCovered : []
+                const tags = Array.isArray(course.tags) ? course.tags : []
+                const videos = (course.resources || []).filter(r => r.type === "video")
 
-                {prereq.length > 0 && (
-                  <div className="course-prereq">
-                    <strong>Prerequisites:</strong> {prereq.join(", ")}
+                return (
+                  <div key={course._id} className="course-card">
+                    <h3>{course.title || course.name}</h3>
+                    <p className="course-description">{course.description}</p>
+
+                    <div className="course-info">
+                      <div><strong>Category:</strong> {course.category || "General"}</div>
+                      <div><strong>Level:</strong> {course.level || "beginner"}</div>
+                      {course.durationHours && (
+                        <div><strong>Duration:</strong> {course.durationHours} hours</div>
+                      )}
+                    </div>
+
+                    {prereq.length > 0 && (
+                      <div className="course-prereq">
+                        <strong>Prerequisites:</strong> {prereq.join(", ")}
+                      </div>
+                    )}
+
+                    {skills.length > 0 && (
+                      <div className="course-skills">
+                        <strong>Skills Covered:</strong> {skills.join(", ")}
+                      </div>
+                    )}
+
+                    {tags.length > 0 && (
+                      <div className="course-tags">
+                        {tags.slice(0, 6).map((t) => (
+                          <span key={t} className="course-tag">{t}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Show video preview if exists */}
+                    {videos.length > 0 && (
+                      <div className="course-videos">
+                        {videos.map((v, idx) => (
+                          <video key={idx} src={v.url} controls width="100%" style={{ marginTop: "10px" }} />
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="course-actions">
+                      <button
+                        onClick={() => handleApply(course._id)}
+                        disabled={applyingId === course._id}
+                        className="apply-btn"
+                      >
+                        {applyingId === course._id ? "Applying..." : "Apply"}
+                      </button>
+
+                      <button
+                        onClick={() => handleViewDetails(course._id)}
+                        className="details-btn"
+                      >
+                        View Details
+                      </button>
+                    </div>
                   </div>
-                )}
-
-                {skills.length > 0 && (
-                  <div className="course-skills">
-                    <strong>Skills Covered:</strong> {skills.join(", ")}
-                  </div>
-                )}
-
-                {tags.length > 0 && (
-                  <div className="course-tags">
-                    {tags.slice(0, 6).map((t) => (
-                      <span key={t} className="course-tag">{t}</span>
-                    ))}
-                  </div>
-                )}
-
-                <button
-                  onClick={() => handleApply(course._id)}
-                  disabled={applyingId === course._id}
-                  className="apply-btn"
-                >
-                  {applyingId === course._id ? "Applying..." : "Apply"}
-                </button>
-              </div>
-            )
-          })
-        ) : (
-          <p className="no-results">No courses found matching "{searchQuery}"</p>
-        )}
+                )
+              })
+            ) : (
+              !loading && <p className="no-results">No courses found matching "{searchQuery}"</p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   )

@@ -13,7 +13,7 @@ import {
   FaQuestionCircle,
   FaBars,
   FaTachometerAlt,
-  FaHome 
+  FaHome,
 } from "react-icons/fa";
 import "./Sidebar.css";
 const handleLogout = () => {
@@ -165,27 +165,24 @@ const Sidebar = () => {
             className="sidebar-button"
             onClick={() => !collapsed && toggleMenu("learning")}
           >
-            <FaBook className="icon" />
+            <FaChalkboard className="icon" />
             {!collapsed && "Learning"}
           </button>
           {!collapsed && openMenus.learning && (
             <div className="sidebar-submenu">
               <NavLink to="/employee/learning/courses" className="sidebar-sublink">
-                Suggested Courses
+                Suggested Cources
               </NavLink>
               <NavLink to="/employee/learning/path" className="sidebar-sublink">
-                My Learning Path
-              </NavLink>
-              <NavLink to="/employee/learning/integrations" className="sidebar-sublink">
-                External Integrations
+                Learning Path
               </NavLink>
             </div>
           )}
           {collapsed && hoveredMenu === "learning" && (
             <div className="tooltip-submenu">
-              <NavLink to="/employee/learning/courses">Suggested Courses</NavLink>
-              <NavLink to="/employee/learning/path">My Learning Path</NavLink>
-              <NavLink to="/employee/learning/integrations">External Integrations</NavLink>
+              <NavLink to="/employee/learning/courses">Suggested Cources</NavLink>
+              <NavLink to="/employee/learning/path">Learning Path</NavLink>
+              {/* <NavLink to="/employee/gig/feedback">Post-Project Feedback</NavLink> */}
             </div>
           )}
         </div>
@@ -204,17 +201,19 @@ const Sidebar = () => {
           </NavLink>
         </div>
            
-                  <button className="logout-btn" onClick={handleLogout}>
-                    <FaSignOutAlt /> Logout
-                  </button>
-                
-
+                 
+            
         <div className="sidebar-section">
           <NavLink to="/employee/help" className="sidebar-link">
             <FaQuestionCircle className="icon" />
             {!collapsed && "Help & Support"}
           </NavLink>
         </div>
+        <div className="sidebar-section">
+          <button className="logout-btn" onClick={handleLogout}>
+                   <FaSignOutAlt /> Logout
+                 </button>
+                  </div>
       </nav>
       
     </div>
