@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import EmployeeService from "../../../services/EmployeeService";
 
-const ApplyForm = ({ prefillRole = "", onSuccess }) => {
+const ApplyForm = ({ prefillRole = "", onSuccess,jobPostId }) => {
   const [form, setForm] = useState({
     desiredRole: prefillRole,
     whyEligible: "",
@@ -14,12 +14,10 @@ const ApplyForm = ({ prefillRole = "", onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  // Update form if prefillRole changes
   useEffect(() => {
     setForm((prev) => ({ ...prev, desiredRole: prefillRole }));
   }, [prefillRole]);
 
-  // Auto-hide local error message after 5 seconds
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => setMessage(""), 5000);
@@ -39,6 +37,7 @@ const ApplyForm = ({ prefillRole = "", onSuccess }) => {
     try {
       const payload = {
         ...form,
+        jobPostId,
         achievements: form.achievements
           ? form.achievements.split(",").map((a) => a.trim())
           : []
@@ -46,7 +45,7 @@ const ApplyForm = ({ prefillRole = "", onSuccess }) => {
 
       await EmployeeService.apply(payload);
 
-      // Reset form
+
       setForm({
         desiredRole: prefillRole,
         whyEligible: "",
@@ -59,7 +58,7 @@ const ApplyForm = ({ prefillRole = "", onSuccess }) => {
       if (onSuccess) {
         onSuccess("✅ Application submitted successfully!");
       } else {
-        // Show local success message if no callback
+       
         setMessage("✅ Application submitted successfully!");
       }
 

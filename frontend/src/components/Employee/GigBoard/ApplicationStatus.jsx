@@ -1,16 +1,13 @@
-
 import React, { useEffect, useState } from "react";
 import ApplicationService from "../../../services/EmployeeService";
-import "./BrowseOpenRoles.css"; 
+import "./BrowseOpenRoles.css";
 
 const ApplicationStatus = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showDebug, setShowDebug] = useState(false);
 
   useEffect(() => {
-    console.log("🔧 ApplicationStatus mounted");
     const fetchApplications = async () => {
       try {
         setLoading(true);
@@ -18,20 +15,18 @@ const ApplicationStatus = () => {
 
         let data = res?.data ?? res;
 
+        // backend returns { applications: [...] }
         if (!Array.isArray(data) && Array.isArray(data?.applications)) {
           data = data.applications;
         }
 
         if (!Array.isArray(data)) {
-          console.warn("ApplicationStatus: unexpected response shape:", data);
           setApplications([]);
           setError("Unexpected data received from server.");
         } else {
-          console.log("ApplicationStatus: fetched", data);
           setApplications(data);
         }
       } catch (err) {
-        console.error("ApplicationStatus fetch error:", err);
         setError(
           err?.response?.data?.message ||
             err?.message ||
@@ -52,33 +47,30 @@ const ApplicationStatus = () => {
 
   const normalize = (app) => {
     return {
-      id: app._id ?? app.id ?? app.hash ?? "",
-      role:
-        app.desiredRole ??
-        app.role ??
-        app.jobTitle ??
-        app.title ??
-        "Untitled Role",
-      status: app.status ?? app.applicationStatus ?? "Pending",
-      reason:
-        app.reasonForPromotion ??
-        app.reason ??
-        app.note ??
-        app.description ??
-        "N/A",
-      appliedOn:
-        app.createdAt ??
-        app.created_at ??
-        app.submittedAt ??
-        app.appliedAt ??
-        null,
-      raw: app,
+      id: app._id ?? app.id ?? "",
+      role: app.desiredRole ?? app.jobPostId?.title ?? "Untitled Role",
+      status: app.managerFeedback?.status ?? app.status ?? "Pending",
+      feedback: app.managerFeedback?.feedback ?? "No feedback yet",
+      decisionNote: app.managerFeedback?.decisionNote ?? "N/A",
+      reason: app.reasonForPromotion ?? app.whyEligible ?? "N/A",
+      appliedOn: app.createdAt ?? app.appliedAt ?? null
     };
+  };
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Approved":
+        return "status-approved";
+      case "Rejected":
+        return "status-rejected";
+      default:
+        return "status-pending";
+    }
   };
 
   return (
     <div>
-      <h2>My Applications</h2>
+      <h2 className="browseheading">My Applications</h2>
 
       <div className="applications-container">
         {applications.map((a, idx) => {
@@ -92,15 +84,29 @@ const ApplicationStatus = () => {
           return (
             <div
               key={app.id || idx}
-              className={`application-card status-${app.status.toLowerCase()}`}
+              className={`application-card ${getStatusClass(app.status)}`}
             >
               <h4>{app.role}</h4>
+
               <p>
-                <strong>Status:</strong> <span>{app.status}</span>
+                <strong>Status:</strong>{" "}
+                <span className={`status-badge ${getStatusClass(app.status)}`}>
+                  {app.status}
+                </span>
               </p>
+
+              <p>
+                <strong>Feedback:</strong> {app.feedback}
+              </p>
+
+              <p>
+                <strong>Decision Note:</strong> {app.decisionNote}
+              </p>
+
               <p>
                 <strong>Reason:</strong> {app.reason}
               </p>
+
               <p>
                 <strong>Applied On:</strong> {appliedText}
               </p>
@@ -108,27 +114,8 @@ const ApplicationStatus = () => {
           );
         })}
       </div>
-
-      {/* <div style={{ marginTop: 12 }}>
-        <button onClick={() => setShowDebug((s) => !s)}>
-          {showDebug ? "Hide debug" : "Show debug"}
-        </button>
-      </div>
-
-      {showDebug && (
-        <pre
-          style={{
-            marginTop: 12,
-            maxHeight: 300,
-            overflow: "auto",
-            background: "#fafafa",
-            padding: 12,
-          }}
-        >
-          {JSON.stringify(applications, null, 2)}
-        </pre>
-      )} */}
     </div>
+    
   );
 };
 

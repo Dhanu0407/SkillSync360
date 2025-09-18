@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import AuthService from "../../services/AuthService";
+import { FaSignOutAlt } from "react-icons/fa";
+
 import {
   FaUser,
   FaProjectDiagram,
@@ -141,9 +143,7 @@ const Sidebar = () => {
               <NavLink to="/employee/gig/status" className="sidebar-sublink">
                 Application Status
               </NavLink>
-              <NavLink to="/employee/gig/feedback" className="sidebar-sublink">
-                Post-Project Feedback
-              </NavLink>
+             
             </div>
           )}
           {collapsed && hoveredMenu === "gigboard" && (
