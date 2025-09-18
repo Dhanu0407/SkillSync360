@@ -1,0 +1,247 @@
+/* ---------------- Sidebar ---------------- */
+.sidebar {
+  width: 230px;
+  height: 100vh;
+  background: linear-gradient(135deg, #c9ced6 0%, #e9edf2 18%, #fbf7ef 50%, #fff6dc 75%);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.28s ease, background 0.28s ease;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  overflow: hidden;
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* Collapsed state */
+.sidebar.collapsed {
+  width: 70px;
+}
+
+/* Main content spacing */
+.dashboard-main {
+  margin-left: 250px;
+  flex: 1;
+  transition: margin-left 0.28s ease;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar.collapsed ~ .dashboard-main {
+  margin-left: 70px;
+}
+
+/* Header (reserves left space for absolute menu button) */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 18px 18px 18px 72px;
+  border-bottom: 1px solid rgba(18, 23, 30, 0.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.60));
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Hamburger / collapse button */
+.collapse-btn {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(68, 70, 75, 0.06);
+  z-index: 40;
+  transition: background .12s ease, transform .12s ease;
+  color: #0F1724;
+}
+
+.collapse-btn:hover {
+  transform: translateY(-50%) scale(1.03);
+  background: rgba(194, 189, 189, 0.99);
+}
+
+/* Nav area */
+.sidebar-nav {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+}
+
+/* Sections */
+.sidebar-section {
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  padding-bottom: 6px;
+  position: relative;
+}
+
+/* Links and buttons - unified black text and hover background */
+.sidebar-link,
+.sidebar-button,
+.sidebar-sublink,
+.tooltip-submenu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 16px;
+  color: #000; /* black text */
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: background .14s ease, transform .12s ease, color .12s ease;
+}
+
+/* Hover state */
+.sidebar-link:hover,
+.sidebar-button:hover,
+.sidebar-sublink:hover,
+.tooltip-submenu a:hover {
+  background: rgba(255, 240, 220, 0.48); /* unified hover color */
+  color: #000; /* keep text black */
+}
+
+.sidebar-link:hover,
+.sidebar-button:hover {
+  transform: translateX(4px); /* slide effect for main links/buttons */
+}
+
+.tooltip-submenu a:hover {
+  transform: none; /* submenu should not shift */
+}
+
+/* Icons */
+.icon {
+  font-size: 18px;
+  color: #000;
+}
+
+/* Submenu */
+.sidebar-submenu {
+  margin-left: 30px;
+  margin-top: 6px;
+  color: #000;
+}
+
+.sidebar-sublink {
+  display: block;
+  padding: 8px 15px;
+  font-size: 14px;
+  color: #000;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color .12s ease, background .12s ease;
+}
+
+.sidebar-sublink:hover {
+  color: #d7a714;
+  background: rgba(11, 84, 230, 0.06);
+}
+
+/* Tooltip submenu */
+.tooltip-submenu {
+  position: absolute;
+  top: 0;
+  left: 70px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 20px 50px rgba(12, 18, 30, 0.08);
+  min-width: 180px;
+  padding: 12px;
+  z-index: 200;
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+}
+
+.tooltip-submenu a {
+  display: block;
+  padding: 8px;
+  color: #111827;
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: 8px;
+  transition: background .12s ease, color .12s ease;
+}
+
+.tooltip-submenu a:hover {
+  background: rgba(11, 84, 230, 0.06);
+  color: #0B54E6;
+}
+
+/* Logo */
+.sidebar-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 4px;
+  z-index: 10;
+}
+
+.sidebar-logo {
+  height: 64px;
+  width: 64px;
+  object-fit: cover;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 4px;
+  backdrop-filter: blur(6px);
+  margin-left: 6px;
+  margin-right: 6px;
+}
+
+.sidebar.collapsed .sidebar-logo {
+  height: 44px;
+  width: 44px;
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+/* Hide labels when collapsed */
+.sidebar.collapsed .sidebar-link > span.label,
+.sidebar.collapsed .sidebar-button > span.label,
+.sidebar.collapsed .sidebar-logo-container .logo-text {
+  display: none;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .collapse-btn {
+    transition: none;
+  }
+
+  .sidebar-link,
+  .sidebar-button {
+    transition: none;
+  }
+}

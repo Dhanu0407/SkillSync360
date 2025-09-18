@@ -29,6 +29,10 @@ const employeeSchema = new mongoose.Schema(
         message: "You can specify up to 50 skills only",
       },
     },
+     interests: {
+      type: [String],
+      default: [],
+    },
 
     address: { type: String, trim: true },
 

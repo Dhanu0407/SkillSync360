@@ -283,10 +283,39 @@ const deleteCertification = async (req, res) => {
     res.status(500).json({ message: "Failed to delete certification" });
   }
 };
+const saveEmployeeInterests = async (req, res) => {
+  try {
+    const userId = req.user._id; // from auth middleware
+    const { interests } = req.body;
 
+    if (!interests || interests.length === 0) {
+      return res.status(400).json({ message: "No interests provided" });
+    }
+
+    // ✅ find Employee by userId reference
+    const updatedEmployee = await Employee.findOneAndUpdate(
+      { userId },              // match employee by userId
+      { interests },
+      { new: true }
+    );
+
+    if (!updatedEmployee) {
+      return res.status(404).json({ message: "Employee profile not found" });
+    }
+
+    res.json({
+      message: "Interests saved successfully",
+      employee: updatedEmployee,
+    });
+  } catch (err) {
+    console.error("Error saving interests:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 module.exports = {
   getMyProfile,
   updateMyProfile,
   deleteDocument,       // ⬅️ export new controller
-  deleteCertification,  // ⬅️ export new controller
+  deleteCertification, 
+  saveEmployeeInterests, // ⬅️ export new controller
 };

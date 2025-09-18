@@ -23,7 +23,7 @@ function LoginPage() {
           ? "/admin"
           : user.role === "Manager"
           ? "/manager"
-          : "/employee";
+          : "/employee/interest";   // 👈 go to interest page first
       navigate(redirect, { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || "Login failed");
