@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
+import AuthService from "../../services/AuthService";
 import {
   FaUser,
   FaProjectDiagram,
@@ -13,6 +14,10 @@ import {
   FaHome 
 } from "react-icons/fa";
 import "./Sidebar.css";
+const handleLogout = () => {
+    AuthService.logout();
+    window.location.href = "/login";
+  };
 
 const Sidebar = () => {
   const [openMenus, setOpenMenus] = useState({});
@@ -198,6 +203,11 @@ const Sidebar = () => {
             {!collapsed && "Notifications"}
           </NavLink>
         </div>
+           
+                  <button className="logout-btn" onClick={handleLogout}>
+                    <FaSignOutAlt /> Logout
+                  </button>
+                
 
         <div className="sidebar-section">
           <NavLink to="/employee/help" className="sidebar-link">
@@ -206,6 +216,7 @@ const Sidebar = () => {
           </NavLink>
         </div>
       </nav>
+      
     </div>
   );
 };

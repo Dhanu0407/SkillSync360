@@ -6,6 +6,7 @@ import EmployeeDashboard from "./pages/EmployeeDashboard.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import GigBoard from "./components/Employee/GigBoard/GigBoard.jsx";
 import EmployeeProfile from "./components/Employee/Profile/EmployeeProfile.jsx";
+import InterestPage from "./pages/InterestPage.jsx";   // ✅ Import new page
 //import Certifications from "./components/Employee/EmployeeProfile/EmployeeDoccuments.jsx";
 function App() {
   return (
@@ -28,6 +29,15 @@ function App() {
           </ProtectedRoute>
         }
       />
+      {/* ✅ Employee Interest Page FIRST (before dashboard) */}
+      <Route
+        path="/employee/interest"
+        element={
+          <ProtectedRoute allowedRoles={["Employee"]}>
+            <InterestPage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/employee/*"
         element={
@@ -39,7 +49,7 @@ function App() {
         {/* 👇 Nested under EmployeeDashboard so sidebar/topbar stay */}
         <Route path="gig/*" element={<GigBoard />} />
          {/* Profile Pages (no Outlet, each has full page) */}
-        <Route path="profile" element={<EmployeeProfile />} />
+        {/* <Route path="profile" element={<EmployeeProfile />} /> */}
        
 
      
