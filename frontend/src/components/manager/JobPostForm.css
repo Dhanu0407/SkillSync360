@@ -24,7 +24,16 @@
   overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.2);
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+
+  /* Hide scrollbar but keep scroll working */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
 }
+
+.job-post-form-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
 
 .job-post-form-header {
   display: flex;
@@ -173,7 +182,7 @@
 
 .input-with-icon input,
 .input-with-icon select {
-  padding-left: 3rem;
+  padding-left: 2.5rem !important;
   width: 100%;
 }
 
