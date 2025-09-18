@@ -281,7 +281,7 @@
 
 .add-skill button {
   padding: 8px 16px;
-  background: #3b82f6;
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -292,7 +292,7 @@
 }
 
 .add-skill button:hover {
-  background: #2563eb;
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
 }
 
 .documents-section {

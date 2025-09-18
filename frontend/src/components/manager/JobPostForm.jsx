@@ -144,7 +144,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
         <form onSubmit={handleSubmit} className="job-post-form">
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="title">Job Title *</label>
+              <label htmlFor="title" className="form-label">Job Title *</label>
               <input
                 type="text"
                 id="title"
@@ -152,13 +152,13 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 value={formData.title}
                 onChange={handleInputChange}
                 placeholder="e.g., Senior React Developer"
-                className={errors.title ? 'error' : ''}
+                className={`form-input ${errors.title ? 'error' : ''}`}
               />
               {errors.title && <span className="error-text">{errors.title}</span>}
             </div>
 
             <div className="form-group">
-              <label htmlFor="position">Position *</label>
+              <label htmlFor="position" className="form-label">Position *</label>
               <input
                 type="text"
                 id="position"
@@ -166,14 +166,14 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 value={formData.position}
                 onChange={handleInputChange}
                 placeholder="e.g., Frontend Developer"
-                className={errors.position ? 'error' : ''}
+                className={`form-input ${errors.position ? 'error' : ''}`}
               />
               {errors.position && <span className="error-text">{errors.position}</span>}
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="description">Job Description *</label>
+            <label htmlFor="description" className="form-label">Job Description *</label>
             <textarea
               id="description"
               name="description"
@@ -181,14 +181,14 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
               onChange={handleInputChange}
               placeholder="Describe the role, responsibilities, and requirements..."
               rows={4}
-              className={errors.description ? 'error' : ''}
+              className={`form-textarea ${errors.description ? 'error' : ''}`}
             />
             {errors.description && <span className="error-text">{errors.description}</span>}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="experienceRequired">Experience Required (years)</label>
+              <label htmlFor="experienceRequired" className="form-label">Experience Required (years)</label>
               <input
                 type="number"
                 id="experienceRequired"
@@ -196,18 +196,19 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 value={formData.experienceRequired}
                 onChange={handleInputChange}
                 min="0"
-                className={errors.experienceRequired ? 'error' : ''}
+                className={`form-input ${errors.experienceRequired ? 'error' : ''}`}
               />
               {errors.experienceRequired && <span className="error-text">{errors.experienceRequired}</span>}
             </div>
 
             <div className="form-group">
-              <label htmlFor="workType">Work Type *</label>
+              <label htmlFor="workType" className="form-label">Work Type *</label>
               <select
                 id="workType"
                 name="workType"
                 value={formData.workType}
                 onChange={handleInputChange}
+                className="form-select"
               >
                 {workTypes.map(type => (
                   <option key={type} value={type}>{type}</option>
@@ -218,7 +219,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="location">Location *</label>
+              <label htmlFor="location" className="form-label">Location *</label>
               <div className="input-with-icon">
                 <MapPin size={20} />
                 <input
@@ -228,14 +229,14 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                   value={formData.location}
                   onChange={handleInputChange}
                   placeholder="e.g., New York, NY"
-                  className={errors.location ? 'error' : ''}
+                  className={`form-input ${errors.location ? 'error' : ''}`}
                 />
               </div>
               {errors.location && <span className="error-text">{errors.location}</span>}
             </div>
 
             <div className="form-group">
-              <label>Salary Range</label>
+              <label className="form-label">Salary Range</label>
               <div className="salary-range">
                 <div className="input-with-icon">
                   <FaRupeeSign size={20} />
@@ -246,6 +247,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                     onChange={handleSalaryChange}
                     placeholder="Min (₹)"
                     min="0"
+                    className="form-input"
                   />
                 </div>
                 <span>to</span>
@@ -258,6 +260,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                     onChange={handleSalaryChange}
                     placeholder="Max (₹)"
                     min="0"
+                    className="form-input"
                   />
                 </div>
               </div>
@@ -266,7 +269,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
           </div>
 
           <div className="form-group">
-            <label>Required Skills *</label>
+            <label className="form-label">Required Skills *</label>
             <div className="skills-input">
               <div className="add-skill">
                 <input
@@ -275,6 +278,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                   onChange={(e) => setNewSkill(e.target.value)}
                   placeholder="Add a skill..."
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                  className="form-input"
                 />
                 <button type="button" onClick={addSkill} className="add-skill-btn">
                   <Plus size={20} />
