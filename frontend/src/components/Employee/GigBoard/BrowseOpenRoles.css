@@ -16,6 +16,14 @@
   position: relative;
   overflow: hidden;
 }
+.browseheading {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: #020202;
+  text-align: center; /* This aligns the text to the left */
+}
+
 
 .browse-open-roles::after {
   content: "";
@@ -29,59 +37,64 @@
   );
 }
 
+
 /* -------------------- Job Cards Grid -------------------- */
 .job-cards-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* bigger cards */
-  gap: 4rem; 
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
   width: 100%;
-  max-width: 1400px;
-  margin-top: 2rem;
+  max-width: 1200px; 
+  margin: 2rem auto;
   box-sizing: border-box;
-  padding: 0 1.5rem; 
+  padding: 0 1rem;
 }
 
+
 .job-card {
-  background: none;
-  padding: 1.8rem 2rem;
-  border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
-   width: 300px;
-   height: 500px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .job-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.15);
 }
 
 .job-card h3 {
   margin-bottom: 0.75rem;
-  font-size: 120; 
-  font-weight: bold;
+  font-size: 1.2rem;
   font-weight: 600;
   color: #222;
 }
 
 .job-card p {
   margin: 0.35rem 0;
-  font-size: 100%; 
+  font-size: 0.95rem;
   color: #555;
   line-height: 1.5;
 }
 
+/* Smaller Apply Button */
 .job-card button {
-  margin-top: 1.2rem;
-  padding: 0.7rem 1.5rem;
+  margin-top: auto;
+  padding: 0.45rem 0.9rem;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease;
+  align-self: flex-start;
 }
 
 .job-card button:hover {
@@ -164,7 +177,7 @@
 
 .modal-content button[type="submit"] {
   padding: 10px 20px;
-  background-color:  linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-radius: 8px;
   border: none;
@@ -174,7 +187,7 @@
 }
 
 .modal-content button[type="submit"]:hover {
-  background-color:  linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background-color: #764ba2;
 }
 
 .modal-content input[type="checkbox"] {
@@ -194,54 +207,70 @@
   color: red;
   font-weight: 500;
 }
+
 /* -------------------- Track Application Status -------------------- */
+/* Container grid */
 .applications-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
-  gap: 2rem; 
-  margin-top: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 20px;
+  padding: 10px;
 }
 
+/* Card styles */
 .application-card {
-  background: none;
-  border-radius: 14px;
-  padding: 1.5rem 2rem; 
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  background: #fff; /* clean white background */
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .application-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
+/* Heading inside card */
 .application-card h4 {
-  margin-bottom: 0.75rem;
-  font-size: 1.4rem; 
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Status badge (text only) */
+.status-badge {
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Different status colors */
+.status-approved {
+  color: #2e7d32; /* green */
+}
+
+.status-pending {
+  color: #f57c00; /* orange */
+}
+
+.status-rejected {
+  color: #d32f2f; /* red */
+}
+
+/* Typography */
+.application-card p {
+  margin: 6px 0;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.application-card strong {
   color: #222;
 }
-
-.application-card p {
-  margin: 0.35rem 0;
-  font-size: 1rem; 
-  color: #555;
- 
-}
-
-
-.status-pending span {
-  color: #e67e22;
-  font-weight: bold;
-}
-.status-approved span {
-  color: #27ae60;
-  font-weight: bold;
-}
-.status-rejected span {
-  color: #c0392b;
-  font-weight: bold;
-}
-
 
 
 /* -------------------- Animations -------------------- */
@@ -260,15 +289,67 @@
   to {opacity: 0;}
 }
 
-/* -------------------- Responsive Tweaks -------------------- */
-@media (max-width: 600px) {
-  .modal-content {
-    width: 95%;
-    padding: 1.5rem 1.8rem;
-  }
+/* -------------------- Responsive Breakpoints -------------------- */
 
+/* Large Screens (>=1200px) */
+@media (min-width: 1200px) {
   .job-cards-container {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+
+/* Laptops / Tablets Landscape (1024px–1199px) */
+@media (max-width: 1199px) and (min-width: 1024px) {
+  .job-cards-container {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* Tablets Portrait (768px–1023px) */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .job-cards-container {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  .job-card {
+    padding: 1.2rem;
+  }
+  .job-card h3 {
+    font-size: 1rem;
+  }
+  .job-card p {
+    font-size: 0.9rem;
+  }
+}
+
+/* Mobiles (480px–767px) */
+@media (max-width: 767px) and (min-width: 480px) {
+  .job-cards-container {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .job-card {
+    padding: 1rem;
+  }
+}
+
+/* Small Mobiles (<480px) */
+@media (max-width: 479px) {
+  .job-cards-container {
+    grid-template-columns: 1fr; 
     gap: 1rem;
     padding: 0 0.5rem;
+  }
+  .job-card {
+    padding: 1rem;
+  }
+  .job-card button {
+    width: 100%; 
+    text-align: center;
+    align-self: center;
+  }
+  .modal-content {
+    width: 95%;
+    padding: 1.5rem;
   }
 }

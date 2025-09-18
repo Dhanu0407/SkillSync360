@@ -1,8 +1,4 @@
 
-
-
-
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import AuthService from "../../../services/AuthService"; 
@@ -64,7 +60,7 @@ const BrowseOpenRoles = () => {
 
   return (
     <div className="browse-open-roles">
-      <h2>Browse Open Roles</h2>
+      <h2 className="browseheading">Browse Open Roles</h2>
 
    
 
@@ -99,6 +95,7 @@ const BrowseOpenRoles = () => {
             <h2>Apply for: {selectedJob.title}</h2>
             <ApplyForm
               prefillRole={selectedJob.title}
+              jobPostId={selectedJob._id}
               onSuccess={(msg) => {
                 setShowForm(false);
                 setSelectedJob(null);
