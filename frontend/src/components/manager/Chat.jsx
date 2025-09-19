@@ -38,6 +38,7 @@ const Chat = () => {
   const [showFileMenu, setShowFileMenu] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState([])
   const [recording, setRecording] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const messagesEndRef = useRef(null)
   const fileInputRef = useRef(null)
   const mediaRecorderRef = useRef(null)
@@ -265,21 +266,67 @@ const Chat = () => {
       setSending(true)
 
       try {
+        // Simulate upload progress for large files
+        const hasLargeFiles = selectedFiles.some(file => file.size > 5 * 1024 * 1024) // 5MB threshold
+        if (hasLargeFiles) {
+          setUploadProgress(0)
+          const progressInterval = setInterval(() => {
+            setUploadProgress(prev => {
+              if (prev >= 90) {
+                clearInterval(progressInterval)
+                return 90
+              }
+              return prev + 10
+            })
+          }, 200)
+        }
+        
         // Convert files to base64 for upload
         const filePromises = selectedFiles.map(file => {
-          return new Promise((resolve) => {
+          return new Promise((resolve, reject) => {
             const reader = new FileReader()
             reader.onload = () => resolve(reader.result)
+            reader.onerror = () => reject(new Error(`Failed to read file: ${file.name}`))
             reader.readAsDataURL(file)
           })
         })
         
         const fileDataUrls = await Promise.all(filePromises)
         
+        // Complete progress
+        if (hasLargeFiles) {
+          setUploadProgress(100)
+        }
+        
+        console.log('Sending message with attachments:', {
+          receiverId: selectedChat._id,
+          content: messageContent,
+          messageType: selectedFiles.length > 0 ? 'file' : 'text',
+          attachmentsCount: fileDataUrls.length
+        })
+        
+        // Determine message type based on file types
+        let messageType = 'text'
+        if (selectedFiles.length > 0) {
+          const hasVideo = selectedFiles.some(file => file.type.startsWith('video/'))
+          const hasAudio = selectedFiles.some(file => file.type.startsWith('audio/'))
+          const hasImage = selectedFiles.some(file => file.type.startsWith('image/'))
+          
+          if (hasVideo) {
+            messageType = 'video'
+          } else if (hasAudio) {
+            messageType = 'voice'
+          } else if (hasImage) {
+            messageType = 'image'
+          } else {
+            messageType = 'file'
+          }
+        }
+        
         const response = await MessageService.sendMessage(
           selectedChat._id, 
           messageContent, 
-          selectedFiles.length > 0 ? 'file' : 'text',
+          messageType,
           null,
           fileDataUrls
         )
@@ -292,7 +339,7 @@ const Chat = () => {
           receiverId: response.data.receiverId,
           status: 'sent',
           createdAt: response.data.createdAt,
-          messageType: selectedFiles.length > 0 ? 'file' : 'text',
+          messageType: messageType,
           attachments: response.data.attachments || []
         }
 
@@ -322,8 +369,9 @@ const Chat = () => {
           })
         })
 
-        // Clear selected files
+        // Clear selected files and reset progress
         setSelectedFiles([])
+        setUploadProgress(0)
 
         // Mark message as read for the receiver
         setTimeout(() => {
@@ -332,8 +380,21 @@ const Chat = () => {
 
       } catch (err) {
         console.error('Error sending message:', err)
-        setError('Failed to send message')
+        console.error('Error details:', err.response?.data || err.message)
+        
+        // More specific error messages
+        if (err.response?.status === 400) {
+          setError(err.response.data.message || 'Invalid message data')
+        } else if (err.response?.status === 404) {
+          setError('Receiver not found')
+        } else if (err.response?.status === 500) {
+          setError('Server error. Please try again.')
+        } else {
+          setError('Failed to send message. Please check your connection.')
+        }
+        
         setMessage(messageContent) // Restore message on error
+        setUploadProgress(0) // Reset progress on error
       } finally {
         setSending(false)
       }
@@ -461,7 +522,47 @@ const Chat = () => {
   // File handling functions
   const handleFileSelect = (event) => {
     const files = Array.from(event.target.files)
-    setSelectedFiles(prev => [...prev, ...files])
+    
+    // Different size limits for different file types
+    const getMaxSize = (file) => {
+      const fileType = file.type.toLowerCase()
+      if (fileType.startsWith('video/')) {
+        return 100 * 1024 * 1024 // 100MB for videos
+      } else if (fileType.startsWith('audio/')) {
+        return 50 * 1024 * 1024 // 50MB for audio/voice
+      } else if (fileType.startsWith('image/')) {
+        return 25 * 1024 * 1024 // 25MB for images
+      } else {
+        return 50 * 1024 * 1024 // 50MB for other files
+      }
+    }
+    
+    const getMaxSizeText = (file) => {
+      const fileType = file.type.toLowerCase()
+      if (fileType.startsWith('video/')) {
+        return '100MB'
+      } else if (fileType.startsWith('audio/')) {
+        return '50MB'
+      } else if (fileType.startsWith('image/')) {
+        return '25MB'
+      } else {
+        return '50MB'
+      }
+    }
+    
+    const validFiles = files.filter(file => {
+      const maxSize = getMaxSize(file)
+      if (file.size > maxSize) {
+        setError(`File ${file.name} is too large. Maximum size is ${getMaxSizeText(file)}.`)
+        return false
+      }
+      return true
+    })
+    
+    if (validFiles.length > 0) {
+      setSelectedFiles(prev => [...prev, ...validFiles])
+      setError(null)
+    }
     setShowFileMenu(false)
   }
 
@@ -471,23 +572,48 @@ const Chat = () => {
 
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const mediaRecorder = new MediaRecorder(stream)
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: { 
+          echoCancellation: true,
+          noiseSuppression: true,
+          sampleRate: 44100,
+          channelCount: 1
+        } 
+      })
+      const mediaRecorder = new MediaRecorder(stream, {
+        mimeType: 'audio/webm;codecs=opus' // Better compression for voice
+      })
       mediaRecorderRef.current = mediaRecorder
       
       const audioChunks = []
       mediaRecorder.ondataavailable = (event) => {
-        audioChunks.push(event.data)
+        if (event.data.size > 0) {
+          audioChunks.push(event.data)
+        }
       }
       
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' })
-        const audioFile = new File([audioBlob], 'voice-message.wav', { type: 'audio/wav' })
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm;codecs=opus' })
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
+        const audioFile = new File([audioBlob], `voice-message-${timestamp}.webm`, { 
+          type: 'audio/webm;codecs=opus' 
+        })
+        
+        // Check file size (50MB limit for audio)
+        const maxAudioSize = 50 * 1024 * 1024
+        if (audioFile.size > maxAudioSize) {
+          setError('Voice message is too long. Maximum size is 50MB.')
+          return
+        }
+        
         setSelectedFiles(prev => [...prev, audioFile])
         setRecording(false)
+        
+        // Stop all tracks to release microphone
+        stream.getTracks().forEach(track => track.stop())
       }
       
-      mediaRecorder.start()
+      mediaRecorder.start(1000) // Collect data every second
       setRecording(true)
     } catch (error) {
       console.error('Error starting recording:', error)
@@ -697,16 +823,20 @@ const Chat = () => {
                                       <Play size={24} />
                                     </div>
                                   </div>
-                                ) : attachment.type === 'audio' ? (
+                                ) : attachment.type === 'audio' || attachment.type === 'voice' ? (
                                   <div className="message-audio">
                                     <audio 
                                       src={attachment.url} 
                                       controls 
                                       className="audio-player"
+                                      preload="metadata"
                                     />
                                     <div className="audio-info">
                                       <Mic size={16} />
-                                      <span>Voice Message</span>
+                                      <span>{attachment.type === 'voice' ? 'Voice Message' : 'Audio File'}</span>
+                                      {attachment.originalName && (
+                                        <span className="audio-filename">{attachment.originalName}</span>
+                                      )}
                                     </div>
                                   </div>
                                 ) : (
@@ -851,6 +981,19 @@ const Chat = () => {
                 </button>
               </div>
               
+              {/* Upload progress indicator */}
+              {sending && selectedFiles.length > 0 && (
+                <div className="upload-progress">
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill" 
+                      style={{ width: `${uploadProgress}%` }}
+                    ></div>
+                  </div>
+                  <span className="progress-text">Uploading... {uploadProgress}%</span>
+                </div>
+              )}
+              
               <button 
                 className="chat-send-btn"
                 onClick={handleSendMessage}
@@ -865,7 +1008,7 @@ const Chat = () => {
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt"
+              accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.rar,.7z,.mp4,.mov,.avi,.mkv,.mp3,.wav,.flac,.aac,.ogg,.webm"
               onChange={handleFileSelect}
               style={{ display: 'none' }}
             />

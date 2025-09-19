@@ -19,14 +19,17 @@ const messageSchema = new mongoose.Schema(
     // Message content
     content: { 
       type: String, 
-      required: true,
+      required: function() {
+        // Content is required only if there are no attachments
+        return !this.attachments || this.attachments.length === 0;
+      },
       trim: true
     },
     
     // Message type (text, image, video, audio, file, etc.)
     messageType: { 
       type: String, 
-      enum: ["text", "image", "video", "audio", "file", "document", "system"], 
+      enum: ["text", "image", "video", "audio", "file", "document", "voice", "system"], 
       default: "text" 
     },
     

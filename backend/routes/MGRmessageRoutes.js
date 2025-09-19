@@ -9,7 +9,7 @@ const {
   deleteMessage,
   getEmployeesForMessaging,
   getUnreadCount
-} = require("../controllers/messageController");
+} = require("../controllers/messageMGR");
 
 // Get all conversations for the current user
 router.get("/conversations", protect, getConversations);
