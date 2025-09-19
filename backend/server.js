@@ -17,8 +17,8 @@ connectDB().then(() => {
 });
 
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // for form data
+app.use(express.json({ limit: '200mb' })); // Increased limit for large file uploads
+app.use(express.urlencoded({ extended: true, limit: '200mb' })); // for form data
 
 app.get("/ping", (req, res) => {
   res.json({ message: "pong" });
@@ -68,7 +68,7 @@ app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
 // Message routes
-app.use("/api/messages", require("./routes/messageRoutes"));
+app.use("/api/messages", require("./routes/MGRmessageRoutes"));
 
 
 

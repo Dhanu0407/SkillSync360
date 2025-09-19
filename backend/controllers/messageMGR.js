@@ -1,4 +1,4 @@
-const Message = require("../models/Message");
+const Message = require("../models/MGRMessage");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
 const cloudinary = require("../config/cloudinary");
@@ -174,6 +174,8 @@ const sendMessage = async (req, res) => {
     const { receiverId, content, messageType = "text", replyTo, attachments } = req.body;
     const senderId = req.user._id;
 
+    console.log("Send message request:", { receiverId, content, messageType, attachments: attachments?.length });
+
     // Validate receiver exists
     const receiver = await User.findById(receiverId);
     if (!receiver) {
@@ -188,23 +190,62 @@ const sendMessage = async (req, res) => {
     // Handle file uploads if attachments are provided
     let uploadedFiles = [];
     if (attachments && attachments.length > 0) {
-      for (const fileDataUrl of attachments) {
-        // For now, store base64 data directly (we'll add Cloudinary later)
+      for (let i = 0; i < attachments.length; i++) {
+        const fileDataUrl = attachments[i];
+        
+        // Extract file type from base64 data URL
+        let fileType = "file";
+        let mimeType = "application/octet-stream";
+        let originalName = `attachment_${i + 1}`;
+        
+        if (fileDataUrl.startsWith('data:')) {
+          const mimeMatch = fileDataUrl.match(/data:([^;]+);/);
+          if (mimeMatch) {
+            mimeType = mimeMatch[1];
+            if (mimeType.startsWith('image/')) {
+              fileType = "image";
+              originalName = `image_${i + 1}.${mimeType.split('/')[1]}`;
+            } else if (mimeType.startsWith('video/')) {
+              fileType = "video";
+              originalName = `video_${i + 1}.${mimeType.split('/')[1]}`;
+            } else if (mimeType.startsWith('audio/')) {
+              fileType = "audio";
+              originalName = `voice_${i + 1}.${mimeType.split('/')[1]}`;
+            } else if (mimeType.includes('pdf')) {
+              fileType = "document";
+              originalName = `document_${i + 1}.pdf`;
+            } else if (mimeType.includes('document') || mimeType.includes('text')) {
+              fileType = "document";
+              originalName = `document_${i + 1}.${mimeType.split('/')[1]}`;
+            } else {
+              originalName = `file_${i + 1}.${mimeType.split('/')[1] || 'bin'}`;
+            }
+          }
+        }
+
+        // Calculate actual file size from base64 data
+        const base64Data = fileDataUrl.split(',')[1] || fileDataUrl;
+        const actualSize = Math.round((base64Data.length * 3) / 4); // Base64 to bytes conversion
+
         uploadedFiles.push({
           url: fileDataUrl,
-          public_id: `temp_${Date.now()}`,
-          type: "image", // Default type, we'll improve this later
-          size: fileDataUrl.length
+          public_id: `temp_${Date.now()}_${i}`,
+          type: fileType,
+          mimeType: mimeType,
+          size: actualSize,
+          originalName: originalName
         });
       }
     }
 
-    // Create new message
+    // Create new message - ensure content is not empty for required field
+    const messageContent = content ? content.trim() : (attachments && attachments.length > 0 ? `📎 ${attachments.length} file(s)` : "");
+    
     const message = new Message({
       senderId,
       receiverId,
-      content: content ? content.trim() : "",
-      messageType,
+      content: messageContent,
+      messageType: attachments && attachments.length > 0 ? "file" : messageType,
       replyTo: replyTo || null,
       status: "sent",
       attachments: uploadedFiles.length > 0 ? uploadedFiles : undefined
@@ -232,6 +273,7 @@ const sendMessage = async (req, res) => {
     });
   } catch (error) {
     console.error("Error sending message:", error);
+    console.error("Error details:", error.stack);
     res.status(500).json({ message: "Error sending message", error: error.message });
   }
 };
