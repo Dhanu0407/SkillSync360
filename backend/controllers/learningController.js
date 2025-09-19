@@ -125,3 +125,32 @@ exports.getProgressSummary = async (req, res) => {
     res.status(500).json({ message: 'Error fetching progress summary', error });
   }
 };
+
+
+
+// Cancel a course from user's learning path
+// Cancel a course from user's learning path
+exports.cancelCourse = async (req, res) => {
+  try {
+    const { userId, courseId } = req.params;
+
+    // 1. Find the user's learning path
+    const path = await LearningPath.findOne({ user: userId });
+    if (!path) return res.status(404).json({ message: "Learning path not found" });
+
+    // 2. Check if the course exists in the learning path
+    const courseIndex = path.courses.findIndex(c => c.course.toString() === courseId);
+    if (courseIndex === -1) {
+      return res.status(400).json({ message: "Course not in learning path" });
+    }
+
+    // 3. Remove the course
+    path.courses.splice(courseIndex, 1);
+    await path.save();
+
+    res.json({ message: "Course canceled successfully", path });
+  } catch (err) {
+    console.error("Cancel course error:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
