@@ -1,43 +1,53 @@
 const mongoose = require("mongoose");
 
-// Reusable file schema (for resume, certifications, etc.)
 const fileSchema = new mongoose.Schema(
   {
     originalName: String,
     mimeType: String,
     size: Number,
-    url: String, // Cloudinary or S3 URL
+    url: String,
   },
   { _id: false }
 );
 
 const ApplicationSchema = new mongoose.Schema({
-  employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true }, 
-
-  firstName: { type: String },
-  lastName: { type: String },
-  email: { type: String },
-  role: { type: String },
+  employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true },
+  projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true },
+  
+  // Employee details at the time of application
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  email: { type: String, required: true },
   skills: { type: [String], default: [] },
   location: { type: String },
-  availability: { type: String },
-
-  currentProject: { type: mongoose.Schema.Types.ObjectId, ref: "Project", default: null },
-
-  // 🔹 New fields
-  resume: fileSchema,                        // single resume file
-  certifications: [fileSchema],              // multiple cert files
-  gitHub: { type: String, trim: true },
-  linkedIn: { type: String, trim: true },
-  whyChooseThisProject: { type: String, trim: true },
-
-  status: { 
-    type: String, 
-    enum: ["Applied", "In Review", "Selected", "Rejected"], 
-    default: "Applied" 
+  experience: {
+    years: { type: Number, default: 0 },
+    months: { type: Number, default: 0 },
+    days: { type: Number, default: 0 }
   },
-  appliedAt: { type: Date, default: Date.now }
+  resume: fileSchema,
+  certifications: [fileSchema],
+  gitHub: { type: String },
+  linkedIn: { type: String },
+  
+  // Project application details
+  appliedRole: { type: String, required: true },
+  whyChooseThisProject: { type: String },
+  availability: { type: String, enum: ['Onsite', 'Remote', 'Hybrid'] },
+  
+  status: {
+    type: String,
+    enum: ["Applied", "In Review", "Selected", "Rejected"],
+    default: "Applied",
+  },
+  history: [
+    {
+      action: String,
+      from: String,
+      to: String,
+      updatedAt: { type: Date, default: Date.now },
+    },
+  ],
 });
 
 module.exports = mongoose.model("ApplicationProject", ApplicationSchema);

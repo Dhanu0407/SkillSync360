@@ -11,7 +11,11 @@ const learningPathSchema = new mongoose.Schema({
         default: 'not started' 
       },
       progress: { type: Number, default: 0 }, // percentage (0–100)
-      watchedDuration: { type: Number, default: 0 } // in seconds
+      watchedDuration: { type: Number, default: 0 }, // in seconds
+
+      // NEW FIELDS 👇
+      assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, 
+      assignedType: { type: String, enum: ['Self', 'Manager'], default: 'Self' }
     }
   ]
 }, { timestamps: true });
