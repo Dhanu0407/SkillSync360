@@ -21,29 +21,10 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
-  const [notificationCount, setNotificationCount] = useState(0)
 
   useEffect(() => {
     loadProfile()
-    loadNotificationCount()
   }, [])
-
-  const loadNotificationCount = async () => {
-    try {
-      const notifications = await ManagerService.getNotifications()
-      const unreadCount = notifications.filter(n => !n.isRead).length
-      setNotificationCount(unreadCount)
-    } catch (error) {
-      console.error('Error loading notification count:', error)
-    }
-  }
-
-  // Refresh notification count when notifications tab is clicked
-  const handleNotificationClick = () => {
-    setCurrentPage('notifications')
-    loadNotificationCount()
-    if (onClose) onClose()
-  }
 
   const loadProfile = async () => {
     try {
@@ -110,9 +91,7 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
           name: 'Notifications', 
           icon: Bell, 
           id: 'notifications',
-          active: currentPage === 'notifications',
-          badge: notificationCount > 0 ? notificationCount : null,
-          onClick: handleNotificationClick
+          active: currentPage === 'notifications'
         },
         { 
           name: 'Messages', 
@@ -167,18 +146,13 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
               <div key={itemIndex} className="manager-nav-item">
                 <button 
                   className={`manager-nav-link ${item.active ? 'active' : ''}`}
-                  onClick={item.onClick || (() => {
+                  onClick={() => {
                     setCurrentPage(item.id)
                     if (onClose) onClose()
-                  })}
+                  }}
                 >
-                  <div className="nav-item-content">
-                    <item.icon className="nav-icon" />
-                    <span>{item.name}</span>
-                    {item.badge && (
-                      <span className="nav-badge">{item.badge}</span>
-                    )}
-                  </div>
+                  <item.icon className="nav-icon" />
+                  <span>{item.name}</span>
                 </button>
               </div>
             ))}
