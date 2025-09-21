@@ -67,8 +67,9 @@ app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 // Manager employee management routes
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
-// Message routes (for employee dashboard - includes both employees and managers)
-app.use("/api/messages", require("./routes/messageRoutes"));
+// Message routes
+app.use("/api/messages", require("./routes/messageRoutes")); // common user chat
+app.use("/api/manager-messages", require("./routes/MGRmessageRoutes")); // manager-focused chat endpoints
 
 
 

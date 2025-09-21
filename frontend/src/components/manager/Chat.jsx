@@ -21,7 +21,7 @@ import {
   Play,
   Download
 } from 'lucide-react'
-import MessageService from '../../services/MessageService'
+import ManagerMessageService from '../../services/ManagerMessageService'
 import AuthService from '../../services/AuthService'
 import socketService from '../../services/SocketService'
 import './Chat.css'
@@ -61,15 +61,22 @@ const Chat = () => {
       if (socket) {
       // Listen for new messages
       socketService.onMessageReceived((newMessage) => {
-        
-        // Add message to the appropriate conversation
-        setMessages(prev => ({
-          ...prev,
-          [newMessage.senderId._id]: [
-            ...(prev[newMessage.senderId._id] || []),
-            newMessage
-          ]
-        }))
+        const chatId = newMessage?.senderId?._id || newMessage?.senderId
+        if (!chatId) return
+
+        // Add message to the appropriate conversation (de-duplicate by _id)
+        setMessages(prev => {
+          const existing = prev[chatId] || []
+          const alreadyExists = existing.some(m => m._id === newMessage._id)
+          if (alreadyExists) return prev
+          return {
+            ...prev,
+            [chatId]: [
+              ...existing,
+              newMessage
+            ]
+          }
+        })
         
         // Update conversation list with new last message
         setChats(prev => {
@@ -163,7 +170,7 @@ const Chat = () => {
 
   const loadConversations = async () => {
     try {
-      const data = await MessageService.getConversations()
+      const data = await ManagerMessageService.getConversations()
       
       // If we have conversations, use them; otherwise keep employees
       if (data && data.length > 0) {
@@ -185,7 +192,7 @@ const Chat = () => {
     try {
       setLoading(true)
       setError(null)
-      const employees = await MessageService.getEmployees()
+      const employees = await ManagerMessageService.getEmployees()
       
       // Convert employees to chat format
       const employeeChats = employees.map(emp => ({
@@ -214,10 +221,16 @@ const Chat = () => {
 
   const loadMessages = async (userId) => {
     try {
-      const data = await MessageService.getMessages(userId)
+      const data = await ManagerMessageService.getMessages(userId)
+      // De-duplicate messages by _id
+      const unique = []
+      const seen = new Set()
+      for (const m of data) {
+        if (!seen.has(m._id)) { seen.add(m._id); unique.push(m) }
+      }
       setMessages(prev => ({
         ...prev,
-        [userId]: data
+        [userId]: unique
       }))
 
       // After loading, update lastMessage and keep chat order by recent
@@ -323,7 +336,7 @@ const Chat = () => {
           }
         }
         
-        const response = await MessageService.sendMessage(
+        const response = await ManagerMessageService.sendMessage(
           selectedChat._id, 
           messageContent, 
           messageType,
@@ -332,21 +345,16 @@ const Chat = () => {
         )
         
         // Add message to local state
-        const newMessage = {
-          _id: response.data._id,
-          content: messageContent,
-          senderId: response.data.senderId,
-          receiverId: response.data.receiverId,
-          status: 'sent',
-          createdAt: response.data.createdAt,
-          messageType: messageType,
-          attachments: response.data.attachments || []
-        }
+        const newMessage = response?.data || response
 
-        setMessages(prev => ({
-          ...prev,
-          [selectedChat._id]: [...(prev[selectedChat._id] || []), newMessage]
-        }))
+        setMessages(prev => {
+          const existing = prev[selectedChat._id] || []
+          const alreadyExists = existing.some(m => m._id === newMessage._id)
+          return {
+            ...prev,
+            [selectedChat._id]: alreadyExists ? existing : [...existing, newMessage]
+          }
+        })
 
         // Update conversation list with new last message
         setChats(prev => {
