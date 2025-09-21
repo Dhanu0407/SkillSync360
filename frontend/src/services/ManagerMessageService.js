@@ -52,4 +52,3 @@ class ManagerMessageService {
 }
 
 export default ManagerMessageService
-

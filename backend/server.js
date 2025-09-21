@@ -48,7 +48,6 @@ app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.use("/api/employees", require("./routes/employeeRoutes"));
-app.use("/api/admin", require("./routes/adminDashboardRoutes"));
 app.use("/api/talent", require("./routes/talentRoutes"));
 app.use("/api/learning", require("./routes/learningRoutes"));
 app.use("/api/support", require("./routes/supportRoutes"));
@@ -68,8 +67,9 @@ app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 // Manager employee management routes
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
-// Message routes (for employee dashboard - includes both employees and managers)
-app.use("/api/messages", require("./routes/messageRoutes"));
+// Message routes
+app.use("/api/messages", require("./routes/messageRoutes")); // common user chat
+app.use("/api/manager-messages", require("./routes/MGRmessageRoutes")); // manager-focused chat endpoints
 
 
 
