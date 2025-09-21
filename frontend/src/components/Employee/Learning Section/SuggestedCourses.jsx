@@ -4,13 +4,15 @@ import AuthService from "../../../services/AuthService"
 import LearningService from "../../../services/LearningService"
 import "./SuggestedCourses.css"
 import Sidebar from "../Sidebar"
-
+//import CoursePage from "../components/Employee/Learning Section/CoursePage.jsx";
+import CoursePage from "./CoursePage.jsx";
 function SuggestedCourses() {
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [applyingId, setApplyingId] = useState(null)
   const [searchQuery, setSearchQuery] = useState("")
+  const [appliedCourses, setAppliedCourses] = useState([])  // ✅ Added
   const user = AuthService.getCurrentUser()
   const navigate = useNavigate()
 
@@ -20,7 +22,13 @@ function SuggestedCourses() {
       try {
         const list = await LearningService.getAvailableCourses()
         if (mounted) setCourses(Array.isArray(list) ? list : (list?.courses ?? []))
-      } catch {
+     // 2️⃣ Get user's learning path to know which courses are already applied
+      const path = await LearningService.getLearningPath(user._id);
+      if (mounted && path?.courses) {
+        const applied = path.courses.map(c => c.course._id); // get all applied course IDs
+        setAppliedCourses(applied);
+      }
+        } catch {
         if (mounted) setError("Failed to load courses")
       } finally {
         if (mounted) setLoading(false)
@@ -34,6 +42,8 @@ function SuggestedCourses() {
     try {
       setApplyingId(courseId)
       await LearningService.applyForCourse(user._id, courseId)
+       // ✅ mark this course as applied
+      setAppliedCourses((prev) => [...prev, courseId])
       alert("Course added to your learning path!")
     } catch (err) {
       alert(err?.response?.data?.message || "Error applying for course")
@@ -56,10 +66,11 @@ function SuggestedCourses() {
       course.tags?.some((tag) => tag.toLowerCase().includes(query))
     )
   })
+  
 
   return (
     <div className="dashboard-container">
-      <Sidebar />
+    
       <div className="dashboard-main">
         <div className="dashboard-content">
 
@@ -129,6 +140,9 @@ function SuggestedCourses() {
                     )}
 
                     <div className="course-actions">
+                     {appliedCourses.includes(course._id) ? (
+                        <span className="apply-btn">✅ Applied</span> // ✅ show Applied text
+                      ) : (
                       <button
                         onClick={() => handleApply(course._id)}
                         disabled={applyingId === course._id}
@@ -136,13 +150,8 @@ function SuggestedCourses() {
                       >
                         {applyingId === course._id ? "Applying..." : "Apply"}
                       </button>
-
-                      <button
-                        onClick={() => handleViewDetails(course._id)}
-                        className="details-btn"
-                      >
-                        View Details
-                      </button>
+ )}
+                      
                     </div>
                   </div>
                 )

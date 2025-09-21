@@ -382,6 +382,12 @@ import "react-calendar/dist/Calendar.css";
 import MyLearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
 import LearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
 import MyLearningCourses from "../components/Employee/Learning Section/SuggestedCourses.jsx";
+import Chat from "../components/Employee/Messages/Chat.jsx";
+import MessageService from "../services/MessageService.js";
+import CoursePage from "../components/Employee/Learning Section/CoursePage.jsx";
+
+// import empMessageService from "../services/empMessageService.js";
+
 
 import {
   FaUserCheck,
@@ -754,9 +760,12 @@ const completion = profile ? calculateProfileCompletion(profile) : 0;
           <Route path="learning/courses" element={<MyLearningCourses/>} />
           <Route path="learning/path" element={<LearningPath/>} />
 
+          {/* Individual Course Page */}
+<Route path="learning/course/:courseId" element={<CoursePage />} />
+
 
           {/* Misc */}
-          <Route path="messages" element={<h2>Messages</h2>} />
+          <Route path="messages" element={<Chat />} />
           <Route path="notifications" element={<h2>Notifications</h2>} />
           <Route path="help" element={<HelpAndSupport />} />
         </Routes>
