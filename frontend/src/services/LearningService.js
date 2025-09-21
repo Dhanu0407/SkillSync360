@@ -18,12 +18,6 @@ const getLearningPath = async (userId) => {
   const { data } = await api.get(`/${userId}`)
   return data
 }
-// ✅ Fetch single course by ID
-const getCourseById = async (courseId) => {
-  const { data } = await api.get(`/courses/${courseId}`)
-  return data
-}
-
 // :white_tick: Update course progress
 const updateCourseProgress = async (userId, courseId, watchedDuration) => {
   const { data } = await api.put(`/${userId}/${courseId}/progress`, { watchedDuration })
@@ -34,19 +28,11 @@ const getProgressSummary = async (userId) => {
   const { data } = await api.get(`/${userId}/progress-summary`)
   return data
 }
-// ✅ Cancel a course from learning path
-const cancelCourse = async (userId, courseId) => {
-  const { data } = await api.delete(`/${userId}/courses/${courseId}`)
-  return data
-}
-
 const LearningService = {
   getAvailableCourses,
   applyForCourse,
   getLearningPath,
   updateCourseProgress,
   getProgressSummary,
-  cancelCourse,
-  getCourseById,   // ✅ new method
 }
 export default LearningService

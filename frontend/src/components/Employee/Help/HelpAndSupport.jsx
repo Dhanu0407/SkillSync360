@@ -5,7 +5,6 @@ import "./HelpAndSupport.css";
 import { MdContactMail } from "react-icons/md";
 import { FaSearch } from "react-icons/fa";
 import searchBg from "../../../assets/searchimages.jpg";
-import axios from "axios";
 
 export default function HelpAndSupport() {
   const [faqs, setFaqs] = useState({});
@@ -13,28 +12,21 @@ export default function HelpAndSupport() {
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
 
-  // Create Axios instance inside the same file
-  const api = axios.create({
-    baseURL: "/api", // Vite proxy forwards /api to backend
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  // Fetch FAQs from backend using Axios
   useEffect(() => {
-    const fetchFaqs = async () => {
-      try {
-        const response = await api.get("/support/faqs"); // proxy handles /api
-        setFaqs(response.data); // backend already grouped
-      } catch (err) {
-        console.error(err);
-        setError(err.message || "Failed to fetch FAQs");
-      } finally {
+    fetch("http://localhost:5000/api/support/faqs")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch FAQs");
+        return res.json();
+      })
+      .then((data) => {
+        setFaqs(data); // backend already grouped
         setLoading(false);
-      }
-    };
-    fetchFaqs();
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
   return (
@@ -69,79 +61,84 @@ export default function HelpAndSupport() {
             <FAQAccordion faqs={faqs} />
           )}
         </div>
+
       </div>
 
       {/* Contact Us Section */}
       <div className="contact-us">
-        <h2>
-          <MdContactMail /> Contact Us
-        </h2>
-        <p className="contact-subtitle">
-          We’re here to help you. Choose the best way to reach us:
-        </p>
+  <h2>
+    <MdContactMail /> Contact Us
+  </h2>
+  <p className="contact-subtitle">
+    We’re here to help you. Choose the best way to reach us:
+  </p>
 
-        <div className="contact-grid">
-          {/* Email */}
-          <div className="contact-card">
-            <div className="contact-icon">
-              <MdContactMail />
-            </div>
-            <div className="contact-details">
-              <h3>Email</h3>
-              <p>
-                Send us an email at
-                <a href="mailto:Springboard-Support@Infosys.com">
-                  Skillsync360-support
-                </a>
-              </p>
-            </div>
-          </div>
-
-          {/* Phone */}
-          <div className="contact-card">
-            <div className="contact-icon phone">📞</div>
-            <div className="contact-details">
-              <h3>Phone</h3>
-              <p>
-                Call us at <a href="tel:+1800123456">+1 800 123 456</a>
-              </p>
-            </div>
-          </div>
-
-          {/* WhatsApp */}
-          <div className="contact-card">
-            <div className="contact-icon whatsapp">💬</div>
-            <div className="contact-details">
-              <h3>WhatsApp</h3>
-              <p>
-                Chat with us at{" "}
-                <a
-                  href="https://wa.me/1800123456"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  +1 800 123 456
-                </a>
-              </p>
-            </div>
-          </div>
-
-          {/* Support Portal */}
-          <div className="contact-card">
-            <div className="contact-icon portal">🌐</div>
-            <div className="contact-details">
-              <h3>Support Portal</h3>
-              <p>
-                Visit our <a href="/support">Help Center</a> for FAQs & guides
-              </p>
-            </div>
-          </div>
-        </div>
+  <div className="contact-grid">
+    {/* Email */}
+    <div className="contact-card">
+      <div className="contact-icon">
+        <MdContactMail />
       </div>
+      <div className="contact-details">
+        <h3>Email</h3>
+        <p>
+          Send us an email at
+          <a href="mailto:Springboard-Support@Infosys.com">
+            Skillsync360-support
+          </a>
+        </p>
+      </div>
+    </div>
+
+    {/* Phone */}
+    <div className="contact-card">
+      <div className="contact-icon phone">
+        📞
+      </div>
+      <div className="contact-details">
+        <h3>Phone</h3>
+        <p>
+          Call us at <a href="tel:+1800123456">+1 800 123 456</a>
+        </p>
+      </div>
+    </div>
+
+    {/* WhatsApp */}
+    <div className="contact-card">
+      <div className="contact-icon whatsapp">
+        💬
+      </div>
+      <div className="contact-details">
+        <h3>WhatsApp</h3>
+        <p>
+          Chat with us at
+          <a href="https://wa.me/1800123456" target="_blank" rel="noreferrer">
+            +1 800 123 456
+          </a>
+        </p>
+      </div>
+    </div>
+
+    {/* Support Portal */}
+    <div className="contact-card">
+      <div className="contact-icon portal">
+        🌐
+      </div>
+      <div className="contact-details">
+        <h3>Support Portal</h3>
+        <p>
+          Visit our <a href="/support">Help Center</a> for FAQs & guides
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
 
       <div className="chatbot-content">
           <Chatbot faqs={Object.values(faqs).flat()} />
         </div>
+
     </div>
   );
 }

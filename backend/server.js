@@ -69,8 +69,12 @@ app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
 // Message routes
+<<<<<<< HEAD
 app.use("/api/messages", require("./routes/messageRoutes")); // common user chat
 app.use("/api/manager-messages", require("./routes/MGRmessageRoutes")); // manager-focused chat endpoints
+=======
+app.use("/api/messages", require("./routes/MGRmessageRoutes"));
+>>>>>>> parent of 6599d69 (notification working properly)
 
 
 

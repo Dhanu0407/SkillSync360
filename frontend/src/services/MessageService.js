@@ -50,27 +50,12 @@ class MessageService {
   // Send a new message
   static async sendMessage(receiverId, content, messageType = 'text', replyTo = null, attachments = null) {
     try {
-      const formData = new FormData()
-
-      // Add text fields
-      formData.append('receiverId', receiverId)
-      formData.append('content', content || '')
-      formData.append('messageType', messageType)
-      if (replyTo) {
-        formData.append('replyTo', replyTo)
-      }
-
-      // Add file attachments if provided
-      if (attachments && attachments.length > 0) {
-        attachments.forEach((file, index) => {
-          formData.append('attachments', file)
-        })
-      }
-
-      const response = await api.post('/messages/send', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+      const response = await api.post('/messages/send', {
+        receiverId,
+        content,
+        messageType,
+        replyTo,
+        attachments
       })
       return response.data
     } catch (error) {

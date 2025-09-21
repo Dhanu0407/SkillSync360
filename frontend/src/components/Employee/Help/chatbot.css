@@ -89,7 +89,7 @@
 }
 .chatbot-wrapper {
   position: fixed;      /* stays on screen */
-  bottom: 20px;         /* distance from bottom */
+  bottom: 25px;         /* distance from bottom */
   right: 20px;          /* distance from right */
   display: flex;
   flex-direction: column;
@@ -102,7 +102,6 @@
   position: relative;
   height: 50px;
   width: 50px;
-  bottom: 15px;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
@@ -146,11 +145,58 @@
   100% { transform: translateY(0); }
 }
 
+/* 👋 Waving Hand */
+/* .robot-hand {
+  position: absolute;
+  top: 15px;
+  right: -10px;
+  z-index: 2;
+  pointer-events: none;
 
+  
+  background: rgba(255, 255, 255, 0.6);
+  width: 100px;
+  height: 30px;
+  border-radius: 35px;          
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 400;
+  color: black;
+
+  
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  transform-origin: bottom center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.robot-hand:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+
+@keyframes wave {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(-25deg); }
+  40% { transform: rotate(15deg); }
+  60% { transform: rotate(-20deg); }
+  80% { transform: rotate(10deg); }
+  100% { transform: rotate(0deg); }
+}
+
+
+.robot-hand-hover {
+  animation: none;
+}
+.robot:hover .robot-hand-hover {
+  animation: wave 2s ease-in-out infinite;
+}  */
 
 .chat-launcher-label {
   position: fixed;
-  bottom: 15px;         
+  bottom: 5px;         
   right: 30px;
   background: #ffffffcc;
   color: #000;
