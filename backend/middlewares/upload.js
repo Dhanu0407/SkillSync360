@@ -14,18 +14,12 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary,
   params: async (req, file) => {
-    // Allowed file types (images, videos, audio, docs, archives)
-    const allowedFormats = [
-      "jpg", "jpeg", "png", "gif", "webp",
-      "mp4", "mov", "avi", "mkv", "webm",
-      "mp3", "wav", "ogg", "aac",
-      "pdf", "doc", "docx", "txt",
-      "zip", "rar", "7z"
-    ];
+    // Allowed file types
+    const allowedFormats = ["jpg", "jpeg", "png", "pdf", "doc", "docx"];
     const ext = file.originalname.split(".").pop().toLowerCase();
 
     if (!allowedFormats.includes(ext)) {
-      throw new Error("Invalid file type.");
+      throw new Error("Invalid file type. Only JPG, PNG, PDF, DOC, DOCX allowed.");
     }
 
     return {
@@ -40,7 +34,7 @@ const storage = new CloudinaryStorage({
 // ✅ Multer middleware
 const upload = multer({
   storage,
-  limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
 });
 
 module.exports = upload;

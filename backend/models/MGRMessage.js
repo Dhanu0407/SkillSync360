@@ -53,7 +53,7 @@ const messageSchema = new mongoose.Schema(
     // Reply to another message
     replyTo: { 
       type: mongoose.Schema.Types.ObjectId, 
-      ref: "MGRMessage" 
+      ref: "Message" 
     },
     
     // Message is deleted (soft delete)
@@ -86,4 +86,4 @@ messageSchema.virtual('conversationId').get(function() {
 // Ensure virtual fields are serialized
 messageSchema.set('toJSON', { virtuals: true });
 
-module.exports = mongoose.model("MGRMessage", messageSchema);
+module.exports = mongoose.model("Message", messageSchema);

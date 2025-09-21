@@ -21,7 +21,7 @@ import {
   Play,
   Download
 } from 'lucide-react'
-import ManagerMessageService from '../../services/ManagerMessageService'
+import MessageService from '../../services/MessageService'
 import AuthService from '../../services/AuthService'
 import socketService from '../../services/SocketService'
 import './Chat.css'
@@ -61,22 +61,15 @@ const Chat = () => {
       if (socket) {
       // Listen for new messages
       socketService.onMessageReceived((newMessage) => {
-        const chatId = newMessage?.senderId?._id || newMessage?.senderId
-        if (!chatId) return
-
-        // Add message to the appropriate conversation (de-duplicate by _id)
-        setMessages(prev => {
-          const existing = prev[chatId] || []
-          const alreadyExists = existing.some(m => m._id === newMessage._id)
-          if (alreadyExists) return prev
-          return {
-            ...prev,
-            [chatId]: [
-              ...existing,
-              newMessage
-            ]
-          }
-        })
+        
+        // Add message to the appropriate conversation
+        setMessages(prev => ({
+          ...prev,
+          [newMessage.senderId._id]: [
+            ...(prev[newMessage.senderId._id] || []),
+            newMessage
+          ]
+        }))
         
         // Update conversation list with new last message
         setChats(prev => {
@@ -170,7 +163,7 @@ const Chat = () => {
 
   const loadConversations = async () => {
     try {
-      const data = await ManagerMessageService.getConversations()
+      const data = await MessageService.getConversations()
       
       // If we have conversations, use them; otherwise keep employees
       if (data && data.length > 0) {
@@ -192,7 +185,7 @@ const Chat = () => {
     try {
       setLoading(true)
       setError(null)
-      const employees = await ManagerMessageService.getEmployees()
+      const employees = await MessageService.getEmployees()
       
       // Convert employees to chat format
       const employeeChats = employees.map(emp => ({
@@ -221,16 +214,10 @@ const Chat = () => {
 
   const loadMessages = async (userId) => {
     try {
-      const data = await ManagerMessageService.getMessages(userId)
-      // De-duplicate messages by _id
-      const unique = []
-      const seen = new Set()
-      for (const m of data) {
-        if (!seen.has(m._id)) { seen.add(m._id); unique.push(m) }
-      }
+      const data = await MessageService.getMessages(userId)
       setMessages(prev => ({
         ...prev,
-        [userId]: unique
+        [userId]: data
       }))
 
       // After loading, update lastMessage and keep chat order by recent
@@ -336,7 +323,7 @@ const Chat = () => {
           }
         }
         
-        const response = await ManagerMessageService.sendMessage(
+        const response = await MessageService.sendMessage(
           selectedChat._id, 
           messageContent, 
           messageType,
@@ -345,16 +332,21 @@ const Chat = () => {
         )
         
         // Add message to local state
-        const newMessage = response?.data || response
+        const newMessage = {
+          _id: response.data._id,
+          content: messageContent,
+          senderId: response.data.senderId,
+          receiverId: response.data.receiverId,
+          status: 'sent',
+          createdAt: response.data.createdAt,
+          messageType: messageType,
+          attachments: response.data.attachments || []
+        }
 
-        setMessages(prev => {
-          const existing = prev[selectedChat._id] || []
-          const alreadyExists = existing.some(m => m._id === newMessage._id)
-          return {
-            ...prev,
-            [selectedChat._id]: alreadyExists ? existing : [...existing, newMessage]
-          }
-        })
+        setMessages(prev => ({
+          ...prev,
+          [selectedChat._id]: [...(prev[selectedChat._id] || []), newMessage]
+        }))
 
         // Update conversation list with new last message
         setChats(prev => {
@@ -681,14 +673,14 @@ const Chat = () => {
   }
 
   return (
-    <div className="man-chat-container">
-      <div className="man-chat-sidebar">
-        <div className="man-chat-header">
+    <div className="chat-container">
+      <div className="chat-sidebar">
+        <div className="chat-header">
           <h2>Chat with Employees</h2>
           <span className="employee-count">{chats.length} employees</span>
         </div>
         
-        <div className="man-chat-search">
+        <div className="chat-search">
           <Search size={20} />
           <input
             type="text"
@@ -933,10 +925,10 @@ const Chat = () => {
               </div>
             )}
 
-            <div className="man-chat-input">
-              <div className="man-file-menu-container">
+            <div className="chat-input">
+              <div className="file-menu-container">
                 <button 
-                  className="man-chat-input-btn"
+                  className="chat-input-btn"
                   onClick={() => setShowFileMenu(!showFileMenu)}
                 >
                   <Paperclip size={20} />
@@ -965,18 +957,18 @@ const Chat = () => {
                       <File size={16} />
                       <span>File</span>
                     </button>
-                    {/* <button 
+                    <button 
                       className="file-menu-item"
                       onClick={recording ? stopRecording : startRecording}
                     >
                       <Mic size={16} />
                       <span>{recording ? 'Stop Recording' : 'Voice Message'}</span>
-                    </button> */}
+                    </button>
                   </div>
                 )}
               </div>
 
-              <div className="man-chat-input-field">
+              <div className="chat-input-field">
                 <input
                   type="text"
                   placeholder="Type a message to this employee..."
@@ -984,9 +976,9 @@ const Chat = () => {
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
                 />
-                {/* <button className="man-chat-input-btn">
+                <button className="chat-input-btn">
                   <Smile size={20} />
-                </button> */}
+                </button>
               </div>
               
               {/* Upload progress indicator */}
@@ -1003,7 +995,7 @@ const Chat = () => {
               )}
               
               <button 
-                className="man-chat-send-btn"
+                className="chat-send-btn"
                 onClick={handleSendMessage}
                 disabled={(!message.trim() && selectedFiles.length === 0) || sending}
               >

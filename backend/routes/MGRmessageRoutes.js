@@ -20,7 +20,7 @@ router.get("/employees", protect, getEmployeesForMessaging);
 // Get messages between current user and another user
 router.get("/messages/:userId", protect, getMessages);
 
-// Send a new message (manager chat accepts base64 attachments in JSON body)
+// Send a new message
 router.post("/send", protect, sendMessage);
 
 // Update message status (mark as read, delivered, etc.)
