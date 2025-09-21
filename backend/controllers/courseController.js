@@ -2,7 +2,6 @@ const Course = require('../models/Course');
 const configureCloudinary = require('../config/cloudinary');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const multer = require('multer');
-const { notifyNewCourseAssignment } = require('./managerNotificationController');
 
 // Initialize cloudinary once per process
 const cloudinary = configureCloudinary();
@@ -168,13 +167,6 @@ const createCourse = async (req, res) => {
       skillsCovered,
       resources,
     });
-
-    // Create notification for course assignment
-    try {
-      await notifyNewCourseAssignment(req.user._id, course.title, course._id);
-    } catch (notificationError) {
-      console.error('Error creating course assignment notification:', notificationError);
-    }
 
     res.status(201).json({ message: 'Course created', course });
   } catch (error) {

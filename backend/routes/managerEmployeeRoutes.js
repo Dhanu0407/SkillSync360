@@ -10,7 +10,4 @@ router.get('/my-employees', protect, authorizeRoles('Manager'), managerEmployeeC
 // Get specific employee details assigned to the manager
 router.get('/my-employees/:employeeId', protect, authorizeRoles('Manager'), managerEmployeeController.getAssignedEmployeeById);
 
-// Assign employee to manager (Admin only)
-router.post('/assign-employee', protect, authorizeRoles('Admin'), managerEmployeeController.assignEmployeeToManager);
-
 module.exports = router;

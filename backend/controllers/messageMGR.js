@@ -2,7 +2,6 @@ const Message = require("../models/MGRMessage");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
 const cloudinary = require("../config/cloudinary");
-const { notifyNewChatMessage } = require('./managerNotificationController');
 
 // Get all conversations for a user
 const getConversations = async (req, res) => {
@@ -266,19 +265,6 @@ const sendMessage = async (req, res) => {
     if (io) {
       io.to(`user:${receiverId}`).emit("message:new", message);
       io.to(`user:${senderId}`).emit("message:sent", message);
-    }
-
-    // Create notification for manager if receiver is a manager
-    try {
-      const receiver = await User.findById(receiverId);
-      if (receiver && receiver.role === 'Manager') {
-        const sender = await User.findById(senderId);
-        const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Unknown';
-        const conversationId = `${senderId}_${receiverId}`;
-        await notifyNewChatMessage(receiverId, senderName, messageContent, conversationId);
-      }
-    } catch (notificationError) {
-      console.error('Error creating chat notification:', notificationError);
     }
 
     res.status(201).json({

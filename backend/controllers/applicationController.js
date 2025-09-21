@@ -1,8 +1,6 @@
 const Application = require("../models/Application");
 const Employee = require("../models/Employee");
 const User = require("../models/User");
-const JobPost = require("../models/JobPost");
-const { notifyNewJobApplication } = require('./managerNotificationController');
 
 const createApplication = async (req, res) => {
   try {
@@ -55,19 +53,6 @@ const createApplication = async (req, res) => {
 
       status: "Pending", 
     });
-
-    // Create notification for new job application
-    if (jobPostId) {
-      try {
-        const jobPost = await JobPost.findById(jobPostId);
-        if (jobPost && jobPost.postedBy) {
-          const applicantName = `${employee.firstName} ${employee.lastName}`;
-          await notifyNewJobApplication(jobPost.postedBy, applicantName, jobPost.title, application._id);
-        }
-      } catch (notificationError) {
-        console.error('Error creating job application notification:', notificationError);
-      }
-    }
 
     res.status(201).json({
       message: "Application submitted successfully",

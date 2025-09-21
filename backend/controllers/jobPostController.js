@@ -3,7 +3,6 @@ const Application = require("../models/Application");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
 const EmpApplicationReview = require("../models/EmpApplicationReview");
-const { notifyNewJobPost } = require('./managerNotificationController');
 
 const validateJobPost = (data) => {
   const errors = [];
@@ -89,14 +88,6 @@ const createJobPost = async (req, res) => {
     });
     const newJobPost = new JobPost(job);
     await newJobPost.save();
-    
-    // Create notification for new job post
-    try {
-      await notifyNewJobPost(req.user._id, newJobPost.title, newJobPost._id);
-    } catch (notificationError) {
-      console.error('Error creating job post notification:', notificationError);
-    }
-    
     res.status(201).json(job);
   } catch (err) {
     res.status(400).json({ error: err.message });

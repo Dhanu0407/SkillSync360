@@ -1,7 +1,6 @@
 const User = require("../models/User");
 const Project = require("../models/Project");
 const Application = require("../models/ApplicationProject");
-const { notifyNewProjectApplication } = require('./managerNotificationController');
 
 
 
@@ -127,14 +126,6 @@ exports.applyProject = async (req, res) => {
     });
 
    await application.save();
-
-    // Create notification for new project application
-    try {
-      const applicantName = `${employee.firstName} ${employee.lastName}`;
-      await notifyNewProjectApplication(project.createdBy, applicantName, project.title, application._id);
-    } catch (notificationError) {
-      console.error('Error creating project application notification:', notificationError);
-    }
 
     res.status(201).json({
       message: "Application submitted successfully (Pending Review)",
