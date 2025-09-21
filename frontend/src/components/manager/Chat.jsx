@@ -673,14 +673,14 @@ const Chat = () => {
   }
 
   return (
-    <div className="chat-container">
-      <div className="chat-sidebar">
-        <div className="chat-header">
+    <div className="man-chat-container">
+      <div className="man-chat-sidebar">
+        <div className="man-chat-header">
           <h2>Chat with Employees</h2>
           <span className="employee-count">{chats.length} employees</span>
         </div>
         
-        <div className="chat-search">
+        <div className="man-chat-search">
           <Search size={20} />
           <input
             type="text"
@@ -925,10 +925,10 @@ const Chat = () => {
               </div>
             )}
 
-            <div className="chat-input">
-              <div className="file-menu-container">
+            <div className="man-chat-input">
+              <div className="man-file-menu-container">
                 <button 
-                  className="chat-input-btn"
+                  className="man-chat-input-btn"
                   onClick={() => setShowFileMenu(!showFileMenu)}
                 >
                   <Paperclip size={20} />
@@ -957,18 +957,18 @@ const Chat = () => {
                       <File size={16} />
                       <span>File</span>
                     </button>
-                    <button 
+                    {/* <button 
                       className="file-menu-item"
                       onClick={recording ? stopRecording : startRecording}
                     >
                       <Mic size={16} />
                       <span>{recording ? 'Stop Recording' : 'Voice Message'}</span>
-                    </button>
+                    </button> */}
                   </div>
                 )}
               </div>
 
-              <div className="chat-input-field">
+              <div className="man-chat-input-field">
                 <input
                   type="text"
                   placeholder="Type a message to this employee..."
@@ -976,9 +976,9 @@ const Chat = () => {
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
                 />
-                <button className="chat-input-btn">
+                {/* <button className="man-chat-input-btn">
                   <Smile size={20} />
-                </button>
+                </button> */}
               </div>
               
               {/* Upload progress indicator */}
@@ -995,7 +995,7 @@ const Chat = () => {
               )}
               
               <button 
-                className="chat-send-btn"
+                className="man-chat-send-btn"
                 onClick={handleSendMessage}
                 disabled={(!message.trim() && selectedFiles.length === 0) || sending}
               >
