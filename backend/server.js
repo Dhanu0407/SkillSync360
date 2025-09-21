@@ -48,6 +48,7 @@ app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.use("/api/employees", require("./routes/employeeRoutes"));
+app.use("/api/admin", require("./routes/adminDashboardRoutes"));
 app.use("/api/talent", require("./routes/talentRoutes"));
 app.use("/api/learning", require("./routes/learningRoutes"));
 app.use("/api/support", require("./routes/supportRoutes"));

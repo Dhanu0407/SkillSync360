@@ -3,6 +3,7 @@ import AuthService from '../services/AuthService.js'
 import ManagerService from '../services/ManagerService.js'
 import EmployeeCard from '../components/manager/EmployeeCard.jsx'
 import NotificationCard from '../components/manager/NotificationCard.jsx'
+import NotificationPage from '../components/manager/NotificationPage.jsx'
 import ProjectCard from '../components/manager/ProjectCard.jsx'
 import ProfileManager from '../components/manager/ProfileManager.jsx'
 import ProjectModal from '../components/manager/ProjectModal.jsx'
@@ -387,6 +388,8 @@ function ManagerDashboard() {
   })
 
   const renderDashboard = () => {
+    const unreadNotifications = notifications.filter(n => !n.isRead).length;
+    
     const stats = [
       {
         title: 'Total Employees',
@@ -414,11 +417,12 @@ function ManagerDashboard() {
       },
       {
         title: 'Notifications',
-        value: dashboardData.notifications.toString(),
+        value: unreadNotifications.toString(),
         change: '+3%',
         changeType: 'positive',
         icon: Bell,
-        variant: 'warning'
+        variant: 'warning',
+        badge: unreadNotifications > 0 ? unreadNotifications : null
       }
     ]
 
@@ -435,6 +439,11 @@ function ManagerDashboard() {
                 <div className={`stat-icon ${stat.variant}`}>
                   <stat.icon size={24} />
                 </div>
+                {stat.badge && (
+                  <div className="stat-badge">
+                    {stat.badge}
+                  </div>
+                )}
               </div>
               <div className="stat-value">{stat.value}</div>
               <div className="stat-label">{stat.title}</div>
@@ -620,44 +629,7 @@ function ManagerDashboard() {
   )
 
   const renderNotifications = () => (
-    <div className="dashboard-content">
-      <div className="dashboard-header">
-        <div className="header-left">
-          <h1>Notifications</h1>
-          <p>Stay updated with important team updates and alerts.</p>
-        </div>
-        <div className="search-filters">
-          <div className="search-bar">
-            <Search size={20} />
-            <input
-              type="text"
-              placeholder="Search notifications..."
-              value={notificationSearchTerm}
-              onChange={(e) => setNotificationSearchTerm(e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="notifications-list">
-        {filteredNotifications.map((notification, index) => (
-          <NotificationCard
-            key={notification._id || index}
-            notification={notification}
-            onMarkAsRead={handleNotificationMarkAsRead}
-            onDelete={handleNotificationDelete}
-          />
-        ))}
-      </div>
-
-      {filteredNotifications.length === 0 && (
-        <div className="empty-state">
-          <Bell size={48} />
-          <h3>No notifications found</h3>
-          <p>You're all caught up! Check back later for updates.</p>
-        </div>
-      )}
-    </div>
+    <NotificationPage />
   )
 
   const renderProjects = () => (

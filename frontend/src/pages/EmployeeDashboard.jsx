@@ -384,6 +384,8 @@ import LearningPath from "../components/Employee/Learning Section/MyLearningPath
 import MyLearningCourses from "../components/Employee/Learning Section/SuggestedCourses.jsx";
 import Chat from "../components/Employee/Messages/Chat.jsx";
 import MessageService from "../services/MessageService.js";
+import CoursePage from "../components/Employee/Learning Section/CoursePage.jsx";
+
 // import empMessageService from "../services/empMessageService.js";
 
 
@@ -757,6 +759,9 @@ const completion = profile ? calculateProfileCompletion(profile) : 0;
           {/* Learning */}
           <Route path="learning/courses" element={<MyLearningCourses/>} />
           <Route path="learning/path" element={<LearningPath/>} />
+
+          {/* Individual Course Page */}
+<Route path="learning/course/:courseId" element={<CoursePage />} />
 
 
           {/* Misc */}
