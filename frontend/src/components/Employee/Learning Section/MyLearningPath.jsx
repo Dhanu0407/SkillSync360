@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import AuthService from "../../../services/AuthService";
 import LearningService from "../../../services/LearningService";
 import Sidebar from "../Sidebar";
+import { useNavigate } from "react-router-dom";
+import CoursePage from "./CoursePage.jsx";
 // import Topbar from "../Topbar";
 import {
   LineChart,
@@ -42,6 +44,27 @@ function MyLearningPath() {
     }
     fetchData()
   }, [user._id])
+const navigate = useNavigate();
+
+const handleStartCourse = (courseId) => {
+  navigate(`/employee/learning/course/${courseId}`);
+};
+  const handleCancelCourse = async (courseId) => {
+    try {
+      await LearningService.cancelCourse(user._id, courseId) // ✅ backend API call
+      setPath((prev) => ({
+        ...prev,
+        courses: prev.courses.filter((c) => c.course._id !== courseId), // ✅ update state
+      }))
+      if (selectedCourse?.course._id === courseId) {
+        setSelectedCourse(null)
+      }
+      alert("Course removed from your learning path.")
+    } catch (err) {
+      alert(err?.response?.data?.message || "Failed to cancel course")
+    }
+  }
+
 
   if (loading) return <p>Loading...</p>
   if (error) return <p>{error}</p>
@@ -58,7 +81,7 @@ function MyLearningPath() {
 
   return (
     <div className="learning-layout">
-      <Sidebar />
+
       <div className="learning-main">
         {/* <Topbar /> */}
         <div className="learning-content">
@@ -117,27 +140,22 @@ function MyLearningPath() {
                     <span className="progress-text">{Math.round(c.progress)}%</span>
                   </div>
 
+       <button
+  className="continue-btn"
+  onClick={() => handleStartCourse(c.course._id)}
+>
+  {c.status.toLowerCase() === "completed"
+    ? "Review"
+    : c.status.toLowerCase() === "in progress"
+      ? "Continue"
+      : "Start"}
+</button>
+                  {/* ✅ New Cancel Button */}
                   <button
                     className="continue-btn"
-                    onClick={() => {
-                      if (c.status.toLowerCase() === "not started") {
-                        // Start course → mark as started + show contents
-                        setSelectedCourse(c);
-                        // Optionally call API to update status to "In Progress"
-                      } else if (c.status.toLowerCase() === "in progress" || c.status.toLowerCase() === "started") {
-                        // Continue course → show contents
-                        setSelectedCourse(c);
-                      } else if (c.status.toLowerCase() === "completed") {
-                        // Review course → show contents
-                        setSelectedCourse(c);
-                      }
-                    }}
+                    onClick={() => handleCancelCourse(c.course._id)}
                   >
-                    {c.status.toLowerCase() === "completed"
-                      ? "Review"
-                      : c.status.toLowerCase() === "in progress" || c.status.toLowerCase() === "started"
-                        ? "Continue"
-                        : "Start"}
+                    Delete
                   </button>
 
                 </div>
