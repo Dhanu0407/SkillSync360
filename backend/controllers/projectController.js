@@ -1,6 +1,7 @@
 const Project = require('../models/Project');
 const configureCloudinary = require('../config/cloudinary');
 const cloudinary = configureCloudinary();
+const { notifyNewProjectAssignment, notifyProjectStatusChange } = require('./managerNotificationController');
 
 // Create new project
 const createProject = async (req, res) => {
@@ -91,6 +92,14 @@ const createProject = async (req, res) => {
     });
 
     const savedProject = await project.save();
+    
+    // Create notification for project assignment
+    try {
+      await notifyNewProjectAssignment(req.user._id, savedProject.title, savedProject._id);
+    } catch (notificationError) {
+      console.error('Error creating project assignment notification:', notificationError);
+    }
+    
     res.status(201).json({ message: 'Project created successfully', project: savedProject });
   } catch (error) {
     res.status(500).json({ message: 'Error creating project', error: error.message });
@@ -288,6 +297,15 @@ const updateProject = async (req, res) => {
       new: true,
       runValidators: true
     });
+
+    // Create notification for project status change
+    if (updateData.status && project.status !== updateData.status) {
+      try {
+        await notifyProjectStatusChange(req.user._id, updatedProject.title, project.status, updateData.status, updatedProject._id);
+      } catch (notificationError) {
+        console.error('Error creating project status change notification:', notificationError);
+      }
+    }
 
     res.json({ message: 'Project updated successfully', project: updatedProject });
   } catch (error) {
