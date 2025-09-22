@@ -382,11 +382,16 @@ import "react-calendar/dist/Calendar.css";
 import MyLearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
 import LearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
 import MyLearningCourses from "../components/Employee/Learning Section/SuggestedCourses.jsx";
+
+import {Link} from "react-router-dom";
+import ApprovedApplications from "../components/Employee/GigBoard/ApprovedApplications.jsx";
+
 import Chat from "../components/Employee/Messages/Chat.jsx";
 import MessageService from "../services/MessageService.js";
 import CoursePage from "../components/Employee/Learning Section/CoursePage.jsx";
 
 // import empMessageService from "../services/empMessageService.js";
+
 
 
 import {
@@ -514,8 +519,13 @@ function DashboardHome({ user, profile, showCalendar, setShowCalendar, courseDat
             <FaClipboardList />
           </div>
           <h3>Approved Applications</h3>
-          <p>5</p>
-          <button className="view-btn">View</button>
+          
+        <Link to="/employee/approved-applications">
+            <button className="view-btn"   style={{ width: "100%", padding: "10px 40px", display: "block" }}
+>
+              
+              View</button>
+        </Link>
         </div>
         <div className="dashboard-card">
           <div className="card-icon">
@@ -755,6 +765,8 @@ const completion = profile ? calculateProfileCompletion(profile) : 0;
         element={ <MyLearningPath />} />
           {/* GigBoard */}
           <Route path="gig/*" element={<GigBoard />} />
+         <Route path="approved-applications" element={<ApprovedApplications />} />
+
 
           {/* Learning */}
           <Route path="learning/courses" element={<MyLearningCourses/>} />
