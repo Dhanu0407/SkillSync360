@@ -21,9 +21,7 @@ class TalentService {
       const response = await api.get(`/talent/match/${projectId}`, {
         params: filters, // include location, availability, page, limit
       });
-
-      // ✅ returns { talents, total, assignedEmployees }
-      return response.data;
+      return response.data; // { talents, totalPages, currentPage, total }
     } catch (err) {
       console.error('Error fetching matching talents:', err);
       throw err.response?.data || err;
@@ -64,14 +62,47 @@ class TalentService {
   }
 
   // -----------------------------
-  // Assign employee to project
+  // Update application status (accept / assign / reject)
   // -----------------------------
-  static async assignToProject(projectId, userId) {
+  static async updateApplicationStatus(projectId, userId, action) {
     try {
-      const response = await api.post(`/talent/assign/${projectId}/${userId}`);
+      const response = await api.patch(
+        `/talent/applications/${projectId}/${userId}/status`,
+        { action }
+      );
       return response.data;
     } catch (error) {
-      console.error('Error assigning talent to project:', error);
+      console.error('Error updating application status:', error);
+      throw error.response?.data || error;
+    }
+  }
+
+  // -----------------------------
+  // Get single employee application history
+  // -----------------------------
+  static async getApplicationHistory(projectId, userId) {
+    try {
+      const response = await api.get(
+        `/talent/applications/${projectId}/${userId}/history`
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching application history:', error);
+      throw error.response?.data || error;
+    }
+  }
+
+  // -----------------------------
+  // Get all applications with history for a project
+  // -----------------------------
+  static async getProjectApplicationsWithHistory(projectId) {
+    try {
+      const response = await api.get(
+        `/talent/applications/${projectId}/history`
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching project applications history:', error);
       throw error.response?.data || error;
     }
   }
