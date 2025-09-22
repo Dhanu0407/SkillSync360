@@ -374,6 +374,16 @@ const TalentDiscovery = () => {
 
   return (
     <div className="talent-discovery">
+      {/* Page Header */}
+      <div className="page-header">
+        <div className="page-title-section">
+          <h1 className="page-title">Talent Discovery</h1>
+          <p className="page-description">
+            Discover and manage talented employees for your projects. Review applications, assign courses, and build your dream team.
+          </p>
+        </div>
+      </div>
+
       {/* Tabs */}
       <div className="tabs">
         <button
@@ -530,7 +540,7 @@ const TalentDiscovery = () => {
                   <p>Try adjusting your filters or select a different project.</p>
                 </div>
               ) : (
-                <div className="talents-grid compact-grid">
+                <div className="talents-grid">
                   {filteredTalents.map((talent) => {
                     const isAssignedToCurrent =
                       assignedTalentIds.current.includes(talent.employee.userId);
@@ -541,86 +551,130 @@ const TalentDiscovery = () => {
                     const isExpanded = expandedTalentId === talent._id;
 
                     return (
-                      <div key={talent._id} className={`talent-card compact-card glass-card ${isExpanded ? 'expanded' : ''}`}>
-                        {/* Header with status badge */}
-                        <div className="talent-header">
-                          <div className="talent-avatar">
-                            {emp.photo?.url ? (
-                              <img
-                                src={emp.photo.url}
-                                alt={`${emp.firstName} ${emp.lastName}`}
-                              />
-                            ) : (
-                              <div className="avatar-placeholder">
-                                {emp.firstName?.charAt(0) || ""}
-                                {emp.lastName?.charAt(0) || ""}
+                      <div key={talent._id} className={`talent-card ${isExpanded ? 'expanded' : ''}`}>
+                        {/* Card Header with Gradient */}
+                        <div className="card-header">
+                          <div className="card-title-section">
+                            <div className="talent-avatar">
+                              {emp.photo?.url ? (
+                                <img
+                                  src={emp.photo.url}
+                                  alt={`${emp.firstName} ${emp.lastName}`}
+                                />
+                              ) : (
+                                <div className="avatar-placeholder">
+                                  {emp.firstName?.charAt(0) || ""}
+                                  {emp.lastName?.charAt(0) || ""}
+                                </div>
+                              )}
+                            </div>
+                            <div className="talent-info">
+                              <h3 className="card-title">
+                                {emp.firstName} {emp.lastName}
+                              </h3>
+                              <div className="card-subtitle">
+                                <UserIcon size={16} />
+                                <span>{emp.email}</span>
                               </div>
-                            )}
+                            </div>
                           </div>
-
-                          <div className="talent-info">
-                            <h3>
-                              {emp.firstName} {emp.lastName}
-                            </h3>
-                            <p className="talent-email">{emp.email}</p>
-                            {getStatusBadge(talent.status)}
-                          </div>
-                          <div
-                            className="match-score"
-                            style={{
-                              color: getMatchScoreColor(talent),
-                            }}
-                          >
-                            {getMatchScoreIcon(talent)}
-                            <span>
-                              {talent.status === "Selected" || isAssignedToCurrent
-                                ? "Assigned"
-                                : isAssignedToOther
-                                ? `${talent.employee.currentProjectTitle || 'Assigned Elsewhere'}`
-                                : `${talent.employee.matchScore || 0}%`}
-                            </span>
+                          <div className="header-right">
+                            <div className="status-section">
+                              {getStatusBadge(talent.status)}
+                              <div
+                                className="match-score-badge"
+                                style={{
+                                  color: getMatchScoreColor(talent),
+                                }}
+                              >
+                                {getMatchScoreIcon(talent)}
+                                <span>
+                                  {talent.status === "Selected" || isAssignedToCurrent
+                                    ? "Assigned"
+                                    : isAssignedToOther
+                                    ? `${talent.employee.currentProjectTitle || 'Assigned Elsewhere'}`
+                                    : `${talent.employee.matchScore || 0}%`}
+                                </span>
+                              </div>
+                            </div>
+                            {/* Action Buttons */}
+                            <div className="card-actions-inline">
+                              <button 
+                                className="action-btn-inline view-btn" 
+                                onClick={() => setExpandedTalentId(isExpanded ? null : talent._id)}
+                                title={isExpanded ? "Collapse Details" : "View Details"}
+                              >
+                                <Eye className="btn-icon" size={16} />
+                              </button>
+                              <button 
+                                className="action-btn-inline assign-btn" 
+                                onClick={() => handleApplicationAction(talent._id, "accept")}
+                                title="Accept Application"
+                                disabled={talent.status === "Selected" || isAssignedToCurrent}
+                              >
+                                <CheckCircle className="btn-icon" size={16} />
+                              </button>
+                              <button 
+                                className="action-btn-inline reject-btn" 
+                                onClick={() => handleApplicationAction(talent._id, "reject")}
+                                title="Reject Application"
+                                disabled={talent.status === "Rejected"}
+                              >
+                                <XCircle className="btn-icon" size={16} />
+                              </button>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Basic Details */}
-                        <div className="talent-details">
+                        {/* Card Description */}
+                        <div className="card-description">
+                          <p>
+                            {emp.subrole ? `${emp.subrole} • ` : ''}
+                            {emp.location ? `${emp.location} • ` : ''}
+                            {emp.availability ? emp.availability : 'Availability not specified'}
+                          </p>
+                        </div>
+                        
+                        {/* Card Details Grid */}
+                        <div className="card-details">
                           {emp.location && (
                             <div className="detail-item">
-                              <MapPin size={14} />
+                              <MapPin size={16} />
                               <span>{emp.location}</span>
                             </div>
                           )}
                           {emp.availability && (
                             <div className="detail-item">
-                              <Clock size={14} />
+                              <Clock size={16} />
                               <span>{emp.availability}</span>
                             </div>
                           )}
                           {emp.subrole && (
                             <div className="detail-item">
-                              <Briefcase size={14} />
+                              <Briefcase size={16} />
                               <span>{emp.subrole}</span>
                             </div>
                           )}
                           {emp.workExperience?.years && (
                             <div className="detail-item">
-                              <Clock size={14} />
+                              <Calendar size={16} />
                               <span>{emp.workExperience.years}y exp</span>
                             </div>
                           )}
                         </div>
 
-                        {/* Skills */}
-                        <div className="talent-skills">
+                        {/* Skills Section */}
+                        <div className="skills-section">
+                          <h4>Skills</h4>
                           <div className="skills-list">
-                            {emp.skills?.slice(0, 3).map((skill, i) => (
+                            {emp.skills?.slice(0, 4).map((skill, i) => (
                               <span key={i} className="skill-tag">
                                 {skill}
                               </span>
                             ))}
-                            {emp.skills?.length > 3 && (
+                            {emp.skills?.length > 4 && (
                               <span className="skill-tag more">
-                                +{emp.skills.length - 3} more
+                                +{emp.skills.length - 4} more
                               </span>
                             )}
                           </div>
@@ -767,49 +821,44 @@ const TalentDiscovery = () => {
                           </div>
                         )}
 
-                        {/* Action Buttons */}
-                        <div className="talent-actions">
+                        {/* Card Footer Actions */}
+                        <div className="card-footer">
                           {isAssignedToCurrent || talent.status === "Selected" ? (
-                            <button className="assign-btn" disabled>
-                              <CheckCircle size={16} /> Assigned
-                            </button>
+                            <div className="status-indicator">
+                              <CheckCircle size={16} />
+                              <span>Assigned to Project</span>
+                            </div>
                           ) : (
                             <div className="action-buttons">
                               {talent.status === "Applied" && (
                                 <>
                                   <button
-                                    className="accept-btn"
+                                    className="action-btn accept-btn"
                                     onClick={() => updateApplicationStatus(talent._id, "accept")}
                                   >
-                                    <CheckCircle size={16} /> Accept
+                                    <CheckCircle size={16} />
+                                    Accept
                                   </button>
                                   <button
-                                    className="reject-btn"
+                                    className="action-btn reject-btn"
                                     onClick={() => updateApplicationStatus(talent._id, "reject")}
                                   >
-                                    <XCircle size={16} /> Reject
+                                    <XCircle size={16} />
+                                    Reject
                                   </button>
                                 </>
                               )}
                               {talent.status === "In Review" && (
                                 <button
-                                  className="assign-btn"
+                                  className="action-btn assign-btn"
                                   onClick={() => updateApplicationStatus(talent._id, "assign")}
                                 >
-                                  <UserPlus size={16} /> Assign to Project
+                                  <UserPlus size={16} />
+                                  Assign to Project
                                 </button>
                               )}
                             </div>
                           )}
-                          
-                          <button
-                            className="view-details-btn"
-                            onClick={() => toggleExpandedView(talent._id)}
-                          >
-                            <Eye size={16} />
-                            {isExpanded ? 'Hide Details' : 'View Details'}
-                            {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                          </button>
                         </div>
                       </div>
                     );
@@ -855,9 +904,14 @@ const TalentDiscovery = () => {
       {/* Courses Tab - simplified */}
       {activeTab === "courses" && (
         <div className="courses-section">
-          <h2>
-            <BookOpen size={20} /> Assign Courses to Employees
-          </h2>
+          <div className="section-header">
+            <h2 className="section-title">
+              <BookOpen size={24} /> Assign Courses to Employees
+            </h2>
+            <p className="section-description">
+              Assign learning courses to your team members to enhance their skills and knowledge.
+            </p>
+          </div>
 
           {employees.length === 0 ? (
             <div className="empty-state">

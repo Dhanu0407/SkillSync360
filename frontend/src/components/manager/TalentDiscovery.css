@@ -6,6 +6,63 @@
   min-height: 100vh;
 }
 
+/* Page Header */
+.talent-discovery .page-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.talent-discovery .page-title-section {
+  text-align: left;
+}
+
+.talent-discovery .page-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #111827 0%, #374151 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.talent-discovery .page-description {
+  font-size: 1.1rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+/* Section Header */
+.talent-discovery .section-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.talent-discovery .section-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.talent-discovery .section-description {
+  font-size: 1rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+  max-width: 500px;
+}
+
 /* Tabs */
 .talent-discovery .tabs {
   display: flex;
@@ -20,17 +77,36 @@
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   border-radius: 12px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.4);
+  border: 1px solid var(--border-color);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-weight: 500;
-  color: #4b5563;
+  font-size: 0.9rem;
+  background: #ffffff;
+  color: #374151;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.talent-discovery .tab:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(255, 159, 60, 0.1));
+  color: #92400e;
 }
 
 .talent-discovery .tab.active {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  color: #111827;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  border-color: #FF9A3C;
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  transform: translateY(-1px);
+}
+
+.talent-discovery .tab.active:hover {
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  box-shadow: 0 6px 16px rgba(251, 191, 36, 0.4);
+  transform: translateY(-2px);
 }
 
 /* Error Message */
@@ -101,7 +177,7 @@
   border: 1px solid var(--border-color);
 }
 
-/* Buttons - Updated to match view-details-btn style */
+/* Buttons - Modern Design System */
 .talent-discovery button,
 .talent-discovery .export-btn,
 .talent-discovery .action-btn,
@@ -114,20 +190,22 @@
   font-weight: 500;
   border: 1px solid var(--border-color);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 0.9rem;
-  color: #000000; /* Black text color */
+  background: #ffffff;
+  color: #374151;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .talent-discovery button:hover:not(:disabled),
 .talent-discovery .export-btn:hover:not(:disabled),
 .talent-discovery .action-btn:hover:not(:disabled),
 .talent-discovery .pagination button:hover:not(:disabled) {
-  border-color: #f59e0b;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  background-color: #ffd07f; /* Hover background color */
-  color: #000000; /* Black text color on hover */
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(255, 159, 60, 0.1));
+  color: #92400e;
 }
 
 .talent-discovery button:disabled,
@@ -141,23 +219,41 @@
 .talent-discovery .export-btn {
   color: #2563eb;
   border-color: rgba(37, 99, 235, 0.2);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.1));
 }
 
 .talent-discovery .export-btn:hover:not(:disabled) {
   border-color: #2563eb;
-  background-color: #ffd07f; /* Hover background color */
-  color: #000000; /* Black text color on hover */
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .talent-discovery .action-btn.primary {
-  color: var(--primary-color);
-  border-color: var(--primary-color);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+  border: 1px solid #FF9A3C;
+  box-shadow: 0 2px 4px rgba(251, 191, 36, 0.2);
 }
 
 .talent-discovery .action-btn.primary:hover:not(:disabled) {
-  border-color: #f59e0b;
-  background-color: #ffd07f; /* Hover background color */
-  color: #000000; /* Black text color on hover */
+  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  color: white;
+}
+
+/* Assign Course Button Specific Styling */
+.talent-discovery .assign-course .action-btn.primary {
+  width: 100%;
+  max-width: 250px;
+  justify-content: center;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  margin: 0 auto;
 }
 
 /* Status Tabs */
@@ -182,55 +278,72 @@
   font-weight: 500;
 }
 
-/* Talent Card - Compact Version */
-.talent-discovery .talents-grid.compact-grid {
+/* Talent Cards - Modern Design */
+.talent-discovery .talents-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+  align-items: stretch;
 }
 
-.talent-discovery .talent-card.compact-card {
-  border-radius: 16px;
-  padding: 1rem;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+.talent-discovery .talent-card {
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  transition: all 0.3s;
-  position: relative;
-  overflow: hidden;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
 }
 
-.talent-discovery .talent-card.compact-card::before {
+.talent-discovery .talent-card::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--primary-color);
-  border-radius: 16px 16px 0 0;
+  height: 4px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-radius: 20px 20px 0 0;
 }
 
-.talent-discovery .talent-card.compact-card:hover {
+.talent-discovery .talent-card:hover {
+  box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
   border-color: var(--primary-color);
 }
 
-.talent-discovery .talent-header {
+.talent-discovery .talent-card.expanded {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+
+/* Card Header */
+.talent-discovery .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.talent-discovery .card-title-section {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-start;
-  margin-bottom: 0.75rem;
-  position: relative;
+  gap: 12px;
 }
 
 .talent-discovery .talent-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  margin-right: 0.75rem;
   overflow: hidden;
   position: relative;
   border: 2px solid var(--border-color);
@@ -252,6 +365,8 @@
   justify-content: center;
   font-weight: 600;
   font-size: 1rem;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
 }
 
 .talent-discovery .talent-info {
@@ -259,59 +374,158 @@
   min-width: 0;
 }
 
-.talent-discovery .talent-info h3 {
-  font-size: 1rem;
-  font-weight: 600;
+.talent-discovery .card-title {
+  font-size: 20px;
+  font-weight: 700;
   color: #111827;
-  margin: 0 0 0.2rem 0;
-  white-space: nowrap;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.talent-discovery .talent-email {
+.talent-discovery .card-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: #6b7280;
-  margin: 0 0 0.4rem 0;
-  font-size: 0.8rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+  flex-wrap: wrap;
+}
+
+.talent-discovery .header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 140px;
+  flex-shrink: 0;
+}
+
+.talent-discovery .status-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .talent-discovery .status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 12px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.talent-discovery .match-score {
-  position: absolute;
-  top: 0;
-  right: 0;
+  color: #374151;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+  letter-spacing: 0.25px;
+  background: transparent;
+  border: 1px solid #d1d5db;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  font-weight: 600;
-  font-size: 0.8rem;
+  gap: 4px;
 }
 
-.talent-discovery .talent-details {
-  margin: 0.75rem 0;
+.talent-discovery .match-score-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Inline Action Buttons */
+.talent-discovery .card-actions-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.talent-discovery .action-btn-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.talent-discovery .action-btn-inline:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+  color: #374151;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.talent-discovery .action-btn-inline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.talent-discovery .action-btn-inline.view-btn:hover {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+.talent-discovery .action-btn-inline.assign-btn:hover {
+  background: #f0fdf4;
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.talent-discovery .action-btn-inline.reject-btn:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* Card Description */
+.talent-discovery .card-description {
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.talent-discovery .card-description p {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Card Details Grid */
+.talent-discovery .card-details {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .talent-discovery .detail-item {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
+  gap: 10px;
+  font-size: 14px;
+  color: #6b7280;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -320,31 +534,123 @@
 .talent-discovery .detail-item svg {
   color: var(--primary-color);
   flex-shrink: 0;
+  width: 16px;
+  height: 16px;
 }
 
-.talent-discovery .talent-skills {
-  margin: 0.75rem 0;
+/* Skills Section */
+.talent-discovery .skills-section {
+  margin-bottom: 20px;
+}
+
+.talent-discovery .skills-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 8px 0;
 }
 
 .talent-discovery .skills-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 6px;
 }
 
 .talent-discovery .skill-tag {
   background: rgba(37, 99, 235, 0.1);
   color: #2563eb;
-  padding: 0.2rem 0.4rem;
+  padding: 4px 8px;
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
+  border: 1px solid rgba(37, 99, 235, 0.2);
 }
 
 .talent-discovery .skill-tag.more {
   background: rgba(156, 163, 175, 0.2);
   color: #374151;
+  border-color: rgba(156, 163, 175, 0.3);
+}
+
+/* Card Footer */
+.talent-discovery .card-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.talent-discovery .status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #10b981;
+  font-size: 14px;
+  font-weight: 500;
+  justify-content: center;
+  width: 100%;
+}
+
+.talent-discovery .action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.talent-discovery .action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.talent-discovery .action-btn.accept-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border-color: #10b981;
+}
+
+.talent-discovery .action-btn.accept-btn:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.talent-discovery .action-btn.reject-btn {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  border-color: #ef4444;
+}
+
+.talent-discovery .action-btn.reject-btn:hover {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.talent-discovery .action-btn.assign-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  border-color: #3b82f6;
+}
+
+.talent-discovery .action-btn.assign-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .talent-discovery .expanded-details {
@@ -531,19 +837,25 @@
 /* Employee Card (for Courses tab) */
 .talent-discovery .tels-list.compact-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
 }
 
 .talent-discovery .tel-card.compact-card {
-  border-radius: 16px;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   border: 1px solid var(--border-color);
-  transition: all 0.3s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
   position: relative;
   overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
 }
 
 .talent-discovery .tel-card.compact-card::before {
@@ -552,25 +864,26 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--primary-color);
-  border-radius: 16px 16px 0 0;
+  height: 4px;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  border-radius: 20px 20px 0 0;
 }
 
 .talent-discovery .tel-card.compact-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
+  box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
   border-color: var(--primary-color);
 }
 
 .talent-discovery .tel-avatar {
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  margin: 0 auto 0.75rem;
+  margin: 0 auto 16px;
   overflow: hidden;
   position: relative;
-  border: 2px solid var(--border-color);
+  border: 3px solid var(--border-color);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .talent-discovery .tel-avatar img {
@@ -579,42 +892,68 @@
   object-fit: cover;
 }
 
+.talent-discovery .tel-avatar .avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  color: white;
+}
+
 .talent-discovery .tel-info {
-  margin-bottom: 0.75rem;
+  margin-bottom: 16px;
+  text-align: center;
 }
 
 .talent-discovery .tel-info h3 {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   color: #111827;
-  margin: 0 0 0.2rem 0;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
 }
 
 .talent-discovery .tel-email {
   color: #6b7280;
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .talent-discovery .assign-course {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  margin: 0.75rem 0;
+  gap: 12px;
+  margin: 16px 0;
+  width: 100%;
+  align-items: center;
 }
 
 .talent-discovery .assign-course select {
-  padding: 0.6rem;
-  border-radius: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
   border: 1px solid var(--border-color);
-  font-size: 0.85rem;
+  font-size: 14px;
+  font-weight: 500;
   outline: none;
-  transition: all 0.3s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #ffffff;
+  color: #374151;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 250px;
+  text-align: center;
 }
 
 .talent-discovery .assign-course select:focus {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.05), rgba(255, 159, 60, 0.05));
 }
 
 .talent-discovery .assigned-courses-list {
@@ -690,7 +1029,7 @@
   color: #6b7280;
 }
 
-/* Responsive */
+/* Responsive Design */
 @media (max-width: 768px) {
   .talent-discovery .talent-controls {
     flex-direction: column;
@@ -701,12 +1040,12 @@
     justify-content: space-between;
   }
   
-  .talent-discovery .talents-grid.compact-grid,
-  .talent-discovery .tels-list.compact-list {
+  .talent-discovery .talents-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
   
-  .talent-discovery .talent-details {
+  .talent-discovery .card-details {
     grid-template-columns: 1fr;
   }
   
@@ -714,8 +1053,34 @@
     flex-direction: column;
   }
   
+  .talent-discovery .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .talent-discovery .header-right {
+    align-items: flex-start;
+    width: 100%;
+  }
+  
   .talent-discovery .modal-content {
     margin: 1rem;
     max-height: calc(100vh - 2rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .talent-discovery .talents-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .talent-discovery .talent-card {
+    padding: 16px;
+  }
+  
+  .talent-discovery .card-actions-inline {
+    flex-wrap: wrap;
   }
 }
