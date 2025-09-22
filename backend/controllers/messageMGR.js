@@ -1,7 +1,8 @@
-const Message = require("../models/MGRMessage");
+const Message = require("../models/Message");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
-const cloudinary = require("../config/cloudinary");
+const configureCloudinary = require("../config/cloudinary")();
+const cloudinary = configureCloudinary;
 const { notifyNewChatMessage } = require('./managerNotificationController');
 
 // Get all conversations for a user
@@ -103,7 +104,7 @@ const getConversations = async (req, res) => {
             senderId: "$lastMessage.senderId"
           },
           unreadCount: "$unreadCount",
-          isOnline: false // We'll implement this later with socket.io
+          isOnline: { $literal: false } // We'll implement this later with socket.io
         }
       },
       {
@@ -188,65 +189,95 @@ const sendMessage = async (req, res) => {
       return res.status(400).json({ message: "Message content or attachments are required" });
     }
 
-    // Handle file uploads if attachments are provided
+    // Handle file uploads if attachments are provided (upload to Cloudinary)
     let uploadedFiles = [];
     if (attachments && attachments.length > 0) {
       for (let i = 0; i < attachments.length; i++) {
-        const fileDataUrl = attachments[i];
-        
-        // Extract file type from base64 data URL
-        let fileType = "file";
-        let mimeType = "application/octet-stream";
-        let originalName = `attachment_${i + 1}`;
-        
-        if (fileDataUrl.startsWith('data:')) {
-          const mimeMatch = fileDataUrl.match(/data:([^;]+);/);
-          if (mimeMatch) {
-            mimeType = mimeMatch[1];
-            if (mimeType.startsWith('image/')) {
-              fileType = "image";
-              originalName = `image_${i + 1}.${mimeType.split('/')[1]}`;
-            } else if (mimeType.startsWith('video/')) {
-              fileType = "video";
-              originalName = `video_${i + 1}.${mimeType.split('/')[1]}`;
-            } else if (mimeType.startsWith('audio/')) {
-              fileType = "audio";
-              originalName = `voice_${i + 1}.${mimeType.split('/')[1]}`;
-            } else if (mimeType.includes('pdf')) {
-              fileType = "document";
-              originalName = `document_${i + 1}.pdf`;
-            } else if (mimeType.includes('document') || mimeType.includes('text')) {
-              fileType = "document";
-              originalName = `document_${i + 1}.${mimeType.split('/')[1]}`;
-            } else {
-              originalName = `file_${i + 1}.${mimeType.split('/')[1] || 'bin'}`;
-            }
+        let fileDataUrl = attachments[i];
+
+        // Try to infer mime and audio/voice intent from payload
+        let parsedMime = undefined;
+        try {
+          const mimeMatch = typeof fileDataUrl === 'string' ? fileDataUrl.match(/data:([^;]+);/) : null;
+          if (mimeMatch) parsedMime = mimeMatch[1];
+        } catch (_) {}
+
+        // Normalize data URL for Cloudinary compatibility (strip codecs and coerce to video/webm for audio webm)
+        try {
+          if (typeof fileDataUrl === 'string' && fileDataUrl.startsWith('data:')) {
+            // Example: data:audio/webm;codecs=opus;base64,XXXXX → data:video/webm;base64,XXXXX
+            fileDataUrl = fileDataUrl
+              .replace(/^data:audio\/webm;codecs=[^;]+;base64,/i, 'data:video/webm;base64,')
+              .replace(/^data:audio\/webm;base64,/i, 'data:video/webm;base64,')
+              .replace(/^data:audio\/ogg;codecs=[^;]+;base64,/i, 'data:video/ogg;base64,')
+              .replace(/^data:audio\/ogg;base64,/i, 'data:video/ogg;base64,');
           }
+
+          // Choose resource_type for Cloudinary
+          let resourceType = 'auto';
+          if (parsedMime) {
+            if (parsedMime.startsWith('image/')) resourceType = 'image';
+            else if (parsedMime.startsWith('audio/') || parsedMime.startsWith('video/')) resourceType = 'video';
+          }
+
+          let result;
+          try {
+            result = await cloudinary.uploader.upload(fileDataUrl, {
+              resource_type: resourceType,
+              folder: 'skillsync/messages'
+            });
+          } catch (primaryUploadErr) {
+            console.error('Primary Cloudinary upload failed, retrying with resource_type=auto:', primaryUploadErr?.message || primaryUploadErr);
+            // Fallback: try with auto
+            result = await cloudinary.uploader.upload(fileDataUrl, {
+              resource_type: 'auto',
+              folder: 'skillsync/messages'
+            });
+          }
+
+          const inferredType = result.resource_type || 'raw';
+          const originalName = result.original_filename && result.format
+            ? `${result.original_filename}.${result.format}`
+            : `attachment_${i + 1}`;
+
+          const isAudio = (parsedMime && parsedMime.startsWith('audio/')) || inferredType === 'audio';
+          const isVoice = (messageType && messageType.toLowerCase && messageType.toLowerCase() === 'voice') && isAudio;
+          const attachmentType = isVoice
+            ? 'voice'
+            : (isAudio ? 'audio' : (inferredType === 'image' ? 'image' : (inferredType === 'video' ? 'video' : 'file')));
+
+          uploadedFiles.push({
+            url: result.secure_url || result.url,
+            public_id: result.public_id,
+            type: attachmentType,
+            mimeType: parsedMime || result.resource_type,
+            size: result.bytes,
+            originalName
+          });
+        } catch (uploadErr) {
+          console.error('Cloudinary upload failed:', uploadErr?.message || uploadErr);
+          return res.status(500).json({ message: 'Failed to upload attachment' });
         }
-
-        // Calculate actual file size from base64 data
-        const base64Data = fileDataUrl.split(',')[1] || fileDataUrl;
-        const actualSize = Math.round((base64Data.length * 3) / 4); // Base64 to bytes conversion
-
-        uploadedFiles.push({
-          url: fileDataUrl,
-          public_id: `temp_${Date.now()}_${i}`,
-          type: fileType,
-          mimeType: mimeType,
-          size: actualSize,
-          originalName: originalName
-        });
       }
     }
 
     // Create new message - ensure content is not empty for required field
     const messageContent = content ? content.trim() : (attachments && attachments.length > 0 ? `📎 ${attachments.length} file(s)` : "");
     
+    // Prefer provided messageType if present (e.g., 'voice'); otherwise infer from first attachment
+    let resolvedMessageType = uploadedFiles.length > 0
+      ? (messageType && messageType.trim() ? messageType : (uploadedFiles[0].type === 'image' ? 'image' : uploadedFiles[0].type === 'video' ? 'video' : (uploadedFiles[0].type === 'audio' || uploadedFiles[0].type === 'voice') ? 'audio' : 'file'))
+      : messageType;
+    // Coerce unsupported enum 'voice' to 'audio' to satisfy Message schema
+    if (resolvedMessageType === 'voice') {
+      resolvedMessageType = 'audio';
+    }
+
     const message = new Message({
       senderId,
       receiverId,
-      content: messageContent,
-      messageType: attachments && attachments.length > 0 ? "file" : messageType,
+      content: messageContent || (resolvedMessageType === 'voice' ? 'Voice message' : ''),
+      messageType: resolvedMessageType,
       replyTo: replyTo || null,
       status: "sent",
       attachments: uploadedFiles.length > 0 ? uploadedFiles : undefined

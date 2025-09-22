@@ -42,182 +42,183 @@ const Chat = () => {
   const messagesEndRef = useRef(null)
   const fileInputRef = useRef(null)
   const mediaRecorderRef = useRef(null)
+  const recordStartTsRef = useRef(null)
   const [toast, setToast] = useState({ visible: false, text: '', senderId: null })
+  const selectedChatIdRef = useRef(null)
+  const [audioDurations, setAudioDurations] = useState({}) // messageId -> mm:ss
 
-  // Error boundary for socket connection
-  const handleSocketError = (error) => {
-    console.error('Socket error:', error)
-    setError('Connection error. Please refresh the page.')
-  }
+  // Voice recording state
+  const [recordSeconds, setRecordSeconds] = useState(0)
+  const recordTimerRef = useRef(null)
+  const MAX_RECORD_SECONDS = 180 // 3 minutes
 
-  // Load conversations on component mount
+  // Load conversations and employees on component mount, then merge
   useEffect(() => {
-    loadConversations()
-    
-    // Connect to socket for real-time messaging
-    try {
-      const socket = socketService.connect()
-      
-      if (socket) {
-      // Listen for new messages
-      socketService.onMessageReceived((newMessage) => {
-        const chatId = newMessage?.senderId?._id || newMessage?.senderId
-        if (!chatId) return
+    let isMounted = true
 
-        // Add message to the appropriate conversation (de-duplicate by _id)
-        setMessages(prev => {
-          const existing = prev[chatId] || []
-          const alreadyExists = existing.some(m => m._id === newMessage._id)
-          if (alreadyExists) return prev
-          return {
-            ...prev,
-            [chatId]: [
-              ...existing,
-              newMessage
-            ]
-          }
-        })
-        
-        // Update conversation list with new last message
-        setChats(prev => {
-          const updated = prev.map(chat =>
-            chat._id === newMessage.senderId._id
-              ? {
-                  ...chat,
-                  lastMessage: {
-                    content: newMessage.content,
-                    createdAt: newMessage.createdAt
-                  },
-                  unreadCount: (chat.unreadCount || 0) + 1
-                }
-              : chat
-          )
-          // Move the updated chat to the top by sorting by lastMessage time desc
-          return [...updated].sort((a, b) => {
-            const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
-            const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
-            return bTime - aTime
-          })
-        })
-
-        // Show in-app toast popup (like WhatsApp) for incoming employee messages
-        try {
-          const currentUser = AuthService.getCurrentUser()
-          const sender = newMessage.senderId
-          const senderId = typeof sender === 'string' ? sender : sender?._id
-          if (!currentUser || (currentUser && senderId !== currentUser._id)) {
-            const chatEntry = (chats || []).find(c => c._id === senderId)
-            const senderName = chatEntry?.name || sender?.name || 'New message'
-            const preview = newMessage.content || '📎 Attachment'
-            setToast({ visible: true, text: `${senderName}: ${preview}`, senderId })
-            // Auto-hide after 3.5s
-            setTimeout(() => setToast(t => ({ ...t, visible: false })), 3500)
-          }
-        } catch (e) {
-          // no-op
-        }
-      })
-      
-      // Listen for message read receipts
-      socketService.onMessageRead((data) => {
-        // Update message status to read
-        setMessages(prev => {
-          const updated = { ...prev }
-          Object.keys(updated).forEach(chatId => {
-            updated[chatId] = updated[chatId].map(msg => 
-              msg._id === data.messageId 
-                ? { ...msg, status: 'read' }
-                : msg
-            )
-          })
-          return updated
-        })
-      })
-    }
-    } catch (socketError) {
-      console.error('Socket connection failed:', socketError)
-      // Don't set error state, just log it - the app should still work without real-time features
-    }
-    
-    // Cleanup on unmount
-    return () => {
+    const loadAll = async () => {
       try {
-        socketService.removeAllListeners()
-      } catch (cleanupError) {
-        console.error('Socket cleanup error:', cleanupError)
-      }
-    }
-  }, [])
+        setLoading(true)
+        setError(null)
 
-  // Load employees when component mounts
-  useEffect(() => {
-    loadEmployees()
-  }, [])
+        // Load in parallel
+        const [employees, conversations] = await Promise.all([
+          ManagerMessageService.getEmployees().catch(() => []),
+          ManagerMessageService.getConversations().catch(() => [])
+        ])
 
-  // Close file menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (showFileMenu && !event.target.closest('.file-menu-container')) {
-        setShowFileMenu(false)
-      }
-    }
+        // Normalize employees into chat entries
+        const employeesAsChats = (employees || []).map(emp => ({
+          _id: emp._id,
+          name: emp.name,
+          role: emp.role,
+          department: emp.department,
+          position: emp.position,
+          avatar: emp.avatar,
+          isOnline: emp.isOnline,
+          lastMessage: null,
+          unreadCount: 0,
+          isEmployee: true
+        }))
 
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showFileMenu])
+        // Index employees by id
+        const idToChat = new Map(employeesAsChats.map(c => [c._id, c]))
 
-  const loadConversations = async () => {
-    try {
-      const data = await ManagerMessageService.getConversations()
-      
-      // If we have conversations, use them; otherwise keep employees
-      if (data && data.length > 0) {
-        const sorted = [...data].sort((a, b) => {
+        // Merge conversations into employees list (overwrite/add lastMessage, unreadCount)
+        for (const conv of conversations || []) {
+          const existing = idToChat.get(conv._id) || {
+            _id: conv._id,
+            name: conv.name,
+            role: conv.role,
+            department: conv.department,
+            position: conv.position,
+            avatar: conv.avatar,
+            isOnline: conv.isOnline,
+            isEmployee: true,
+            unreadCount: 0,
+            lastMessage: null
+          }
+          existing.name = conv.name || existing.name
+          existing.role = conv.role || existing.role
+          existing.department = conv.department || existing.department
+          existing.position = conv.position || existing.position
+          existing.avatar = conv.avatar || existing.avatar
+          existing.isOnline = typeof conv.isOnline === 'boolean' ? conv.isOnline : existing.isOnline
+          existing.lastMessage = conv.lastMessage || existing.lastMessage
+          existing.unreadCount = typeof conv.unreadCount === 'number' ? conv.unreadCount : existing.unreadCount
+          idToChat.set(conv._id, existing)
+        }
+
+        // Sort by lastMessage.createdAt desc
+        const merged = Array.from(idToChat.values()).sort((a, b) => {
           const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
           const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
           return bTime - aTime
         })
-        setChats(sorted)
-      } else {
-      }
-    } catch (err) {
-      console.error('Error loading conversations:', err)
-      // Don't set error here, just log it - employees should still be shown
-    }
-  }
 
-  const loadEmployees = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const employees = await ManagerMessageService.getEmployees()
-      
-      // Convert employees to chat format
-      const employeeChats = employees.map(emp => ({
-        _id: emp._id,
-        name: emp.name,
-        role: emp.role,
-        department: emp.department,
-        position: emp.position,
-        avatar: emp.avatar,
-        isOnline: emp.isOnline,
-        lastMessage: null,
-        unreadCount: 0,
-        isEmployee: true // Flag to identify this as an employee, not a conversation
-      }))
-      
-      setChats(employeeChats)
-    } catch (err) {
-      console.error('Error loading employees:', err)
-      // Don't set error state immediately, try to show a fallback
-      setChats([])
-      setError('Unable to load employees. Please check your connection and try again.')
-    } finally {
-      setLoading(false)
+        if (!isMounted) return
+        setChats(merged)
+
+        // Restore selected chat from localStorage
+        try {
+          const lastSelectedId = localStorage.getItem('mgr_selected_chat_id')
+          if (lastSelectedId) {
+            const chat = merged.find(c => c._id === lastSelectedId)
+            if (chat) {
+              selectedChatIdRef.current = chat._id
+              setSelectedChat(chat)
+              if (!messages[lastSelectedId]) {
+                loadMessages(lastSelectedId)
+              }
+            }
+          }
+        } catch { /* ignore */ }
+      } catch (err) {
+        console.error('Error loading chats:', err)
+        if (!isMounted) return
+        setError('Unable to load messages. Please try again.')
+        setChats([])
+      } finally {
+        if (isMounted) setLoading(false)
+      }
     }
-  }
+
+    loadAll()
+    // Connect to socket for real-time messaging
+    try {
+      const socket = socketService.connect()
+      if (socket) {
+        // Listen for new messages
+        socketService.onMessageReceived((newMessage) => {
+          const senderId = typeof newMessage?.senderId === 'string' ? newMessage?.senderId : newMessage?.senderId?._id
+          if (!senderId) return
+
+          // Add message to the appropriate conversation (de-duplicate by _id)
+          setMessages(prev => {
+            const existing = prev[senderId] || []
+            const alreadyExists = existing.some(m => m._id === newMessage._id)
+            if (alreadyExists) return prev
+            return {
+              ...prev,
+              [senderId]: [
+                ...existing,
+                newMessage
+              ]
+            }
+          })
+
+          // Update conversation list with new last message (voice preview label)
+          setChats(prev => {
+            const isOpen = selectedChatIdRef.current === senderId
+            const preview = newMessage.messageType === 'voice' ? '🎤 Voice message' : (newMessage.content || (newMessage.attachments?.length ? '📎 Attachment' : ''))
+            const updated = prev.map(chat =>
+              chat._id === senderId
+                ? {
+                    ...chat,
+                    lastMessage: {
+                      content: preview,
+                      createdAt: newMessage.createdAt
+                    },
+                    unreadCount: isOpen ? 0 : (chat.unreadCount || 0) + 1
+                  }
+                : chat
+            )
+            return [...updated].sort((a, b) => {
+              const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+              const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+              return bTime - aTime
+            })
+          })
+
+          // If this chat is open, mark the message as read
+          try {
+            const isOpen = selectedChatIdRef.current === senderId
+            if (isOpen) {
+              socketService.markMessageAsRead(newMessage._id, senderId)
+            }
+          } catch { /* ignore */ }
+        })
+
+        socketService.onMessageRead((data) => {
+          setMessages(prev => {
+            const updated = { ...prev }
+            Object.keys(updated).forEach(chatId => {
+              updated[chatId] = updated[chatId].map(msg => 
+                msg._id === data.messageId 
+                  ? { ...msg, status: 'read' }
+                  : msg
+              )
+            })
+            return updated
+          })
+        })
+      }
+    } catch (socketError) {
+      console.error('Socket connection failed:', socketError)
+    }
+
+    return () => { isMounted = false; try { socketService.removeAllListeners() } catch { /* ignore */ } }
+  }, [])
 
   const loadMessages = async (userId) => {
     try {
@@ -237,12 +238,13 @@ const Chat = () => {
       const last = (data && data.length > 0) ? data[data.length - 1] : null
       if (last) {
         setChats(prev => {
+          const preview = last.messageType === 'voice' ? '🎤 Voice message' : (last.content || (last.attachments?.length ? '📎 Attachment' : ''))
           const updated = prev.map(chat =>
             chat._id === userId
               ? {
                   ...chat,
                   lastMessage: {
-                    content: last.content || (last.attachments?.length ? '📎 Attachment' : ''),
+                    content: preview,
                     createdAt: last.createdAt
                   }
                 }
@@ -267,8 +269,171 @@ const Chat = () => {
 
   const handleChatSelect = (chat) => {
     setSelectedChat(chat)
+    selectedChatIdRef.current = chat._id
+    try { localStorage.setItem('mgr_selected_chat_id', chat._id) } catch { /* ignore */ }
+    setChats(prev => prev.map(c => c._id === chat._id ? { ...c, unreadCount: 0 } : c))
     if (!messages[chat._id]) {
       loadMessages(chat._id)
+    }
+  }
+
+  // Voice: format seconds to mm:ss
+  const formatDuration = (secs) => {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0')
+    const s = Math.floor(secs % 60).toString().padStart(2, '0')
+    return `${m}:${s}`
+  }
+
+  const setMessageDuration = (messageId, seconds) => {
+    if (!messageId || !Number.isFinite(seconds)) return
+    setAudioDurations(prev => {
+      if (prev[messageId]) return prev
+      const floored = Math.max(0, Math.floor(seconds))
+      return { ...prev, [messageId]: formatDuration(floored) }
+    })
+  }
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: { 
+          echoCancellation: true,
+          noiseSuppression: true,
+          sampleRate: 44100,
+          channelCount: 1
+        } 
+      })
+      const mediaRecorder = new MediaRecorder(stream, {
+        mimeType: 'audio/webm;codecs=opus'
+      })
+      mediaRecorderRef.current = mediaRecorder
+      
+      const audioChunks = []
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunks.push(event.data)
+        }
+      }
+      
+      mediaRecorder.onstop = async () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm;codecs=opus' })
+
+        // Use precise elapsed time from timestamps for duration
+        const startedAt = recordStartTsRef.current || Date.now()
+        const elapsedMs = Math.max(0, Date.now() - startedAt)
+        const preciseSeconds = Math.max(1, Math.floor(elapsedMs / 1000))
+
+        // Freeze UI timer immediately on stop
+        setRecording(false)
+        if (recordTimerRef.current) clearInterval(recordTimerRef.current)
+        recordTimerRef.current = null
+
+        // Stop mic stream tracks promptly
+        try { stream.getTracks().forEach(track => track.stop()) } catch { /* ignore */ }
+
+        // Now upload and send using the fixed duration
+        try {
+          await sendVoiceFile(audioBlob, preciseSeconds)
+        } catch (e) {
+          // handled upstream
+        } finally {
+          setRecordSeconds(0)
+        }
+      }
+
+      // Start timer and auto-stop
+      setRecording(true)
+      setRecordSeconds(0)
+      recordStartTsRef.current = Date.now()
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current)
+      recordTimerRef.current = setInterval(() => {
+        setRecordSeconds(prev => {
+          const next = prev + 1
+          if (next >= MAX_RECORD_SECONDS) {
+            // Auto-stop
+            try { if (mediaRecorderRef.current) mediaRecorderRef.current.stop() } catch { /* ignore */ }
+            clearInterval(recordTimerRef.current)
+          }
+          return next
+        })
+      }, 1000)
+
+      mediaRecorder.start(1000)
+    } catch (error) {
+      console.error('Error starting recording:', error)
+    }
+  }
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && recording) {
+      try { mediaRecorderRef.current.stop() } catch { /* ignore */ }
+    }
+  }
+
+  const sendVoiceFile = async (blob, durationSeconds) => {
+    if (!selectedChat || sending) return
+
+    // Convert to base64 data URL
+    const toDataURL = (b) => new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.onerror = () => reject(new Error('Failed to read voice blob'))
+      reader.readAsDataURL(b)
+    })
+
+    try {
+      setSending(true)
+      const dataUrl = await toDataURL(blob)
+      const durationLabel = formatDuration(durationSeconds)
+
+      // Send as voice with one attachment
+      const response = await ManagerMessageService.sendMessage(
+        selectedChat._id,
+        `🎤 Voice message (${durationLabel})`,
+        'voice',
+        null,
+        [dataUrl]
+      )
+
+      const newMessage = response?.data || response
+
+      // Store exact duration for this message id to ensure precise display
+      setMessageDuration(newMessage._id, durationSeconds)
+
+      setMessages(prev => {
+        const existing = prev[selectedChat._id] || []
+        const alreadyExists = existing.some(m => m._id === newMessage._id)
+        return {
+          ...prev,
+          [selectedChat._id]: alreadyExists ? existing : [...existing, newMessage]
+        }
+      })
+
+      setChats(prev => {
+        const updated = prev.map(chat =>
+          chat._id === selectedChat._id
+            ? {
+                ...chat,
+                lastMessage: {
+                  content: `🎤 Voice message (${durationLabel})`,
+                  createdAt: new Date()
+                }
+              }
+            : chat
+        )
+        return [...updated].sort((a, b) => {
+          const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+          const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+          return bTime - aTime
+        })
+      })
+
+      setSelectedFiles([])
+    } catch (err) {
+      console.error('Error sending voice message:', err)
+      setError('Failed to send voice message. Please try again.')
+    } finally {
+      setSending(false)
     }
   }
 
@@ -279,8 +444,7 @@ const Chat = () => {
       setSending(true)
 
       try {
-        // Simulate upload progress for large files
-        const hasLargeFiles = selectedFiles.some(file => file.size > 5 * 1024 * 1024) // 5MB threshold
+        const hasLargeFiles = selectedFiles.some(file => file.size > 5 * 1024 * 1024)
         if (hasLargeFiles) {
           setUploadProgress(0)
           const progressInterval = setInterval(() => {
@@ -294,7 +458,6 @@ const Chat = () => {
           }, 200)
         }
         
-        // Convert files to base64 for upload
         const filePromises = selectedFiles.map(file => {
           return new Promise((resolve, reject) => {
             const reader = new FileReader()
@@ -306,7 +469,6 @@ const Chat = () => {
         
         const fileDataUrls = await Promise.all(filePromises)
         
-        // Complete progress
         if (hasLargeFiles) {
           setUploadProgress(100)
         }
@@ -318,7 +480,6 @@ const Chat = () => {
           attachmentsCount: fileDataUrls.length
         })
         
-        // Determine message type based on file types
         let messageType = 'text'
         if (selectedFiles.length > 0) {
           const hasVideo = selectedFiles.some(file => file.type.startsWith('video/'))
@@ -344,7 +505,6 @@ const Chat = () => {
           fileDataUrls
         )
         
-        // Add message to local state
         const newMessage = response?.data || response
 
         setMessages(prev => {
@@ -356,20 +516,19 @@ const Chat = () => {
           }
         })
 
-        // Update conversation list with new last message
         setChats(prev => {
+          const preview = messageType === 'voice' ? `🎤 Voice message (${formatDuration(recording ? recordSeconds : 0)})` : (messageContent || (selectedFiles.length > 0 ? `📎 ${selectedFiles.length} file(s)` : ''))
           const updated = prev.map(chat =>
             chat._id === selectedChat._id
               ? {
                   ...chat,
                   lastMessage: {
-                    content: messageContent || (selectedFiles.length > 0 ? `📎 ${selectedFiles.length} file(s)` : ''),
+                    content: preview,
                     createdAt: new Date()
                   }
                 }
               : chat
           )
-          // Sort to move this chat to the top
           return [...updated].sort((a, b) => {
             const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
             const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
@@ -377,20 +536,17 @@ const Chat = () => {
           })
         })
 
-        // Clear selected files and reset progress
         setSelectedFiles([])
         setUploadProgress(0)
 
-        // Mark message as read for the receiver
         setTimeout(() => {
-          socketService.markMessageAsRead(newMessage._id, selectedChat._id)
+          try { socketService.markMessageAsRead(newMessage._id, selectedChat._id) } catch { /* ignore */ }
         }, 1000)
 
       } catch (err) {
         console.error('Error sending message:', err)
         console.error('Error details:', err.response?.data || err.message)
         
-        // More specific error messages
         if (err.response?.status === 400) {
           setError(err.response.data.message || 'Invalid message data')
         } else if (err.response?.status === 404) {
@@ -401,8 +557,8 @@ const Chat = () => {
           setError('Failed to send message. Please check your connection.')
         }
         
-        setMessage(messageContent) // Restore message on error
-        setUploadProgress(0) // Reset progress on error
+        setMessage(messageContent)
+        setUploadProgress(0)
       } finally {
         setSending(false)
       }
@@ -441,11 +597,9 @@ const Chat = () => {
     const diffInHours = (now - date) / (1000 * 60 * 60)
     const diffInDays = Math.floor(diffInHours / 24)
     
-    // Just now
     if (diffInHours < 1) {
       return 'Just now'
     }
-    // Today - show only time
     else if (diffInDays === 0) {
       return date.toLocaleTimeString([], { 
         hour: '2-digit', 
@@ -453,7 +607,6 @@ const Chat = () => {
         hour12: true 
       })
     }
-    // Yesterday
     else if (diffInDays === 1) {
       return `Yesterday ${date.toLocaleTimeString([], { 
         hour: '2-digit', 
@@ -461,7 +614,6 @@ const Chat = () => {
         hour12: true 
       })}`
     }
-    // This week - show day and time
     else if (diffInDays < 7) {
       return `${date.toLocaleDateString([], { 
         weekday: 'short' 
@@ -471,7 +623,6 @@ const Chat = () => {
         hour12: true 
       })}`
     }
-    // Older - show date and time
     else {
       return `${date.toLocaleDateString([], { 
         month: 'short', 
@@ -492,7 +643,6 @@ const Chat = () => {
     return senderId === currentUser._id
   }
 
-  // Helper function to check if two messages are on different days
   const isDifferentDay = (date1, date2) => {
     if (!date1 || !date2) return true
     const d1 = new Date(date1)
@@ -500,7 +650,6 @@ const Chat = () => {
     return d1.toDateString() !== d2.toDateString()
   }
 
-  // Helper function to format date for separator
   const formatDateSeparator = (date) => {
     if (!date) return ''
     const messageDate = new Date(date)
@@ -527,21 +676,19 @@ const Chat = () => {
     }
   }
 
-  // File handling functions
   const handleFileSelect = (event) => {
     const files = Array.from(event.target.files)
     
-    // Different size limits for different file types
     const getMaxSize = (file) => {
       const fileType = file.type.toLowerCase()
       if (fileType.startsWith('video/')) {
-        return 100 * 1024 * 1024 // 100MB for videos
+        return 100 * 1024 * 1024
       } else if (fileType.startsWith('audio/')) {
-        return 50 * 1024 * 1024 // 50MB for audio/voice
+        return 50 * 1024 * 1024
       } else if (fileType.startsWith('image/')) {
-        return 25 * 1024 * 1024 // 25MB for images
+        return 25 * 1024 * 1024
       } else {
-        return 50 * 1024 * 1024 // 50MB for other files
+        return 50 * 1024 * 1024
       }
     }
     
@@ -576,63 +723,6 @@ const Chat = () => {
 
   const removeFile = (index) => {
     setSelectedFiles(prev => prev.filter((_, i) => i !== index))
-  }
-
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: { 
-          echoCancellation: true,
-          noiseSuppression: true,
-          sampleRate: 44100,
-          channelCount: 1
-        } 
-      })
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: 'audio/webm;codecs=opus' // Better compression for voice
-      })
-      mediaRecorderRef.current = mediaRecorder
-      
-      const audioChunks = []
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunks.push(event.data)
-        }
-      }
-      
-      mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm;codecs=opus' })
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
-        const audioFile = new File([audioBlob], `voice-message-${timestamp}.webm`, { 
-          type: 'audio/webm;codecs=opus' 
-        })
-        
-        // Check file size (50MB limit for audio)
-        const maxAudioSize = 50 * 1024 * 1024
-        if (audioFile.size > maxAudioSize) {
-          setError('Voice message is too long. Maximum size is 50MB.')
-          return
-        }
-        
-        setSelectedFiles(prev => [...prev, audioFile])
-        setRecording(false)
-        
-        // Stop all tracks to release microphone
-        stream.getTracks().forEach(track => track.stop())
-      }
-      
-      mediaRecorder.start(1000) // Collect data every second
-      setRecording(true)
-    } catch (error) {
-      console.error('Error starting recording:', error)
-    }
-  }
-
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && recording) {
-      mediaRecorderRef.current.stop()
-      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop())
-    }
   }
 
   const getFileIcon = (file) => {
@@ -671,7 +761,61 @@ const Chat = () => {
           <p>{error}</p>
           <button onClick={() => {
             setError(null)
-            loadEmployees()
+            ;(async () => {
+              setLoading(true)
+              try {
+                const [employees, conversations] = await Promise.all([
+                  ManagerMessageService.getEmployees().catch(() => []),
+                  ManagerMessageService.getConversations().catch(() => [])
+                ])
+                const employeesAsChats = (employees || []).map(emp => ({
+                  _id: emp._id,
+                  name: emp.name,
+                  role: emp.role,
+                  department: emp.department,
+                  position: emp.position,
+                  avatar: emp.avatar,
+                  isOnline: emp.isOnline,
+                  lastMessage: null,
+                  unreadCount: 0,
+                  isEmployee: true
+                }))
+                const idToChat = new Map(employeesAsChats.map(c => [c._id, c]))
+                for (const conv of conversations || []) {
+                  const existing = idToChat.get(conv._id) || {
+                    _id: conv._id,
+                    name: conv.name,
+                    role: conv.role,
+                    department: conv.department,
+                    position: conv.position,
+                    avatar: conv.avatar,
+                    isOnline: conv.isOnline,
+                    isEmployee: true,
+                    unreadCount: 0,
+                    lastMessage: null
+                  }
+                  existing.name = conv.name || existing.name
+                  existing.role = conv.role || existing.role
+                  existing.department = conv.department || existing.department
+                  existing.position = conv.position || existing.position
+                  existing.avatar = conv.avatar || existing.avatar
+                  existing.isOnline = typeof conv.isOnline === 'boolean' ? conv.isOnline : existing.isOnline
+                  existing.lastMessage = conv.lastMessage || existing.lastMessage
+                  existing.unreadCount = typeof conv.unreadCount === 'number' ? conv.unreadCount : existing.unreadCount
+                  idToChat.set(conv._id, existing)
+                }
+                const merged = Array.from(idToChat.values()).sort((a, b) => {
+                  const aTime = new Date(a.lastMessage?.createdAt || 0).getTime()
+                  const bTime = new Date(b.lastMessage?.createdAt || 0).getTime()
+                  return bTime - aTime
+                })
+                setChats(merged)
+              } catch {
+                setChats([])
+              } finally {
+                setLoading(false)
+              }
+            })()
           }} className="retry-btn">
             Try Again
           </button>
@@ -805,10 +949,17 @@ const Chat = () => {
                     )}
                     <div className={`message ${isMyMessage(message) ? 'me' : 'other'}`}>
                       <div className="message-bubble">
-                        {/* Message text */}
-                        {message.content && <p>{message.content}</p>}
-                        
-                        {/* File attachments */}
+                        {/* Text or voice label with duration */}
+                        {(() => {
+                          const hasAudioAttachment = Array.isArray(message.attachments) && message.attachments.some(att => att.type === 'audio' || att.type === 'voice')
+                          const isAudioType = message.messageType === 'audio' || message.messageType === 'voice'
+                          if (hasAudioAttachment || isAudioType) {
+                            const durFromContent = typeof message.content === 'string' ? (message.content.match(/\((\d{2}:\d{2})\)/)?.[1] || null) : null
+                            const dur = durFromContent || audioDurations[message._id]
+                            return <p>{`🎤 Voice message${dur ? ` (${dur})` : ''}`}</p>
+                          }
+                          return message.content ? <p>{message.content}</p> : null
+                        })()}
                         {message.attachments && message.attachments.length > 0 && (
                           <div className="message-attachments">
                             {message.attachments.map((attachment, index) => (
@@ -838,6 +989,7 @@ const Chat = () => {
                                       controls 
                                       className="audio-player"
                                       preload="metadata"
+                                      onLoadedMetadata={(e) => setMessageDuration(message._id, e?.target?.duration)}
                                     />
                                     <div className="audio-info">
                                       <Mic size={16} />
@@ -898,21 +1050,20 @@ const Chat = () => {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Recording Indicator */}
+            {/* Recording Indicator with live timer */}
             {recording && (
               <div className="recording-indicator">
                 <div className="recording-dot"></div>
-                <span>Recording voice message...</span>
+                <span>Recording... {formatDuration(recordSeconds)}</span>
                 <button 
                   className="stop-recording-btn"
                   onClick={stopRecording}
                 >
-                  Stop
+                  Stop & Send
                 </button>
               </div>
             )}
 
-            {/* Selected Files Preview */}
             {selectedFiles.length > 0 && (
               <div className="selected-files-preview">
                 {selectedFiles.map((file, index) => (
@@ -965,13 +1116,6 @@ const Chat = () => {
                       <File size={16} />
                       <span>File</span>
                     </button>
-                    <button 
-                      className="file-menu-item"
-                      onClick={recording ? stopRecording : startRecording}
-                    >
-                      <Mic size={16} />
-                      <span>{recording ? 'Stop Recording' : 'Voice Message'}</span>
-                    </button>
                   </div>
                 )}
               </div>
@@ -983,13 +1127,23 @@ const Chat = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
+                  disabled={recording}
                 />
-                <button className="chat-input-btn">
+                <button className="chat-input-btn" disabled={recording}>
                   <Smile size={20} />
+                </button>
+                {/* Dedicated Voice button */}
+                <button 
+                  className={`chat-input-btn ${recording ? 'recording' : ''}`}
+                  title={recording ? 'Stop & Send Voice' : 'Record Voice Message'}
+                  onClick={() => {
+                    if (recording) { stopRecording() } else { startRecording() }
+                  }}
+                >
+                  <Mic size={20} />
                 </button>
               </div>
               
-              {/* Upload progress indicator */}
               {sending && selectedFiles.length > 0 && (
                 <div className="upload-progress">
                   <div className="progress-bar">
@@ -1005,13 +1159,12 @@ const Chat = () => {
               <button 
                 className="chat-send-btn"
                 onClick={handleSendMessage}
-                disabled={(!message.trim() && selectedFiles.length === 0) || sending}
+                disabled={(!message.trim() && selectedFiles.length === 0) || sending || recording}
               >
                 {sending ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
               </button>
             </div>
 
-            {/* Hidden file input */}
             <input
               ref={fileInputRef}
               type="file"
