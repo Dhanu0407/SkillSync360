@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const Employee = require('../models/Employee');
+const { notifyNewEmployeeAssignment } = require('./managerNotificationController');
 
 // Get all employees assigned to the logged-in manager
 const getMyAssignedEmployees = async (req, res) => {
@@ -100,7 +101,64 @@ const getAssignedEmployeeById = async (req, res) => {
     }
 };
 
+// Assign employee to manager
+const assignEmployeeToManager = async (req, res) => {
+    try {
+        const { employeeId, managerId } = req.body;
+
+        // Validate employee exists
+        const employee = await User.findById(employeeId);
+        if (!employee) {
+            return res.status(404).json({
+                success: false,
+                message: 'Employee not found'
+            });
+        }
+
+        // Validate manager exists
+        const manager = await User.findById(managerId);
+        if (!manager || manager.role !== 'Manager') {
+            return res.status(404).json({
+                success: false,
+                message: 'Manager not found'
+            });
+        }
+
+        // Update employee's assigned manager
+        employee.assignedManager = managerId;
+        await employee.save();
+
+        // Create notification for manager
+        try {
+            const employeeName = `${employee.firstName} ${employee.lastName}`;
+            await notifyNewEmployeeAssignment(managerId, employeeName, employeeId);
+        } catch (notificationError) {
+            console.error('Error creating employee assignment notification:', notificationError);
+        }
+
+        res.json({
+            success: true,
+            message: 'Employee assigned to manager successfully',
+            employee: {
+                _id: employee._id,
+                firstName: employee.firstName,
+                lastName: employee.lastName,
+                email: employee.email,
+                assignedManager: managerId
+            }
+        });
+    } catch (error) {
+        console.error('Error assigning employee to manager:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error assigning employee to manager',
+            error: error.message
+        });
+    }
+};
+
 module.exports = {
     getMyAssignedEmployees,
-    getAssignedEmployeeById
+    getAssignedEmployeeById,
+    assignEmployeeToManager
 };

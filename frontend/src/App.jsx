@@ -7,7 +7,10 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import GigBoard from "./components/Employee/GigBoard/GigBoard.jsx";
 import EmployeeProfile from "./components/Employee/Profile/EmployeeProfile.jsx";
 import HelpAndSupport from "./components/Employee/Help/HelpAndSupport.jsx";
-import InterestPage from "./pages/InterestPage.jsx";   // ✅ Import new page
+import InterestPage from "./pages/InterestPage.jsx";
+import ApprovedApplications from "./components/Employee/GigBoard/ApprovedApplications.jsx";
+
+// ✅ Import new page
 //import Certifications from "./components/Employee/EmployeeProfile/EmployeeDoccuments.jsx";
 function App() {
   return (
@@ -53,6 +56,8 @@ function App() {
         {/* <Route path="profile" element={<EmployeeProfile />} /> */}
         <Route path="help" element={<HelpAndSupport />} />
        
+          {/* ✅ Approved Applications Page */}
+        <Route path="approved-applications" element={<ApprovedApplications />} />
 
      
       </Route>

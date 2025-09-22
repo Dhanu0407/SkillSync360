@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { sendWelcomeEmail, sendManagerNotificationEmail } = require('../utils/sendEmail');
 const Employee = require('../models/Employee');
+const { notifyNewEmployeeCreated } = require('./managerNotificationController');
 
 // Helper function to find user by either MongoDB _id or employeeId
 const findUserByIdOrEmployeeId = async (id) => {
@@ -345,6 +346,16 @@ const createUser = async (req, res) => {
         );
       } catch (managerEmailError) {
         console.log('⚠️ Manager notification email failed to send:', managerEmailError.message);
+      }
+    }
+    
+    // Create notification for new employee creation
+    if (role === 'Employee' && assignedManager) {
+      try {
+        const employeeName = `${firstName} ${lastName}`;
+        await notifyNewEmployeeCreated(assignedManager, employeeName, savedUser._id);
+      } catch (notificationError) {
+        console.error('Error creating employee creation notification:', notificationError);
       }
     }
     

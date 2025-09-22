@@ -68,7 +68,8 @@ app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
 // Message routes
-app.use("/api/messages", require("./routes/MGRmessageRoutes"));
+app.use("/api/messages", require("./routes/messageRoutes")); // common user chat
+app.use("/api/manager-messages", require("./routes/MGRmessageRoutes")); // manager-focused chat endpoints
 
 
 
