@@ -37,6 +37,7 @@
   align-items: flex-start;
   margin-bottom: 16px;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .card-title-section {
@@ -49,8 +50,8 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
-  min-width: 140px;
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .card-title {
@@ -354,7 +355,7 @@
 /* Card Details Grid */
 .card-details {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -514,5 +515,21 @@
     stroke-width: 2;
     fill: none;
     flex-shrink: 0;
+  }
+}
+
+/* Improve laptop/medium widths to avoid overflow */
+@media (min-width: 769px) and (max-width: 1280px) {
+  .card-header {
+    gap: 12px;
+  }
+  .header-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .status-section {
+    align-items: flex-end;
   }
 }
