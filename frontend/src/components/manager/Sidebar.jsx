@@ -190,8 +190,8 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
         <button 
           className="manager-logout-btn" 
           style={{
-            background: 'linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%)',
-            border: '1px solid transparent',
+            background: 'linear-gradient(135deg, #036E65 0%, #036E65 100%)',
+            border: '1px solid #036E65',
             color: 'white',
             borderRadius: '8px',
             padding: '0.75rem 1rem',

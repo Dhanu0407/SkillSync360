@@ -31,7 +31,7 @@
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
 }
 
@@ -162,7 +162,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border-radius: 16px 16px 0 0;
 }
 
@@ -264,7 +264,7 @@
 
 .status-pending {
   color: #ffffff;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border-color: transparent;
 }
 
@@ -337,7 +337,7 @@
 }
 
 .skill-tag {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 15px;
@@ -449,7 +449,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #ffffff;            /* Ensure text is white */
   border: none;
   border-radius: 8px;
@@ -462,7 +462,7 @@
   white-space: nowrap;
   height: 38px;                 /* Match approve/reject */
   margin-left: auto;            /* Align to right */
-  box-shadow: 0 2px 6px rgba(255, 154, 60, 0.25);
+  box-shadow: 0 2px 6px rgba(3, 110, 101, 0.25);
   min-width: 140px;            /* Similar presence */
 }
 
@@ -473,9 +473,9 @@
 }
 
 .download-btn:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 6px 14px rgba(3, 110, 101, 0.35);
 }
 
 .download-btn svg {
@@ -502,7 +502,7 @@
 
 /* Edit status flow buttons */
 .btn-edit-status {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -511,11 +511,11 @@
   font-size: 0.875rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(255, 154, 60, 0.25);
+  box-shadow: 0 2px 6px rgba(3, 110, 101, 0.25);
 }
 
 .btn-edit-status:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
 }
 
@@ -551,7 +551,7 @@
 }
 
 .btn-approve {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
 }
 
@@ -561,7 +561,7 @@
 }
 
 .btn-reject {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
 }
 
@@ -571,24 +571,24 @@
 }
 
 .btn-feedback {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
   padding: 0.5rem 0.875rem;
   border-radius: 8px;
   min-width: 150px;             /* Balanced width */
   height: 38px;                 /* Consistent height */
   align-self: center;           /* Center within actions */
-  box-shadow: 0 2px 6px rgba(255, 154, 60, 0.25);
+  box-shadow: 0 2px 6px rgba(3, 110, 101, 0.25);
 }
 
 .btn-feedback:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 6px 14px rgba(3, 110, 101, 0.35);
 }
 
 .btn-feedback:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
@@ -672,7 +672,7 @@
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
   border-radius: 16px 16px 0 0;
 }
@@ -758,7 +758,7 @@
 }
 
 .btn-secondary:hover {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border-color: #fbbf24;
   color: white;
   transform: translateY(-1px);
@@ -767,7 +767,7 @@
 
 .btn-primary {
   padding: 0.5rem 1rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border: none;
   border-radius: 8px;
   color: #ffffff;
@@ -781,7 +781,7 @@
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }

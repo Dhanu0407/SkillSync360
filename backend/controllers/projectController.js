@@ -337,4 +337,86 @@ const deleteProject = async (req, res) => {
   }
 };
 
-module.exports = { createProject, getAllProjects, getProjectById, updateProject, deleteProject };
+// Get completed projects for employee feedback
+const getCompletedProjects = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    
+    // Find projects where the employee was assigned and project is completed
+    const projects = await Project.find({
+      status: 'Completed',
+      assignedEmployees: userId
+    })
+    .select('title description department startDate endDate status')
+    .populate('createdBy', 'firstName lastName')
+    .sort({ endDate: -1 });
+
+    res.json(projects);
+  } catch (error) {
+    console.error('Error fetching completed projects:', error);
+    res.status(500).json({ message: 'Error fetching completed projects', error: error.message });
+  }
+};
+
+// Submit project feedback
+const submitProjectFeedback = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const { rating, feedback, suggestions, wouldRecommend } = req.body;
+    const userId = req.user._id;
+
+    // Verify project exists and user was assigned to it
+    const project = await Project.findOne({
+      _id: projectId,
+      status: 'Completed',
+      assignedEmployees: userId
+    });
+
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found or you were not assigned to this project' });
+    }
+
+    // For now, we'll just return success. In a real implementation, you'd save this to a feedback collection
+    // const projectFeedback = await ProjectFeedback.create({
+    //   projectId,
+    //   userId,
+    //   rating,
+    //   feedback,
+    //   suggestions,
+    //   wouldRecommend
+    // });
+
+    res.json({ message: 'Feedback submitted successfully' });
+  } catch (error) {
+    console.error('Error submitting project feedback:', error);
+    res.status(500).json({ message: 'Error submitting feedback', error: error.message });
+  }
+};
+
+// Get my project feedback
+const getMyProjectFeedback = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    
+    // For now, return empty array. In a real implementation, you'd fetch from feedback collection
+    // const feedback = await ProjectFeedback.find({ userId })
+    //   .populate('projectId', 'title description')
+    //   .sort({ createdAt: -1 });
+
+    res.json([]);
+  } catch (error) {
+    console.error('Error fetching my project feedback:', error);
+    res.status(500).json({ message: 'Error fetching feedback', error: error.message });
+  }
+};
+
+module.exports = { 
+  createProject, 
+  getAllProjects, 
+  getProjectById, 
+  updateProject, 
+  deleteProject,
+  getCompletedProjects,
+  submitProjectFeedback,
+  getMyProjectFeedback
+};

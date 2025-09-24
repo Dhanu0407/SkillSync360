@@ -30,10 +30,14 @@ const createApplication = async (req, res) => {
       }
     }
 
+    console.log('🔍 Creating application with jobPostId:', jobPostId);
+    console.log('🔍 Employee ID:', employee._id);
+    console.log('🔍 User ID:', req.user._id);
+
     const application = await Application.create({
       userId: req.user._id,
       employeeId: employee._id,
-      jobPostId: jobPostId || null, //  NEW
+      jobPostId: jobPostId || null,
 
       name: employee.firstName + " " + employee.lastName,
       phone: employee.phone,
@@ -55,6 +59,9 @@ const createApplication = async (req, res) => {
 
       status: "Pending", 
     });
+
+    console.log('✅ Application created successfully:', application._id);
+    console.log('📋 Application jobPostId:', application.jobPostId);
 
     // Create notification for new job application
     if (jobPostId) {
@@ -86,11 +93,26 @@ const getMyApplications = async (req, res) => {
       return res.status(404).json({ message: "Employee profile not found" });
     }
 
-    const applications = await Application.find({ userId: req.user._id })
-      .populate("jobPostId", "title description department") // show job role
-      .populate("userId", "firstName lastName email phone skills department")
-      .populate("employeeId", "currentRole workExperience gitHub linkedIn qualifications skills resume certifications")
-      .populate("managerFeedback");
+    console.log('🔍 Fetching applications for employee:', employee._id);
+    console.log('🔍 User ID:', req.user._id);
+
+    // Filter by employeeId instead of userId since that's how applications are created
+    const applications = await Application.find({ employeeId: employee._id })
+      .populate("jobPostId", "title description department workType location salaryRange") // show job details
+      .populate("userId", "firstName lastName email")
+      .populate("employeeId", "currentRole workExperience gitHub linkedIn skills resume certifications")
+      .populate("managerFeedback")
+      .sort({ createdAt: -1 }); // Sort by newest first
+
+    console.log('📋 Found applications:', applications.length);
+    if (applications.length > 0) {
+      console.log('📄 Sample application:', {
+        id: applications[0]._id,
+        jobTitle: applications[0].jobPostId?.title,
+        status: applications[0].status,
+        desiredRole: applications[0].desiredRole
+      });
+    }
 
     res.status(200).json({ applications });
   } catch (error) {

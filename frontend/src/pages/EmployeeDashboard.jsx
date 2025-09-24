@@ -1,789 +1,551 @@
-// import React, { useState, useEffect } from "react";
-// import { Routes, Route } from "react-router-dom";
-// import AuthService from "../services/AuthService.js";
-// import Sidebar from "../components/Employee/Sidebar.jsx";
-// import Topbar from "../components/Employee/Topbar.jsx";
-// import "./EmployeeDashboard.css";
-// import GigBoard from "../components/Employee/GigBoard/GigBoard.jsx";
-// import EmployeeProfile from "../components/Employee/Profile/EmployeeProfile.jsx";
-// import Certifications from "../components/Employee/Profile/EmployeeDoccuments.jsx";
-// import Calendar from "react-calendar";
-// import "react-calendar/dist/Calendar.css";
+import React, { useState, useEffect } from 'react'
+import AuthService from '../services/AuthService.js'
+import EmployeeProfileService from '../services/EmployeeProfileService.js'
+import EmployeeSidebar from '../components/Employee/EmployeeSidebar.jsx'
+import EmployeeProfile from '../components/Employee/EmployeeProfile.jsx'
+import EmployeeProfileModal from '../components/Employee/EmployeeProfileModal.jsx'
+import EmployeeMatches from '../components/Employee/EmployeeMatches.jsx'
+import GigBoard from '../components/Employee/GigBoard.jsx'
+import './EmployeeDashboard.css'
 
-// import {
-//   FaUserCheck,
-//   FaClipboardList,
-//   FaProjectDiagram,
-//   FaBookOpen,
-// } from "react-icons/fa";
-// import {
-//   BarChart,
-//   Bar,
-//   XAxis,
-//   YAxis,
-//   CartesianGrid,
-//   Tooltip,
-//   ResponsiveContainer,
-// } from "recharts";
-// function calculateProfileCompletion(profile) {
-//   if (!profile) return 0;
-
-//   const isFilled = (value) => {
-//     if (Array.isArray(value)) return value.length > 0;
-//     if (typeof value === "object" && value !== null) {
-//       if ("years" in value || "months" in value || "days" in value) {
-//         return (value.years ?? 0) > 0 || (value.months ?? 0) > 0 || (value.days ?? 0) > 0;
-//       }
-//       return Object.keys(value).length > 0;
-//     }
-//     return value !== null && value !== undefined && value !== "";
-//   };
-
-//   // Use flattened fields now
-//   const required = [
-//     profile.firstName,
-//     profile.lastName,
-//     profile.email,
-//     profile.department,
-//     profile.employeeId,
-//     profile.role,
-//     profile.status,
-//     profile.joiningDate,
-//   ];
-
-//   const optional = [
-//     profile.address,
-//     profile.phone,
-//     profile.birthDate,
-//     profile.gender,
-//     profile.location,
-//     profile.nationalId,
-//     profile.maritalStatus,
-//     profile.nationality,
-//     profile.bloodGroup,
-//     profile.currentProject,
-//     profile.completedProjects,
-//     profile.skills,
-//     profile.linkedIn,
-//     profile.gitHub,
-//     profile.resume,
-//     profile.photo,
-//     profile.certifications,
-//     profile.workExperience,
-//   ];
-
-//   const filledRequired = required.filter(isFilled).length;
-//   const requiredScore = (filledRequired / required.length) * 70;
-
-//   const filledOptional = optional.filter(isFilled).length;
-//   const optionalScore = (filledOptional / optional.length) * 30;
-
-//   return Math.round(requiredScore + optionalScore);
-// }
-
-
-
-
-
-
-
-
-
-
-// function DashboardHome({ user, profileCompletion, showCalendar, setShowCalendar, courseData }) {
-//   return (
-//     <div className="dashboard-content">
-//       <h2>
-//         Welcome {user?.firstName} {user?.lastName}!
-//       </h2>
-
-//       {/* Dashboard Cards */}
-//       <div className="cards-container">
-//         <div className="dashboard-card profile-card">
-//           <div className="card-icon">
-//             <FaUserCheck />
-//           </div>
-//         <h3>Profile Completion</h3>
-// <div className="progress-bar">
-//   <div
-//     className="progress"
-//     style={{ width: `${profileCompletion}%` }}
-//   ></div>
-// </div>
-// <p>{profileCompletion}% Complete</p>
-//         </div>
-//         <div className="dashboard-card">
-//           <div className="card-icon">
-//             <FaClipboardList />
-//           </div>
-//           <h3>Approved Applications</h3>
-//           <p>5</p>
-//           <button className="view-btn">View</button>
-//         </div>
-//         <div className="dashboard-card">
-//           <div className="card-icon">
-//             <FaProjectDiagram />
-//           </div>
-//           <h3>Recommended Projects</h3>
-//           <p>3</p>
-//           <button className="view-btn">View</button>
-//         </div>
-//         <div className="dashboard-card">
-//           <div className="card-icon">
-//             <FaBookOpen />
-//           </div>
-//           <h3>Upcoming Courses</h3>
-//           <p>2</p>
-//           <button className="view-btn">View</button>
-//         </div>
-//       </div>
-
-//       {/* Course Progress Graph */}
-//       <div className="course-progress-card">
-//         <h3>Course Progress</h3>
-//         <ResponsiveContainer width="100%" height={335}>
-//           <BarChart
-//             data={courseData}
-//             margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-//           >
-//             <CartesianGrid strokeDasharray="3 3" />
-//             <XAxis dataKey="name" />
-//             <YAxis />
-//             <Tooltip />
-//             <Bar dataKey="progress" fill="#4caf50" radius={[6, 6, 0, 0]} />
-//           </BarChart>
-//         </ResponsiveContainer>
-//       </div>
-
-//       {/* Bottom Widgets */}
-//       <div className="bottom-widgets">
-//         <div className="upcoming-deadlines-card">
-//           <h3>Upcoming Deadlines</h3>
-//           <ul>
-//             <li>
-//               <div>
-//                 <strong>Complete AWS Certification</strong>
-//                 <p>Learning</p>
-//               </div>
-//               <span className="deadline-date">Dec 15</span>
-//             </li>
-//             <li>
-//               <div>
-//                 <strong>Project Application Review</strong>
-//                 <p>Application</p>
-//               </div>
-//               <span className="deadline-date">Dec 18</span>
-//             </li>
-//             <li>
-//               <div>
-//                 <strong>Skill Assessment Test</strong>
-//                 <p>Assessment</p>
-//               </div>
-//               <span className="deadline-date">Dec 20</span>
-//             </li>
-//           </ul>
-//           <button
-//             className="view-calendar-btn"
-//             onClick={() => setShowCalendar(!showCalendar)}
-//           >
-//             {showCalendar ? "Close Calendar" : "View Full Calendar"}
-//           </button>
-//           {showCalendar && (
-//             <div className="calendar-wrapper">
-//               <Calendar />
-//             </div>
-//           )}
-//         </div>
-
-//         <div className="top-matches-card">
-//           <h3>Top Project Matches</h3>
-//           <ul>
-//             <li>
-//               <div>
-//                 <strong>AI Chatbot Development</strong>
-//                 <p>Match Score: 92%</p>
-//               </div>
-//               <button className="apply-btn">Apply</button>
-//             </li>
-//             <li>
-//               <div>
-//                 <strong>Cloud Migration Project</strong>
-//                 <p>Match Score: 88%</p>
-//               </div>
-//               <button className="apply-btn">Apply</button>
-//             </li>
-//             <li>
-//               <div>
-//                 <strong>React Dashboard UI</strong>
-//                 <p>Match Score: 85%</p>
-//               </div>
-//               <button className="apply-btn">Apply</button>
-//             </li>
-//           </ul>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// function EmployeeDashboard() {
-//   const user = AuthService.getCurrentUser();
-//   const [showCalendar, setShowCalendar] = useState(false);
-//     // ✅ First declare profile
-//   const [profile, setProfile] = useState(null);
-
-// // useEffect(() => {
-// //    console.log("Fetching profile for user:", user); // 👀 check what ID you’re using
-// //   async function fetchProfile() {
-// //     try {
-// //       console.log("Fetching profile for user:", user); 
-// //       const res = await fetch("http://localhost:5000/api/employees/profile", {
-// //         headers: {
-// //           Authorization: `Bearer ${user.token}`,
-// //         },
-// //       });
-// //       const data = await res.json();
-// //       console.log("API raw response:", data);
-// //       setProfile(data);
-// //     } catch (err) {
-// //       console.error("Failed to fetch profile", err);
-// //     }
-// //   }
-// //   if (user?.token) {
-// //     fetchProfile();
-// //   }
-// // }, [user]);
-// useEffect(() => {
-//   async function fetchProfile() {
-//     try {
-//       const res = await fetch("http://localhost:5000/api/employees/profile", {
-//         headers: { Authorization: `Bearer ${user.token}` },
-//       });
-//       const data = await res.json();
-
-//       // flatten userId fields
-//       const profileFlat = { ...data, ...data.userId };
-
-//       // normalize undefined/null values
-//       Object.keys(profileFlat).forEach(key => {
-//         if (profileFlat[key] == null) profileFlat[key] = "";
-//       });
-
-//       console.log("Flattened profile:", profileFlat);
-//       setProfile(profileFlat);
-//     } catch (err) {
-//       console.error(err);
-//     }
-//   }
-//   if (user?.token) fetchProfile();
-// }, [user]);
-
-
-//  // ✅ calculate only when profile changes
-//   const completion = profile? calculateProfileCompletion(profile):0;
-
-//   const courseData = [
-//     { name: "React Basics", progress: 80 },
-//     { name: "Node.js", progress: 60 },
-//     { name: "MongoDB", progress: 40 },
-//     { name: "Docker", progress: 30 },
-//   ];
-
-//   return (
-//     <div className="dashboard-container">
-//       {/* Sidebar fixed on left */}
-//       <Sidebar />
-
-//       {/* Main content area */}
-//       <div className="dashboard-main">
-//         <Topbar />
-
-//         <Routes>
-//           {/* ✅ Dashboard home at index */}
-//           <Route
-//             index
-//             element={
-//               <DashboardHome
-//                 user={user}
-//                 showCalendar={showCalendar}
-//                 setShowCalendar={setShowCalendar}
-//                 courseData={courseData}
-//                 profileCompletion={completion}   // ✅ add this
-//               />
-//             }
-//           />
-
-//           {/* ✅ Explicit /dashboard path */}
-//           <Route
-//             path="dashboard"
-//             element={
-//               <DashboardHome
-//                 user={user}
-//                 showCalendar={showCalendar}
-//                 setShowCalendar={setShowCalendar}
-//                 courseData={courseData}
-//                  profileCompletion={completion}   // ✅ add this
-//               />
-//             }
-//           />
-
-//           {/* Profile */}
-//           <Route path="profile" element={<EmployeeProfile />} />
-//            <Route path="profile/certifications" element={<Certifications />} />
-              
-//           {/* Matches */}
-//           <Route
-//             path="matches/recommended"
-//             element={<h2>Recommended Matches</h2>}
-//           />
-//           <Route path="matches/scores" element={<h2>Match Scores</h2>} />
-//           <Route path="matches/apply" element={<h2>Apply for Projects</h2>} />
-
-//           {/* GigBoard */}
-//           <Route path="gig/*" element={<GigBoard />} />
-
-//           {/* Learning */}
-//           <Route path="learning/courses" element={<h2>Suggested Courses</h2>} />
-//           <Route path="learning/path" element={<h2>Learning Path</h2>} />
-//           <Route path="learning/integrations" element={<h2>Integrations</h2>} />
-
-//           {/* Misc */}
-//           <Route path="messages" element={<h2>Messages</h2>} />
-//           <Route path="notifications" element={<h2>Notifications</h2>} />
-//           <Route path="help" element={<h2>Help & Support</h2>} />
-//         </Routes>
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default EmployeeDashboard;
-
-
-
-
-
-
-
-
-
-import React, { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
-import AuthService from "../services/AuthService.js";
-import Sidebar from "../components/Employee/Sidebar.jsx";
-import "./EmployeeDashboard.css";
-import GigBoard from "../components/Employee/GigBoard/GigBoard.jsx";
-import EmployeeProfile from "../components/Employee/Profile/EmployeeProfile.jsx";
-import HelpAndSupport from "../components/Employee/Help/HelpAndSupport.jsx";
-import Certifications from "../components/Employee/Profile/EmployeeDoccuments.jsx";
-import Calendar from "react-calendar";
-import "react-calendar/dist/Calendar.css";
-// near other imports at the top of EmployeeDashboard.jsx
-import MyLearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
-import LearningPath from "../components/Employee/Learning Section/MyLearningPath.jsx";
-import MyLearningCourses from "../components/Employee/Learning Section/SuggestedCourses.jsx";
-
-import {Link} from "react-router-dom";
-import ApprovedApplications from "../components/Employee/GigBoard/ApprovedApplications.jsx";
-
-import Chat from "../components/Employee/Messages/Chat.jsx";
-import MessageService from "../services/MessageService.js";
-import CoursePage from "../components/Employee/Learning Section/CoursePage.jsx";
-
-// import empMessageService from "../services/empMessageService.js";
-
-
-
+// Icons (using Lucide React for modern icons)
 import {
-  FaUserCheck,
-  FaClipboardList,
-  FaProjectDiagram,
-  FaBookOpen,
-} from "react-icons/fa";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-function calculateProfileCompletion(profile) {
-  if (!profile) return 0;
+  LayoutDashboard,
+  User,
+  Target,
+  Briefcase,
+  BookOpen,
+  MessageCircle,
+  Bell,
+  HelpCircle,
+  TrendingUp,
+  Calendar,
+  Award,
+  Activity,
+  ChevronDown,
+  Menu,
+  X,
+  Search,
+  Filter,
+  Plus
+} from 'lucide-react'
+
+function EmployeeDashboard() {
+  const [user, setUser] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('dashboard')
+  const [loading, setLoading] = useState(true)
+  const [showUserMenu, setShowUserMenu] = useState(false)
+  const [showProfileModal, setShowProfileModal] = useState(false)
+  const [employeeProfile, setEmployeeProfile] = useState(null)
+
+  useEffect(() => {
+    const currentUser = AuthService.getCurrentUser()
+    setUser(currentUser)
+    loadEmployeeProfile()
+    setLoading(false)
+  }, [])
+
+  const loadEmployeeProfile = async () => {
+    try {
+      const profileData = await EmployeeProfileService.getMyProfile()
+      setEmployeeProfile(profileData)
+    } catch (error) {
+      console.error('Error loading employee profile:', error)
+    }
+  }
+
+  // Calculate profile completion percentage
+  const calculateProfileCompletion = (profile) => {
+    if (!profile) return 0
 
   const isFilled = (value) => {
-    if (Array.isArray(value)) return value.length > 0;
-    if (typeof value === "object" && value !== null) {
+      if (Array.isArray(value)) return value.length > 0
+      if (typeof value === 'object' && value !== null) {
       if ("years" in value || "months" in value || "days" in value) {
-        return (value.years ?? 0) > 0 || (value.months ?? 0) > 0 || (value.days ?? 0) > 0;
+          return (value.years ?? 0) > 0 || (value.months ?? 0) > 0 || (value.days ?? 0) > 0
+        }
+        return Object.keys(value).length > 0
       }
-      return Object.keys(value).length > 0;
+      return value !== null && value !== undefined && value !== ""
     }
-    return value !== null && value !== undefined && value !== "";
-  };
 
-  // Use flattened fields now
+    // Required fields (70% weight)
   const required = [
-    profile.firstName,
-    profile.lastName,
-    profile.email,
-    profile.department,
-    profile.employeeId,
-    profile.role,
-    profile.status,
-    profile.joiningDate,
-  ];
-
-  const optional = [
+      profile.userId?.firstName,
+      profile.userId?.lastName,
+      profile.userId?.email,
+      profile.phone,
     profile.address,
-    profile.phone,
+      profile.location,
     profile.birthDate,
     profile.gender,
-    profile.location,
     profile.nationalId,
     profile.maritalStatus,
     profile.nationality,
     profile.bloodGroup,
-    profile.currentProject,
-    profile.completedProjects,
-    profile.skills,
+      profile.joiningDate,
+      profile.skills?.length > 0,
+      profile.workExperience?.years > 0 || profile.workExperience?.months > 0 || profile.workExperience?.days > 0
+    ]
+
+    // Optional fields (30% weight)
+    const optional = [
     profile.linkedIn,
     profile.gitHub,
-    profile.resume,
-    profile.photo,
-    profile.certifications,
-    profile.workExperience,
-  ];
+      profile.photo?.url,
+      profile.resume?.url,
+      profile.certifications?.length > 0,
+      profile.completedProjects > 0
+    ]
 
-  const filledRequired = required.filter(isFilled).length;
-  const requiredScore = (filledRequired / required.length) * 70;
+    const filledRequired = required.filter(isFilled).length
+    const requiredScore = (filledRequired / required.length) * 70
 
-  const filledOptional = optional.filter(isFilled).length;
-  const optionalScore = (filledOptional / optional.length) * 30;
- console.log("🔎 Checking profile completion for:", profile);
-console.log("Required fields:", required);
-console.log("Optional fields:", optional);
-  return Math.round(requiredScore + optionalScore);
- 
-}
+    const filledOptional = optional.filter(isFilled).length
+    const optionalScore = (filledOptional / optional.length) * 30
 
+    return Math.round(requiredScore + optionalScore)
+  }
 
-const flattenProfile = (profile) => {
-  return {
-    ...profile,
-    currentProject: profile.currentProject?.title ?? "",
-    skills: profile.skills || [],
-    certifications: profile.certifications || [],
-    completedProjects: profile.completedProjects || [],
-    resume: profile.resume || "",
-    photo: profile.photo || "",
-  };
-};
+  // Get missing fields for profile completion
+  const getMissingFields = (profile) => {
+    if (!profile) return []
 
+    const isFilled = (value) => {
+      if (Array.isArray(value)) return value.length > 0
+      if (typeof value === 'object' && value !== null) {
+        if ("years" in value || "months" in value || "days" in value) {
+          return (value.years ?? 0) > 0 || (value.months ?? 0) > 0 || (value.days ?? 0) > 0
+        }
+        return Object.keys(value).length > 0
+      }
+      return value !== null && value !== undefined && value !== ""
+    }
 
+    const fieldNames = {
+      firstName: 'First Name',
+      lastName: 'Last Name',
+      email: 'Email',
+      phone: 'Phone Number',
+      address: 'Address',
+      location: 'Location',
+      birthDate: 'Birth Date',
+      gender: 'Gender',
+      nationalId: 'National ID',
+      maritalStatus: 'Marital Status',
+      nationality: 'Nationality',
+      bloodGroup: 'Blood Group',
+      joiningDate: 'Joining Date',
+      skills: 'Skills',
+      workExperience: 'Work Experience',
+      linkedIn: 'LinkedIn Profile',
+      gitHub: 'GitHub Profile',
+      photo: 'Profile Photo',
+      resume: 'Resume',
+      certifications: 'Certifications'
+    }
 
+    const missing = []
+    
+    // Check required fields
+    if (!isFilled(profile.userId?.firstName)) missing.push(fieldNames.firstName)
+    if (!isFilled(profile.userId?.lastName)) missing.push(fieldNames.lastName)
+    if (!isFilled(profile.userId?.email)) missing.push(fieldNames.email)
+    if (!isFilled(profile.phone)) missing.push(fieldNames.phone)
+    if (!isFilled(profile.address)) missing.push(fieldNames.address)
+    if (!isFilled(profile.location)) missing.push(fieldNames.location)
+    if (!isFilled(profile.birthDate)) missing.push(fieldNames.birthDate)
+    if (!isFilled(profile.gender)) missing.push(fieldNames.gender)
+    if (!isFilled(profile.nationalId)) missing.push(fieldNames.nationalId)
+    if (!isFilled(profile.maritalStatus)) missing.push(fieldNames.maritalStatus)
+    if (!isFilled(profile.nationality)) missing.push(fieldNames.nationality)
+    if (!isFilled(profile.bloodGroup)) missing.push(fieldNames.bloodGroup)
+    if (!isFilled(profile.joiningDate)) missing.push(fieldNames.joiningDate)
+    if (!isFilled(profile.skills?.length > 0)) missing.push(fieldNames.skills)
+    if (!isFilled(profile.workExperience?.years > 0 || profile.workExperience?.months > 0 || profile.workExperience?.days > 0)) missing.push(fieldNames.workExperience)
 
+    return missing.slice(0, 3) // Show only first 3 missing fields
+  }
 
+  // Close user menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showUserMenu && !event.target.closest('.user-dropdown')) {
+        setShowUserMenu(false)
+      }
+    }
 
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [showUserMenu])
 
+  // Close sidebar on mobile when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (sidebarOpen && !event.target.closest('.employee-sidebar') && !event.target.closest('.menu-btn')) {
+        setSidebarOpen(false)
+      }
+    }
 
-function DashboardHome({ user, profile, showCalendar, setShowCalendar, courseData,  profileCompletion }) {
-  
-  
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [sidebarOpen])
 
+  const handleLogout = async () => {
+    try {
+      setLoading(true)
+      setSidebarOpen(false)
+      setShowUserMenu(false)
+      AuthService.logout()
+      setUser(null)
+      await new Promise(resolve => setTimeout(resolve, 100))
+      window.location.href = '/login'
+    } catch (error) {
+      console.error('Error during logout:', error)
+      AuthService.logout()
+      window.location.href = '/login'
+    }
+  }
+
+  const handleProfileClick = () => {
+    setShowProfileModal(true)
+  }
+
+  const handleProfileUpdate = (updatedProfile) => {
+    setEmployeeProfile(updatedProfile)
+    setShowProfileModal(false)
+    // Reload profile data to get updated information
+    loadEmployeeProfile()
+  }
+
+  const renderDashboard = () => {
+    const profileCompletion = calculateProfileCompletion(employeeProfile)
+    const missingFields = getMissingFields(employeeProfile)
+    
+    const stats = [
+      {
+        title: 'Profile Completion',
+        value: `${profileCompletion}%`,
+        change: profileCompletion >= 80 ? 'Complete' : profileCompletion >= 60 ? 'Good Progress' : 'Needs Work',
+        changeType: profileCompletion >= 80 ? 'positive' : profileCompletion >= 60 ? 'positive' : 'negative',
+        icon: User,
+        variant: 'primary',
+        missingFields: missingFields
+      },
+      {
+        title: 'Active Applications',
+        value: '3',
+        change: '+2',
+        changeType: 'positive',
+        icon: Briefcase,
+        variant: 'primary'
+      },
+      {
+        title: 'Completed Courses',
+        value: '7',
+        change: '+3',
+        changeType: 'positive',
+        icon: BookOpen,
+        variant: 'primary'
+      },
+      {
+        title: 'Notifications',
+        value: '5',
+        change: '+1',
+        changeType: 'positive',
+        icon: Bell,
+        variant: 'primary',
+        badge: 5
+      }
+    ]
 
   return (
-    <div className="dashboard-content">
-      <h2>
-        Welcome {user?.firstName} {user?.lastName}!
-      </h2>
+      <div className="employee-page-container fade-in">
+        {/* Welcome Section */}
+        <div className="employee-welcome-section">
+          <h1>Welcome back, {user?.firstName}!</h1>
+          <p>Here's what's happening with your professional development today.</p>
+        </div>
 
-      {/* Dashboard Cards */}
-      <div className="cards-container">
-        <div className="dashboard-card profile-card">
-          <div className="card-icon">
-            <FaUserCheck />
+        {/* Stats Grid */}
+        <div className="employee-dashboard-grid">
+          {stats.map((stat, index) => (
+            <div key={index} className={`employee-stat-card ${stat.variant}`}>
+              <div className="employee-stat-header">
+                <div className={`employee-stat-icon ${stat.variant}`}>
+                  <stat.icon size={24} />
+                </div>
+                {stat.badge && (
+                  <div className="employee-stat-badge">
+                    {stat.badge}
+                  </div>
+                )}
           </div>
-        <h3>Profile Completion</h3>
-<div className="progress-bar">
-  <div
-    className="progress"
+              <div className="employee-stat-value">{stat.value}</div>
+              <div className="employee-stat-label">{stat.title}</div>
+              {stat.title === 'Profile Completion' && (
+                <div className="employee-profile-progress">
+                  <div className="employee-progress-bar">
+                    <div 
+                      className="employee-progress-fill" 
     style={{ width: `${profileCompletion}%` }}
   ></div>
 </div>
-<div className="progress1"><p>{profileCompletion}% Complete</p></div>
-        </div>
-        <div className="dashboard-card">
-          <div className="card-icon">
-            <FaClipboardList />
-          </div>
-          <h3>Approved Applications</h3>
-          
-        <Link to="/employee/approved-applications">
-            <button className="view-btn"   style={{ width: "100%", padding: "10px 40px", display: "block" }}
->
-              
-              View</button>
-        </Link>
-        </div>
-        <div className="dashboard-card">
-          <div className="card-icon">
-            <FaProjectDiagram />
-          </div>
-          <h3>Recommended Projects</h3>
-          <p>3</p>
-          <button className="view-btn">View</button>
-        </div>
-        <div className="dashboard-card">
-          <div className="card-icon">
-            <FaBookOpen />
-          </div>
-          <h3>Recommended Courses</h3>
-          <p>2</p>
-          <button className="view-btn">View</button>
-        </div>
-      </div>
-
-      {/* Course Progress Graph */}
-      <div className="course-progress-card">
-        <h3>Course Progress</h3>
-        <ResponsiveContainer width="100%" height={335}>
-          <BarChart
-            data={courseData}
-            margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
-            <Bar dataKey="progress" fill="#4caf50" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Bottom Widgets */}
-      <div className="bottom-widgets">
-        <div className="upcoming-deadlines-card">
-          <h3>Upcoming Deadlines</h3>
-          <ul>
-            <li>
-              <div>
-                <strong>Complete AWS Certification</strong>
-                <p>Learning</p>
+                </div>
+              )}
+              {stat.title === 'Profile Completion' && stat.missingFields && stat.missingFields.length > 0 && (
+                <div className="employee-missing-fields">
+                  <p className="employee-missing-fields-title">Missing fields:</p>
+                  <ul className="employee-missing-fields-list">
+                    {stat.missingFields.map((field, index) => (
+                      <li key={index} className="employee-missing-field-item">
+                        {field}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className={`employee-stat-change ${stat.changeType}`}>
+                <TrendingUp size={16} />
+                <span>{stat.title === 'Profile Completion' ? stat.change : `${stat.change} from last week`}</span>
               </div>
-              <span className="deadline-date">Dec 15</span>
-            </li>
-            <li>
-              <div>
-                <strong>Project Application Review</strong>
-                <p>Application</p>
-              </div>
-              <span className="deadline-date">Dec 18</span>
-            </li>
-            <li>
-              <div>
-                <strong>Skill Assessment Test</strong>
-                <p>Assessment</p>
-              </div>
-              <span className="deadline-date">Dec 20</span>
-            </li>
-          </ul>
-          <button
-            className="view-calendar-btn"
-            onClick={() => setShowCalendar(!showCalendar)}
-          >
-            {showCalendar ? "Close Calendar" : "View Full Calendar"}
-          </button>
-          {showCalendar && (
-            <div className="calendar-wrapper">
-              <Calendar />
             </div>
-          )}
+          ))}
         </div>
 
-        <div className="top-matches-card">
-          <h3>Top Project Matches</h3>
-          <ul>
-            <li>
-              <div>
-                <strong>AI Chatbot Development</strong>
-                <p>Match Score: 92%</p>
-              </div>
-              <button className="apply-btn">Apply</button>
-            </li>
-            <li>
-              <div>
-                <strong>Cloud Migration Project</strong>
-                <p>Match Score: 88%</p>
-              </div>
-              <button className="apply-btn">Apply</button>
-            </li>
-            <li>
-              <div>
-                <strong>React Dashboard UI</strong>
-                <p>Match Score: 85%</p>
-              </div>
-              <button className="apply-btn">Apply</button>
-            </li>
-          </ul>
+        {/* Quick Actions */}
+        <div className="employee-quick-actions">
+          <h2>Quick Actions</h2>
+          <div className="employee-actions-grid">
+            <button className="employee-action-card" onClick={() => setActiveTab('profile')}>
+              <User size={24} />
+              <span>Update Profile</span>
+            </button>
+            <button className="employee-action-card" onClick={() => setActiveTab('gig-board')}>
+              <Briefcase size={24} />
+              <span>Browse Projects</span>
+            </button>
+            <button className="employee-action-card" onClick={() => setActiveTab('learning')}>
+              <BookOpen size={24} />
+              <span>Start Learning</span>
+            </button>
+            <button className="employee-action-card" onClick={() => setActiveTab('matches')}>
+              <Target size={24} />
+              <span>View Matches</span>
+            </button>
+          </div>
         </div>
+
+        {/* Recent Activity */}
+        <div className="employee-recent-activity">
+          <h2>Recent Activity</h2>
+          <div className="employee-activity-list">
+            <div className="employee-activity-item">
+              <div className="employee-activity-icon">
+                <BookOpen size={20} />
+              </div>
+              <div className="employee-activity-content">
+                <h4>Completed React Fundamentals Course</h4>
+                <p>2 hours ago</p>
+              </div>
+            </div>
+            <div className="employee-activity-item">
+              <div className="employee-activity-icon">
+                <Briefcase size={20} />
+              </div>
+              <div className="employee-activity-content">
+                <h4>Applied to Web Development Project</h4>
+                <p>1 day ago</p>
+              </div>
+            </div>
+            <div className="employee-activity-item">
+              <div className="employee-activity-icon">
+                <Target size={20} />
+              </div>
+              <div className="employee-activity-content">
+                <h4>New project match found</h4>
+                <p>3 days ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+          </div>
+    )
+  }
+
+  const renderProfile = () => (
+    <div className="employee-page-container">
+      <div className="employee-dashboard-header">
+        <div className="employee-header-left">
+          <h1>My Profile</h1>
+          <p>Manage your personal information and professional details.</p>
+        </div>
+      </div>
+      <div className="employee-content">
+        <EmployeeProfile
+          user={user}
+          onUpdate={handleProfileUpdate}
+          onClose={() => setShowProfileModal(false)}
+          isModal={false}
+        />
       </div>
     </div>
-  );
-}
+  )
 
-function EmployeeDashboard() {
-  const user = AuthService.getCurrentUser();
-  const token = AuthService.getToken();
-  const [showCalendar, setShowCalendar] = useState(false);
-    // ✅ First declare profile
-  const [profile, setProfile] = useState(null);
-  console.log("Current user object:", user);
-console.log("User token:", user?.token);
+  const renderMatches = () => (
+    <div className="employee-page-container">
+      <EmployeeMatches />
+    </div>
+  )
 
-  useEffect(() => {
-    console.log("EmployeeDashboard mounted");
-  async function fetchProfile() {
-     console.log("Fetching profile...");
-      if (!token) {
-      console.warn("No token available, cannot fetch profile");
-      return;
-    }
-    try {
-      const res = await fetch("/api/employees/profile", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-        console.log("Fetch response status:", res.status);
-      const data = await res.json();
-  console.log("Fetched data:", data);
-       // Flatten userId
-      const profileFlat = {
-        ...data,
-        ...((data.userId && typeof data.userId === "object") ? data.userId : {}),
-      };
+  const renderGigBoard = () => (
+    <div className="employee-page-container">
+      <GigBoard />
+    </div>
+  )
 
-      // normalize undefined/null values
-      Object.keys(profileFlat).forEach(key => {
-        if (profileFlat[key] == null) profileFlat[key] = "";
-      });
+  const renderLearning = () => (
+    <div className="employee-page-container">
+      <div className="employee-dashboard-header">
+        <div className="employee-header-left">
+          <h1>Learning</h1>
+          <p>Access courses, tutorials, and learning resources.</p>
+        </div>
+      </div>
+      <div className="employee-content-placeholder">
+        <BookOpen size={48} />
+        <h3>Learning Center</h3>
+        <p>Learning features will be implemented here.</p>
+      </div>
+    </div>
+  )
 
-      console.log("Flattened profile:", profileFlat);
-      setProfile(profileFlat);
-    } catch (err) {
-      console.error(err);
+  const renderMessages = () => (
+    <div className="employee-page-container">
+      <div className="employee-dashboard-header">
+        <div className="employee-header-left">
+          <h1>Messages</h1>
+          <p>Communicate with team members and managers.</p>
+        </div>
+              </div>
+      <div className="employee-content-placeholder">
+        <MessageCircle size={48} />
+        <h3>Messages</h3>
+        <p>Messaging features will be implemented here.</p>
+              </div>
+              </div>
+  )
+
+  const renderNotifications = () => (
+    <div className="employee-page-container">
+      <div className="employee-dashboard-header">
+        <div className="employee-header-left">
+          <h1>Notifications</h1>
+          <p>Stay updated with important announcements and updates.</p>
+        </div>
+      </div>
+      <div className="employee-content-placeholder">
+        <Bell size={48} />
+        <h3>Notifications</h3>
+        <p>Notification features will be implemented here.</p>
+      </div>
+    </div>
+  )
+
+  const renderHelp = () => (
+    <div className="employee-page-container">
+      <div className="employee-dashboard-header">
+        <div className="employee-header-left">
+          <h1>Help & Support</h1>
+          <p>Get help and support for using the platform.</p>
+        </div>
+      </div>
+      <div className="employee-content-placeholder">
+        <HelpCircle size={48} />
+        <h3>Help & Support</h3>
+        <p>Help and support features will be implemented here.</p>
+      </div>
+    </div>
+  )
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return renderDashboard()
+      case 'profile':
+        return renderProfile()
+      case 'matches':
+        return renderMatches()
+      case 'gig-board':
+        return renderGigBoard()
+      case 'learning':
+        return renderLearning()
+      case 'messages':
+        return renderMessages()
+      case 'notifications':
+        return renderNotifications()
+      case 'help':
+        return renderHelp()
+      default:
+        return renderDashboard()
     }
   }
-  fetchProfile();
-}, [token]);
 
-
- // calculate only on frontend
-const completion = profile ? calculateProfileCompletion(profile) : 0;
-  // Define courseData inside component
-  console.log("Profile completion:", completion);
-  const courseData = [
-    { name: "React Basics", progress: 80 },
-    { name: "Node.js", progress: 60 },
-    { name: "MongoDB", progress: 40 },
-    { name: "Docker", progress: 30 },
-  ];
-// useEffect(() => {
-//    console.log("Fetching profile for user:", user); // 👀 check what ID you’re using
-//   async function fetchProfile() {
-//     try {
-//       console.log("Fetching profile for user:", user); 
-//       const res = await fetch("http://localhost:5000/api/employees/profile", {
-//         headers: {
-//           Authorization: `Bearer ${user.token}`,
-//         },
-//       });
-//       const data = await res.json();
-//       console.log("API raw response:", data);
-//       setProfile(data);
-//     } catch (err) {
-//       console.error("Failed to fetch profile", err);
-//     }
-//   }
-//   if (user?.token) {
-//     fetchProfile();
-//   }
-// }, [user]);
+  if (loading) {
+    return (
+      <div className="employee-loading-container">
+        <div className="employee-loading-spinner"></div>
+        <p>Loading dashboard...</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="dashboard-container">
-      {/* Sidebar fixed on left */}
-      <Sidebar />
+    <div className="employee-dashboard">
+      {/* Mobile Menu Button */}
+      <button
+        className="employee-menu-btn"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+      >
+        <Menu size={24} />
+      </button>
 
-      {/* Main content area */}
-      <div className="dashboard-main">
-        
-
-        <Routes>
-          {/* ✅ Dashboard home at index */}
-          <Route
-            index
-            element={
-              <DashboardHome
+      {/* Sidebar */}
+      <div className={`employee-sidebar-container ${sidebarOpen ? 'open' : ''}`}>
+        <EmployeeSidebar
+          currentPage={activeTab}
+          setCurrentPage={setActiveTab}
                 user={user}
-                showCalendar={showCalendar}
-                 profile={profile}          // pass full profile
-                //setShowCalendar={setShowCalendar}
-                 courseData = {courseData}
-    
-                profileCompletion={completion}   // ✅ add this
-              />
-            }
-          />
-
-          {/* ✅ Explicit /dashboard path */}
-          <Route
-            path="dashboard"
-            element={
-              <DashboardHome
-                user={user}
-                showCalendar={showCalendar}
-                setShowCalendar={setShowCalendar}
-                courseData={courseData}
-                 profileCompletion={completion}   // ✅ add this
-              />
-            }
-          />
-
-          {/* Profile */}
-          <Route path="profile" element={<EmployeeProfile />} />
-           <Route path="profile/certifications" element={<Certifications />} />
-              
-          {/* Matches */}
-          <Route
-            path="matches/recommended"
-            element={<h2>Recommended Matches</h2>}
-          />
-          <Route path="matches/scores" element={<h2>Match Scores</h2>} />
-          <Route path="matches/apply" element={<h2>Apply for Projects</h2>} />
- <Route path="learning/my-learning-path"
-        element={ <MyLearningPath />} />
-          {/* GigBoard */}
-          <Route path="gig/*" element={<GigBoard />} />
-         <Route path="approved-applications" element={<ApprovedApplications />} />
-
-
-          {/* Learning */}
-          <Route path="learning/courses" element={<MyLearningCourses/>} />
-          <Route path="learning/path" element={<LearningPath/>} />
-
-          {/* Individual Course Page */}
-<Route path="learning/course/:courseId" element={<CoursePage />} />
-
-
-          {/* Misc */}
-          <Route path="messages" element={<Chat />} />
-          <Route path="notifications" element={<h2>Notifications</h2>} />
-          <Route path="help" element={<HelpAndSupport />} />
-        </Routes>
+          profile={employeeProfile}
+          onLogout={handleLogout}
+          onClose={() => setSidebarOpen(false)}
+          onProfileClick={handleProfileClick}
+        />
       </div>
+
+      {/* Main Content */}
+      <main className="employee-main-content">
+        <div className="employee-content">
+          {renderContent()}
+        </div>
+      </main>
+
+      {/* Profile Modal */}
+      {showProfileModal && (
+        <EmployeeProfileModal
+          user={user}
+          onUpdate={handleProfileUpdate}
+          onClose={() => setShowProfileModal(false)}
+          isOpen={showProfileModal}
+        />
+      )}
     </div>
-  );
+  )
 }
 
-export default EmployeeDashboard;
+export default EmployeeDashboard

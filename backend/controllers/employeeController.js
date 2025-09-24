@@ -8,27 +8,68 @@ const path = require("path");
 // ✅ Get logged-in employee profile
 const getMyProfile = async (req, res) => {
   try {
-    const employee = await Employee.findOne({ userId: req.user._id })
+    let employee = await Employee.findOne({ userId: req.user._id })
       // ✅ Populate currentProject with only the title
       .populate({
         path: "currentProject",
         select: "title", // fetch only project name
       })
-    
-    .populate({
-    path: "userId",
-    select: "-password",
-    populate: { // nested populate
-      path: "assignedManager",
-      select: "firstName lastName email employeeId role"
-    }
-  });
-      
+      .populate({
+        path: "userId",
+        select: "-password",
+        populate: { // nested populate
+          path: "assignedManager",
+          select: "firstName lastName email employeeId role"
+        }
+      });
 
     if (!employee) {
-      return res.status(404).json({ message: "Employee profile not found" });
+      // Auto-create employee profile if it doesn't exist
+      const user = await User.findById(req.user._id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      employee = await Employee.create({
+        userId: user._id,
+        // Initialize with basic user data
+        phone: '',
+        address: '',
+        location: '',
+        linkedIn: '',
+        gitHub: '',
+        skills: [],
+        workExperience: { years: 0, months: 0, days: 0 },
+        completedProjects: 0,
+        birthDate: null,
+        gender: '',
+        nationalId: '',
+        maritalStatus: 'Single',
+        nationality: '',
+        bloodGroup: '',
+        joiningDate: null,
+        photo: null,
+        resume: null,
+        certifications: []
+      });
+
+      // Re-populate the created employee
+      employee = await Employee.findById(employee._id)
+        .populate({
+          path: "currentProject",
+          select: "title",
+        })
+        .populate({
+          path: "userId",
+          select: "-password",
+          populate: {
+            path: "assignedManager",
+            select: "firstName lastName email employeeId role"
+          }
+        });
     }
-  // ✅ Optional: return only the project title to frontend
+
+    // ✅ Optional: return only the project title to frontend
     const employeeObj = employee.toObject();
     employeeObj.currentProject = employeeObj.currentProject?.title || null;
     res.json(employeeObj);
@@ -66,9 +107,36 @@ const updateMyProfile = async (req, res) => {
     } = req.body;
 
     // 🔹 Find employee profile by logged-in userId
-    const employee = await Employee.findOne({ userId: req.user._id });
+    let employee = await Employee.findOne({ userId: req.user._id });
     if (!employee) {
-      return res.status(404).json({ message: "Employee profile not found" });
+      // Auto-create employee profile if it doesn't exist
+      const user = await User.findById(req.user._id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      employee = await Employee.create({
+        userId: user._id,
+        // Initialize with basic user data
+        phone: '',
+        address: '',
+        location: '',
+        linkedIn: '',
+        gitHub: '',
+        skills: [],
+        workExperience: { years: 0, months: 0, days: 0 },
+        completedProjects: 0,
+        birthDate: null,
+        gender: '',
+        nationalId: '',
+        maritalStatus: 'Single',
+        nationality: '',
+        bloodGroup: '',
+        joiningDate: null,
+        photo: null,
+        resume: null,
+        certifications: []
+      });
     }
 
     // ---------------- TEXT FIELDS ----------------

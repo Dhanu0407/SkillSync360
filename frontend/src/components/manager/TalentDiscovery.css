@@ -90,22 +90,22 @@
 .talent-discovery .tab:hover {
   border-color: var(--primary-color);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(255, 159, 60, 0.1));
-  color: #92400e;
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.15);
+  background: linear-gradient(135deg, rgba(3, 110, 101, 0.1), rgba(3, 110, 101, 0.1));
+  color: #036E65;
 }
 
 .talent-discovery .tab.active {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
-  border-color: #FF9A3C;
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  border-color: #036E65;
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
   transform: translateY(-1px);
 }
 
 .talent-discovery .tab.active:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
-  box-shadow: 0 6px 16px rgba(251, 191, 36, 0.4);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.4);
   transform: translateY(-2px);
 }
 
@@ -158,7 +158,7 @@
 .talent-discovery .project-select:focus,
 .talent-discovery .filter-select:focus {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.2);
 }
 
 .talent-discovery .filters {
@@ -203,9 +203,9 @@
 .talent-discovery .pagination button:hover:not(:disabled) {
   border-color: var(--primary-color);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(255, 159, 60, 0.1));
-  color: #92400e;
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.15);
+  background: linear-gradient(135deg, rgba(3, 110, 101, 0.1), rgba(3, 110, 101, 0.1));
+  color: #036E65;
 }
 
 .talent-discovery button:disabled,
@@ -231,16 +231,16 @@
 }
 
 .talent-discovery .action-btn.primary {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
-  border: 1px solid #FF9A3C;
-  box-shadow: 0 2px 4px rgba(251, 191, 36, 0.2);
+  border: 1px solid #036E65;
+  box-shadow: 0 2px 4px rgba(3, 110, 101, 0.2);
 }
 
 .talent-discovery .action-btn.primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
   color: white;
 }
 
@@ -308,12 +308,12 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border-radius: 20px 20px 0 0;
 }
 
 .talent-discovery .talent-card:hover {
-  box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
+  box-shadow: 0 8px 25px rgba(3, 110, 101, 0.15);
   transform: translateY(-2px);
   border-color: var(--primary-color);
 }
@@ -365,7 +365,7 @@
   justify-content: center;
   font-weight: 600;
   font-size: 1rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
 }
 
@@ -769,8 +769,8 @@
 }
 
 .talent-discovery .interest-tag {
-  background: rgba(251, 191, 36, 0.1);
-  color: #92400e;
+  background: rgba(3, 110, 101, 0.1);
+  color: #036E65;
   padding: 0.2rem 0.4rem;
   border-radius: 6px;
   font-size: 0.7rem;
@@ -865,13 +865,13 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border-radius: 20px 20px 0 0;
 }
 
 .talent-discovery .tel-card.compact-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
+  box-shadow: 0 8px 25px rgba(3, 110, 101, 0.15);
   border-color: var(--primary-color);
 }
 
@@ -901,7 +901,7 @@
   justify-content: center;
   font-weight: 700;
   font-size: 1.2rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
 }
 
@@ -952,8 +952,8 @@
 
 .talent-discovery .assign-course select:focus {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.05), rgba(255, 159, 60, 0.05));
+  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.2);
+  background: linear-gradient(135deg, rgba(3, 110, 101, 0.05), rgba(3, 110, 101, 0.05));
 }
 
 .talent-discovery .assigned-courses-list {

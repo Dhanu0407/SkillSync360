@@ -63,14 +63,22 @@ function AnalyticsReports() {
           if (a?._id) assignedSet.add(String(a._id))
         })
       })
-      return (employees || []).filter(emp => {
+      const unassigned = (employees || []).filter(emp => {
         const emailKey = emp?.email ? String(emp.email).toLowerCase() : undefined
         const idKey = emp?._id ? String(emp._id) : undefined
         if (emailKey && assignedSet.has(emailKey)) return false
         if (idKey && assignedSet.has(idKey)) return false
         return true
       })
-    } catch {
+      
+      // Debug: Log the first few employees to understand data structure
+      if (unassigned.length > 0) {
+        console.log('Bench employees data structure:', unassigned.slice(0, 2))
+      }
+      
+      return unassigned
+    } catch (error) {
+      console.error('Error filtering bench employees:', error)
       return []
     }
   }, [employees, projectSummary])
@@ -416,19 +424,37 @@ function AnalyticsReports() {
           </div>
           <div className="assigned-wrapper">
             {benchEmployees.length === 0 ? (
-              <div className="empty">No unassigned employees</div>
+              <div className="empty">
+                <div className="empty-icon">👥</div>
+                <div className="empty-text">No unassigned employees</div>
+                <div className="empty-subtext">All employees are currently assigned to projects</div>
+              </div>
             ) : (
               <ul className="assigned-list">
-                {benchEmployees.map((e, idx) => (
-                  <li key={e._id || e.email || idx} className="assigned-item">
-                    <div className="assigned-avatar">{(e.name || e.first_name || '?').charAt(0).toUpperCase()}</div>
-                    <div className="assigned-meta">
-                      <div className="assigned-name">{[e.first_name || e.firstName, e.last_name || e.lastName].filter(Boolean).join(' ') || e.name || '—'}</div>
-                      <div className="assigned-sub">{e.email || ''}</div>
-                    </div>
-                    <span className="chip-role">{e.role || 'Employee'}</span>
-                  </li>
-                ))}
+                {benchEmployees.map((e, idx) => {
+                  // Get the best available name for display
+                  const fullName = [e.first_name || e.firstName, e.last_name || e.lastName].filter(Boolean).join(' ') || e.name || 'Unknown Employee'
+                  
+                  // Get the first letter for avatar, with better fallbacks
+                  const getAvatarLetter = (employee) => {
+                    if (employee.first_name) return employee.first_name.charAt(0).toUpperCase()
+                    if (employee.firstName) return employee.firstName.charAt(0).toUpperCase()
+                    if (employee.name) return employee.name.charAt(0).toUpperCase()
+                    if (employee.email) return employee.email.charAt(0).toUpperCase()
+                    return 'E' // Default to 'E' for Employee
+                  }
+                  
+                  return (
+                    <li key={e._id || e.email || idx} className="assigned-item">
+                      <div className="assigned-avatar">{getAvatarLetter(e)}</div>
+                      <div className="assigned-meta">
+                        <div className="assigned-name">{fullName}</div>
+                        <div className="assigned-sub">{e.email || 'No email provided'}</div>
+                      </div>
+                      <span className="chip-role">{e.role || e.position || 'Employee'}</span>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </div>

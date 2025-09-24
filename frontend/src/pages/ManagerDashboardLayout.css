@@ -7,26 +7,26 @@
 }
 
 :root {
-  --primary-color: #fbbf24;
-  --primary-dark: #f59e0b;
-  --secondary-color: #f3f4f6;
-  --accent-color: #fef3c7;
+  --primary-color: #14b8a6;
+  --primary-dark: #0d9488;
+  --secondary-color: #f0fdfa;
+  --accent-color: #ccfbf1;
  
-  --warning-color: #fbbf24;
+  --warning-color: #f59e0b;
   --danger-color: #ef4444;
-  --info-color: #3b82f6;
+  --info-color: #06b6d4;
   
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
   --bg-card: #ffffff;
-  --bg-card-hover: #f9fafb;
+  --bg-card-hover: #f0fdfa;
   
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
   
-  --border-color: #e5e7eb;
-  --border-hover: #d1d5db;
+  --border-color: #e2e8f0;
+  --border-hover: #cbd5e1;
   
   --sidebar-width: 280px;
   --header-height: 80px;
@@ -38,13 +38,7 @@
 }
 
 body {
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  );
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
@@ -61,13 +55,7 @@ body {
 .manager-dashboard {
   display: flex;
   min-height: 100vh;
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  );
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
 }
 
 /* Manager Sidebar Styles are handled in Sidebar.css */
@@ -177,13 +165,7 @@ body {
 
 /* Topbar */
 .manager-dashboard .topbar {
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  );
+  background: rgba(255, 255, 255, 0.95);
   border-bottom: 1px solid var(--border-color);
   padding: 1rem 2rem;
   display: flex;
@@ -233,23 +215,17 @@ body {
   background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
 }
 
 .topbar-btn.logout-btn:hover {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  background: linear-gradient(135deg, #036E65, #025a54);
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
 }
 
 /* Header */
 .manager-dashboard .header {
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  );
+  background: rgba(255, 255, 255, 0.95);
   border-bottom: 1px solid var(--border-color);
   padding: 1.5rem 2rem;
   backdrop-filter: blur(10px);
@@ -474,7 +450,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   color: white;
 }
 
@@ -575,9 +551,9 @@ body {
 .filter-btn {
   padding: 0.5rem 1rem;
   background: transparent;
-  border: 1px solid #fbbf24;
-  border-radius: 8px;
-  color: #92400e;
+  border: 2px solid #14b8a6;
+  border-radius: 10px;
+  color: #0d9488;
   cursor: pointer;
   transition: all 0.3s ease;
   font-size: 0.875rem;
@@ -586,22 +562,22 @@ body {
 
 .filter-btn.active,
 .filter-btn:hover {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   color: white;
-  border-color: #fbbf24;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  border-color: #14b8a6;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.3);
 }
 
 /* Additional styling for better consistency with New Project button */
 .filter-btn:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
 }
 
 .filter-btn:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.2);
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.2);
 }
 
 /* Chart Loading States */
@@ -653,7 +629,7 @@ body {
 }
 
 .retry-btn:hover {
-  background: #f59e0b;
+  background: #14b8a6;
   transform: translateY(-1px);
 }
 
@@ -759,7 +735,7 @@ body {
 }
 
 .legend-color.pending {
-  background: #f59e0b;
+  background: #14b8a6;
 }
 
 .legend-color.draft {
@@ -786,22 +762,23 @@ body {
 
 .manager-dashboard .btn-primary {
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   color: white;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.3);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lg);
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(20, 184, 166, 0.4);
 }
 
 .manager-dashboard .projects-grid {
@@ -836,7 +813,7 @@ body {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   border-radius: 20px 20px 0 0;
 }
 
@@ -915,7 +892,7 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background:linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -944,39 +921,41 @@ body {
 .manager-dashboard .btn-secondary {
   padding: 0.5rem 1rem;
   background: transparent;
-  border: 1px solid #fbbf24;
-  border-radius: 8px;
-  color: #92400e;
+  border: 2px solid #14b8a6;
+  border-radius: 10px;
+  color: #0d9488;
   font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .manager-dashboard .btn-secondary:hover {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
-  border-color: #fbbf24;
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  border-color: #14b8a6;
   color: white;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.3);
 }
 
 /* Primary button theme for actions */
 .manager-dashboard .btn-primary {
   padding: 0.5rem 1rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   color: #ffffff;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.2);
 }
 
 .manager-dashboard .btn-primary:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF7F1A 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.4);
 }
 
 /* Chart Components */
@@ -1025,11 +1004,11 @@ body {
 }
 
 .manager-dashboard .chart-bar.active {
-  background: linear-gradient(to top, var(--primary-color), #f59e0b);
+  background: linear-gradient(to top, var(--primary-color), #0d9488);
 }
 
 .manager-dashboard .chart-bar.pending {
-  background: linear-gradient(to top, #f59e0b, #d97706);
+  background: linear-gradient(to top, #14b8a6, #0d9488);
 }
 
 .manager-dashboard .chart-bar.draft {
@@ -1448,7 +1427,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -1576,13 +1555,7 @@ body {
 }
 
 .modal-content {
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  );
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 20px;
   width: 95% !important;
@@ -1614,7 +1587,7 @@ body {
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   border-radius: 20px 20px 0 0;
   position: sticky;
   top: 0;
@@ -1728,13 +1701,7 @@ body {
   width: 95% !important;
   max-width: 1400px !important;
   margin: 0 auto !important;
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  ) !important;
+  background: #ffffff !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 20px !important;
   max-height: 90vh !important;
@@ -1791,7 +1758,7 @@ body {
   left: 0;
   width: 60px;
   height: 2px;
-  background: linear-gradient(90deg, #FFB457, #FF9A3C);
+  background: linear-gradient(90deg, #14b8a6, #0d9488);
   border-radius: 1px;
 }
 
@@ -1830,8 +1797,8 @@ body {
 .manager-dashboard-form-select:focus,
 .manager-dashboard-form-textarea:focus {
   outline: none;
-  border-color: #FFB457;
-  box-shadow: 0 0 0 4px rgba(255, 180, 87, 0.15);
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.15);
   transform: translateY(-1px);
   background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);
 }
@@ -1845,7 +1812,7 @@ body {
 }
 
 .manager-dashboard-form-button {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   color: #111827;
   border: none;
   padding: 1rem 2rem;
@@ -2201,15 +2168,15 @@ body {
 .employee-modal-actions .btn-secondary {
   background: transparent;
   color: #92400e;
-  border: 1px solid #fbbf24;
+  border: 1px solid #14b8a6;
 }
 
 .employee-modal-actions .btn-secondary:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: linear-gradient(135deg, #14b8a6, #0d9488);
   color: white;
-  border-color: #fbbf24;
+  border-color: #14b8a6;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
 }
 
 /* Mobile Menu Button */

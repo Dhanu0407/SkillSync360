@@ -1,0 +1,210 @@
+import React, { useState, useEffect } from 'react'
+import { 
+  LayoutDashboard, 
+  User, 
+  Target, 
+  Briefcase, 
+  BookOpen, 
+  MessageCircle, 
+  Bell, 
+  HelpCircle, 
+  LogOut,
+  X
+} from 'lucide-react'
+import AuthService from '../../services/AuthService'
+import './EmployeeSidebar.css'
+
+const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout, onClose, onProfileClick }) => {
+  const [loading, setLoading] = useState(false)
+  const [logoutLoading, setLogoutLoading] = useState(false)
+  const [notificationCount, setNotificationCount] = useState(0)
+
+  useEffect(() => {
+    loadNotificationCount()
+  }, [])
+
+  const loadNotificationCount = async () => {
+    try {
+      // Mock notification count for now
+      setNotificationCount(3)
+    } catch (error) {
+      console.error('Error loading notification count:', error)
+    }
+  }
+
+  // Refresh notification count when notifications tab is clicked
+  const handleNotificationClick = () => {
+    setCurrentPage('notifications')
+    loadNotificationCount()
+    if (onClose) onClose()
+  }
+
+  const menuItems = [
+    {
+      section: 'Main',
+      items: [
+        { 
+          name: 'Dashboard', 
+          icon: LayoutDashboard, 
+          id: 'dashboard',
+          active: currentPage === 'dashboard'
+        }
+      ]
+    },
+    {
+      section: 'Profile & Activities',
+      items: [
+        { 
+          name: 'My Profile', 
+          icon: User, 
+          id: 'profile',
+          active: currentPage === 'profile'
+        },
+        { 
+          name: 'My Matches', 
+          icon: Target, 
+          id: 'matches',
+          active: currentPage === 'matches'
+        },
+        { 
+          name: 'Gig Board', 
+          icon: Briefcase, 
+          id: 'gig-board',
+          active: currentPage === 'gig-board'
+        },
+        { 
+          name: 'Learning', 
+          icon: BookOpen, 
+          id: 'learning',
+          active: currentPage === 'learning'
+        }
+      ]
+    },
+    {
+      section: 'Communication',
+      items: [
+        { 
+          name: 'Messages', 
+          icon: MessageCircle, 
+          id: 'messages',
+          active: currentPage === 'messages'
+        },
+        { 
+          name: 'Notifications', 
+          icon: Bell, 
+          id: 'notifications',
+          active: currentPage === 'notifications',
+          badge: notificationCount > 0 ? notificationCount : null,
+          onClick: handleNotificationClick
+        }
+      ]
+    },
+    {
+      section: 'Support',
+      items: [
+        { 
+          name: 'Help & Support', 
+          icon: HelpCircle, 
+          id: 'help',
+          active: currentPage === 'help'
+        }
+      ]
+    }
+  ]
+
+  return (
+    <aside className="employee-sidebar">
+      <div className="employee-sidebar-header">
+        <div className="employee-user-profile-header" onClick={onProfileClick}>
+          <div className="employee-profile-avatar">
+            {profile?.photo?.url ? (
+              <img src={profile.photo.url} alt={profile.userId?.firstName || user?.firstName} />
+            ) : (
+              <div className="employee-avatar-placeholder">
+                {(profile?.userId?.firstName || user?.firstName)?.charAt(0)}{(profile?.userId?.lastName || user?.lastName)?.charAt(0)}
+              </div>
+            )}
+          </div>
+          <div className="employee-profile-info">
+            <h3>{profile?.userId?.firstName || user?.firstName} {profile?.userId?.lastName || user?.lastName}</h3>
+            <p>Employee</p>
+          </div>
+        </div>
+        {onClose && (
+          <button className="employee-sidebar-close" onClick={onClose}>
+            <X size={24} />
+          </button>
+        )}
+      </div>
+
+      <nav className="employee-sidebar-nav">
+        {menuItems.map((section, sectionIndex) => (
+          <div key={sectionIndex} className="employee-nav-section">
+            {section.items.map((item, itemIndex) => (
+              <div key={itemIndex} className="employee-nav-item">
+                <button 
+                  className={`employee-nav-link ${item.active ? 'active' : ''}`}
+                  onClick={item.onClick || (() => {
+                    setCurrentPage(item.id)
+                    if (onClose) onClose()
+                  })}
+                >
+                  <div className="nav-item-content">
+                    <item.icon className="nav-icon" />
+                    <span>{item.name}</span>
+                    {item.badge && (
+                      <span className="nav-badge">{item.badge}</span>
+                    )}
+                  </div>
+                </button>
+              </div>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className="employee-sidebar-footer">
+        <button 
+          className="employee-logout-btn" 
+          style={{
+            background: 'linear-gradient(135deg, #036E65 0%, #036E65 100%)',
+            border: '1px solid #036E65',
+            color: 'white',
+            borderRadius: '8px',
+            padding: '0.75rem 1rem',
+            fontSize: '0.9rem',
+            fontWeight: '500',
+            width: '100%',
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            position: 'relative',
+            overflow: 'hidden',
+            backdropFilter: 'blur(10px)',
+            fontFamily: 'inherit'
+          }}
+          disabled={logoutLoading}
+          onClick={async () => {
+            if (window.confirm('Are you sure you want to logout?')) {
+              setLogoutLoading(true)
+              try {
+                await onLogout()
+              } catch (error) {
+                console.error('Logout error:', error)
+                setLogoutLoading(false)
+              }
+            }
+          }}
+          title="Logout from your account"
+        >
+          <LogOut size={20} />
+          <span>{logoutLoading ? 'Logging out...' : 'Logout'}</span>
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+export default EmployeeSidebar

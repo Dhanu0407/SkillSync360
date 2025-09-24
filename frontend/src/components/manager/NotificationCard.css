@@ -27,7 +27,7 @@
 
 .notification-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(251, 191, 36, 0.15);
+  box-shadow: 0 8px 25px rgba(3, 110, 101, 0.15);
   border-color: var(--primary-color);
 }
 
@@ -125,7 +125,7 @@
 }
 
 .text-yellow-500 {
-  color: #fbbf24;
+  color: #036E65;
 }
 
 .text-red-500 {
@@ -141,7 +141,7 @@
 }
 
 .text-orange-500 {
-  color: #f97316;
+  color: #036E65;
 }
 
 .text-indigo-500 {
@@ -153,11 +153,11 @@
 }
 
 .text-teal-500 {
-  color: #14b8a6;
+  color: #036E65;
 }
 
 .text-amber-500 {
-  color: #f59e0b;
+  color: #036E65;
 }
 
 /* Priority styles */

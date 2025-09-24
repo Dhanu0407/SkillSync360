@@ -38,7 +38,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #111827;
   border-radius: 16px 0 0 0;
 }
@@ -108,8 +108,8 @@
 
 .chat-search input:focus {
   outline: none;
-  border-color: #FFB457;
-  box-shadow: 0 0 0 3px rgba(255, 180, 87, 0.2), 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #036E65;
+  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.2), 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .chat-list {
@@ -130,15 +130,15 @@
 }
 
 .chat-item:hover {
-  background: linear-gradient(135deg, rgba(255, 180, 87, 0.1), rgba(255, 154, 60, 0.05));
+  background: linear-gradient(135deg, rgba(3, 110, 101, 0.1), rgba(3, 110, 101, 0.05));
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .chat-item.active {
-  background: linear-gradient(135deg, rgba(255, 180, 87, 0.2), rgba(255, 154, 60, 0.1));
-  border-right: 3px solid #FFB457;
-  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.2);
+  background: linear-gradient(135deg, rgba(3, 110, 101, 0.2), rgba(3, 110, 101, 0.1));
+  border-right: 3px solid #036E65;
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.2);
 }
 
 .chat-avatar {
@@ -157,14 +157,14 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%) !important;
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%) !important;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #111827 !important;
   font-weight: 700;
   font-size: 1.1rem;
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.35);
 }
 
 .online-indicator {
@@ -224,7 +224,7 @@
 }
 
 .unread-badge {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #111827;
   border-radius: 50%;
   width: 20px;
@@ -235,7 +235,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   margin-left: 0.5rem;
-  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.3);
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
 }
 
 .chat-role {
@@ -310,11 +310,11 @@
 }
 
 .chat-main-actions .chat-action-btn:hover {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #111827;
-  border-color: #FFB457;
+  border-color: #036E65;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.35);
 }
 
 /* Messages Area */
@@ -322,13 +322,7 @@
   flex: 1;
   padding: 1rem;
   overflow-y: auto;
-  background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  );
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -367,8 +361,8 @@
 }
 
 .chat-toast:hover {
-  border-color: #FFB457;
-  box-shadow: 0 10px 20px rgba(255, 154, 60, 0.25);
+  border-color: #036E65;
+  box-shadow: 0 10px 20px rgba(3, 110, 101, 0.25);
 }
 
 /* Date Separator */
@@ -435,13 +429,13 @@
 }
 
 .message.me .message-bubble {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #ffffff;
   border-bottom-right-radius: 4px;
   margin-left: 0;
   margin-right: 0.5rem;
-  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.3);
-  border: 1px solid rgba(255, 154, 60, 0.2);
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
+  border: 1px solid rgba(3, 110, 101, 0.2);
 }
 
 .message.other .message-bubble {
@@ -462,7 +456,7 @@
   bottom: 0;
   width: 0;
   height: 0;
-  border-left: 8px solid #FF9A3C;
+  border-left: 8px solid #036E65;
   border-top: 8px solid transparent;
   border-bottom: 8px solid transparent;
 }
@@ -540,8 +534,8 @@
 }
 
 .chat-input-field:focus-within {
-  border-color: #FFB457;
-  box-shadow: 0 0 0 2px rgba(255, 180, 87, 0.2), 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #036E65;
+  box-shadow: 0 0 0 2px rgba(3, 110, 101, 0.2), 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .chat-input-field input {
@@ -687,7 +681,7 @@
 }
 
 .retry-btn {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #111827;
   border: none;
   border-radius: 12px;
@@ -695,12 +689,12 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.35);
 }
 
 .retry-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(255, 154, 60, 0.45);
+  box-shadow: 0 10px 20px rgba(3, 110, 101, 0.45);
 }
 
 /* No Conversations State */
@@ -765,7 +759,7 @@
 }
 
 .file-menu-item:hover {
-  background: linear-gradient(135deg, rgba(255, 180, 87, 0.1), rgba(255, 154, 60, 0.05));
+  background: linear-gradient(135deg, rgba(3, 110, 101, 0.1), rgba(3, 110, 101, 0.05));
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -1037,7 +1031,7 @@
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(90deg, #036E65 0%, #036E65 100%);
   border-radius: 2px;
   transition: width 0.3s ease;
 }
@@ -1067,10 +1061,10 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   border-radius: 8px;
   color: #111827;
-  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.3);
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
 }
 
 .document-info {
@@ -1098,7 +1092,7 @@
   width: 32px;
   height: 32px;
   border: none;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #111827;
   border-radius: 8px;
   display: flex;
@@ -1106,14 +1100,14 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(255, 154, 60, 0.3);
+  box-shadow: 0 4px 12px rgba(3, 110, 101, 0.3);
   font-weight: 600;
 }
 
 .download-btn:hover {
-  background: linear-gradient(135deg, #FF9A3C 0%, #FF8C00 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.4);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.4);
 }
 
 /* Animation for loading spinner */

@@ -144,7 +144,7 @@
   position: absolute;
   top: -12px;
   right: -12px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #ffffff;
   border: none;
   border-radius: 50%;
@@ -154,7 +154,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.35);
 }
 
 .sidebar-photo-placeholder {
@@ -282,7 +282,7 @@
 .sidebar-profile-edit .sidebar-form-group select:hover,
 .sidebar-profile-edit .sidebar-form-group textarea:hover,
 .sidebar-profile-edit .sidebar-file-input:hover {
-  border-color: #FFB457;
+  border-color: #036E65;
 }
 
 .sidebar-profile-edit .sidebar-form-group input:focus,
@@ -290,8 +290,8 @@
 .sidebar-profile-edit .sidebar-form-group textarea:focus,
 .sidebar-profile-edit .sidebar-file-input:focus {
   outline: none;
-  border-color: #FFB457;
-  box-shadow: 0 0 0 3px rgba(255, 180, 87, 0.25);
+  border-color: #036E65;
+  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.25);
 }
 
 .sidebar-form-group input:focus {
@@ -384,13 +384,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #ffffff;
   padding: 0.25rem 0.6rem;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(255, 154, 60, 0.25);
+  box-shadow: 0 2px 8px rgba(3, 110, 101, 0.25);
 }
 
 .sidebar-remove-skill {
@@ -534,10 +534,10 @@
 .sidebar-profile-edit .sidebar-remove-photo-btn,
 .sidebar-profile-edit .sidebar-add-skill-btn,
 .sidebar-profile-edit .retry-btn {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #ffffff;
   border: none;
-  box-shadow: 0 6px 16px rgba(255, 154, 60, 0.25);
+  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.25);
 }
 
 .sidebar-profile-edit .sidebar-btn-edit:hover,
@@ -548,7 +548,7 @@
 .sidebar-profile-edit .sidebar-add-skill-btn:hover,
 .sidebar-profile-edit .retry-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(255, 154, 60, 0.35);
+  box-shadow: 0 10px 22px rgba(3, 110, 101, 0.35);
 }
 
 /* Responsive Design */

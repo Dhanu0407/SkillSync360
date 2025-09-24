@@ -17,8 +17,21 @@ const applicationSchema = new mongoose.Schema(
     employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true },
     jobPostId: { type: mongoose.Schema.Types.ObjectId, ref: "JobPost" },
 
-    desiredRole: { type: String },
+    // Personal Information
+    name: { type: String, trim: true },
+    phone: { type: String, trim: true },
+    email: { type: String, trim: true },
+    currentRole: { type: String, trim: true },
+    department: { type: String, trim: true },
+    resume: fileSchema,
+    certifications: [fileSchema],
+    skills: { type: [String], default: [] },
+    gitHub: { type: String, trim: true },
+    linkedIn: { type: String, trim: true },
+    workExperience: { type: String, trim: true },
 
+    // Application Details
+    desiredRole: { type: String },
     achievements: { type: [String], default: [] },
     whyEligible: { type: String, trim: true },
     reasonForPromotion: { type: String, trim: true },
