@@ -14,6 +14,7 @@ import {
   Download,
   ExternalLink
 } from 'lucide-react'
+import Swal from 'sweetalert2'
 import EmployeeProfileService from '../../services/EmployeeProfileService'
 import './EmployeeProfile.css'
 
@@ -23,6 +24,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const [editing, setEditing] = useState(false)
   const [formData, setFormData] = useState({})
   const [saving, setSaving] = useState(false)
+  const [activeTab, setActiveTab] = useState('profile')
 
   useEffect(() => {
     loadProfile()
@@ -33,12 +35,16 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       setLoading(true)
       const profileData = await EmployeeProfileService.getMyProfile()
       if (profileData) {
+        console.log('📥 Profile loaded:', profileData);
+        console.log('📸 Photo URL:', profileData.photo?.url);
         setProfile(profileData)
         setFormData({
+          // User fields (for display only, not sent to backend)
           firstName: profileData.userId?.firstName || user?.firstName || '',
           lastName: profileData.userId?.lastName || user?.lastName || '',
           email: profileData.userId?.email || user?.email || '',
           employeeId: profileData.userId?.employeeId || user?.employeeId || '',
+          // Employee fields (sent to backend)
           phone: profileData.phone || '',
           address: profileData.address || '',
           location: profileData.location || '',
@@ -46,7 +52,6 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           gitHub: profileData.gitHub || '',
           skills: profileData.skills || [],
           workExperience: profileData.workExperience || { years: 0, months: 0, days: 0 },
-          // currentProject: profileData.currentProject || null, // Temporarily disabled
           completedProjects: profileData.completedProjects || 0,
           birthDate: profileData.birthDate ? (typeof profileData.birthDate === 'string' && profileData.birthDate.includes('T') ? profileData.birthDate.split('T')[0] : profileData.birthDate) : '',
           gender: profileData.gender || '',
@@ -55,6 +60,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           nationality: profileData.nationality || '',
           bloodGroup: profileData.bloodGroup || '',
           joiningDate: profileData.joiningDate ? (typeof profileData.joiningDate === 'string' && profileData.joiningDate.includes('T') ? profileData.joiningDate.split('T')[0] : profileData.joiningDate) : '',
+          interests: profileData.interests || [],
           photo: null,
           resume: profileData.resume || null,
           certifications: profileData.certifications || []
@@ -110,6 +116,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         nationality: '',
         bloodGroup: '',
         joiningDate: '',
+        interests: [],
         photo: null,
         resume: null,
         certifications: []
@@ -193,11 +200,105 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     }))
   }
 
+  const handleInterestsChange = (e) => {
+    const interests = e.target.value.split(',').map(i => i.trim()).filter(i => i.length > 0)
+    setFormData(prev => ({
+      ...prev,
+      interests
+    }))
+  }
+
+  const handleAddInterest = (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault()
+      const newInterest = e.target.value.trim()
+      if (newInterest && !formData.interests.includes(newInterest)) {
+        setFormData(prev => ({
+          ...prev,
+          interests: [...prev.interests, newInterest]
+        }))
+        e.target.value = ''
+      }
+    }
+  }
+
+  const handleInterestsPaste = (e) => {
+    e.preventDefault()
+    const pastedText = e.clipboardData.getData('text')
+    const interests = pastedText.split(',').map(i => i.trim()).filter(i => i.length > 0)
+    const newInterests = interests.filter(interest => !formData.interests.includes(interest))
+    if (newInterests.length > 0) {
+      setFormData(prev => ({
+        ...prev,
+        interests: [...prev.interests, ...newInterests]
+      }))
+    }
+  }
+
+  const handleRemoveInterest = (interestToRemove) => {
+    setFormData(prev => ({
+      ...prev,
+      interests: prev.interests.filter(interest => interest !== interestToRemove)
+    }))
+  }
+
+  const handleDeleteCertification = async (certToDelete) => {
+    try {
+      const result = await Swal.fire({
+        title: 'Delete Certification',
+        text: `Are you sure you want to delete "${certToDelete.originalName}"?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+      })
+
+      if (result.isConfirmed) {
+        await EmployeeProfileService.deleteCertification(certToDelete.url)
+        
+        // Update local state
+        setProfile(prev => ({
+          ...prev,
+          certifications: prev.certifications.filter(cert => cert.url !== certToDelete.url)
+        }))
+        
+        setFormData(prev => ({
+          ...prev,
+          certifications: prev.certifications.filter(cert => cert.url !== certToDelete.url)
+        }))
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'Certification has been deleted.',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
+      }
+    } catch (error) {
+      console.error('Error deleting certification:', error)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to delete certification. Please try again.',
+        confirmButtonColor: '#ef4444'
+      })
+    }
+  }
+
   const handleLinkedInSync = async () => {
     try {
       const linkedInUrl = formData.linkedIn
       if (!linkedInUrl) {
-        alert('Please enter your LinkedIn URL first')
+        Swal.fire({
+          icon: 'warning',
+          title: 'LinkedIn URL Required',
+          text: 'Please enter your LinkedIn URL first',
+          confirmButtonColor: '#3b82f6'
+        })
         return
       }
 
@@ -210,34 +311,45 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       }
 
       // For now, we'll just show a message. In a real implementation, you'd call a LinkedIn API
-      alert(`LinkedIn sync would fetch data for: ${username}\n\nThis feature requires LinkedIn API integration.`)
+      Swal.fire({
+        icon: 'info',
+        title: 'LinkedIn Sync',
+        html: `LinkedIn sync would fetch data for: <strong>${username}</strong><br><br>This feature requires LinkedIn API integration.`,
+        confirmButtonColor: '#3b82f6'
+      })
     } catch (error) {
       console.error('Error syncing LinkedIn:', error)
-      alert('Error syncing LinkedIn data')
+      Swal.fire({
+        icon: 'error',
+        title: 'Sync Error',
+        text: 'Error syncing LinkedIn data',
+        confirmButtonColor: '#ef4444'
+      })
     }
   }
 
-  const handleDownload = async (url, filename) => {
+  const handleDownload = async (url, filename, type = 'certification') => {
     try {
-      console.log('Downloading file:', url, filename)
+      console.log('Downloading file:', url, filename, type)
       
       // Check if URL is valid
       if (!url) {
-        alert('File URL not found')
+        Swal.fire({
+          icon: 'error',
+          title: 'File Not Found',
+          text: 'File URL not found',
+          confirmButtonColor: '#ef4444'
+        })
         return
       }
 
-      // If URL is a relative path, make it absolute
-      let downloadUrl = url
-      if (url.startsWith('/')) {
-        downloadUrl = `${window.location.origin}${url}`
-      }
-
-      console.log('Final download URL:', downloadUrl)
-
-      // Method 1: Try simple anchor download with download attribute
+      // Use the new backend download endpoint
+      const blob = await EmployeeProfileService.downloadEmployeeFile(type, url)
+      
+      // Create blob URL and download
+      const blobUrl = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
-      link.href = downloadUrl
+      link.href = blobUrl
       link.download = filename || 'document'
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
@@ -247,12 +359,35 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       link.click()
       document.body.removeChild(link)
       
+      // Clean up blob URL
+      window.URL.revokeObjectURL(blobUrl)
+      
       console.log('Download initiated for:', filename)
       
     } catch (error) {
       console.error('Download failed:', error)
-      // Fallback: open in new tab
-      window.open(url, '_blank')
+      
+      // Fallback: try direct URL download
+      try {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename || 'document'
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        link.style.display = 'none'
+        
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+      } catch (fallbackError) {
+        console.error('Fallback download failed:', fallbackError)
+        Swal.fire({
+          icon: 'error',
+          title: 'Download Failed',
+          text: 'Unable to download file. Please try right-clicking and "Save as..."',
+          confirmButtonColor: '#ef4444'
+        })
+      }
     }
   }
 
@@ -262,7 +397,12 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       console.log('Alternative download method:', url, filename)
       
       if (!url) {
-        alert('File URL not found')
+        Swal.fire({
+          icon: 'error',
+          title: 'File Not Found',
+          text: 'File URL not found',
+          confirmButtonColor: '#ef4444'
+        })
         return
       }
 
@@ -274,7 +414,12 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       }
     } catch (error) {
       console.error('Alternative download failed:', error)
-      alert('Unable to download file. Please try right-clicking and "Save as..."')
+      Swal.fire({
+        icon: 'error',
+        title: 'Download Failed',
+        text: 'Unable to download file. Please try right-clicking and "Save as..."',
+        confirmButtonColor: '#ef4444'
+      })
     }
   }
 
@@ -282,103 +427,142 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     try {
       setSaving(true)
       
-      // Clean form data before sending
-      const cleanedFormData = { ...formData }
+      // Prepare employee profile data (exclude user fields and interests)
+      const employeeData = {
+        phone: formData.phone || '',
+        address: formData.address || '',
+        location: formData.location || '',
+        linkedIn: formData.linkedIn || '',
+        gitHub: formData.gitHub || '',
+        skills: formData.skills?.join(',') || '', // Convert array to comma-separated string
+        workExperience: JSON.stringify(formData.workExperience || { years: 0, months: 0, days: 0 }), // Convert to JSON string
+        completedProjects: parseInt(formData.completedProjects) || 0,
+        birthDate: formData.birthDate || '',
+        gender: formData.gender || '',
+        nationalId: formData.nationalId || '',
+        maritalStatus: formData.maritalStatus || 'Single',
+        nationality: formData.nationality || '',
+        bloodGroup: formData.bloodGroup || '',
+        joiningDate: formData.joiningDate || '',
+        // Include file uploads
+        photo: formData.photo,
+        resume: formData.resume,
+        certifications: formData.certifications
+      }
       
-      // Remove empty strings and convert numbers
-      Object.keys(cleanedFormData).forEach(key => {
-        if (cleanedFormData[key] === '' || cleanedFormData[key] === null) {
-          delete cleanedFormData[key]
+      // Handle empty strings - convert to null for backend
+      Object.keys(employeeData).forEach(key => {
+        if (employeeData[key] === '') {
+          employeeData[key] = null
         }
       })
       
-      // currentProject field is not included in the form data
-      
       // Handle date fields - ensure they're in correct format
-      if (cleanedFormData.birthDate && typeof cleanedFormData.birthDate === 'string') {
-        if (cleanedFormData.birthDate.includes('T')) {
-          cleanedFormData.birthDate = cleanedFormData.birthDate.split('T')[0]
+      if (employeeData.birthDate && typeof employeeData.birthDate === 'string') {
+        if (employeeData.birthDate.includes('T')) {
+          employeeData.birthDate = employeeData.birthDate.split('T')[0]
         }
       }
-      if (cleanedFormData.joiningDate && typeof cleanedFormData.joiningDate === 'string') {
-        if (cleanedFormData.joiningDate.includes('T')) {
-          cleanedFormData.joiningDate = cleanedFormData.joiningDate.split('T')[0]
+      if (employeeData.joiningDate && typeof employeeData.joiningDate === 'string') {
+        if (employeeData.joiningDate.includes('T')) {
+          employeeData.joiningDate = employeeData.joiningDate.split('T')[0]
         }
       }
       
       // Auto-format LinkedIn URL if it's just a username
-      if (cleanedFormData.linkedIn && cleanedFormData.linkedIn.trim() !== '') {
-        const linkedInValue = cleanedFormData.linkedIn.trim()
+      if (employeeData.linkedIn && employeeData.linkedIn.trim() !== '') {
+        const linkedInValue = employeeData.linkedIn.trim()
         if (!linkedInValue.startsWith('http')) {
-          cleanedFormData.linkedIn = `https://linkedin.com/in/${linkedInValue}`
+          employeeData.linkedIn = `https://linkedin.com/in/${linkedInValue}`
         }
       }
       
       // Auto-format GitHub URL if it's just a username
-      if (cleanedFormData.gitHub && cleanedFormData.gitHub.trim() !== '') {
-        const gitHubValue = cleanedFormData.gitHub.trim()
+      if (employeeData.gitHub && employeeData.gitHub.trim() !== '') {
+        const gitHubValue = employeeData.gitHub.trim()
         if (!gitHubValue.startsWith('http')) {
-          cleanedFormData.gitHub = `https://github.com/${gitHubValue}`
+          employeeData.gitHub = `https://github.com/${gitHubValue}`
         }
-      }
-      
-      // Convert completedProjects to number
-      if (cleanedFormData.completedProjects) {
-        cleanedFormData.completedProjects = parseInt(cleanedFormData.completedProjects) || 0
       }
       
       // Validate required fields
       const errors = []
       
       // Validate gender if provided
-      if (cleanedFormData.gender && !['Male', 'Female', 'Other'].includes(cleanedFormData.gender)) {
+      if (employeeData.gender && !['Male', 'Female', 'Other'].includes(employeeData.gender)) {
         errors.push('Gender must be Male, Female, or Other')
       }
       
       // Validate marital status if provided
-      if (cleanedFormData.maritalStatus && !['Single', 'Married', 'Divorced', 'Widowed', 'Other'].includes(cleanedFormData.maritalStatus)) {
+      if (employeeData.maritalStatus && !['Single', 'Married', 'Divorced', 'Widowed', 'Other'].includes(employeeData.maritalStatus)) {
         errors.push('Marital status must be Single, Married, Divorced, Widowed, or Other')
       }
       
       // Validate blood group if provided
-      if (cleanedFormData.bloodGroup && !['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Other'].includes(cleanedFormData.bloodGroup)) {
+      if (employeeData.bloodGroup && !['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Other'].includes(employeeData.bloodGroup)) {
         errors.push('Blood group must be A+, A-, B+, B-, AB+, AB-, O+, O-, or Other')
       }
       
       // Validate dates
-      if (cleanedFormData.birthDate && isNaN(new Date(cleanedFormData.birthDate).getTime())) {
+      if (employeeData.birthDate && isNaN(new Date(employeeData.birthDate).getTime())) {
         errors.push('Invalid birth date format')
       }
       
-      if (cleanedFormData.joiningDate && isNaN(new Date(cleanedFormData.joiningDate).getTime())) {
+      if (employeeData.joiningDate && isNaN(new Date(employeeData.joiningDate).getTime())) {
         errors.push('Invalid joining date format')
       }
       
       // Validate LinkedIn URL format
-      if (cleanedFormData.linkedIn && cleanedFormData.linkedIn.trim() !== '') {
+      if (employeeData.linkedIn && employeeData.linkedIn.trim() !== '') {
         const linkedInRegex = /^https?:\/\/(www\.)?linkedin\.com\/.*$/
-        if (!linkedInRegex.test(cleanedFormData.linkedIn)) {
+        if (!linkedInRegex.test(employeeData.linkedIn)) {
           errors.push('LinkedIn URL must be a valid LinkedIn profile URL (e.g., https://linkedin.com/in/yourusername)')
         }
       }
       
       // Validate GitHub URL format
-      if (cleanedFormData.gitHub && cleanedFormData.gitHub.trim() !== '') {
+      if (employeeData.gitHub && employeeData.gitHub.trim() !== '') {
         const gitHubRegex = /^https?:\/\/(www\.)?github\.com\/.*$/
-        if (!gitHubRegex.test(cleanedFormData.gitHub)) {
+        if (!gitHubRegex.test(employeeData.gitHub)) {
           errors.push('GitHub URL must be a valid GitHub profile URL (e.g., https://github.com/yourusername)')
         }
       }
       
       if (errors.length > 0) {
-        alert('Please fix the following errors:\n' + errors.join('\n'))
+        Swal.fire({
+          icon: 'error',
+          title: 'Validation Errors',
+          html: 'Please fix the following errors:<br><br>' + errors.join('<br>'),
+          confirmButtonColor: '#ef4444'
+        })
         return
       }
       
-      const updatedProfile = await EmployeeProfileService.updateMyProfile(cleanedFormData)
-      setProfile(updatedProfile)
+      // Debug: Log what we're sending
+      console.log('📤 Sending employee data:', employeeData);
+      console.log('📸 Photo file:', formData.photo);
+      
+      // Update employee profile
+      const updatedProfile = await EmployeeProfileService.updateMyProfile(employeeData)
+      
+      // Save interests separately if they exist
+      if (formData.interests && formData.interests.length > 0) {
+        await EmployeeProfileService.saveEmployeeInterests(formData.interests)
+      }
+      
+      // Reload profile to get updated data
+      await loadProfile()
+      
       setEditing(false)
-      if (onUpdate) onUpdate(updatedProfile)
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Profile updated successfully!',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
+      if (onUpdate) onUpdate(updatedProfile.employee)
     } catch (error) {
       console.error('Error saving profile:', error)
       console.error('Error response:', error.response?.data)
@@ -401,7 +585,12 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errorMessage = 'Server error. Please try again later.'
       }
       
-      alert(errorMessage)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setSaving(false)
     }
@@ -410,6 +599,15 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const handleCancel = () => {
     setEditing(false)
     loadProfile()
+  }
+
+  // Helper function to get the correct value for form fields
+  const getFieldValue = (fieldName, formDataValue, profileValue, userValue = '') => {
+    if (editing) {
+      return formDataValue || ''
+    } else {
+      return profileValue || userValue || ''
+    }
   }
 
   if (loading) {
@@ -470,9 +668,40 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         </div>
       )}
 
+      {/* Tab Navigation */}
+      <div className="employee-profile-tabs">
+        <button
+          className={`employee-tab ${activeTab === 'profile' ? 'active' : ''}`}
+          onClick={() => setActiveTab('profile')}
+        >
+          <User size={20} />
+          Employee Profile
+        </button>
+        <button
+          className={`employee-tab ${activeTab === 'interests' ? 'active' : ''}`}
+          onClick={() => setActiveTab('interests')}
+        >
+          <Award size={20} />
+          Interests
+          {profile?.interests?.length > 0 && (
+            <span className="employee-tab-badge">{profile.interests.length}</span>
+          )}
+        </button>
+        <button
+          className={`employee-tab ${activeTab === 'documents' ? 'active' : ''}`}
+          onClick={() => setActiveTab('documents')}
+        >
+          <Download size={20} />
+          Documents & Certifications
+        </button>
+      </div>
+
       <div className="employee-profile-content">
-        {/* Profile Photo Section */}
-        <div className="employee-profile-photo-section">
+        {/* Profile Tab Content */}
+        {activeTab === 'profile' && (
+          <>
+            {/* Profile Photo Section */}
+            <div className="employee-profile-photo-section">
           <div className="employee-photo-container">
             <div className="employee-photo-display">
               {profile?.photo?.url ? (
@@ -531,7 +760,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="text"
                 name="firstName"
-                value={formData.firstName || ''}
+                value={getFieldValue('firstName', formData.firstName, profile?.userId?.firstName, user?.firstName)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -542,7 +771,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="text"
                 name="lastName"
-                value={formData.lastName || ''}
+                value={getFieldValue('lastName', formData.lastName, profile?.userId?.lastName, user?.lastName)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -553,7 +782,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="email"
                 name="email"
-                value={formData.email || ''}
+                value={getFieldValue('email', formData.email, profile?.userId?.email, user?.email)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -564,7 +793,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="text"
                 name="employeeId"
-                value={formData.employeeId || ''}
+                value={getFieldValue('employeeId', formData.employeeId, profile?.userId?.employeeId, user?.employeeId)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -575,7 +804,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="tel"
                 name="phone"
-                value={formData.phone || ''}
+                value={getFieldValue('phone', formData.phone, profile?.phone)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -585,7 +814,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <label>Address</label>
               <textarea
                 name="address"
-                value={formData.address || ''}
+                value={getFieldValue('address', formData.address, profile?.address)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -597,11 +826,35 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="text"
                 name="location"
-                value={formData.location || ''}
+                value={getFieldValue('location', formData.location, profile?.location)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
               />
+            </div>
+            <div className="employee-form-group">
+              <label>Assigned Manager</label>
+              <input
+                type="text"
+                name="assignedManager"
+                value={profile?.userId?.assignedManager ? 
+                  `${profile.userId.assignedManager.firstName} ${profile.userId.assignedManager.lastName}` : 
+                  'No manager assigned'
+                }
+                disabled={true} // Read-only field - managed by admin
+                className="read-only"
+                placeholder="No manager assigned"
+              />
+              {profile?.userId?.assignedManager && (
+                <div className="employee-manager-details">
+                  <small className="employee-manager-email">
+                    📧 {profile.userId.assignedManager.email}
+                  </small>
+                  <small className="employee-manager-id">
+                    ID: {profile.userId.assignedManager.employeeId}
+                  </small>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -615,7 +868,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="date"
                 name="birthDate"
-                value={formData.birthDate || ''}
+                value={getFieldValue('birthDate', formData.birthDate, profile?.birthDate)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -625,7 +878,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <label>Gender</label>
               <select
                 name="gender"
-                value={formData.gender || ''}
+                value={getFieldValue('gender', formData.gender, profile?.gender)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -640,7 +893,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <label>Marital Status</label>
               <select
                 name="maritalStatus"
-                value={formData.maritalStatus || 'Single'}
+                value={getFieldValue('maritalStatus', formData.maritalStatus, profile?.maritalStatus, 'Single')}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -657,7 +910,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="text"
                 name="nationality"
-                value={formData.nationality || ''}
+                value={getFieldValue('nationality', formData.nationality, profile?.nationality)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -667,7 +920,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <label>Blood Group</label>
               <select
                 name="bloodGroup"
-                value={formData.bloodGroup || ''}
+                value={getFieldValue('bloodGroup', formData.bloodGroup, profile?.bloodGroup)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -689,7 +942,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="text"
                 name="nationalId"
-                value={formData.nationalId || ''}
+                value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -702,24 +955,23 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         <div className="employee-profile-section">
           <h3>Professional Information</h3>
           <div className="employee-profile-grid">
-            {/* Current Project field temporarily disabled due to ObjectId validation requirements */}
-            {/* <div className="employee-form-group">
+            <div className="employee-form-group">
               <label>Current Project</label>
               <input
                 type="text"
                 name="currentProject"
-                value={formData.currentProject || ''}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
+                value={getFieldValue('currentProject', formData.currentProject, profile?.currentProject)}
+                disabled={true} // Read-only field - managed by admin/manager
+                className="read-only"
+                placeholder="No current project assigned"
               />
-            </div> */}
+            </div>
             <div className="employee-form-group">
               <label>Completed Projects</label>
               <input
                 type="number"
                 name="completedProjects"
-                value={formData.completedProjects || 0}
+                value={getFieldValue('completedProjects', formData.completedProjects, profile?.completedProjects, 0)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -731,7 +983,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="date"
                 name="joiningDate"
-                value={formData.joiningDate || ''}
+                value={getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)}
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
@@ -747,7 +999,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <label>Years</label>
                 <input
                   type="number"
-                  value={formData.workExperience?.years || 0}
+                  value={editing ? (formData.workExperience?.years || 0) : (profile?.workExperience?.years || 0)}
                   onChange={(e) => handleWorkExperienceChange('years', e.target.value)}
                   disabled={!editing}
                   className={editing ? 'editable' : ''}
@@ -758,7 +1010,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <label>Months</label>
                 <input
                   type="number"
-                  value={formData.workExperience?.months || 0}
+                  value={editing ? (formData.workExperience?.months || 0) : (profile?.workExperience?.months || 0)}
                   onChange={(e) => handleWorkExperienceChange('months', e.target.value)}
                   disabled={!editing}
                   className={editing ? 'editable' : ''}
@@ -770,7 +1022,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <label>Days</label>
                 <input
                   type="number"
-                  value={formData.workExperience?.days || 0}
+                  value={editing ? (formData.workExperience?.days || 0) : (profile?.workExperience?.days || 0)}
                   onChange={(e) => handleWorkExperienceChange('days', e.target.value)}
                   disabled={!editing}
                   className={editing ? 'editable' : ''}
@@ -841,7 +1093,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                   <input
                     type="url"
                     name="linkedIn"
-                    value={formData.linkedIn || ''}
+                    value={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
                     onChange={handleInputChange}
                     disabled={!editing}
                     className={editing ? 'editable' : ''}
@@ -865,7 +1117,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <input
                   type="url"
                   name="gitHub"
-                  value={formData.gitHub || ''}
+                  value={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
                   onChange={handleInputChange}
                   disabled={!editing}
                   className={editing ? 'editable' : ''}
@@ -875,10 +1127,67 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
             </div>
           </div>
         </div>
+          </>
+        )}
 
-        {/* Files Section */}
-        <div className="employee-profile-section">
-          <h3>Documents & Certifications</h3>
+        {/* Interests Tab Content */}
+        {activeTab === 'interests' && (
+          <div className="employee-profile-section">
+            <h3>Interests</h3>
+            <div className="employee-interests-section">
+              <div className="employee-form-group">
+                <label>Your Interests</label>
+                {editing ? (
+                  <div className="employee-interests-input-container">
+                    <div className="employee-interests-tags">
+                      {formData.interests?.map((interest, index) => (
+                        <span key={index} className="employee-interest-tag">
+                          {interest}
+                          <button
+                            type="button"
+                            className="employee-interest-remove"
+                            onClick={() => handleRemoveInterest(interest)}
+                          >
+                            <X size={14} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Type an interest and press Enter or comma"
+                      onKeyDown={handleAddInterest}
+                      onPaste={handleInterestsPaste}
+                      className="employee-interest-input"
+                    />
+                    <div className="employee-interests-help">
+                      <small>Type interests and press Enter or comma to add them. You can also paste comma-separated interests.</small>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="employee-interests-display">
+                    {formData.interests?.length > 0 ? (
+                      <div className="employee-interests-tags">
+                        {formData.interests.map((interest, index) => (
+                          <span key={index} className="employee-interest-tag read-only">
+                            {interest}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="employee-no-interests">No interests added</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Documents Tab Content */}
+        {activeTab === 'documents' && (
+          <div className="employee-profile-section">
+            <h3>Documents & Certifications</h3>
           
           {/* Resume Section */}
           <div className="employee-document-section">
@@ -931,7 +1240,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                         onClick={() => {
                           console.log('Resume URL:', profile.resume.url)
                           console.log('Resume filename:', profile.resume.originalName)
-                          handleDownload(profile.resume.url, profile.resume.originalName)
+                          handleDownload(profile.resume.url, profile.resume.originalName, 'resume')
                         }}
                         className="employee-file-download"
                         title="Download resume"
@@ -1016,7 +1325,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                             onClick={() => {
                               console.log('Cert URL:', cert.url)
                               console.log('Cert filename:', cert.originalName)
-                              handleDownload(cert.url, cert.originalName)
+                              handleDownload(cert.url, cert.originalName, 'certification')
                             }}
                             className="employee-file-download"
                             title="Download certification"
@@ -1030,6 +1339,13 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                           >
                             <ExternalLink size={16} />
                           </button>
+                          <button
+                            onClick={() => handleDeleteCertification(cert)}
+                            className="employee-file-delete"
+                            title="Delete certification"
+                          >
+                            <X size={16} />
+                          </button>
                         </div>
                       </div>
                     ))}
@@ -1041,6 +1357,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   )

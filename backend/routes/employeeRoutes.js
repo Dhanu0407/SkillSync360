@@ -9,7 +9,8 @@ const {
   updateMyProfile,
    deleteDocument,
   deleteCertification,
-  saveEmployeeInterests
+  saveEmployeeInterests,
+  downloadEmployeeFile
 } = require('../controllers/employeeController');
 
 // ✅ Import middlewares
@@ -52,7 +53,13 @@ router.delete("/profile/documents/:field", protect, deleteDocument);
 
 // 🔹 DELETE certification by ID
 router.delete("/profile/documents/certifications/:url", protect, deleteCertification);
+
+// 🔹 Download employee file
+router.get("/profile/download", protect, downloadEmployeeFile);
+
+// 🔹 Save employee interests
 router.put("/profile/interests", protect, saveEmployeeInterests);
+
 module.exports = router;
 
 

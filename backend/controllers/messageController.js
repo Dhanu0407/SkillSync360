@@ -173,8 +173,13 @@ const sendMessage = async (req, res) => {
   try {
     console.log('Files received:', req.files);
     console.log('Body:', req.body);
+    console.log('Content type:', req.headers['content-type']);
+    console.log('Content length:', req.headers['content-length']);
+    
     const { receiverId, content, messageType = "text", replyTo, attachments } = req.body;
     const senderId = req.user._id;
+    
+    console.log('Parsed data:', { receiverId, content, messageType, replyTo, attachments });
 
     // Validate receiver exists
     const receiver = await User.findById(receiverId);
@@ -186,6 +191,14 @@ const sendMessage = async (req, res) => {
     if ((!content || content.trim().length === 0) && (!req.files || req.files.length === 0)) {
       return res.status(400).json({ message: "Message content or attachments are required" });
     }
+    
+    // Log validation details
+    console.log('Validation check:', {
+      hasContent: !!(content && content.trim().length > 0),
+      contentLength: content ? content.trim().length : 0,
+      hasFiles: !!(req.files && req.files.length > 0),
+      fileCount: req.files ? req.files.length : 0
+    });
 
     // Handle file uploads if attachments are provided
     let uploadedFiles = [];

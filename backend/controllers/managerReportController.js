@@ -6,11 +6,9 @@ const Report = require('../models/managerReport'); // optional
 exports.projectStaffingSummary = async (req, res) => {
   try {
     const statusQuery = (req.query.status || '').trim()
-    const match = {}
+    const match = { createdBy: req.user._id } // Filter by manager who created the projects
     if (statusQuery && statusQuery.toLowerCase() !== 'all') {
       match.status = statusQuery
-    } else {
-      match // no-op, include all
     }
 
     const projects = await Project.find(match)
@@ -62,7 +60,7 @@ exports.roleFillRate = async (req, res) => {
     }
 
     const requiredAgg = await Project.aggregate([
-      { $match: Object.keys(matchProjectStatus).length ? matchProjectStatus : {} },
+      { $match: { createdBy: req.user._id, ...matchProjectStatus } },
       { $unwind: '$rolesRequired' },
       { $group: { _id: '$rolesRequired.role', requiredCount: { $sum: '$rolesRequired.count' } } },
       { $project: { role: '$_id', requiredCount: 1, _id: 0 } }
@@ -78,7 +76,10 @@ exports.roleFillRate = async (req, res) => {
       { $match: matchApp },
       { $lookup: { from: 'projects', localField: 'projectId', foreignField: '_id', as: 'project' } },
       { $unwind: '$project' },
-      { $match: Object.keys(matchProjectStatus).length ? { 'project.status': matchProjectStatus.status } : {} },
+      { $match: { 
+        'project.createdBy': req.user._id,
+        ...(Object.keys(matchProjectStatus).length ? { 'project.status': matchProjectStatus.status } : {})
+      } },
       { $group: { _id: '$role', filledCount: { $sum: 1 } } },
       { $project: { role: '$_id', filledCount: 1, _id: 0 } }
     ]);

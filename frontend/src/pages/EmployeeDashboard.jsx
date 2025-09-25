@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react'
 import AuthService from '../services/AuthService.js'
 import EmployeeProfileService from '../services/EmployeeProfileService.js'
+import DashboardService from '../services/DashboardService.js'
+import MatchesService from '../services/MatchesService.js'
 import EmployeeSidebar from '../components/Employee/EmployeeSidebar.jsx'
 import EmployeeProfile from '../components/Employee/EmployeeProfile.jsx'
 import EmployeeProfileModal from '../components/Employee/EmployeeProfileModal.jsx'
 import EmployeeMatches from '../components/Employee/EmployeeMatches.jsx'
 import GigBoard from '../components/Employee/GigBoard.jsx'
+import EmployeeChat from '../components/Employee/EmployeeChat.jsx'
+import InterestSelection from '../components/Employee/InterestSelection.jsx'
+import MyMatches from '../components/Employee/MyMatches.jsx'
 import './EmployeeDashboard.css'
 
 // Icons (using Lucide React for modern icons)
@@ -38,11 +43,25 @@ function EmployeeDashboard() {
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [employeeProfile, setEmployeeProfile] = useState(null)
+  const [dashboardData, setDashboardData] = useState({
+    activeApplications: 0,
+    completedCourses: 0,
+    totalNotifications: 0,
+    unreadNotifications: 0,
+    completedProjects: 0,
+    totalProjects: 0,
+    pendingApplications: 0
+  })
+  const [dashboardLoading, setDashboardLoading] = useState(true)
+  const [showInterestSelection, setShowInterestSelection] = useState(false)
+  const [interestsLoaded, setInterestsLoaded] = useState(false)
 
   useEffect(() => {
     const currentUser = AuthService.getCurrentUser()
     setUser(currentUser)
     loadEmployeeProfile()
+    loadDashboardData()
+    loadMatchesData()
     setLoading(false)
   }, [])
 
@@ -50,8 +69,49 @@ function EmployeeDashboard() {
     try {
       const profileData = await EmployeeProfileService.getMyProfile()
       setEmployeeProfile(profileData)
+      
+      // Check if user has interests selected
+      if (profileData && (!profileData.interests || profileData.interests.length === 0)) {
+        setShowInterestSelection(true)
+      } else {
+        setShowInterestSelection(false)
+      }
+      setInterestsLoaded(true)
     } catch (error) {
       console.error('Error loading employee profile:', error)
+      setInterestsLoaded(true)
+    }
+  }
+
+  const loadDashboardData = async () => {
+    try {
+      setDashboardLoading(true)
+      const data = await DashboardService.getDashboardData()
+      setDashboardData(data)
+    } catch (error) {
+      console.error('Error loading dashboard data:', error)
+      // Keep default values on error
+    } finally {
+      setDashboardLoading(false)
+    }
+  }
+
+  const loadMatchesData = async () => {
+    try {
+      const [projects, applications] = await Promise.all([
+        MatchesService.getRecommendedProjects().catch(() => []),
+        MatchesService.getMyApplications().catch(() => [])
+      ])
+      
+      const pendingApplications = Array.isArray(applications) ? applications.filter(a => a.status === 'Pending').length : 0
+      
+      setDashboardData(prev => ({
+        ...prev,
+        totalProjects: Array.isArray(projects) ? projects.length : 0,
+        pendingApplications
+      }))
+    } catch (error) {
+      console.error('Error loading matches data:', error)
     }
   }
 
@@ -59,10 +119,10 @@ function EmployeeDashboard() {
   const calculateProfileCompletion = (profile) => {
     if (!profile) return 0
 
-  const isFilled = (value) => {
+    const isFilled = (value) => {
       if (Array.isArray(value)) return value.length > 0
       if (typeof value === 'object' && value !== null) {
-      if ("years" in value || "months" in value || "days" in value) {
+        if ("years" in value || "months" in value || "days" in value) {
           return (value.years ?? 0) > 0 || (value.months ?? 0) > 0 || (value.days ?? 0) > 0
         }
         return Object.keys(value).length > 0
@@ -70,42 +130,51 @@ function EmployeeDashboard() {
       return value !== null && value !== undefined && value !== ""
     }
 
-    // Required fields (70% weight)
-  const required = [
+    // Core required fields (50% weight) - Essential for basic profile
+    const coreRequired = [
       profile.userId?.firstName,
       profile.userId?.lastName,
       profile.userId?.email,
       profile.phone,
-    profile.address,
       profile.location,
-    profile.birthDate,
-    profile.gender,
-    profile.nationalId,
-    profile.maritalStatus,
-    profile.nationality,
-    profile.bloodGroup,
-      profile.joiningDate,
-      profile.skills?.length > 0,
-      profile.workExperience?.years > 0 || profile.workExperience?.months > 0 || profile.workExperience?.days > 0
+      profile.birthDate,
+      profile.gender
     ]
 
-    // Optional fields (30% weight)
-    const optional = [
-    profile.linkedIn,
-    profile.gitHub,
+    // Professional fields (30% weight) - Important for career development
+    const professionalFields = [
+      profile.skills?.length > 0,
+      profile.workExperience?.years > 0 || profile.workExperience?.months > 0 || profile.workExperience?.days > 0,
+      profile.completedProjects > 0,
+      profile.currentProject, // Current project assignment
+      profile.address,
+      profile.nationalId,
+      profile.maritalStatus,
+      profile.nationality,
+      profile.joiningDate
+    ]
+
+    // Enhancement fields (20% weight) - Nice to have
+    const enhancementFields = [
+      profile.linkedIn,
+      profile.gitHub,
       profile.photo?.url,
       profile.resume?.url,
       profile.certifications?.length > 0,
-      profile.completedProjects > 0
+      profile.interests?.length > 0,
+      profile.bloodGroup
     ]
 
-    const filledRequired = required.filter(isFilled).length
-    const requiredScore = (filledRequired / required.length) * 70
+    const filledCore = coreRequired.filter(isFilled).length
+    const coreScore = (filledCore / coreRequired.length) * 50
 
-    const filledOptional = optional.filter(isFilled).length
-    const optionalScore = (filledOptional / optional.length) * 30
+    const filledProfessional = professionalFields.filter(isFilled).length
+    const professionalScore = (filledProfessional / professionalFields.length) * 30
 
-    return Math.round(requiredScore + optionalScore)
+    const filledEnhancement = enhancementFields.filter(isFilled).length
+    const enhancementScore = (filledEnhancement / enhancementFields.length) * 20
+
+    return Math.round(coreScore + professionalScore + enhancementScore)
   }
 
   // Get missing fields for profile completion
@@ -139,33 +208,48 @@ function EmployeeDashboard() {
       joiningDate: 'Joining Date',
       skills: 'Skills',
       workExperience: 'Work Experience',
+      currentProject: 'Current Project',
+      interests: 'Interests',
       linkedIn: 'LinkedIn Profile',
       gitHub: 'GitHub Profile',
       photo: 'Profile Photo',
       resume: 'Resume',
-      certifications: 'Certifications'
+      certifications: 'Certifications',
+      completedProjects: 'Completed Projects'
     }
 
     const missing = []
     
-    // Check required fields
+    // Check core required fields first (highest priority)
     if (!isFilled(profile.userId?.firstName)) missing.push(fieldNames.firstName)
     if (!isFilled(profile.userId?.lastName)) missing.push(fieldNames.lastName)
     if (!isFilled(profile.userId?.email)) missing.push(fieldNames.email)
     if (!isFilled(profile.phone)) missing.push(fieldNames.phone)
-    if (!isFilled(profile.address)) missing.push(fieldNames.address)
     if (!isFilled(profile.location)) missing.push(fieldNames.location)
     if (!isFilled(profile.birthDate)) missing.push(fieldNames.birthDate)
     if (!isFilled(profile.gender)) missing.push(fieldNames.gender)
+    
+    // Check professional fields
+    if (!isFilled(profile.skills?.length > 0)) missing.push(fieldNames.skills)
+    if (!isFilled(profile.workExperience?.years > 0 || profile.workExperience?.months > 0 || profile.workExperience?.days > 0)) missing.push(fieldNames.workExperience)
+    if (!isFilled(profile.currentProject)) missing.push(fieldNames.currentProject)
+    if (!isFilled(profile.address)) missing.push(fieldNames.address)
     if (!isFilled(profile.nationalId)) missing.push(fieldNames.nationalId)
     if (!isFilled(profile.maritalStatus)) missing.push(fieldNames.maritalStatus)
     if (!isFilled(profile.nationality)) missing.push(fieldNames.nationality)
-    if (!isFilled(profile.bloodGroup)) missing.push(fieldNames.bloodGroup)
     if (!isFilled(profile.joiningDate)) missing.push(fieldNames.joiningDate)
-    if (!isFilled(profile.skills?.length > 0)) missing.push(fieldNames.skills)
-    if (!isFilled(profile.workExperience?.years > 0 || profile.workExperience?.months > 0 || profile.workExperience?.days > 0)) missing.push(fieldNames.workExperience)
+    if (!isFilled(profile.completedProjects > 0)) missing.push(fieldNames.completedProjects)
+    
+    // Check enhancement fields
+    if (!isFilled(profile.linkedIn)) missing.push(fieldNames.linkedIn)
+    if (!isFilled(profile.gitHub)) missing.push(fieldNames.gitHub)
+    if (!isFilled(profile.photo?.url)) missing.push(fieldNames.photo)
+    if (!isFilled(profile.resume?.url)) missing.push(fieldNames.resume)
+    if (!isFilled(profile.certifications?.length > 0)) missing.push(fieldNames.certifications)
+    if (!isFilled(profile.interests?.length > 0)) missing.push(fieldNames.interests)
+    if (!isFilled(profile.bloodGroup)) missing.push(fieldNames.bloodGroup)
 
-    return missing.slice(0, 3) // Show only first 3 missing fields
+    return missing.slice(0, 5) // Show up to 5 missing fields
   }
 
   // Close user menu when clicking outside
@@ -216,11 +300,29 @@ function EmployeeDashboard() {
     setShowProfileModal(true)
   }
 
-  const handleProfileUpdate = (updatedProfile) => {
+  const handleProfileUpdate = async (updatedProfile) => {
     setEmployeeProfile(updatedProfile)
     setShowProfileModal(false)
-    // Reload profile data to get updated information
-    loadEmployeeProfile()
+    // Reload profile data to get updated information including interests
+    await loadEmployeeProfile()
+    // Also refresh dashboard data in case it affects stats
+    await loadDashboardData()
+  }
+
+  const handleInterestSelectionComplete = async (selectedInterests) => {
+    try {
+      if (selectedInterests.length > 0) {
+        // Save interests to profile
+        await EmployeeProfileService.saveEmployeeInterests(selectedInterests)
+        // Reload profile to get updated data
+        await loadEmployeeProfile()
+      }
+      setShowInterestSelection(false)
+    } catch (error) {
+      console.error('Error saving interests:', error)
+      // Still hide the interest selection even if there's an error
+      setShowInterestSelection(false)
+    }
   }
 
   const renderDashboard = () => {
@@ -231,37 +333,52 @@ function EmployeeDashboard() {
       {
         title: 'Profile Completion',
         value: `${profileCompletion}%`,
-        change: profileCompletion >= 80 ? 'Complete' : profileCompletion >= 60 ? 'Good Progress' : 'Needs Work',
-        changeType: profileCompletion >= 80 ? 'positive' : profileCompletion >= 60 ? 'positive' : 'negative',
+        change: profileCompletion >= 90 ? 'Excellent' : 
+                profileCompletion >= 80 ? 'Complete' : 
+                profileCompletion >= 60 ? 'Good Progress' : 
+                profileCompletion >= 40 ? 'Getting There' : 'Needs Work',
+        changeType: profileCompletion >= 80 ? 'positive' : 
+                   profileCompletion >= 60 ? 'positive' : 
+                   profileCompletion >= 40 ? 'neutral' : 'negative',
         icon: User,
         variant: 'primary',
-        missingFields: missingFields
+        missingFields: missingFields,
+        completionLevel: profileCompletion >= 90 ? 'excellent' : 
+                        profileCompletion >= 80 ? 'complete' : 
+                        profileCompletion >= 60 ? 'good' : 
+                        profileCompletion >= 40 ? 'progress' : 'needs-work'
       },
       {
         title: 'Active Applications',
-        value: '3',
-        change: '+2',
-        changeType: 'positive',
+        value: dashboardLoading ? '...' : (dashboardData.activeApplications || 0).toString(),
+        change: dashboardLoading ? 'Loading...' : 
+                (dashboardData.activeApplications || 0) > 0 ? 'Active' : 'None',
+        changeType: (dashboardData.activeApplications || 0) > 0 ? 'positive' : 'neutral',
         icon: Briefcase,
-        variant: 'primary'
+        variant: 'primary',
+        loading: dashboardLoading
       },
       {
         title: 'Completed Courses',
-        value: '7',
-        change: '+3',
-        changeType: 'positive',
+        value: dashboardLoading ? '...' : (dashboardData.completedCourses || 0).toString(),
+        change: dashboardLoading ? 'Loading...' : 
+                (dashboardData.completedCourses || 0) > 0 ? 'Great job!' : 'Start learning',
+        changeType: (dashboardData.completedCourses || 0) > 0 ? 'positive' : 'neutral',
         icon: BookOpen,
-        variant: 'primary'
+        variant: 'primary',
+        loading: dashboardLoading
       },
       {
         title: 'Notifications',
-        value: '5',
-        change: '+1',
-        changeType: 'positive',
+        value: dashboardLoading ? '...' : (dashboardData.totalNotifications || 0).toString(),
+        change: dashboardLoading ? 'Loading...' : 
+                (dashboardData.unreadNotifications || 0) > 0 ? `${dashboardData.unreadNotifications} unread` : 'All read',
+        changeType: (dashboardData.unreadNotifications || 0) > 0 ? 'positive' : 'neutral',
         icon: Bell,
         variant: 'primary',
-        badge: 5
-      }
+        badge: (dashboardData.unreadNotifications || 0) > 0 ? dashboardData.unreadNotifications : null,
+        loading: dashboardLoading
+      },
     ]
 
   return (
@@ -275,12 +392,12 @@ function EmployeeDashboard() {
         {/* Stats Grid */}
         <div className="employee-dashboard-grid">
           {stats.map((stat, index) => (
-            <div key={index} className={`employee-stat-card ${stat.variant}`}>
+            <div key={index} className={`employee-stat-card ${stat.variant} ${stat.loading ? 'loading' : ''}`}>
               <div className="employee-stat-header">
                 <div className={`employee-stat-icon ${stat.variant}`}>
                   <stat.icon size={24} />
                 </div>
-                {stat.badge && (
+                {stat.badge && stat.badge > 0 && (
                   <div className="employee-stat-badge">
                     {stat.badge}
                   </div>
@@ -292,10 +409,16 @@ function EmployeeDashboard() {
                 <div className="employee-profile-progress">
                   <div className="employee-progress-bar">
                     <div 
-                      className="employee-progress-fill" 
-    style={{ width: `${profileCompletion}%` }}
-  ></div>
-</div>
+                      className={`employee-progress-fill ${stat.completionLevel}`}
+                      style={{ width: `${profileCompletion}%` }}
+                    ></div>
+                  </div>
+                  <div className="employee-progress-text">
+                    {profileCompletion >= 90 ? '🎉 Excellent profile!' :
+                     profileCompletion >= 80 ? '✅ Profile complete!' :
+                     profileCompletion >= 60 ? '👍 Great progress!' :
+                     profileCompletion >= 40 ? '📈 Keep going!' : '💪 Let\'s build your profile!'}
+                  </div>
                 </div>
               )}
               {stat.title === 'Profile Completion' && stat.missingFields && stat.missingFields.length > 0 && (
@@ -399,7 +522,7 @@ function EmployeeDashboard() {
 
   const renderMatches = () => (
     <div className="employee-page-container">
-      <EmployeeMatches />
+      <MyMatches />
     </div>
   )
 
@@ -427,18 +550,8 @@ function EmployeeDashboard() {
 
   const renderMessages = () => (
     <div className="employee-page-container">
-      <div className="employee-dashboard-header">
-        <div className="employee-header-left">
-          <h1>Messages</h1>
-          <p>Communicate with team members and managers.</p>
-        </div>
-              </div>
-      <div className="employee-content-placeholder">
-        <MessageCircle size={48} />
-        <h3>Messages</h3>
-        <p>Messaging features will be implemented here.</p>
-              </div>
-              </div>
+      <EmployeeChat />
+    </div>
   )
 
   const renderNotifications = () => (
@@ -496,12 +609,22 @@ function EmployeeDashboard() {
     }
   }
 
-  if (loading) {
+  if (loading || !interestsLoaded) {
     return (
       <div className="employee-loading-container">
         <div className="employee-loading-spinner"></div>
         <p>Loading dashboard...</p>
       </div>
+    )
+  }
+
+  // Show interest selection if user hasn't selected interests yet
+  if (showInterestSelection) {
+    return (
+      <InterestSelection 
+        onComplete={handleInterestSelectionComplete}
+        user={user}
+      />
     )
   }
 

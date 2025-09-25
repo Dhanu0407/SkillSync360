@@ -14,6 +14,7 @@ import {
   Search,
   MessageCircle
 } from 'lucide-react'
+import Swal from 'sweetalert2'
 import ManagerService from '../../services/ManagerService'
 import './Sidebar.css'
 
@@ -210,12 +211,29 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
           }}
           disabled={logoutLoading}
           onClick={async () => {
-            if (window.confirm('Are you sure you want to logout?')) {
+            const result = await Swal.fire({
+              title: 'Logout',
+              text: 'Are you sure you want to logout?',
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonColor: '#ef4444',
+              cancelButtonColor: '#6b7280',
+              confirmButtonText: 'Yes, logout!',
+              cancelButtonText: 'Cancel'
+            })
+
+            if (result.isConfirmed) {
               setLogoutLoading(true)
               try {
                 await onLogout()
               } catch (error) {
                 console.error('Logout error:', error)
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Logout Error',
+                  text: 'An error occurred during logout',
+                  confirmButtonColor: '#ef4444'
+                })
                 setLogoutLoading(false)
               }
             }

@@ -20,6 +20,7 @@ import {
   ChevronUp,
   Eye
 } from "lucide-react";
+import Swal from 'sweetalert2'
 import TalentService from "../../services/TalentService";
 import ManagerService from "../../services/ManagerService";
 import "./TalentDiscovery.css";
@@ -207,11 +208,23 @@ const TalentDiscovery = () => {
         employeeId,
         courseId
       );
-      alert(result.message || "Course assigned successfully!");
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: result.message || "Course assigned successfully!",
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
       loadEmployees(); // Refresh to show updated assigned courses
     } catch (err) {
       console.error("Error assigning course:", err);
-      alert("Failed to assign course");
+      Swal.fire({
+        icon: 'error',
+        title: 'Assignment Failed',
+        text: 'Failed to assign course',
+        confirmButtonColor: '#ef4444'
+      })
     }
   };
 
@@ -291,9 +304,22 @@ const TalentDiscovery = () => {
       );
       setApplicationHistory((prev) => ({ ...prev, [talentId]: history }));
 
-      alert(`Application ${action}ed successfully!`);
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: `Application ${action}ed successfully!`,
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
     } catch (err) {
       console.error(`Error ${action}ing application:`, err);
+      Swal.fire({
+        icon: 'error',
+        title: 'Action Failed',
+        text: `Error ${action}ing application`,
+        confirmButtonColor: '#ef4444'
+      })
       setError(
         err?.response?.data?.message || `Failed to ${action} application`
       );
@@ -608,7 +634,7 @@ const TalentDiscovery = () => {
                               </button>
                               <button 
                                 className="action-btn-inline assign-btn" 
-                                onClick={() => handleApplicationAction(talent._id, "accept")}
+                                onClick={() => updateApplicationStatus(talent._id, "accept")}
                                 title="Accept Application"
                                 disabled={talent.status === "Selected" || isAssignedToCurrent}
                               >
@@ -616,7 +642,7 @@ const TalentDiscovery = () => {
                               </button>
                               <button 
                                 className="action-btn-inline reject-btn" 
-                                onClick={() => handleApplicationAction(talent._id, "reject")}
+                                onClick={() => updateApplicationStatus(talent._id, "reject")}
                                 title="Reject Application"
                                 disabled={talent.status === "Rejected"}
                               >
@@ -959,7 +985,15 @@ const TalentDiscovery = () => {
                       className="action-btn primary"
                       onClick={() => {
                         const courseId = selectedCourses[emp._id];
-                        if (!courseId) return alert("Please select a course first");
+                        if (!courseId) {
+                          Swal.fire({
+                            icon: 'warning',
+                            title: 'Course Required',
+                            text: 'Please select a course first',
+                            confirmButtonColor: '#f59e0b'
+                          })
+                          return
+                        }
                         handleAssignCourse(emp._id, courseId);
                         setSelectedCourses((prev) => ({
                           ...prev,

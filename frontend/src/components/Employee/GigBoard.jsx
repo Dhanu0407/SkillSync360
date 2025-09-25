@@ -24,6 +24,7 @@ import {
   ChevronDown,
   X
 } from 'lucide-react'
+import Swal from 'sweetalert2'
 import GigBoardService from '../../services/GigBoardService'
 import './GigBoard.css'
 
@@ -140,7 +141,12 @@ const GigBoard = () => {
       setShowJobModal(true)
     } catch (error) {
       console.error('Error loading job details:', error)
-      alert('Error loading job details')
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Error loading job details',
+        confirmButtonColor: '#ef4444'
+      })
     }
   }
 
@@ -160,7 +166,14 @@ const GigBoard = () => {
     try {
       setApplying(true)
       await GigBoardService.applyToJobPost(selectedJob._id, applyData)
-      alert('Application submitted successfully!')
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Application submitted successfully!',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
       setShowApplyModal(false)
       setApplyData({
         desiredRole: '',
@@ -172,7 +185,12 @@ const GigBoard = () => {
       loadApplications() // Refresh applications
     } catch (error) {
       console.error('Error applying to job:', error)
-      alert(error.message || 'Error submitting application')
+      Swal.fire({
+        icon: 'error',
+        title: 'Application Error',
+        text: error.message || 'Error submitting application',
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setApplying(false)
     }
@@ -186,19 +204,47 @@ const GigBoard = () => {
       setShowApplicationModal(true)
     } catch (error) {
       console.error('Error loading application details:', error)
-      alert('Error loading application details')
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Error loading application details',
+        confirmButtonColor: '#ef4444'
+      })
     }
   }
 
   const handleDeleteApplication = async (application) => {
-    if (window.confirm('Are you sure you want to delete this application?')) {
+    const result = await Swal.fire({
+      title: 'Delete Application',
+      text: 'Are you sure you want to delete this application?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    })
+
+    if (result.isConfirmed) {
       try {
         await GigBoardService.deleteApplication(application._id)
-        alert('Application deleted successfully!')
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'Application deleted successfully!',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
         loadApplications()
       } catch (error) {
         console.error('Error deleting application:', error)
-        alert(error.message || 'Error deleting application')
+        Swal.fire({
+          icon: 'error',
+          title: 'Delete Error',
+          text: error.message || 'Error deleting application',
+          confirmButtonColor: '#ef4444'
+        })
       }
     }
   }
@@ -208,7 +254,14 @@ const GigBoard = () => {
     try {
       setSubmittingFeedback(true)
       await GigBoardService.submitProjectFeedback(selectedProjectForFeedback._id, feedbackData)
-      alert('Feedback submitted successfully!')
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Feedback submitted successfully!',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
       setShowFeedbackModal(false)
       setFeedbackData({
         rating: 0,
@@ -219,7 +272,12 @@ const GigBoard = () => {
       setSelectedProjectForFeedback(null)
     } catch (error) {
       console.error('Error submitting feedback:', error)
-      alert(error.message || 'Error submitting feedback')
+      Swal.fire({
+        icon: 'error',
+        title: 'Feedback Error',
+        text: error.message || 'Error submitting feedback',
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setSubmittingFeedback(false)
     }

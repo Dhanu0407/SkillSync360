@@ -6,18 +6,16 @@ const {
   getProjectDetails, 
   applyProject,
   getApplications,
+  updateApplicationStatus,
   updateApplication,
-  deleteApplication
+  deleteApplication,
+  testMatchScore,
+  testApplicationFlow
 } = require("../controllers/matchesController");
 
 const { protect } = require("../middlewares/authMiddleware");
-const { authorizeRoles } = require("../middlewares/roleMiddleware");
+const { authorizeRoles } = require("../middlewares/roleMiddleware")
 
-// -----------------------------
-// Employee Routes
-// -----------------------------
-
-// Get recommended projects for logged-in employee
 router.get("/projects", protect, authorizeRoles("Employee"), getRecommendedProjects);
 
 // Get project details (any logged-in employee)
@@ -32,9 +30,18 @@ router.post("/apply", protect, authorizeRoles("Employee"), applyProject);
 router.get("/applications", protect, authorizeRoles("Employee", "Manager"), getApplications);
 
 // Update application status (employee only, can adjust logic if manager can too)
+router.put("/application/:id/status", protect, authorizeRoles("Employee"), updateApplicationStatus);
+
+// Update application details (employee only)
 router.put("/application/:id", protect, authorizeRoles("Employee"), updateApplication);
 
 // Delete an application (only the employee who owns it)
 router.delete("/application/:id", protect, authorizeRoles("Employee"), deleteApplication);
+
+// Test match score calculation (for debugging)
+router.get("/test-match-score", protect, authorizeRoles("Employee"), testMatchScore);
+
+// Test application flow (for debugging)
+router.get("/test-application-flow", protect, authorizeRoles("Employee"), testApplicationFlow);
 
 module.exports = router;

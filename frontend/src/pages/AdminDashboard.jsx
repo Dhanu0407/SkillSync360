@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import Swal from 'sweetalert2'
 import AuthService from '../services/AuthService.js'
 import AdminService from '../services/AdminService.js'
 import AdminSidebar from '../components/admin/AdminSidebar.jsx'
@@ -159,15 +160,38 @@ function AdminDashboard() {
   }
 
   const handleUserDelete = async (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
+    const result = await Swal.fire({
+      title: 'Delete User',
+      text: 'Are you sure you want to delete this user?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    })
+
+    if (result.isConfirmed) {
       try {
         setLoading(true)
         await AdminService.deleteUser(userId)
         await loadDashboardData()
-        alert('User deleted successfully')
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'User deleted successfully',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
       } catch (error) {
         console.error('Error deleting user:', error)
-        alert('Error deleting user')
+        Swal.fire({
+          icon: 'error',
+          title: 'Delete Failed',
+          text: 'Error deleting user',
+          confirmButtonColor: '#ef4444'
+        })
       } finally {
         setLoading(false)
       }
@@ -190,11 +214,25 @@ function AdminDashboard() {
       if (isEditMode && selectedUser) {
         console.log('AdminDashboard: Updating user...')
         await AdminService.updateUser(selectedUser._id, userData)
-        alert('User updated successfully')
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'User updated successfully',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
       } else {
         console.log('AdminDashboard: Creating new user...')
         await AdminService.createUser(userData)
-        alert('User created successfully')
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'User created successfully',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
       }
       await loadDashboardData()
       setShowUserModal(false)
@@ -202,7 +240,12 @@ function AdminDashboard() {
       setIsEditMode(false)
     } catch (error) {
       console.error('AdminDashboard: Error saving user:', error)
-      alert(`Error saving user: ${error.response?.data?.message || error.message}`)
+      Swal.fire({
+        icon: 'error',
+        title: 'Save Failed',
+        text: `Error saving user: ${error.response?.data?.message || error.message}`,
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setLoading(false)
     }
@@ -268,7 +311,18 @@ function AdminDashboard() {
   }
 
   const handleCourseDelete = async (course) => {
-    if (window.confirm(`Are you sure you want to delete "${course.title || course.name}"?`)) {
+    const result = await Swal.fire({
+      title: 'Delete Course',
+      text: `Are you sure you want to delete "${course.title || course.name}"?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    })
+
+    if (result.isConfirmed) {
       try {
         await AdminService.deleteCourse(course._id)
         setCourses(prev => prev.filter(c => c._id !== course._id))
@@ -289,11 +343,25 @@ function AdminDashboard() {
       if (isCourseEditMode && selectedCourse) {
         console.log('AdminDashboard: Updating course...')
         await AdminService.updateCourse(selectedCourse._id, courseData)
-        alert('Course updated successfully')
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Course updated successfully',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
       } else {
         console.log('AdminDashboard: Creating new course...')
         await AdminService.createCourse(courseData)
-        alert('Course created successfully')
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Course created successfully',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        })
       }
       await loadDashboardData()
       setShowCourseModal(false)
@@ -301,7 +369,12 @@ function AdminDashboard() {
       setIsCourseEditMode(false)
     } catch (error) {
       console.error('AdminDashboard: Error saving course:', error)
-      alert(`Error saving course: ${error.response?.data?.message || error.message}`)
+      Swal.fire({
+        icon: 'error',
+        title: 'Save Failed',
+        text: `Error saving course: ${error.response?.data?.message || error.message}`,
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setLoading(false)
     }

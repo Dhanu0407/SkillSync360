@@ -18,6 +18,7 @@ import {
   Edit,
   Trash2
 } from 'lucide-react'
+import Swal from 'sweetalert2'
 import EmployeeMatchesService from '../../services/EmployeeMatchesService'
 import './EmployeeMatches.css'
 
@@ -73,7 +74,12 @@ const EmployeeMatches = () => {
       setShowProjectModal(true)
     } catch (error) {
       console.error('Error loading project details:', error)
-      alert('Error loading project details')
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Error loading project details',
+        confirmButtonColor: '#ef4444'
+      })
     }
   }
 
@@ -96,7 +102,14 @@ const EmployeeMatches = () => {
     try {
       setApplying(true)
       await EmployeeMatchesService.applyToProject(applyData)
-      alert('Application submitted successfully!')
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Application submitted successfully!',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
       setShowApplyModal(false)
       setApplyData({
         projectId: '',
@@ -107,7 +120,12 @@ const EmployeeMatches = () => {
       loadData() // Refresh data
     } catch (error) {
       console.error('Error applying to project:', error)
-      alert(error.message || 'Error submitting application')
+      Swal.fire({
+        icon: 'error',
+        title: 'Application Error',
+        text: error.message || 'Error submitting application',
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setApplying(false)
     }
@@ -131,7 +149,14 @@ const EmployeeMatches = () => {
     try {
       setEditing(true)
       await EmployeeMatchesService.updateApplication(editingApplication._id, editData)
-      alert('Application updated successfully!')
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Application updated successfully!',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
       setShowEditModal(false)
       setEditingApplication(null)
       setEditData({
@@ -142,7 +167,12 @@ const EmployeeMatches = () => {
       loadData() // Refresh data
     } catch (error) {
       console.error('Error updating application:', error)
-      alert(error.message || 'Error updating application')
+      Swal.fire({
+        icon: 'error',
+        title: 'Update Error',
+        text: error.message || 'Error updating application',
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setEditing(false)
     }
@@ -152,14 +182,37 @@ const EmployeeMatches = () => {
     // Find the application for this project
     const application = applications.find(app => app.projectId._id === project._id)
     if (application) {
-      if (window.confirm('Are you sure you want to delete this application? This action cannot be undone.')) {
+      const result = await Swal.fire({
+        title: 'Delete Application',
+        text: 'Are you sure you want to delete this application? This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+      })
+
+      if (result.isConfirmed) {
         try {
           await EmployeeMatchesService.deleteApplication(application._id)
-          alert('Application deleted successfully!')
+          Swal.fire({
+            icon: 'success',
+            title: 'Deleted!',
+            text: 'Application deleted successfully!',
+            confirmButtonColor: '#10b981',
+            timer: 2000,
+            showConfirmButton: false
+          })
           loadData() // Refresh data
         } catch (error) {
           console.error('Error deleting application:', error)
-          alert(error.message || 'Error deleting application')
+          Swal.fire({
+            icon: 'error',
+            title: 'Delete Error',
+            text: error.message || 'Error deleting application',
+            confirmButtonColor: '#ef4444'
+          })
         }
       }
     }

@@ -280,6 +280,16 @@ html {
   animation: pulse 2s infinite;
 }
 
+/* Loading state for dashboard cards */
+.employee-stat-card.loading .employee-stat-value {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.employee-stat-card.loading .employee-stat-change {
+  color: var(--text-muted);
+}
+
 .employee-stat-value {
   font-size: 2.5rem;
   font-weight: 800;
@@ -311,9 +321,24 @@ html {
   color: var(--danger-color);
 }
 
+.employee-stat-change.neutral {
+  color: var(--warning-color);
+}
+
 /* Profile Progress Bar */
 .employee-profile-progress {
   margin: 0.75rem 0;
+}
+
+.employee-progress-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 4px;
 }
 
 .employee-progress-bar {
@@ -331,6 +356,27 @@ html {
   border-radius: 4px;
   transition: width 0.6s ease;
   position: relative;
+}
+
+/* Progress bar colors based on completion level */
+.employee-progress-fill.excellent {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+.employee-progress-fill.complete {
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+}
+
+.employee-progress-fill.good {
+  background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+}
+
+.employee-progress-fill.progress {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+}
+
+.employee-progress-fill.needs-work {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
 }
 
 .employee-progress-fill::after {

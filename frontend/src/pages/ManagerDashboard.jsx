@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import Swal from 'sweetalert2'
 import AuthService from '../services/AuthService.js'
 import ManagerService from '../services/ManagerService.js'
 import EmployeeCard from '../components/manager/EmployeeCard.jsx'
@@ -293,7 +294,18 @@ function ManagerDashboard() {
   }
 
   const handleProjectDelete = async (projectId) => {
-    if (window.confirm('Are you sure you want to delete this project?')) {
+    const result = await Swal.fire({
+      title: 'Delete Project',
+      text: 'Are you sure you want to delete this project?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    })
+
+    if (result.isConfirmed) {
       try {
         await ManagerService.deleteProject(projectId)
         const updatedProjects = projects.filter(p => p._id !== projectId)
@@ -430,29 +442,122 @@ function ManagerDashboard() {
     const recentProjectsData = recentProjects
 
     return (
-      <div className="page-container fade-in">
+      <div className="manager-page-container fade-in">
+        {/* Welcome Section */}
+        <div className="manager-welcome-section">
+          <h1>Welcome back, {user?.firstName}!</h1>
+          <p>Here's what's happening with your team management today.</p>
+        </div>
+
         {/* Stats Grid */}
-        <div className="dashboard-grid">
+        <div className="manager-dashboard-grid">
           {stats.map((stat, index) => (
-            <div key={index} className={`stat-card ${stat.variant}`}>
-              <div className="stat-header">
-                <div className={`stat-icon ${stat.variant}`}>
+            <div key={index} className={`manager-stat-card ${stat.variant}`}>
+              <div className="manager-stat-header">
+                <div className={`manager-stat-icon ${stat.variant}`}>
                   <stat.icon size={24} />
                 </div>
-                {stat.badge && (
-                  <div className="stat-badge">
+                {stat.badge && stat.variant === 'primary' && (
+                  <div className="manager-stat-badge">
                     {stat.badge}
                   </div>
                 )}
               </div>
-              <div className="stat-value">{stat.value}</div>
-              <div className="stat-label">{stat.title}</div>
-              <div className={`stat-change ${stat.changeType}`}>
-                {stat.changeType === 'positive' ? <TrendingUp size={16} /> : <TrendingUp size={16} />}
+              <div className="manager-stat-value">{stat.value}</div>
+              <div className="manager-stat-label">{stat.title}</div>
+              <div className={`manager-stat-change ${stat.changeType}`}>
+                <TrendingUp size={16} />
                 <span>{stat.change} from last month</span>
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Quick Actions Section */}
+        <div className="quick-actions-section">
+          <h2 className="section-title">Quick Actions</h2>
+          <div className="quick-actions-grid">
+            <button 
+              className="quick-action-btn primary"
+              onClick={handleCreateProject}
+            >
+              <div className="quick-action-icon">
+                <Plus size={24} />
+              </div>
+              <div className="quick-action-content">
+                <h3>Create Project</h3>
+                <p>Start a new project</p>
+              </div>
+            </button>
+
+            <button 
+              className="quick-action-btn secondary"
+              onClick={() => setActiveTab('employees')}
+            >
+              <div className="quick-action-icon">
+                <Users size={24} />
+              </div>
+              <div className="quick-action-content">
+                <h3>Manage Team</h3>
+                <p>View and manage employees</p>
+              </div>
+            </button>
+
+            <button 
+              className="quick-action-btn success"
+              onClick={() => setActiveTab('analytics')}
+            >
+              <div className="quick-action-icon">
+                <BarChart3 size={24} />
+              </div>
+              <div className="quick-action-content">
+                <h3>View Analytics</h3>
+                <p>Check team performance</p>
+              </div>
+            </button>
+
+            <button 
+              className="quick-action-btn warning"
+              onClick={() => setActiveTab('notifications')}
+            >
+              <div className="quick-action-icon">
+                <Bell size={20} />
+                {unreadNotifications > 0 && (
+                  <div className="quick-action-badge">{unreadNotifications}</div>
+                )}
+              </div>
+              <div className="quick-action-content">
+                <h3>Notifications</h3>
+                <p>View all notifications</p>
+              </div>
+            </button>
+
+            <button 
+              className="quick-action-btn info"
+              onClick={() => setActiveTab('messages')}
+            >
+              <div className="quick-action-icon">
+                <MessageCircle size={24} />
+              </div>
+              <div className="quick-action-content">
+                <h3>Messages</h3>
+                <p>Chat with employees</p>
+              </div>
+            </button>
+
+            <button 
+              className="quick-action-btn danger"
+              onClick={() => setActiveTab('talent')}
+            >
+              <div className="quick-action-icon">
+                <UserCheck size={24} />
+              </div>
+              <div className="quick-action-content">
+                <h3>Talent Discovery</h3>
+                <p>Find new talent</p>
+              </div>
+            </button>
+          </div>
         </div>
 
         {/* Charts Section */}
@@ -578,9 +683,9 @@ function ManagerDashboard() {
   }
 
   const renderEmployees = () => (
-    <div className="dashboard-content">
-      <div className="dashboard-header">
-        <div className="header-left">
+    <div className="manager-page-container">
+      <div className="manager-dashboard-header">
+        <div className="manager-header-left">
           <h1>Employee Management</h1>
           <p>Manage your team members and their assignments.</p>
         </div>
@@ -633,9 +738,9 @@ function ManagerDashboard() {
   )
 
   const renderProjects = () => (
-    <div className="dashboard-content">
-      <div className="dashboard-header">
-        <div className="header-left">
+    <div className="manager-page-container">
+      <div className="manager-dashboard-header">
+        <div className="manager-header-left">
           <h1>Project Management</h1>
           <p>Track and manage your team's projects and assignments.</p>
           <button className="create-project-btn" onClick={handleCreateProject}>
@@ -714,7 +819,7 @@ function ManagerDashboard() {
   )
 
   const renderSettings = () => (
-    <div className="dashboard-content">
+    <div className="manager-page-container">
       <ProfileManager
         user={user}
         onUpdate={(updatedProfile) => {
@@ -725,13 +830,13 @@ function ManagerDashboard() {
   )
 
   const renderAnalytics = () => (
-    <div className="dashboard-content">
+    <div className="manager-page-container">
       <AnalyticsReports />
     </div>
   )
 
   const renderApplications = () => (
-    <div className="dashboard-content">
+    <div className="manager-page-container">
       <InternalGigBoard />
     </div>
   )
@@ -765,8 +870,8 @@ function ManagerDashboard() {
 
   if (loading) {
     return (
-      <div className="loading-container">
-        <div className="loading-spinner"></div>
+      <div className="manager-loading-container">
+        <div className="manager-loading-spinner"></div>
         <p>Loading dashboard...</p>
       </div>
     )
@@ -776,7 +881,7 @@ function ManagerDashboard() {
     <div className="manager-dashboard">
       {/* Mobile Menu Button */}
       <button
-        className="menu-btn"
+        className="manager-menu-btn"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
         <Menu size={24} />
@@ -795,8 +900,8 @@ function ManagerDashboard() {
       </div>
 
       {/* Main Content */}
-      <main className="main-content">
-        <div className="content">
+      <main className="manager-main-content">
+        <div className="manager-content">
           {renderContent()}
         </div>
       </main>

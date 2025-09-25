@@ -16,6 +16,7 @@ import {
   Star
 } from 'lucide-react'
 import { FaRupeeSign } from 'react-icons/fa'
+import Swal from 'sweetalert2'
 import JobService from '../../services/JobService'
 import JobPostForm from './JobPostForm'
 import ApplicationManagement from './ApplicationManagement'
@@ -73,7 +74,18 @@ const InternalGigBoard = () => {
   }
 
   const handleDeleteJob = async (jobId) => {
-    if (window.confirm('Are you sure you want to delete this job post?')) {
+    const result = await Swal.fire({
+      title: 'Delete Job Post',
+      text: 'Are you sure you want to delete this job post?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    })
+
+    if (result.isConfirmed) {
       try {
         await JobService.deleteJobPost(jobId)
         setJobPosts(prev => prev.filter(job => job._id !== jobId))

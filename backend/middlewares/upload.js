@@ -18,13 +18,41 @@ const storage = new CloudinaryStorage({
     const allowedFormats = [
       "jpg", "jpeg", "png", "gif", "webp",
       "mp4", "mov", "avi", "mkv", "webm",
-      "mp3", "wav", "ogg", "aac",
+      "mp3", "wav", "ogg", "aac", "opus",
       "pdf", "doc", "docx", "txt",
       "zip", "rar", "7z"
     ];
-    const ext = file.originalname.split(".").pop().toLowerCase();
+    // Extract file extension more safely
+    let ext = '';
+    if (file.originalname && file.originalname.includes('.')) {
+      ext = file.originalname.split(".").pop().toLowerCase();
+    } else {
+      // If no extension in filename, try to determine from MIME type
+      if (file.mimetype.includes('webm')) {
+        ext = 'webm';
+      } else if (file.mimetype.includes('opus')) {
+        ext = 'opus';
+      } else if (file.mimetype.includes('audio/')) {
+        ext = 'audio';
+      }
+    }
+    
+    // Check MIME type for audio files
+    const isAudioWebm = file.mimetype === 'audio/webm' || file.mimetype === 'audio/webm;codecs=opus' || file.mimetype.includes('audio/webm');
+    const isAllowedByExt = allowedFormats.includes(ext);
+    const isAllowedByMime = isAudioWebm || file.mimetype.includes('audio/');
+    
+    console.log('Upload middleware - File details:', {
+      originalname: file.originalname,
+      mimetype: file.mimetype,
+      extractedExt: ext,
+      isAllowedByExt,
+      isAllowedByMime,
+      isAudioWebm
+    });
 
-    if (!allowedFormats.includes(ext)) {
+    if (!isAllowedByExt && !isAllowedByMime) {
+      console.error('File type rejected:', { ext, allowedFormats, mimetype: file.mimetype });
       throw new Error("Invalid file type.");
     }
 

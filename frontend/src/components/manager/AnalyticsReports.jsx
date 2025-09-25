@@ -83,6 +83,19 @@ function AnalyticsReports() {
     }
   }, [employees, projectSummary])
 
+  // Display data limited to top 5 for UI
+  const displayProjectSummary = useMemo(() => {
+    return projectSummary.slice(0, 5)
+  }, [projectSummary])
+
+  const displayRoleFill = useMemo(() => {
+    return filteredRoleFill.slice(0, 5)
+  }, [filteredRoleFill])
+
+  const displayBenchEmployees = useMemo(() => {
+    return benchEmployees.slice(0, 5)
+  }, [benchEmployees])
+
   const exportProjectSummary = async () => {
     try {
       const rows = projectSummary.map(p => ({
@@ -235,23 +248,11 @@ function AnalyticsReports() {
 
   return (
     <div className="analytics-reports">
-      <div className="header">
-        <div className="header-left">
-          <h1>Analytics & Reports</h1>
-          <p>Project staffing and role fill rate insights.</p>
-        </div>
-        <div className="actions">
-          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option>All</option>
-            <option>Active</option>
-            <option>Draft</option>
-            <option>Completed</option>
-            <option>On hold</option>
-            <option>Pending</option>
-          </select>
-        </div>
+      <div className="manager-welcome-section">
+        <h1>Analytics & Reports</h1>
+        <p>Project staffing and role fill rate insights.</p>
       </div>
-
+      
       <div className="grid">
         <div className="card">
           <div className="card-top">
@@ -259,10 +260,20 @@ function AnalyticsReports() {
               <Users size={20} />
               <h3>Project Staffing Summary</h3>
             </div>
-            <button className="btn btn-gradient" onClick={exportProjectSummary}>
-              <Download size={18} />
-              <span>Download Excel</span>
-            </button>
+            <div className="actions">
+              <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
+                <option>All</option>
+                <option>Active</option>
+                <option>Draft</option>
+                <option>Completed</option>
+                <option>On hold</option>
+                <option>Pending</option>
+              </select>
+              <button className="btn btn-gradient" onClick={exportProjectSummary}>
+                <Download size={18} />
+                <span>Download Excel</span>
+              </button>
+            </div>
           </div>
           <div className="table-wrapper">
             <table className="table">
@@ -280,7 +291,7 @@ function AnalyticsReports() {
                 {projectSummary.length === 0 && (
                   <tr><td colSpan="6" className="empty">No active projects</td></tr>
                 )}
-                {projectSummary.map(p => (
+                {displayProjectSummary.map(p => (
                   <tr key={p.projectId}>
                     <td>{p.title}</td>
                     <td>{p.startDate ? new Date(p.startDate).toLocaleDateString() : '-'}</td>
@@ -294,6 +305,13 @@ function AnalyticsReports() {
                     </td>
                   </tr>
                 ))}
+                {projectSummary.length > 5 && (
+                  <tr className="more-indicator">
+                    <td colSpan="6" className="more-text">
+                      Showing top 5 of {projectSummary.length} projects. Download Excel for complete data.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -333,7 +351,7 @@ function AnalyticsReports() {
                 {filteredRoleFill.length === 0 && (
                   <tr><td colSpan="4" className="empty">No role data</td></tr>
                 )}
-                {filteredRoleFill.map(r => (
+                {displayRoleFill.map(r => (
                   <tr key={r.role}>
                     <td>{r.role}</td>
                     <td>{r.requiredCount}</td>
@@ -345,12 +363,19 @@ function AnalyticsReports() {
                     </td>
                   </tr>
                 ))}
+                {filteredRoleFill.length > 5 && (
+                  <tr className="more-indicator">
+                    <td colSpan="4" className="more-text">
+                      Showing top 5 of {filteredRoleFill.length} roles. Download Excel for complete data.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
         </div>
 
-        <div className="card">
+        <div className="card assigned-employees-card">
           <div className="card-top">
             <div className="title">
               <Users size={20} />
@@ -430,32 +455,41 @@ function AnalyticsReports() {
                 <div className="empty-subtext">All employees are currently assigned to projects</div>
               </div>
             ) : (
-              <ul className="assigned-list">
-                {benchEmployees.map((e, idx) => {
-                  // Get the best available name for display
-                  const fullName = [e.first_name || e.firstName, e.last_name || e.lastName].filter(Boolean).join(' ') || e.name || 'Unknown Employee'
-                  
-                  // Get the first letter for avatar, with better fallbacks
-                  const getAvatarLetter = (employee) => {
-                    if (employee.first_name) return employee.first_name.charAt(0).toUpperCase()
-                    if (employee.firstName) return employee.firstName.charAt(0).toUpperCase()
-                    if (employee.name) return employee.name.charAt(0).toUpperCase()
-                    if (employee.email) return employee.email.charAt(0).toUpperCase()
-                    return 'E' // Default to 'E' for Employee
-                  }
-                  
-                  return (
-                    <li key={e._id || e.email || idx} className="assigned-item">
-                      <div className="assigned-avatar">{getAvatarLetter(e)}</div>
-                      <div className="assigned-meta">
-                        <div className="assigned-name">{fullName}</div>
-                        <div className="assigned-sub">{e.email || 'No email provided'}</div>
-                      </div>
-                      <span className="chip-role">{e.role || e.position || 'Employee'}</span>
-                    </li>
-                  )
-                })}
-              </ul>
+              <>
+                <ul className="assigned-list">
+                  {displayBenchEmployees.map((e, idx) => {
+                    // Get the best available name for display
+                    const fullName = [e.first_name || e.firstName, e.last_name || e.lastName].filter(Boolean).join(' ') || e.name || 'Unknown Employee'
+                    
+                    // Get the first letter for avatar, with better fallbacks
+                    const getAvatarLetter = (employee) => {
+                      if (employee.first_name) return employee.first_name.charAt(0).toUpperCase()
+                      if (employee.firstName) return employee.firstName.charAt(0).toUpperCase()
+                      if (employee.name) return employee.name.charAt(0).toUpperCase()
+                      if (employee.email) return employee.email.charAt(0).toUpperCase()
+                      return 'E' // Default to 'E' for Employee
+                    }
+                    
+                    return (
+                      <li key={e._id || e.email || idx} className="assigned-item">
+                        <div className="assigned-avatar">{getAvatarLetter(e)}</div>
+                        <div className="assigned-meta">
+                          <div className="assigned-name">{fullName}</div>
+                          <div className="assigned-sub">{e.email || 'No email provided'}</div>
+                        </div>
+                        <span className="chip-role">{e.role || e.position || 'Employee'}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {benchEmployees.length > 5 && (
+                  <div className="more-indicator">
+                    <div className="more-text">
+                      Showing top 5 of {benchEmployees.length} unassigned employees. Download Excel for complete data.
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

@@ -109,12 +109,10 @@ const createProject = async (req, res) => {
 // Get all projects (Manager/Admin)
 const getAllProjects = async (req, res) => {
   try {
-    
-    const projects = await Project.find()
+    // Filter projects to only show those created by the current manager
+    const projects = await Project.find({ createdBy: req.user._id })
       .populate('createdBy', 'firstName lastName email role')
       .populate('assignedEmployees', 'firstName lastName email role');
-    
-   
     
     res.json(projects);
   } catch (error) {
@@ -126,11 +124,14 @@ const getAllProjects = async (req, res) => {
 // Get single project overview
 const getProjectById = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id)
+    const project = await Project.findOne({ 
+      _id: req.params.id, 
+      createdBy: req.user._id 
+    })
       .populate('createdBy', 'firstName lastName email')
       .populate('assignedEmployees', 'firstName lastName email role');
 
-    if (!project) return res.status(404).json({ message: 'Project not found' });
+    if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to view this project' });
 
     res.json(project);
   } catch (error) {
@@ -141,8 +142,11 @@ const getProjectById = async (req, res) => {
 // Update project details
 const updateProject = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id);
-    if (!project) return res.status(404).json({ message: 'Project not found' });
+    const project = await Project.findOne({ 
+      _id: req.params.id, 
+      createdBy: req.user._id 
+    });
+    if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to update this project' });
 
     const updateData = { ...req.body };
 
@@ -316,8 +320,11 @@ const updateProject = async (req, res) => {
 // Delete project
 const deleteProject = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id);
-    if (!project) return res.status(404).json({ message: 'Project not found' });
+    const project = await Project.findOne({ 
+      _id: req.params.id, 
+      createdBy: req.user._id 
+    });
+    if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to delete this project' });
 
     // Cleanup Cloudinary asset if present
     if (project.attachment && project.attachment.publicId) {

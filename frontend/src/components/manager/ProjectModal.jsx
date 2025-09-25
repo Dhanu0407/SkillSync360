@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Calendar, MapPin, Users, Target, FileText, Save, X } from 'lucide-react'
+import Swal from 'sweetalert2'
 import './ProjectModal.css'
 
 const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
@@ -217,7 +218,7 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
             </label>
             <select
               value={formData.status}
-              onChange={(e) => {
+              onChange={async (e) => {
                 const newStatus = e.target.value
                 if (project && project.status !== newStatus) {
                   // Show confirmation for status changes
@@ -228,7 +229,18 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
                     'On-Hold': 'Project will be put on hold'
                   }
                   
-                  if (window.confirm(`${statusMessages[newStatus] || 'Change project status'}?\n\nCurrent: ${project.status}\nNew: ${newStatus}`)) {
+                  const result = await Swal.fire({
+                    title: 'Change Project Status',
+                    html: `${statusMessages[newStatus] || 'Change project status'}?<br><br><strong>Current:</strong> ${project.status}<br><strong>New:</strong> ${newStatus}`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3b82f6',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Yes, change it!',
+                    cancelButtonText: 'Cancel'
+                  })
+
+                  if (result.isConfirmed) {
                     handleInputChange('status', newStatus)
                   } else {
                     // Reset to original value if cancelled

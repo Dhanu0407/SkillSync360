@@ -3,9 +3,6 @@ import {
   Send, 
   Search, 
   MoreVertical, 
-  Phone, 
-  Video, 
-  Info,
   Paperclip,
   Smile,
   Clock,
@@ -825,12 +822,13 @@ const Chat = () => {
   }
 
   return (
-    <div className="chat-container">
-      <div className="chat-sidebar">
-        <div className="chat-header">
-          <h2>Chat with Employees</h2>
-          <span className="employee-count">{chats.length} employees</span>
-        </div>
+    <div className="chat-page">
+      <div className="chat-container">
+        <div className="chat-sidebar">
+          <div className="chat-header">
+            <h2>Employees</h2>
+            <span className="employee-count">{chats.length} employees</span>
+          </div>
         
         <div className="chat-search">
           <Search size={20} />
@@ -919,17 +917,6 @@ const Chat = () => {
                   <h3>{selectedChat.name}</h3>
                   <p>{selectedChat.role}</p>
                 </div>
-              </div>
-              <div className="chat-main-actions">
-                <button className="chat-action-btn" title="Call Employee">
-                  <Phone size={20} />
-                </button>
-                <button className="chat-action-btn" title="Video Call">
-                  <Video size={20} />
-                </button>
-                <button className="chat-action-btn" title="Employee Info">
-                  <Info size={20} />
-                </button>
               </div>
             </div>
 
@@ -1181,6 +1168,7 @@ const Chat = () => {
             <p>Choose an employee from the list to start a conversation</p>
           </div>
         )}
+      </div>
       </div>
     </div>
   )

@@ -79,8 +79,9 @@ const employeeSchema = new mongoose.Schema(
     // ✅ Gender
     gender: {
       type: String,
-      enum: ["Male", "Female", "Other"],
+      enum: ["Male", "Female", "Other", null], 
       required: false,
+        default: null,
     },
 
     currentProject: { 
@@ -123,8 +124,10 @@ const employeeSchema = new mongoose.Schema(
         "AB-",
         "O+",
         "O-",
-        "Other"
+        "Other",
+        null
       ],
+        default: null,
     },
 
     joiningDate: {

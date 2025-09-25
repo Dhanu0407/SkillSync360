@@ -21,78 +21,120 @@ const MATCH_WEIGHTS = {
 // -----------------------------
 // Helper: Calculate Match Score
 // -----------------------------
-const calculateMatchScore = (employee, projectRoles) => {
-  if (!employee) return 0;
+const calculateMatchScore = (employee, projectRoles, project) => {
+  if (!employee || !projectRoles || !Array.isArray(projectRoles)) {
+    return 0;
+  }
 
   let score = 0;
 
-  // Skills Matching
-  const projectSkills = projectRoles.flatMap((role) =>
-    (role.skills || []).map((s) => s.toLowerCase())
-  );
-  const employeeSkills = new Set(
-    (employee.skills || []).map((s) => s.toLowerCase())
-  );
-
+  // --- Skills Matching (50% weight) ---
+  const projectSkills = projectRoles.flatMap(r => 
+    (r.skills || []).map(s => s.toLowerCase().trim())
+  ).filter(skill => skill.length > 0);
+  
+  const employeeSkills = (employee.skills || [])
+    .map(s => s.toLowerCase().trim())
+    .filter(skill => skill.length > 0);
+  
+  const employeeSkillSet = new Set(employeeSkills);
+  
   let skillMatches = 0;
-  projectSkills.forEach((skill) => {
-    if (employeeSkills.has(skill)) skillMatches++;
+  projectSkills.forEach(skill => {
+    if (employeeSkillSet.has(skill)) {
+      skillMatches++;
+    }
   });
-
-  const skillScore = projectSkills.length
-    ? skillMatches / projectSkills.length
-    : 0;
+  
+  const skillScore = projectSkills.length > 0 ? skillMatches / projectSkills.length : 0;
   score += skillScore * MATCH_WEIGHTS.skills;
 
-  // Location Matching
-  const projectLocations = [
-    ...new Set(projectRoles.map((role) => role.location?.toLowerCase())),
-  ];
-  const locationScore =
-    employee.location &&
-    projectLocations.includes(employee.location.toLowerCase())
-      ? 1
-      : 0;
+  // --- Location Matching (15% weight) ---
+  let locationScore = 0;
+  if (employee.location && project && project.location) {
+    const employeeLocation = employee.location.toLowerCase().trim();
+    const projectLocation = project.location.toLowerCase().trim();
+    
+    // Direct match
+    if (employeeLocation === projectLocation) {
+      locationScore = 1;
+    }
+    // Partial match (contains)
+    else if (employeeLocation.includes(projectLocation) || projectLocation.includes(employeeLocation)) {
+      locationScore = 0.7;
+    }
+    // Remote work compatibility
+    else if (projectLocation.includes('remote') || employeeLocation.includes('remote')) {
+      locationScore = 0.5;
+    }
+  }
   score += locationScore * MATCH_WEIGHTS.location;
 
-  // Availability Matching
-  const projectAvailabilities = [
-    ...new Set(projectRoles.map((role) => role.availability?.toLowerCase())),
-  ];
-  const availabilityScore =
-    employee.availability &&
-    projectAvailabilities.includes(employee.availability.toLowerCase())
-      ? 1
-      : 0;
+  // --- Availability Matching (15% weight) ---
+  let availabilityScore = 0;
+  if (project && project.availability) {
+    const projectAvailability = project.availability.toLowerCase();
+    if (projectAvailability.includes('flexible') || projectAvailability.includes('remote')) {
+      availabilityScore = 0.8; // High score for flexible work
+    } else if (projectAvailability.includes('hybrid')) {
+      availabilityScore = 0.6; // Medium score for hybrid
+    } else {
+      availabilityScore = 0.4; // Lower score for onsite only
+    }
+  }
   score += availabilityScore * MATCH_WEIGHTS.availability;
 
-  // Experience Matching
-  const projectExpRequirements = projectRoles.map((role) => role.experience || 0);
-  const maxRequiredExp = Math.max(...projectExpRequirements, 1);
-  const expScore = Math.min(
-    (employee.workExperience?.years || 0) / maxRequiredExp,
-    1
-  );
-  score += expScore * MATCH_WEIGHTS.experience;
+  // --- Experience Matching (10% weight) ---
+  let experienceScore = 0;
+  if (employee.experience) {
+    const totalMonths = (employee.experience.years || 0) * 12 + (employee.experience.months || 0);
+    if (totalMonths >= 24) {
+      experienceScore = 1; // 2+ years
+    } else if (totalMonths >= 12) {
+      experienceScore = 0.7; // 1+ years
+    } else if (totalMonths >= 6) {
+      experienceScore = 0.4; // 6+ months
+    } else {
+      experienceScore = 0.2; // Less than 6 months
+    }
+  }
+  score += experienceScore * MATCH_WEIGHTS.experience;
 
-  // Certifications Matching
-  const projectCerts = projectRoles.flatMap((role) =>
-    (role.requiredCertifications || []).map((c) => c.toLowerCase())
+  // --- Certifications Matching (10% weight) ---
+  const projectCertifications = projectRoles.flatMap(r =>
+    (r.certifications || [])
+      .filter(c => c && typeof c === "string")
+      .map(c => c.toLowerCase().trim())
   );
-  const employeeCerts = new Set(
+
+  const employeeCertSet = new Set(
     (employee.certifications || [])
-      .filter((c) => c && c.originalName)
-      .map((c) => c.originalName.toLowerCase())
+      .filter(c => c && typeof c === "object" && c.originalName)
+      .map(c => c.originalName.toLowerCase().trim())
   );
 
   let certMatches = 0;
-  projectCerts.forEach((cert) => {
-    if (employeeCerts.has(cert)) certMatches++;
+  projectCertifications.forEach(cert => {
+    if (employeeCertSet.has(cert)) {
+      certMatches++;
+    }
   });
-
-  const certScore = projectCerts.length ? certMatches / projectCerts.length : 0;
+  
+  const certScore = projectCertifications.length > 0 
+    ? certMatches / projectCertifications.length 
+    : 0;
   score += certScore * MATCH_WEIGHTS.certifications;
 
+  // Ensure score is between 0 and 1
+  score = Math.min(Math.max(score, 0), 1);
+  
+  // Add minimum base score if we have some data
+  if (employeeSkills.length > 0 || employee.location || employee.experience) {
+    const baseScore = 0.1; // 10% base score
+    score = Math.max(score, baseScore);
+  }
+  
+  // Return total percentage
   return Math.round(score * 100);
 };
 
@@ -115,22 +157,87 @@ exports.getMatchingTalents = async (req, res) => {
 
     const filter = { projectId };
     if (status) filter.status = status;
-    if (location) filter.location = location;
-    if (availability) filter.availability = availability;
+    // Note: location and availability filters are handled in the query after population
 
-    const applications = await Application.find(filter)
+    let applications = await Application.find(filter)
       .populate("employeeId")
       .populate("projectId")
       .sort({ appliedAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit);
 
-    const total = await Application.countDocuments(filter);
+    // Apply location and availability filters after population
+    if (location || availability) {
+      applications = applications.filter(app => {
+        const employee = app.employeeId;
+        if (!employee) return false;
+        
+        let matchesLocation = true;
+        let matchesAvailability = true;
+        
+        if (location) {
+          const employeeLocation = employee.location?.toLowerCase() || '';
+          const filterLocation = location.toLowerCase();
+          matchesLocation = employeeLocation.includes(filterLocation) || 
+                          filterLocation.includes(employeeLocation) ||
+                          employeeLocation === filterLocation;
+        }
+        
+        if (availability) {
+          const employeeAvailability = employee.availability?.toLowerCase() || app.availability?.toLowerCase() || '';
+          const filterAvailability = availability.toLowerCase();
+          matchesAvailability = employeeAvailability.includes(filterAvailability) || 
+                              filterAvailability.includes(employeeAvailability) ||
+                              employeeAvailability === filterAvailability;
+        }
+        
+        return matchesLocation && matchesAvailability;
+      });
+    }
+
+    // Get total count for pagination (before filtering)
+    const totalBeforeFilter = await Application.countDocuments(filter);
+    
+    // Apply the same filtering logic for total count
+    let total = totalBeforeFilter;
+    if (location || availability) {
+      const allApplications = await Application.find(filter)
+        .populate("employeeId")
+        .populate("projectId");
+      
+      const filteredApplications = allApplications.filter(app => {
+        const employee = app.employeeId;
+        if (!employee) return false;
+        
+        let matchesLocation = true;
+        let matchesAvailability = true;
+        
+        if (location) {
+          const employeeLocation = employee.location?.toLowerCase() || '';
+          const filterLocation = location.toLowerCase();
+          matchesLocation = employeeLocation.includes(filterLocation) || 
+                          filterLocation.includes(employeeLocation) ||
+                          employeeLocation === filterLocation;
+        }
+        
+        if (availability) {
+          const employeeAvailability = employee.availability?.toLowerCase() || app.availability?.toLowerCase() || '';
+          const filterAvailability = availability.toLowerCase();
+          matchesAvailability = employeeAvailability.includes(filterAvailability) || 
+                              filterAvailability.includes(employeeAvailability) ||
+                              employeeAvailability === filterAvailability;
+        }
+        
+        return matchesLocation && matchesAvailability;
+      });
+      
+      total = filteredApplications.length;
+    }
 
     const talents = applications
       .map((app) => ({
         ...app.toObject(),
-        matchScore: calculateMatchScore(app.employeeId, project.rolesRequired),
+        matchScore: calculateMatchScore(app.employeeId, project.rolesRequired, project),
       }))
       .sort((a, b) => b.matchScore - a.matchScore);
 
@@ -185,7 +292,8 @@ exports.exportToExcel = async (req, res) => {
     applications.forEach((app) => {
       const matchScore = calculateMatchScore(
         app.employeeId,
-        project.rolesRequired
+        project.rolesRequired,
+        project
       );
       worksheet.addRow({
         name: `${app.employeeId.firstName} ${app.employeeId.lastName}`,

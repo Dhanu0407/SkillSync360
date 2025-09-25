@@ -106,7 +106,8 @@ const createJobPost = async (req, res) => {
 // Get all JobPost (Manager/Admin)
 const getAllJobPosts = async (req, res) => {
   try {
-    const job = await JobPost.find().populate(
+    // Filter job posts to only show those created by the current manager
+    const job = await JobPost.find({ postedBy: req.user._id }).populate(
       "postedBy",
       "firstName lastName email role"
     );
@@ -121,12 +122,15 @@ const getAllJobPosts = async (req, res) => {
 // Get single JobPost overview
 const getJobPostById = async (req, res) => {
   try {
-    const job = await JobPost.findById(req.params.id).populate(
+    const job = await JobPost.findOne({ 
+      _id: req.params.id, 
+      postedBy: req.user._id 
+    }).populate(
       "postedBy",
       "firstName lastName email role"
     );
 
-    if (!job) return res.status(404).json({ message: "JobPost not found" });
+    if (!job) return res.status(404).json({ message: "JobPost not found or you do not have permission to view this job post" });
 
     res.json(job);
   } catch (error) {
@@ -139,8 +143,11 @@ const getJobPostById = async (req, res) => {
 // Delete JobPost
 const deleteJobPost = async (req, res) => {
   try {
-    const job = await JobPost.findById(req.params.id);
-    if (!job) return res.status(404).json({ message: "JobPost not found" });
+    const job = await JobPost.findOne({ 
+      _id: req.params.id, 
+      postedBy: req.user._id 
+    });
+    if (!job) return res.status(404).json({ message: "JobPost not found or you do not have permission to delete this job post" });
 
     await JobPost.findByIdAndDelete(req.params.id);
     res.json({ message: "JobPost deleted successfully" });
@@ -162,14 +169,14 @@ const updateJobPost = async (req, res) => {
       return res.status(400).json({ errors });
     }
 
-    const updatedJob = await JobPost.findByIdAndUpdate(
-      id,
+    const updatedJob = await JobPost.findOneAndUpdate(
+      { _id: id, postedBy: req.user._id },
       { $set: req.body }, // only update provided fields
       { new: true, runValidators: true } // return updated doc
     ).populate("postedBy", "firstName lastName email role");
 
     if (!updatedJob) {
-      return res.status(404).json({ message: "JobPost not found" });
+      return res.status(404).json({ message: "JobPost not found or you do not have permission to update this job post" });
     }
 
     res.json({ message: "JobPost updated successfully", job: updatedJob });
@@ -187,11 +194,11 @@ const getJobApplications = async (req, res) => {
     
     console.log('🔍 Fetching applications for job post ID:', id);
     
-    // Find the job post
-    const jobPost = await JobPost.findById(id);
+    // Find the job post and ensure it belongs to the current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
     if (!jobPost) {
       console.log('❌ Job post not found for ID:', id);
-      return res.status(404).json({ message: "Job post not found" });
+      return res.status(404).json({ message: "Job post not found or you do not have permission to view applications for this job post" });
     }
     
     console.log('✅ Job post found:', jobPost.title);
@@ -263,6 +270,12 @@ const approveApplication = async (req, res) => {
     const { id, applicationId } = req.params;
     const { feedback, decisionNote } = req.body;
 
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ message: "Job post not found or you do not have permission to manage applications for this job post" });
+    }
+
     // Check if application exists
     const application = await Application.findById(applicationId);
     if (!application) {
@@ -327,6 +340,12 @@ const rejectApplication = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
     const { feedback, decisionNote } = req.body;
+
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ message: "Job post not found or you do not have permission to manage applications for this job post" });
+    }
 
     // Check if application exists
     const application = await Application.findById(applicationId);
@@ -395,6 +414,12 @@ const submitApplicationFeedback = async (req, res) => {
 
     if (!feedback || feedback.trim().length === 0) {
       return res.status(400).json({ message: "Feedback is required" });
+    }
+
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ message: "Job post not found or you do not have permission to manage applications for this job post" });
     }
 
     // Check if application exists

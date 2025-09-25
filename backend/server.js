@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const seedAdmin = require("./seedAdmin");
 const path = require("path");
+const cors = require("cors");
 // const reportRoutes = require("./routes/managerReportRoutes");
 // 🔔 dhananjay , added: http server + socket.io
 const http = require("http");
@@ -17,11 +18,28 @@ connectDB().then(() => {
 });
 
 const app = express();
+
+// CORS configuration
+app.use(cors({
+  origin: ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"],
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"]
+}));
+
 app.use(express.json({ limit: '200mb' })); // Increased limit for large file uploads
 app.use(express.urlencoded({ extended: true, limit: '200mb' })); // for form data
 
 app.get("/ping", (req, res) => {
   res.json({ message: "pong" });
+});
+
+app.get("/api/test", (req, res) => {
+  res.json({ 
+    message: "Backend server is running!", 
+    timestamp: new Date().toISOString(),
+    cors: "CORS is configured"
+  });
 });
 
 // Handle invalid JSON payloads gracefully

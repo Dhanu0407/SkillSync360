@@ -170,10 +170,11 @@ const getManagerNotifications = async (req, res) => {
   }
 };
 
-// Get all notifications (admin view)
+  // Get all notifications (manager view - filtered by manager)
 const getAllManagerNotifications = async (req, res) => {
   try {
-    const notifications = await ManagerNotification.find().sort({ createdAt: -1 });
+    // Filter notifications to only show those for the current manager
+    const notifications = await ManagerNotification.find({ userId: req.user._id }).sort({ createdAt: -1 });
     res.json({ success: true, notifications });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -183,12 +184,12 @@ const getAllManagerNotifications = async (req, res) => {
 // Update a manager notification
 const updateManagerNotification = async (req, res) => {
   try {
-    const notification = await ManagerNotification.findByIdAndUpdate(
-      req.params.id,
+    const notification = await ManagerNotification.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
       req.body,
       { new: true }
     );
-    if (!notification) return res.status(404).json({ success: false, message: "Notification not found" });
+    if (!notification) return res.status(404).json({ success: false, message: "Notification not found or you do not have permission to update this notification" });
     res.json({ success: true, notification });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -198,8 +199,11 @@ const updateManagerNotification = async (req, res) => {
 // Delete a manager notification
 const deleteManagerNotification = async (req, res) => {
   try {
-    const notification = await ManagerNotification.findByIdAndDelete(req.params.id);
-    if (!notification) return res.status(404).json({ success: false, message: "Notification not found" });
+    const notification = await ManagerNotification.findOneAndDelete({ 
+      _id: req.params.id, 
+      userId: req.user._id 
+    });
+    if (!notification) return res.status(404).json({ success: false, message: "Notification not found or you do not have permission to delete this notification" });
     res.json({ success: true, message: "Notification deleted" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

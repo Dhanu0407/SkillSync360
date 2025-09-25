@@ -20,12 +20,7 @@ class EmployeeProfileService {
       // Add text fields
       Object.keys(profileData).forEach(key => {
         if (profileData[key] !== null && profileData[key] !== undefined) {
-          if (key === 'skills' && Array.isArray(profileData[key])) {
-            formData.append(key, profileData[key].join(','))
-          } else if (key === 'workExperience' && typeof profileData[key] === 'object') {
-            formData.append('workExperience', JSON.stringify(profileData[key]))
-          // currentProject field is not included in the form data
-          } else if (key === 'photo' || key === 'resume' || key === 'certifications') {
+          if (key === 'photo' || key === 'resume' || key === 'certifications') {
             // Handle file uploads separately
             if (profileData[key]) {
               if (key === 'certifications' && Array.isArray(profileData[key])) {
@@ -67,10 +62,11 @@ class EmployeeProfileService {
     }
   }
 
-  // Delete certification
-  async deleteCertification(certificationId) {
+  // Delete certification by URL
+  async deleteCertification(certificationUrl) {
     try {
-      const response = await api.delete(`/employees/profile/certifications/${certificationId}`)
+      const encodedUrl = encodeURIComponent(certificationUrl)
+      const response = await api.delete(`/employees/profile/documents/certifications/${encodedUrl}`)
       return response.data
     } catch (error) {
       console.error('Error deleting certification:', error)
@@ -81,10 +77,24 @@ class EmployeeProfileService {
   // Save employee interests
   async saveEmployeeInterests(interests) {
     try {
-      const response = await api.post('/employees/interests', { interests })
+      const response = await api.put('/employees/profile/interests', { interests })
       return response.data
     } catch (error) {
       console.error('Error saving employee interests:', error)
+      throw error
+    }
+  }
+
+  // Download employee file
+  async downloadEmployeeFile(type, url) {
+    try {
+      const response = await api.get('/employees/profile/download', {
+        params: { type, url },
+        responseType: 'blob'
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error downloading file:', error)
       throw error
     }
   }

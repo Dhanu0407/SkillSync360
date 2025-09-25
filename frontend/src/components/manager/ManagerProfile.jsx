@@ -14,6 +14,7 @@ import {
   Download,
   ExternalLink
 } from 'lucide-react'
+import Swal from 'sweetalert2'
 import ManagerService from '../../services/ManagerService'
 import './ManagerProfile.css'
 
@@ -179,7 +180,12 @@ const ManagerProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       }
       
       if (errors.length > 0) {
-        alert('Please fix the following errors:\n' + errors.join('\n'))
+        Swal.fire({
+          icon: 'error',
+          title: 'Validation Errors',
+          html: 'Please fix the following errors:<br><br>' + errors.join('<br>'),
+          confirmButtonColor: '#ef4444'
+        })
         return
       }
       
@@ -210,7 +216,12 @@ const ManagerProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errorMessage = 'Server error. Please try again later.'
       }
       
-      alert(errorMessage)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setSaving(false)
     }
