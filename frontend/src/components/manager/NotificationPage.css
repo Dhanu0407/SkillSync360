@@ -285,7 +285,7 @@
 }
 
 /* Notifications Container */
-.notifications-container {
+.notification-page-container {
   background: #ffffff;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -294,7 +294,7 @@
   position: relative;
 }
 
-.notifications-container::before {
+.notification-page-container::before {
   content: '';
   position: absolute;
   top: 0;
@@ -333,12 +333,19 @@
 }
 
 /* Notifications List */
-.notifications-list {
+.notification-page-list {
   max-height: 600px;
   overflow-y: auto;
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
-.notification-item {
+.notification-page-list::-webkit-scrollbar {
+  display: none; /* WebKit */
+}
+
+.notification-page-item {
   display: flex;
   align-items: flex-start;
   padding: 1.5rem;
@@ -348,67 +355,67 @@
   background: #ffffff;
 }
 
-.notification-item:hover {
+.notification-page-item:hover {
   background: #f9fafb;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.notification-item:last-child {
+.notification-page-item:last-child {
   border-bottom: none;
 }
 
-.notification-item.unread {
+.notification-page-item.unread {
   background: #f0fdfa;
   border-left: 4px solid #036E65;
 }
 
-.notification-item.read {
+.notification-page-item.read {
   opacity: 0.8;
 }
 
 /* Priority Colors */
-.notification-item.priority-high {
+.notification-page-item.priority-high {
   border-left: 4px solid #ef4444;
 }
 
-.notification-item.priority-medium {
+.notification-page-item.priority-medium {
   border-left: 4px solid #036E65;
 }
 
-.notification-item.priority-low {
+.notification-page-item.priority-low {
   border-left: 4px solid #10b981;
 }
 
-.notification-checkbox {
+.notification-page-checkbox {
   margin-right: 1rem;
   margin-top: 0.25rem;
 }
 
-.notification-checkbox input[type="checkbox"] {
+.notification-page-checkbox input[type="checkbox"] {
   width: 18px;
   height: 18px;
   cursor: pointer;
 }
 
-.notification-icon {
+.notification-page-icon {
   margin-right: 1rem;
   margin-top: 0.25rem;
 }
 
-.notification-content {
+.notification-page-content {
   flex: 1;
   min-width: 0;
 }
 
-.notification-header-item {
+.notification-page-header-item {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 0.5rem;
 }
 
-.notification-title {
+.notification-page-title {
   font-size: 1.125rem;
   font-weight: 600;
   color: #111827;
@@ -416,14 +423,14 @@
   flex: 1;
 }
 
-.notification-meta {
+.notification-page-meta {
   display: flex;
   align-items: center;
   gap: 1rem;
   margin-left: 1rem;
 }
 
-.notification-time {
+.notification-page-time {
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -431,7 +438,7 @@
   color: #6b7280;
 }
 
-.notification-priority {
+.notification-page-priority {
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
   font-size: 0.75rem;
@@ -439,28 +446,28 @@
   text-transform: uppercase;
 }
 
-.notification-priority.high {
+.notification-page-priority.high {
   background: #fef2f2;
   color: #dc2626;
 }
 
-.notification-priority.medium {
+.notification-page-priority.medium {
   background: #fef3c7;
   color: #d97706;
 }
 
-.notification-priority.low {
+.notification-page-priority.low {
   background: #f0fdf4;
   color: #16a34a;
 }
 
-.notification-message {
+.notification-page-message {
   color: #6b7280;
   margin: 0 0 0.75rem 0;
   line-height: 1.5;
 }
 
-.notification-link {
+.notification-page-link {
   display: inline-flex;
   align-items: center;
   color: #3b82f6;
@@ -470,11 +477,11 @@
   transition: color 0.2s;
 }
 
-.notification-link:hover {
+.notification-page-link:hover {
   color: #1d4ed8;
 }
 
-.notification-actions {
+.notification-page-actions {
   display: flex;
   gap: 0.5rem;
   margin-left: 1rem;
@@ -515,7 +522,7 @@
 }
 
 /* Select All Footer */
-.select-all-footer {
+.notification-page-select-all-footer {
   background: #f9fafb;
   padding: 1rem 1.5rem;
   border-top: 1px solid #e5e7eb;
@@ -523,7 +530,7 @@
   justify-content: center;
 }
 
-.select-all-checkbox {
+.notification-page-select-all-checkbox {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -532,7 +539,7 @@
   color: #374151;
 }
 
-.select-all-checkbox input[type="checkbox"] {
+.notification-page-select-all-checkbox input[type="checkbox"] {
   width: 18px;
   height: 18px;
   cursor: pointer;

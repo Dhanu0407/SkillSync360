@@ -350,7 +350,7 @@ const NotificationPage = () => {
       )}
 
       {/* Notifications List */}
-      <div className="notifications-container">
+      <div className="notification-page-container">
         {filteredNotifications.length === 0 ? (
           <div className="empty-state">
             <Bell size={48} className="empty-icon" />
@@ -358,13 +358,13 @@ const NotificationPage = () => {
             <p>You're all caught up! Check back later for updates.</p>
           </div>
         ) : (
-          <div className="notifications-list">
+          <div className="notification-page-list">
             {filteredNotifications.map((notification) => (
               <div 
                 key={notification._id} 
-                className={`notification-item ${notification.isRead ? 'read' : 'unread'} ${getPriorityColor(notification.priority)}`}
+                className={`notification-page-item ${notification.isRead ? 'read' : 'unread'} ${getPriorityColor(notification.priority)}`}
               >
-                <div className="notification-checkbox">
+                <div className="notification-page-checkbox">
                   <input
                     type="checkbox"
                     checked={selectedNotifications.includes(notification._id)}
@@ -372,34 +372,34 @@ const NotificationPage = () => {
                   />
                 </div>
 
-                <div className="notification-icon">
+                <div className="notification-page-icon">
                   {getNotificationIcon(notification.type)}
                 </div>
 
-                <div className="notification-content">
-                  <div className="notification-header-item">
-                    <h3 className="notification-title">{notification.title}</h3>
-                    <div className="notification-meta">
-                      <span className="notification-time">
+                <div className="notification-page-content">
+                  <div className="notification-page-header-item">
+                    <h3 className="notification-page-title">{notification.title}</h3>
+                    <div className="notification-page-meta">
+                      <span className="notification-page-time">
                         <Clock size={14} />
                         {formatDate(notification.createdAt)}
                       </span>
-                      <span className={`notification-priority ${notification.priority}`}>
+                      <span className={`notification-page-priority ${notification.priority}`}>
                         {notification.priority}
                       </span>
                     </div>
                   </div>
                   
-                  <p className="notification-message">{notification.message}</p>
+                  <p className="notification-page-message">{notification.message}</p>
                   
                   {notification.link && (
-                    <a href={notification.link} className="notification-link">
+                    <a href={notification.link} className="notification-page-link">
                       View Details →
                     </a>
                   )}
                 </div>
 
-                <div className="notification-actions">
+                <div className="notification-page-actions">
                   {!notification.isRead && (
                     <button
                       className="action-btn mark-read"
@@ -425,8 +425,8 @@ const NotificationPage = () => {
 
       {/* Select All Footer */}
       {filteredNotifications.length > 0 && (
-        <div className="select-all-footer">
-          <label className="select-all-checkbox">
+        <div className="notification-page-select-all-footer">
+          <label className="notification-page-select-all-checkbox">
             <input
               type="checkbox"
               checked={selectedNotifications.length === filteredNotifications.length}
