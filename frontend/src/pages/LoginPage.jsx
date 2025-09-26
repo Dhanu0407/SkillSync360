@@ -32,6 +32,21 @@ function LoginPage() {
   };
   return (
     <div className="login-background">
+      {/* Animated Background Elements */}
+      <div className="animated-bg-elements">
+        <div className="bg-particle bg-particle-1"></div>
+        <div className="bg-particle bg-particle-2"></div>
+        <div className="bg-particle bg-particle-3"></div>
+        <div className="bg-particle bg-particle-4"></div>
+        
+        <div className="bg-shape bg-triangle"></div>
+        <div className="bg-shape bg-circle"></div>
+        <div className="bg-shape bg-square"></div>
+        
+        <div className="flow-line flow-line-1"></div>
+        <div className="flow-line flow-line-2"></div>
+      </div>
+      
       <div className="login-container">
         <div className="login-left">
         </div>

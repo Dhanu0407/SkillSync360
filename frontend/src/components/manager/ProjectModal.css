@@ -41,32 +41,38 @@
   }
 }
 
-/* Form Section - Basic */
-.form-section {
-  background: #ffffff;
-  border-radius: 0;
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  position: relative;
-  overflow: visible;
-  width: 100%;
-  max-width: 100%;
+/* Form Layout - Clean and Compact */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
-
-/* Form Layout - Simple Vertical Stack */
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-bottom: 1rem;
   width: 100%;
-  max-width: 100%;
 }
 
 .form-group:last-child {
   margin-bottom: 0;
+}
+
+/* Single column for description */
+.form-group:only-child {
+  grid-column: 1 / -1;
+}
+
+/* Form Section for roles */
+.form-section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
 }
 
 
@@ -94,21 +100,26 @@
   margin-left: 0.25rem;
 }
 
-/* Form Inputs - Basic */
+/* Form Inputs - Compact and Clean */
 .form-input,
 .form-select,
 .form-textarea {
   padding: 0.75rem;
   border: 1px solid #d1d5db;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 400;
-  transition: border-color 0.2s ease;
+  transition: all 0.2s ease;
   background: #ffffff;
   width: 100%;
-  max-width: 100%;
   box-sizing: border-box;
   color: #1f2937;
+  min-height: 44px;
+}
+
+.form-textarea {
+  min-height: 80px;
+  resize: vertical;
 }
 
 /* Input field with subtle inner shadow */
@@ -288,10 +299,14 @@
   margin-top: 1rem;
   width: 100%;
   max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
 .add-role-header {
   margin-bottom: 20px;
+  width: 100%;
 }
 
 .add-role-header h4 {
@@ -301,17 +316,33 @@
   color: #374151;
 }
 
+/* Add role form groups */
+.add-role .form-group {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.add-role .form-group:last-child {
+  margin-bottom: 0;
+  width: auto;
+  align-self: flex-end;
+}
+
 .add-role-btn {
   background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: white;
   border: none;
-  border-radius: 4px;
-  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
   font-weight: 500;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   width: auto;
+  min-width: 120px;
+  max-width: 150px;
   box-shadow: 0 2px 4px rgba(3, 110, 101, 0.3);
+  align-self: flex-end;
+  margin-top: 0.5rem;
 }
 
 .add-role-btn svg {
@@ -498,30 +529,23 @@
   
   .project-form {
     padding: 1rem;
-    gap: 1.5rem;
-  }
-  
-  .form-section {
-    padding: 1.5rem;
-    border-radius: 16px;
-  }
-  
-  .form-grid {
-    gap: 1.25rem;
-  }
-  
-  .form-group {
-    margin-bottom: 1rem;
-  }
-  
-  .form-group.full-width {
-    margin-bottom: 1.5rem;
+    gap: 1rem;
   }
   
   .form-row {
-    flex-direction: column;
-    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
     margin-bottom: 1rem;
+  }
+  
+  .form-section {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+  
+  .form-group {
+    margin-bottom: 0;
   }
   
   .form-actions {
@@ -532,16 +556,6 @@
   .cancel-btn,
   .save-btn {
     width: 100%;
-  }
-  
-  .section-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-  
-  .section-header h3 {
-    font-size: 1.25rem;
   }
   
   .role-item {
@@ -557,8 +571,8 @@
   .form-input,
   .form-select,
   .form-textarea {
-    padding: 0.875rem 1rem;
-    font-size: 0.875rem;
+    padding: 0.75rem;
+    font-size: 0.9rem;
   }
 }
 

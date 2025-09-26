@@ -990,71 +990,69 @@ function ManagerDashboard() {
                 <X size={24} />
               </button>
             </div>
-            <div className="modal-body">
-              <div className="employee-modal-content">
-                <div className="employee-modal-avatar">
-                  {selectedEmployee.photo ? (
-                    <img src={selectedEmployee.photo} alt={`${selectedEmployee.firstName} ${selectedEmployee.lastName}`} />
-                  ) : (
-                    <div className="avatar-placeholder">
-                      {selectedEmployee.firstName?.charAt(0)}{selectedEmployee.lastName?.charAt(0)}
-                    </div>
-                  )}
-                </div>
-
-                <div className="employee-modal-info">
-                  <h3>{selectedEmployee.firstName} {selectedEmployee.lastName}</h3>
-                  <p className="employee-modal-position">{selectedEmployee.subrole || selectedEmployee.department || 'Employee'}</p>
-                  <span className={`employee-modal-status ${selectedEmployee.status || 'active'}`}>
-                    {selectedEmployee.status || 'Active'}
-                  </span>
-                </div>
-
-                <div className="employee-modal-details">
-                  {selectedEmployee.email && (
-                    <div className="detail-row">
-                      <strong>Email:</strong>
-                      <span>{selectedEmployee.email}</span>
-                    </div>
-                  )}
-                  {selectedEmployee.phone && (
-                    <div className="detail-row">
-                      <strong>Phone:</strong>
-                      <span>{selectedEmployee.phone}</span>
-                    </div>
-                  )}
-                  {selectedEmployee.department && (
-                    <div className="detail-row">
-                      <strong>Department:</strong>
-                      <span>{selectedEmployee.department}</span>
-                    </div>
-                  )}
-                  {selectedEmployee.employeeId && (
-                    <div className="detail-row">
-                      <strong>Employee ID:</strong>
-                      <span>{selectedEmployee.employeeId}</span>
-                    </div>
-                  )}
-                  {selectedEmployee.profile?.skills && selectedEmployee.profile.skills.length > 0 && (
-                    <div className="detail-row">
-                      <strong>Skills:</strong>
-                      <span>{selectedEmployee.profile.skills.join(', ')}</span>
-                    </div>
-                  )}
-                </div>
-
-                {isEditMode && (
-                  <div className="employee-modal-actions">
-                    <button className="btn-primary">
-                      <Edit size={16} />
-                      Save Changes
-                    </button>
-                    <button className="btn-secondary" onClick={handleEmployeeModalClose}>
-                      Cancel
-                    </button>
+            <div className="modal-body employee-modal-content">
+              <div className="employee-modal-avatar">
+                {selectedEmployee.photo ? (
+                  <img src={selectedEmployee.photo} alt={`${selectedEmployee.firstName} ${selectedEmployee.lastName}`} />
+                ) : (
+                  <div className="avatar-placeholder">
+                    {selectedEmployee.firstName?.charAt(0)}{selectedEmployee.lastName?.charAt(0)}
                   </div>
                 )}
               </div>
+
+              <div className="employee-modal-info">
+                <h3>{selectedEmployee.firstName} {selectedEmployee.lastName}</h3>
+                <p className="employee-modal-position">{selectedEmployee.subrole || selectedEmployee.department || 'Employee'}</p>
+                <span className={`employee-modal-status ${selectedEmployee.status || 'active'}`}>
+                  {selectedEmployee.status || 'Active'}
+                </span>
+              </div>
+
+              <div className="employee-modal-details">
+                {selectedEmployee.email && (
+                  <div className="detail-row">
+                    <strong>Email:</strong>
+                    <span>{selectedEmployee.email}</span>
+                  </div>
+                )}
+                {selectedEmployee.phone && (
+                  <div className="detail-row">
+                    <strong>Phone:</strong>
+                    <span>{selectedEmployee.phone}</span>
+                  </div>
+                )}
+                {selectedEmployee.department && (
+                  <div className="detail-row">
+                    <strong>Department:</strong>
+                    <span>{selectedEmployee.department}</span>
+                  </div>
+                )}
+                {selectedEmployee.employeeId && (
+                  <div className="detail-row">
+                    <strong>Employee ID:</strong>
+                    <span>{selectedEmployee.employeeId}</span>
+                  </div>
+                )}
+                {selectedEmployee.profile?.skills && selectedEmployee.profile.skills.length > 0 && (
+                  <div className="detail-row">
+                    <strong>Skills:</strong>
+                    <span>{selectedEmployee.profile.skills.join(', ')}</span>
+                  </div>
+                )}
+              </div>
+
+              {isEditMode && (
+                <div className="employee-modal-actions">
+                  <button className="btn-primary">
+                    <Edit size={16} />
+                    Save Changes
+                  </button>
+                  <button className="btn-secondary" onClick={handleEmployeeModalClose}>
+                    Cancel
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

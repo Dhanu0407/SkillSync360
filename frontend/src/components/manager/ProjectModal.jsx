@@ -84,7 +84,7 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
   return (
     <div className="project-modal">
       <form onSubmit={handleSubmit} className="project-form">
-        <div className="form-section">
+        <div className="form-row">
           <div className="form-group">
             <label className="form-label">
               <span className="label-text">Project Title</span>
@@ -114,7 +114,9 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
               readOnly={isViewMode}
             />
           </div>
+        </div>
 
+        <div className="form-row">
           <div className="form-group">
             <label className="form-label">
               <span className="label-text">Location</span>
@@ -127,20 +129,6 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
               required
               placeholder="Enter location"
               className="form-input"
-              readOnly={isViewMode}
-            />
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">
-              <span className="label-text">Description</span>
-            </label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
-              placeholder="Enter project description"
-              rows={4}
-              className="form-textarea"
               readOnly={isViewMode}
             />
           </div>
@@ -162,7 +150,21 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
           </div>
         </div>
 
-        <div className="form-section">
+        <div className="form-group">
+          <label className="form-label">
+            <span className="label-text">Description</span>
+          </label>
+          <textarea
+            value={formData.description}
+            onChange={(e) => handleInputChange('description', e.target.value)}
+            placeholder="Enter project description"
+            rows={3}
+            className="form-textarea"
+            readOnly={isViewMode}
+          />
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
             <label className="form-label">
               <span className="label-text">Start Date</span>
@@ -194,7 +196,7 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
           </div>
         </div>
 
-        <div className="form-section">
+        <div className="form-row">
           <div className="form-group">
             <label className="form-label">
               <span className="label-text">Priority Level</span>

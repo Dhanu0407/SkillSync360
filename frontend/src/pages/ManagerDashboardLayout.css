@@ -482,17 +482,13 @@ html {
 .manager-welcome-section h1 {
   font-size: 2.5rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000000 !important;
   margin-bottom: 0.5rem;
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .manager-welcome-section p {
   font-size: 1.125rem;
-  color: var(--text-secondary);
+  color: #000000 !important;
   margin-bottom: 0;
 }
 
@@ -509,13 +505,13 @@ html {
 .manager-header-left h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000000 !important;
   margin-bottom: 0.5rem;
 }
 
 .manager-header-left p {
   font-size: 1rem;
-  color: var(--text-secondary);
+  color: #000000 !important;
   margin-bottom: 0;
 }
 
@@ -537,7 +533,7 @@ html {
 .topbar-left h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000000 !important;
   margin: 0;
 }
 
@@ -2322,13 +2318,13 @@ html {
 .manager-dashboard .dashboard-header h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000000 !important;
   margin: 0 0 0.5rem 0;
   text-align: left;
 }
 
 .manager-dashboard .dashboard-header p {
-  color: var(--text-secondary);
+  color: #000000 !important;
   font-size: 1rem;
   margin: 0;
   text-align: left;
@@ -3561,6 +3557,126 @@ html {
   width: 100%;
 }
 
+/* Override modal content width for employee modal specifically */
+.modal-overlay .modal-content.employee-modal-content {
+  width: 90% !important;
+  max-width: 500px !important;
+  margin: 0 auto !important;
+  position: relative !important;
+  z-index: 2001 !important;
+}
+
+/* Project Modal Specific Styles */
+.modal-overlay .modal-content:has(.project-modal) {
+  width: 95% !important;
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  position: relative !important;
+  z-index: 2001 !important;
+  max-height: 90vh !important;
+  overflow: hidden !important;
+}
+
+/* Ensure project modal content is properly visible */
+.modal-content .project-modal {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: calc(90vh - 72px) !important;
+  overflow-y: auto !important;
+  background: #ffffff !important;
+  border-radius: 0 0 20px 20px !important;
+}
+
+/* Project modal form styling */
+.modal-content .project-modal .project-form {
+  padding: 2rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1.5rem !important;
+}
+
+/* Project modal form sections */
+.modal-content .project-modal .form-section {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 1.5rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Project modal form inputs */
+.modal-content .project-modal .form-input,
+.modal-content .project-modal .form-select,
+.modal-content .project-modal .form-textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0.75rem !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 8px !important;
+  font-size: 0.9rem !important;
+  background: #ffffff !important;
+  transition: all 0.2s ease !important;
+}
+
+.modal-content .project-modal .form-input:focus,
+.modal-content .project-modal .form-select:focus,
+.modal-content .project-modal .form-textarea:focus {
+  outline: none !important;
+  border-color: #036E65 !important;
+  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.1) !important;
+}
+
+/* Project modal header styling */
+.modal-content:has(.project-modal) .modal-header {
+  padding: 1.5rem 2rem !important;
+  background: var(--gradient-primary) !important;
+  color: white !important;
+  border-radius: 20px 20px 0 0 !important;
+  border-bottom: none !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.modal-content:has(.project-modal) .modal-header h2 {
+  margin: 0 !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  color: white !important;
+}
+
+.modal-content:has(.project-modal) .modal-close {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
+  color: white !important;
+  border-radius: 8px !important;
+  padding: 0.5rem !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.modal-content:has(.project-modal) .modal-close:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+  transform: scale(1.05) !important;
+}
+
+/* Ensure employee modal is properly centered and visible */
+.manager-dashboard .modal-overlay .modal-content.employee-modal-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: auto !important;
+  max-height: 80vh !important;
+  overflow-y: auto !important;
+}
+
 /* Modal Responsive Design */
 @media (max-width: 768px) {
   .modal-overlay {
@@ -3650,7 +3766,7 @@ html {
   }
 }
 
-.employee-modal-content .employee-modal-avatar {
+.modal-body.employee-modal-content .employee-modal-avatar {
   width: 80px;
   height: 80px;
   border-radius: 50%;
@@ -3660,13 +3776,13 @@ html {
   border: 3px solid var(--border-color);
 }
 
-.employee-modal-content .employee-modal-avatar img {
+.modal-body.employee-modal-content .employee-modal-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.employee-modal-content .employee-modal-avatar .avatar-placeholder {
+.modal-body.employee-modal-content .employee-modal-avatar .avatar-placeholder {
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -3787,6 +3903,53 @@ html {
   border-color: #14b8a6;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+}
+
+/* Employee modal body styling - now combined with employee-modal-content */
+.modal-body.employee-modal-content {
+  padding: 2rem !important;
+  background: #ffffff !important;
+  border-radius: 0 0 20px 20px !important;
+  flex: 1 !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+  max-height: calc(80vh - 72px) !important;
+  width: 100% !important;
+}
+
+/* Employee modal header styling */
+.modal-content.employee-modal-content .modal-header {
+  padding: 1.5rem 2rem !important;
+  background: var(--gradient-primary) !important;
+  color: white !important;
+  border-radius: 20px 20px 0 0 !important;
+  border-bottom: none !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.modal-content.employee-modal-content .modal-header h2 {
+  margin: 0 !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  color: white !important;
+}
+
+.modal-content.employee-modal-content .modal-close {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
+  color: white !important;
+  border-radius: 8px !important;
+  padding: 0.5rem !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.modal-content.employee-modal-content .modal-close:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+  transform: scale(1.05) !important;
 }
 
 /* Mobile Menu Button - Updated to match JSX class name */

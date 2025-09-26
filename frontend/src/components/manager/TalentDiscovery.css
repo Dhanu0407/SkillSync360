@@ -20,18 +20,14 @@
 .talent-discovery .page-title {
   font-size: 2.5rem;
   font-weight: 800;
-  color: #111827;
+  color: #000000 !important;
   margin: 0 0 0.5rem 0;
   line-height: 1.2;
-  background: linear-gradient(135deg, #111827 0%, #374151 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .talent-discovery .page-description {
   font-size: 1.1rem;
-  color: #6b7280;
+  color: #000000 !important;
   margin: 0;
   line-height: 1.6;
   max-width: 600px;
@@ -47,7 +43,7 @@
 .talent-discovery .section-title {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #111827;
+  color: #000000 !important;
   margin: 0 0 0.5rem 0;
   line-height: 1.3;
   display: flex;
@@ -57,7 +53,7 @@
 
 .talent-discovery .section-description {
   font-size: 1rem;
-  color: #6b7280;
+  color: #000000 !important;
   margin: 0;
   line-height: 1.5;
   max-width: 500px;

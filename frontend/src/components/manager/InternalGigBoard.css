@@ -1,5 +1,24 @@
 /* Internal Gig Board - Using Dashboard Layout */
 
+/* Header styling - Force black color */
+.manager-internal-gigboard .dashboard-header h1 {
+  color: #000000 !important;
+  font-weight: 700;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: #000000 !important;
+  background-clip: unset !important;
+}
+
+.manager-internal-gigboard .dashboard-header p {
+  color: #000000 !important;
+  font-weight: 500;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: #000000 !important;
+  background-clip: unset !important;
+}
+
 /* Layout container: ensure inner grid arranges cards horizontally */
 .manager-internal-gigboard .projects-grid {
   display: grid;
