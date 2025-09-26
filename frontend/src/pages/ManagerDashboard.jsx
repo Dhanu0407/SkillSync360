@@ -744,7 +744,6 @@ function ManagerDashboard() {
           <h1>Project Management</h1>
           <p>Track and manage your team's projects and assignments.</p>
           <button className="create-project-btn" onClick={handleCreateProject}>
-            <Plus size={20} />
             Create Project
           </button>
         </div>
@@ -800,7 +799,6 @@ function ManagerDashboard() {
           <h3>No projects found</h3>
           <p>Create your first project to get started.</p>
           <button className="create-project-btn" onClick={handleCreateProject}>
-            <Plus size={20} />
             Create Project
           </button>
         </div>

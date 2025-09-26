@@ -15,6 +15,9 @@ router.get('/:userId', learningController.getLearningPath);  //Working
 router.post('/:userId/add', learningController.applyForCourse);  //Working
 router.put('/:userId/:courseId/progress', learningController.updateCourseStatus); //Working
 router.delete("/:userId/courses/:courseId", learningController.cancelCourse);
+// ✅ Update course status
+router.put("/:userId/courses/:courseId/status", learningController.updateCourseState);
+
 
 router.get("/courses/:id", async (req, res) => {
   try {

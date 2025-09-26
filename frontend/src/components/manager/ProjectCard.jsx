@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Calendar, MapPin, Clock, Target, FileText, Eye, Edit, Trash2 } from 'lucide-react';
+import { Users, Calendar, MapPin, Clock, Target, FileText, Eye, Edit, Trash2, Building } from 'lucide-react';
 import './ProjectCard.css';
 
 const ProjectCard = ({ project, onEdit, onDelete, onView }) => {
@@ -130,7 +130,7 @@ const ProjectCard = ({ project, onEdit, onDelete, onView }) => {
         </div>
         
         <div className="detail-item">
-          <Target className="detail-icon" />
+          <Building className="detail-icon" />
           <div className="detail-content">
             <span className="detail-label">Department</span>
             <span className="detail-value">{project.department || 'N/A'}</span>

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthService from "../services/AuthService.js";
 import "./LoginPage.css";
-import Logo from "../assets/SkillSyncLogo1.jpeg";
 import { FaUser, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 function LoginPage() {
   const navigate = useNavigate();
@@ -35,11 +34,6 @@ function LoginPage() {
     <div className="login-background">
       <div className="login-container">
         <div className="login-left">
-          <img src={Logo} alt="Illustration" className="illustration-img" />
-          <p className="left-text">
-            Empowering teams and individuals to grow, connect,
-            <br /> and succeed together with Skill Sync360.
-          </p>
         </div>
         <div className="login-right">
           <div className="welcome-badge">Welcome back</div>
@@ -53,7 +47,7 @@ function LoginPage() {
                   position: "absolute",
                   left: 10,
                   top: 38,
-                  color: "#F38C34",
+                  color: "#14b8a6",
                   fontSize: 18,
                   zIndex: 2,
                 }}
@@ -76,7 +70,7 @@ function LoginPage() {
                   position: "absolute",
                   left: 10,
                   top: 38,
-                  color: "#F38C34",
+                  color: "#14b8a6",
                   fontSize: 18,
                   zIndex: 2,
                 }}
@@ -97,7 +91,7 @@ function LoginPage() {
                   position: "absolute",
                   right: 10,
                   top: 38,
-                  color: "#F38C34",
+                  color: "#14b8a6",
                   fontSize: 18,
                   cursor: "pointer",
                   zIndex: 2,
@@ -116,7 +110,7 @@ function LoginPage() {
                   position: "absolute",
                   left: 10,
                   top: 38,
-                  color: "#F38C34",
+                  color: "#14b8a6",
                   fontSize: 18,
                   zIndex: 2,
                 }}

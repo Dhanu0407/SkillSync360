@@ -59,6 +59,10 @@ const validateJobPost = (data) => {
 // Create new JobPost
 const createJobPost = async (req, res) => {
   try {
+    console.log('🚀 Creating new job post...');
+    console.log('📝 Job post data:', req.body);
+    console.log('👤 Posted by user:', req.user._id);
+    
     const {
       title,
       position,
@@ -72,6 +76,7 @@ const createJobPost = async (req, res) => {
 
     const errors = validateJobPost(req.body);
     if (errors.length > 0) {
+      console.log('❌ Validation errors:', errors);
       return res.status(400).json({ errors });
     }
 
@@ -85,25 +90,28 @@ const createJobPost = async (req, res) => {
       skills,
       location,
       salaryRange,
-      postedBy: req.user ? req.user.id : null, // only if using auth
+      postedBy: req.user ? req.user._id : null, // only if using auth
     });
     const newJobPost = new JobPost(job);
     await newJobPost.save();
+    console.log('✅ Job post saved successfully:', newJobPost._id);
     
     // Create notification for new job post
     try {
       await notifyNewJobPost(req.user._id, newJobPost.title, newJobPost._id);
+      console.log('✅ Notifications sent to employees');
     } catch (notificationError) {
-      console.error('Error creating job post notification:', notificationError);
+      console.error('⚠️ Error creating job post notification:', notificationError);
     }
     
     res.status(201).json(job);
   } catch (err) {
+    console.error('❌ Error creating job post:', err);
     res.status(400).json({ error: err.message });
   }
 };
 
-// Get all JobPost (Manager/Admin)
+// Get all JobPost (Manager/Admin) - only their own posts
 const getAllJobPosts = async (req, res) => {
   try {
     // Filter job posts to only show those created by the current manager
@@ -119,21 +127,92 @@ const getAllJobPosts = async (req, res) => {
   }
 };
 
+// Get all available JobPosts (for Employees to browse - only from their assigned manager)
+const getAllAvailableJobPosts = async (req, res) => {
+  try {
+    console.log('🔍 Fetching job posts for employee...');
+    console.log('👤 Employee user ID:', req.user._id);
+    
+    // Get the employee's assigned manager
+    const employee = await User.findById(req.user._id).select('assignedManager');
+    if (!employee) {
+      return res.status(404).json({ message: "Employee not found" });
+    }
+    
+    if (!employee.assignedManager) {
+      console.log('❌ Employee has no assigned manager');
+      return res.json([]);
+    }
+    
+    console.log('👨‍💼 Employee assigned manager:', employee.assignedManager);
+    
+    // Get job posts only from the employee's assigned manager
+    const jobPosts = await JobPost.find({ postedBy: employee.assignedManager })
+      .populate("postedBy", "firstName lastName email role")
+      .sort({ createdAt: -1 });
+    
+    console.log('📊 Total job posts found from assigned manager:', jobPosts.length);
+    
+    if (jobPosts.length > 0) {
+      console.log('📄 Sample job post:', {
+        id: jobPosts[0]._id,
+        title: jobPosts[0].title,
+        position: jobPosts[0].position,
+        postedBy: jobPosts[0].postedBy?.firstName + ' ' + jobPosts[0].postedBy?.lastName,
+        createdAt: jobPosts[0].createdAt
+      });
+    } else {
+      console.log('❌ No job posts found from assigned manager');
+    }
+    
+    res.json(jobPosts);
+  } catch (error) {
+    console.error('❌ Error fetching available job posts:', error);
+    res
+      .status(500)
+      .json({ message: "Error fetching available job posts", error: error.message });
+  }
+};
+
 // Get single JobPost overview
 const getJobPostById = async (req, res) => {
   try {
-    const job = await JobPost.findOne({ 
-      _id: req.params.id, 
-      postedBy: req.user._id 
-    }).populate(
-      "postedBy",
-      "firstName lastName email role"
-    );
+    console.log('🔍 Fetching job post details...');
+    console.log('📋 Job post ID:', req.params.id);
+    console.log('👤 User ID:', req.user._id);
+    console.log('👤 User role:', req.user.role);
+    
+    let job;
+    
+    // Check user role to determine access
+    if (req.user.role === 'Admin' || req.user.role === 'Manager') {
+      // Admin and Manager can view any job post
+      job = await JobPost.findOne({ _id: req.params.id })
+        .populate("postedBy", "firstName lastName email role");
+    } else if (req.user.role === 'Employee') {
+      // Employee can only view job posts from their assigned manager
+      const employee = await User.findById(req.user._id).select('assignedManager');
+      if (!employee || !employee.assignedManager) {
+        return res.status(404).json({ message: "Employee not found or no assigned manager" });
+      }
+      
+      job = await JobPost.findOne({ 
+        _id: req.params.id, 
+        postedBy: employee.assignedManager 
+      }).populate("postedBy", "firstName lastName email role");
+    } else {
+      return res.status(403).json({ message: "Access denied" });
+    }
 
-    if (!job) return res.status(404).json({ message: "JobPost not found or you do not have permission to view this job post" });
+    if (!job) {
+      console.log('❌ Job post not found or no permission');
+      return res.status(404).json({ message: "JobPost not found or you do not have permission to view this job post" });
+    }
 
+    console.log('✅ Job post found:', job.title);
     res.json(job);
   } catch (error) {
+    console.error('❌ Error fetching job post:', error);
     res
       .status(500)
       .json({ message: "Error fetching jobPost", error: error.message });
@@ -224,6 +303,17 @@ const getJobApplications = async (req, res) => {
 
     console.log('✅ Populated applications found:', applications.length);
 
+    // Debug: Log file data for first application
+    if (applications.length > 0) {
+      console.log('📄 Sample application file data:', {
+        hasResume: !!applications[0].resume,
+        resumeUrl: applications[0].resume?.url,
+        resumeName: applications[0].resume?.originalName,
+        hasCertifications: applications[0].certifications?.length > 0,
+        certifications: applications[0].certifications?.map(c => ({ name: c.originalName, url: c.url }))
+      });
+    }
+
     // Transform the data to match frontend expectations
     let transformedApplications = applications.map(app => ({
       _id: app._id,
@@ -244,7 +334,13 @@ const getJobApplications = async (req, res) => {
       status: app.status.toLowerCase(),
       appliedAt: app.createdAt,
       coverLetter: app.whyEligible || app.reasonForPromotion || 'No cover letter provided',
-      resume: 'Resume not available', // You might want to add resume field to Application model
+      resume: app.resume ? {
+        originalName: app.resume.originalName,
+        url: app.resume.url,
+        mimeType: app.resume.mimeType,
+        size: app.resume.size
+      } : null,
+      certifications: app.certifications || [],
       feedback: app.managerFeedback?.feedback || null,
       reviewedBy: app.managerFeedback?.reviewedBy || null,
       reviewedAt: app.managerFeedback?.reviewedAt || null,
@@ -513,6 +609,7 @@ module.exports = {
   createJobPost,
   getJobPostById,
   getAllJobPosts,
+  getAllAvailableJobPosts,
   deleteJobPost,
   updateJobPost,
   getJobApplications,

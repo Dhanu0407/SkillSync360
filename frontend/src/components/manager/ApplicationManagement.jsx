@@ -33,11 +33,46 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [editingStatusId, setEditingStatusId] = useState(null)
+  const [lastRefresh, setLastRefresh] = useState(new Date())
+  const [notifications, setNotifications] = useState([])
+
+  const handleDownloadFile = (file) => {
+    if (!file || !file.url) {
+      console.error('No file URL provided')
+      return
+    }
+
+    try {
+      // Create a temporary link element to trigger download
+      const link = document.createElement('a')
+      link.href = file.url
+      link.download = file.originalName || 'download'
+      link.target = '_blank'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    } catch (error) {
+      console.error('Error downloading file:', error)
+      // Fallback: open in new tab
+      window.open(file.url, '_blank')
+    }
+  }
 
   useEffect(() => {
     if (jobPost) {
       loadApplications()
     }
+  }, [jobPost])
+
+  // Auto-refresh applications every 30 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (jobPost) {
+        loadApplications()
+      }
+    }, 30000) // 30 seconds
+
+    return () => clearInterval(interval)
   }, [jobPost])
 
   const loadApplications = async () => {
@@ -47,13 +82,72 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
 
       const data = await JobService.getJobApplications(jobPost._id)
 
+      console.log('📄 Applications data received:', data)
+      console.log('📄 Sample application file data:', data[0] ? {
+        hasResume: !!data[0].resume,
+        resumeUrl: data[0].resume?.url,
+        resumeName: data[0].resume?.originalName,
+        hasCertifications: data[0].certifications?.length > 0,
+        certifications: data[0].certifications?.map(c => ({ name: c.originalName, url: c.url }))
+      } : 'No applications')
+
+      // Check for application changes
+      checkForApplicationChanges(data)
+      
       setApplications(data)
+      setLastRefresh(new Date())
     } catch (err) {
       console.error('Error loading applications:', err)
       setError(err.message || 'Failed to load applications')
     } finally {
       setLoading(false)
     }
+  }
+
+  const checkForApplicationChanges = (newApplications) => {
+    const currentApplications = applications
+    const changes = []
+
+    newApplications.forEach(newApp => {
+      const oldApp = currentApplications.find(app => app._id === newApp._id)
+      
+      if (oldApp) {
+        // Check if application was updated
+        const wasUpdated = newApp.updatedAt && oldApp.updatedAt && 
+          new Date(newApp.updatedAt) > new Date(oldApp.updatedAt)
+        
+        if (wasUpdated) {
+          changes.push({
+            id: newApp._id,
+            applicantName: `${newApp.applicant.firstName} ${newApp.applicant.lastName}`,
+            jobTitle: newApp.jobTitle || 'Application',
+            type: 'updated'
+          })
+        }
+      }
+    })
+
+    // Show notifications for changes
+    changes.forEach(change => {
+      const message = `Application from ${change.applicantName} has been updated`
+      showNotification(message, 'info')
+    })
+  }
+
+  const showNotification = (message, type = 'info') => {
+    const notification = {
+      id: Date.now(),
+      message,
+      type,
+      timestamp: new Date()
+    }
+    
+    setNotifications(prev => [...prev, notification])
+    
+    // Auto-remove notification after 5 seconds
+    setTimeout(() => {
+      setNotifications(prev => prev.filter(n => n.id !== notification.id))
+    }, 5000)
   }
 
   const handleApprove = async (application) => {
@@ -212,6 +306,35 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
 
   return (
     <div className="application-management-overlay">
+          {/* Notifications */}
+      {notifications.length > 0 && (
+        <div className="notifications-container">
+          {notifications.map(notification => (
+            <div key={notification.id} className={`notification notification-${notification.type}`}>
+              <div className="notification-content">
+                <div className="notification-icon">
+                  {notification.type === 'success' && <CheckCircle size={20} />}
+                  {notification.type === 'error' && <XCircle size={20} />}
+                  {notification.type === 'info' && <Clock size={20} />}
+                </div>
+                <div className="notification-message">
+                  <p>{notification.message}</p>
+                  <span className="notification-time">
+                    {notification.timestamp.toLocaleTimeString()}
+                  </span>
+                </div>
+                <button
+                  className="notification-close"
+                  onClick={() => setNotifications(prev => prev.filter(n => n.id !== notification.id))}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="application-management-container">
         <div className="application-management-header">
           <div className="header-content">
@@ -359,14 +482,48 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                     </div>
                   )}
 
-                  <div className="resume-section">
-                    <FileText size={16} />
-                    <span>{application.resume}</span>
-                    <button className="download-btn">
-                      <Download size={16} />
-                      Download
-                    </button>
-                  </div>
+                  {application.resume ? (
+                    <div className="resume-section">
+                      <FileText size={16} />
+                      <span>{application.resume.originalName}</span>
+                      <button 
+                        className="download-btn"
+                        onClick={() => handleDownloadFile(application.resume)}
+                      >
+                        <Download size={16} />
+                        Download
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="no-files-message">
+                      <FileText size={16} />
+                      <span>No resume uploaded</span>
+                    </div>
+                  )}
+
+                  {application.certifications && application.certifications.length > 0 ? (
+                    <div className="certifications-section">
+                      <h4>Certifications</h4>
+                      {application.certifications.map((cert, index) => (
+                        <div key={index} className="certification-item">
+                          <FileText size={16} />
+                          <span>{cert.originalName}</span>
+                          <button 
+                            className="download-btn"
+                            onClick={() => handleDownloadFile(cert)}
+                          >
+                            <Download size={16} />
+                            Download
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="no-files-message">
+                      <FileText size={16} />
+                      <span>No certifications uploaded</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="application-actions">

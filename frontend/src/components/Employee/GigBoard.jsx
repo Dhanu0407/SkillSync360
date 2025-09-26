@@ -17,9 +17,6 @@ import {
   ExternalLink,
   Edit,
   Trash2,
-  MessageSquare,
-  ThumbsUp,
-  ThumbsDown,
   ChevronRight,
   ChevronDown,
   X
@@ -48,6 +45,10 @@ const GigBoard = () => {
     reasonForPromotion: '',
     prevExperience: false
   })
+  const [applyFiles, setApplyFiles] = useState({
+    resume: null,
+    certifications: []
+  })
   const [applying, setApplying] = useState(false)
 
   // Application Status state
@@ -56,21 +57,39 @@ const GigBoard = () => {
   const [selectedApplication, setSelectedApplication] = useState(null)
   const [showApplicationModal, setShowApplicationModal] = useState(false)
 
-  // Post-Project Feedback state
-  const [completedProjects, setCompletedProjects] = useState([])
-  const [feedbackData, setFeedbackData] = useState({
-    rating: 0,
-    feedback: '',
-    suggestions: '',
-    wouldRecommend: false
+  const [lastRefresh, setLastRefresh] = useState(new Date())
+  const [refreshing, setRefreshing] = useState(false)
+  const [notifications, setNotifications] = useState([])
+  const [editingApplication, setEditingApplication] = useState(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editData, setEditData] = useState({
+    desiredRole: '',
+    achievements: [],
+    whyEligible: '',
+    reasonForPromotion: '',
+    prevExperience: false
   })
-  const [showFeedbackModal, setShowFeedbackModal] = useState(false)
-  const [selectedProjectForFeedback, setSelectedProjectForFeedback] = useState(null)
-  const [submittingFeedback, setSubmittingFeedback] = useState(false)
+  const [editFiles, setEditFiles] = useState({
+    resume: null,
+    certifications: []
+  })
+  const [updating, setUpdating] = useState(false)
 
   useEffect(() => {
     loadInitialData()
   }, [])
+
+  // Auto-refresh applications every 30 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (activeTab === 'applications') {
+        loadApplications()
+        setLastRefresh(new Date())
+      }
+    }, 30000) // 30 seconds
+
+    return () => clearInterval(interval)
+  }, [activeTab])
 
   const loadInitialData = async () => {
     setLoading(true)
@@ -78,7 +97,6 @@ const GigBoard = () => {
       await Promise.all([
         loadJobPosts(),
         loadApplications(),
-        loadCompletedProjects()
       ])
     } catch (error) {
       console.error('Error loading initial data:', error)
@@ -89,22 +107,53 @@ const GigBoard = () => {
 
   const loadJobPosts = async () => {
     try {
+      console.log('Loading job posts from assigned manager...')
       const data = await GigBoardService.getAllJobPosts()
-      setJobPosts(Array.isArray(data) ? data : [])
+      console.log('Job posts data received:', data)
+      console.log('Number of job posts:', data?.length || 0)
+      console.log('Type of data:', typeof data)
+      console.log('Is array:', Array.isArray(data))
+      
+      const jobPostsArray = Array.isArray(data) ? data : []
+      console.log('Setting job posts to:', jobPostsArray)
+      setJobPosts(jobPostsArray)
+      
+      if (jobPostsArray.length > 0) {
+        console.log('Sample job post:', {
+          id: jobPostsArray[0]._id,
+          title: jobPostsArray[0].title,
+          position: jobPostsArray[0].position,
+          department: jobPostsArray[0].department,
+          workType: jobPostsArray[0].workType,
+          postedBy: jobPostsArray[0].postedBy?.firstName + ' ' + jobPostsArray[0].postedBy?.lastName
+        })
+      } else {
+        console.log('No job posts found from your assigned manager')
+      }
     } catch (error) {
       console.error('Error loading job posts:', error)
+      console.error('Error response:', error.response)
+      console.error('Error message:', error.message)
       setJobPosts([])
     }
   }
 
   const loadApplications = async () => {
     try {
+      console.log('Loading applications...')
       const data = await GigBoardService.getMyApplications()
       console.log('Applications data received:', data) // Debug log
       console.log('Number of applications:', data?.length || 0)
+      console.log('Type of data:', typeof data)
+      console.log('Is array:', Array.isArray(data))
       
       // Ensure data is an array
       const applicationsArray = Array.isArray(data) ? data : []
+      
+      // Check for status changes and show notifications
+      checkForStatusChanges(applicationsArray)
+      
+      console.log('Setting applications to:', applicationsArray)
       setApplications(applicationsArray)
       
       // Log sample application data
@@ -114,24 +163,87 @@ const GigBoard = () => {
           jobTitle: applicationsArray[0].jobPostId?.title,
           status: applicationsArray[0].status,
           desiredRole: applicationsArray[0].desiredRole,
-          appliedDate: applicationsArray[0].createdAt
+          appliedDate: applicationsArray[0].createdAt,
+          hasFeedback: !!applicationsArray[0].managerFeedback
         })
+      } else {
+        console.log('No applications found in the data')
       }
     } catch (error) {
       console.error('Error loading applications:', error)
+      console.error('Error response:', error.response)
+      console.error('Error message:', error.message)
       setApplications([]) // Set empty array on error
     }
   }
 
-  const loadCompletedProjects = async () => {
+  const checkForStatusChanges = (newApplications) => {
+    const currentApplications = applications
+    const statusChanges = []
+
+    newApplications.forEach(newApp => {
+      const oldApp = currentApplications.find(app => app._id === newApp._id)
+      
+      if (oldApp && oldApp.status !== newApp.status) {
+        statusChanges.push({
+          id: newApp._id,
+          jobTitle: newApp.jobPostId?.title || 'Job Application',
+          oldStatus: oldApp.status,
+          newStatus: newApp.status,
+          hasFeedback: !!newApp.managerFeedback
+        })
+      }
+    })
+
+    // Show notifications for status changes
+    statusChanges.forEach(change => {
+      const message = `Your application for "${change.jobTitle}" has been ${change.newStatus.toLowerCase()}`
+      showNotification(message, change.newStatus === 'Approved' ? 'success' : change.newStatus === 'Rejected' ? 'error' : 'info')
+    })
+  }
+
+  const showNotification = (message, type = 'info') => {
+    const notification = {
+      id: Date.now(),
+      message,
+      type,
+      timestamp: new Date()
+    }
+    
+    setNotifications(prev => [...prev, notification])
+    
+    // Auto-remove notification after 5 seconds
+    setTimeout(() => {
+      setNotifications(prev => prev.filter(n => n.id !== notification.id))
+    }, 5000)
+  }
+
+  const handleRefreshApplications = async () => {
+    setRefreshing(true)
     try {
-      const data = await GigBoardService.getCompletedProjects()
-      setCompletedProjects(Array.isArray(data) ? data : [])
+      await loadApplications()
+      setLastRefresh(new Date())
+      Swal.fire({
+        icon: 'success',
+        title: 'Refreshed!',
+        text: 'Applications updated successfully',
+        confirmButtonColor: '#10b981',
+        timer: 1500,
+        showConfirmButton: false
+      })
     } catch (error) {
-      console.error('Error loading completed projects:', error)
-      setCompletedProjects([])
+      console.error('Error refreshing applications:', error)
+      Swal.fire({
+        icon: 'error',
+        title: 'Refresh Error',
+        text: 'Failed to refresh applications',
+        confirmButtonColor: '#ef4444'
+      })
+    } finally {
+      setRefreshing(false)
     }
   }
+
 
   // Browse Open Roles handlers
   const handleViewJob = async (job) => {
@@ -165,7 +277,7 @@ const GigBoard = () => {
   const handleApplySubmit = async () => {
     try {
       setApplying(true)
-      await GigBoardService.applyToJobPost(selectedJob._id, applyData)
+      await GigBoardService.applyToJobPost(selectedJob._id, applyData, applyFiles)
       Swal.fire({
         icon: 'success',
         title: 'Success!',
@@ -181,6 +293,10 @@ const GigBoard = () => {
         whyEligible: '',
         reasonForPromotion: '',
         prevExperience: false
+      })
+      setApplyFiles({
+        resume: null,
+        certifications: []
       })
       loadApplications() // Refresh applications
     } catch (error) {
@@ -210,6 +326,67 @@ const GigBoard = () => {
         text: 'Error loading application details',
         confirmButtonColor: '#ef4444'
       })
+    }
+  }
+
+  const handleEditApplication = (application) => {
+    setEditingApplication(application)
+    setEditData({
+      desiredRole: application.desiredRole || '',
+      achievements: application.achievements || [],
+      whyEligible: application.whyEligible || '',
+      reasonForPromotion: application.reasonForPromotion || '',
+      prevExperience: application.prevExperience || false
+    })
+    setEditFiles({
+      resume: null,
+      certifications: []
+    })
+    setShowEditModal(true)
+  }
+
+  const handleUpdateApplication = async () => {
+    try {
+      setUpdating(true)
+      console.log('🔄 Updating application:', editingApplication._id)
+      console.log('📝 Edit data:', editData)
+      console.log('📁 Edit files:', editFiles)
+      
+      const result = await GigBoardService.updateApplication(editingApplication._id, editData, editFiles)
+      console.log('✅ Update result:', result)
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Application updated successfully!',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        showConfirmButton: false
+      })
+      setShowEditModal(false)
+      setEditingApplication(null)
+      setEditData({
+        desiredRole: '',
+        achievements: [],
+        whyEligible: '',
+        reasonForPromotion: '',
+        prevExperience: false
+      })
+      setEditFiles({
+        resume: null,
+        certifications: []
+      })
+      loadApplications() // Refresh applications
+    } catch (error) {
+      console.error('Error updating application:', error)
+      Swal.fire({
+        icon: 'error',
+        title: 'Update Error',
+        text: error.message || 'Error updating application',
+        confirmButtonColor: '#ef4444'
+      })
+    } finally {
+      setUpdating(false)
     }
   }
 
@@ -249,78 +426,67 @@ const GigBoard = () => {
     }
   }
 
-  // Post-Project Feedback handlers
-  const handleSubmitFeedback = async () => {
-    try {
-      setSubmittingFeedback(true)
-      await GigBoardService.submitProjectFeedback(selectedProjectForFeedback._id, feedbackData)
-      Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'Feedback submitted successfully!',
-        confirmButtonColor: '#10b981',
-        timer: 2000,
-        showConfirmButton: false
-      })
-      setShowFeedbackModal(false)
-      setFeedbackData({
-        rating: 0,
-        feedback: '',
-        suggestions: '',
-        wouldRecommend: false
-      })
-      setSelectedProjectForFeedback(null)
-    } catch (error) {
-      console.error('Error submitting feedback:', error)
-      Swal.fire({
-        icon: 'error',
-        title: 'Feedback Error',
-        text: error.message || 'Error submitting feedback',
-        confirmButtonColor: '#ef4444'
-      })
-    } finally {
-      setSubmittingFeedback(false)
-    }
-  }
 
-  const openFeedbackModal = (project) => {
-    setSelectedProjectForFeedback(project)
-    setFeedbackData({
-      rating: 0,
-      feedback: '',
-      suggestions: '',
-      wouldRecommend: false
-    })
-    setShowFeedbackModal(true)
-  }
 
   // Filter functions
   const getFilteredJobPosts = () => {
-    if (!Array.isArray(jobPosts)) return []
+    console.log('getFilteredJobPosts called with:', {
+      jobPosts: jobPosts,
+      isArray: Array.isArray(jobPosts),
+      length: jobPosts?.length,
+      searchTerm: searchTerm,
+      workTypeFilter: workTypeFilter,
+      experienceFilter: experienceFilter
+    })
     
-    return jobPosts.filter(job => {
+    if (!Array.isArray(jobPosts)) {
+      console.log('Job posts is not an array, returning empty array')
+      return []
+    }
+    
+    const filtered = jobPosts.filter(job => {
       const matchesSearch = job.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           job.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           job.position?.toLowerCase().includes(searchTerm.toLowerCase())
       
       const matchesWorkType = workTypeFilter === 'all' || job.workType === workTypeFilter
       
+      // Handle experienceRequired as string (e.g., "2-4 years", "5+ years")
+      const experienceRequired = job.experienceRequired || "0";
+      const experienceNumber = parseInt(experienceRequired) || 0;
+      
       const matchesExperience = experienceFilter === 'all' || 
-                              (experienceFilter === 'entry' && job.experienceRequired <= 2) ||
-                              (experienceFilter === 'mid' && job.experienceRequired > 2 && job.experienceRequired <= 5) ||
-                              (experienceFilter === 'senior' && job.experienceRequired > 5)
+                              (experienceFilter === 'entry' && experienceNumber <= 2) ||
+                              (experienceFilter === 'mid' && experienceNumber > 2 && experienceNumber <= 5) ||
+                              (experienceFilter === 'senior' && experienceNumber > 5)
       
       return matchesSearch && matchesWorkType && matchesExperience
     })
+    
+    console.log('Filtered job posts:', filtered)
+    return filtered
   }
 
   const getFilteredApplications = () => {
-    if (!Array.isArray(applications)) return []
+    console.log('getFilteredApplications called with:', {
+      applications: applications,
+      isArray: Array.isArray(applications),
+      length: applications?.length,
+      filter: applicationStatusFilter
+    })
     
-    return applications.filter(app => {
+    if (!Array.isArray(applications)) {
+      console.log('Applications is not an array, returning empty array')
+      return []
+    }
+    
+    const filtered = applications.filter(app => {
       if (applicationStatusFilter === 'all') return true
       return app.status?.toLowerCase() === applicationStatusFilter.toLowerCase()
     })
+    
+    console.log('Filtered applications:', filtered)
+    return filtered
   }
 
   const getStatusColor = (status) => {
@@ -349,20 +515,6 @@ const GigBoard = () => {
     }
   }
 
-  const renderStars = (rating, interactive = false, onRatingChange = null) => {
-    return (
-      <div className="star-rating">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            size={20}
-            className={`star ${star <= rating ? 'filled' : ''} ${interactive ? 'interactive' : ''}`}
-            onClick={() => interactive && onRatingChange && onRatingChange(star)}
-          />
-        ))}
-      </div>
-    )
-  }
 
   if (loading) {
     return (
@@ -375,6 +527,35 @@ const GigBoard = () => {
 
   return (
     <div className="gig-board">
+      {/* Notifications */}
+      {notifications.length > 0 && (
+        <div className="notifications-container">
+          {notifications.map(notification => (
+            <div key={notification.id} className={`notification notification-${notification.type}`}>
+              <div className="notification-content">
+                <div className="notification-icon">
+                  {notification.type === 'success' && <CheckCircle size={20} />}
+                  {notification.type === 'error' && <XCircle size={20} />}
+                  {notification.type === 'info' && <Clock size={20} />}
+                </div>
+                <div className="notification-message">
+                  <p>{notification.message}</p>
+                  <span className="notification-time">
+                    {notification.timestamp.toLocaleTimeString()}
+                  </span>
+                </div>
+                <button
+                  className="notification-close"
+                  onClick={() => setNotifications(prev => prev.filter(n => n.id !== notification.id))}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Header */}
       <div className="gig-board-header">
         <div className="header-left">
@@ -399,13 +580,6 @@ const GigBoard = () => {
           <CheckCircle size={20} />
           Application Status
         </button>
-        <button
-          className={`tab ${activeTab === 'feedback' ? 'active' : ''}`}
-          onClick={() => setActiveTab('feedback')}
-        >
-          <MessageSquare size={20} />
-          Post-Project Feedback
-        </button>
       </div>
 
       {/* Browse Open Roles Section */}
@@ -413,7 +587,7 @@ const GigBoard = () => {
         <div className="browse-section">
           <div className="section-header">
             <h2>Browse Open Roles</h2>
-            <p>Discover and apply for available positions</p>
+            <p>Discover and apply for positions posted by your assigned manager</p>
           </div>
 
           {/* Search and Filters */}
@@ -454,8 +628,8 @@ const GigBoard = () => {
             {getFilteredJobPosts().length === 0 ? (
               <div className="empty-state">
                 <Briefcase size={48} />
-                <h3>No jobs found</h3>
-                <p>Try adjusting your search criteria</p>
+                <h3>No job posts from your manager</h3>
+                <p>Your assigned manager hasn't posted any jobs yet, or try adjusting your search criteria</p>
               </div>
             ) : (
               getFilteredJobPosts().map((job) => (
@@ -538,8 +712,24 @@ const GigBoard = () => {
       {activeTab === 'applications' && (
         <div className="applications-section">
           <div className="section-header">
-            <h2>Application Status</h2>
-            <p>Track your job applications and their status</p>
+            <div className="header-content">
+              <h2>Application Status</h2>
+              <p>Track your job applications and their status</p>
+            </div>
+            <div className="header-actions">
+              <button
+                className="btn-refresh"
+                onClick={handleRefreshApplications}
+                disabled={refreshing}
+                title="Refresh applications"
+              >
+                <Clock size={16} />
+                {refreshing ? 'Refreshing...' : 'Refresh'}
+              </button>
+              <span className="last-refresh">
+                Last updated: {lastRefresh.toLocaleTimeString()}
+              </span>
+            </div>
           </div>
 
           <div className="status-filters">
@@ -630,6 +820,18 @@ const GigBoard = () => {
                         <span>{application.jobPostId.company}</span>
                       </div>
                     )}
+                    {application.resume && (
+                      <div className="detail">
+                        <ExternalLink size={16} />
+                        <span>Resume: {application.resume.originalName}</span>
+                      </div>
+                    )}
+                    {application.certifications && application.certifications.length > 0 && (
+                      <div className="detail">
+                        <Award size={16} />
+                        <span>Certifications: {application.certifications.length} file(s)</span>
+                      </div>
+                    )}
                   </div>
 
                   {application.whyEligible && (
@@ -644,6 +846,43 @@ const GigBoard = () => {
                     </div>
                   )}
 
+                  {/* Manager Feedback Section */}
+                  {application.managerFeedback && (
+                    <div className="manager-feedback-section">
+                      <div className="feedback-header">
+                        <h4>Manager Feedback</h4>
+                        <span className="feedback-date">
+                          {new Date(application.managerFeedback.updatedAt || application.managerFeedback.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div className="feedback-content">
+                        <div className="feedback-status">
+                          <span className={`status-badge ${application.status?.toLowerCase() || 'pending'}`}>
+                            {getStatusIcon(application.status)}
+                            {application.status || 'Pending'}
+                          </span>
+                          {application.managerFeedback.reviewedBy && (
+                            <span className="reviewed-by">
+                              Reviewed by: {application.managerFeedback.reviewedBy.firstName} {application.managerFeedback.reviewedBy.lastName}
+                            </span>
+                          )}
+                        </div>
+                        
+                        {application.managerFeedback.feedback && (
+                          <div className="feedback-text">
+                            <p><strong>Feedback:</strong> {application.managerFeedback.feedback}</p>
+                          </div>
+                        )}
+                        
+                        {application.managerFeedback.decisionNote && (
+                          <div className="decision-note">
+                            <p><strong>Decision Note:</strong> {application.managerFeedback.decisionNote}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="application-actions">
                     <button
                       className="btn-secondary"
@@ -652,6 +891,15 @@ const GigBoard = () => {
                       <Eye size={16} />
                       View Details
                     </button>
+                    {application.status === 'Pending' && (
+                      <button
+                        className="btn-edit"
+                        onClick={() => handleEditApplication(application)}
+                      >
+                        <Edit size={16} />
+                        Edit
+                      </button>
+                    )}
                     <button
                       className="btn-danger"
                       onClick={() => handleDeleteApplication(application)}
@@ -667,52 +915,6 @@ const GigBoard = () => {
         </div>
       )}
 
-      {/* Post-Project Feedback Section */}
-      {activeTab === 'feedback' && (
-        <div className="feedback-section">
-          <div className="section-header">
-            <h2>Post-Project Feedback</h2>
-            <p>Share your experience and help improve future projects</p>
-          </div>
-
-          <div className="completed-projects-list">
-            {completedProjects.length === 0 ? (
-              <div className="empty-state">
-                <MessageSquare size={48} />
-                <h3>No completed projects</h3>
-                <p>Complete some projects to provide feedback</p>
-              </div>
-            ) : (
-              completedProjects.map((project) => (
-                <div key={project._id} className="project-card">
-                  <div className="project-header">
-                    <div className="project-info">
-                      <h3>{project.title}</h3>
-                      <p>{project.description}</p>
-                    </div>
-                    <div className="project-meta">
-                      <span className="department">{project.department}</span>
-                      <span className="completion-date">
-                        Completed: {new Date(project.endDate).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="project-actions">
-                    <button
-                      className="btn-primary"
-                      onClick={() => openFeedbackModal(project)}
-                    >
-                      <MessageSquare size={16} />
-                      Provide Feedback
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Job Details Modal */}
       {showJobModal && selectedJob && (
@@ -852,6 +1054,41 @@ const GigBoard = () => {
                     I have previous experience in this type of role
                   </label>
                 </div>
+
+                <div className="form-group">
+                  <label>Resume (PDF, DOC, DOCX)</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => setApplyFiles(prev => ({ ...prev, resume: e.target.files[0] }))}
+                  />
+                  {applyFiles.resume && (
+                    <p className="file-info">Selected: {applyFiles.resume.name}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Certifications (PDF, DOC, DOCX) - Multiple files allowed</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    multiple
+                    onChange={(e) => setApplyFiles(prev => ({ 
+                      ...prev, 
+                      certifications: Array.from(e.target.files) 
+                    }))}
+                  />
+                  {applyFiles.certifications.length > 0 && (
+                    <div className="file-list">
+                      <p>Selected files:</p>
+                      <ul>
+                        {applyFiles.certifications.map((file, index) => (
+                          <li key={index}>{file.name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <div className="modal-footer">
@@ -875,41 +1112,60 @@ const GigBoard = () => {
       )}
 
       {/* Feedback Modal */}
-      {showFeedbackModal && selectedProjectForFeedback && (
-        <div className="modal-overlay" onClick={() => setShowFeedbackModal(false)}>
+
+      {/* Edit Application Modal */}
+      {showEditModal && editingApplication && (
+        <div className="modal-overlay" onClick={() => setShowEditModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Project Feedback - {selectedProjectForFeedback.title}</h2>
-              <button className="modal-close" onClick={() => setShowFeedbackModal(false)}>
+              <h2>Edit Application - {editingApplication.jobPostId?.title}</h2>
+              <button className="modal-close" onClick={() => setShowEditModal(false)}>
                 <X size={24} />
               </button>
             </div>
             <div className="modal-body">
-              <div className="feedback-form">
+              <div className="apply-form">
                 <div className="form-group">
-                  <label>Overall Rating *</label>
-                  {renderStars(feedbackData.rating, true, (rating) => 
-                    setFeedbackData(prev => ({ ...prev, rating }))
-                  )}
+                  <label>Desired Role *</label>
+                  <input
+                    type="text"
+                    value={editData.desiredRole}
+                    onChange={(e) => setEditData(prev => ({ ...prev, desiredRole: e.target.value }))}
+                    placeholder="Enter your desired role"
+                    required
+                  />
                 </div>
 
                 <div className="form-group">
-                  <label>Feedback *</label>
+                  <label>Achievements</label>
                   <textarea
-                    value={feedbackData.feedback}
-                    onChange={(e) => setFeedbackData(prev => ({ ...prev, feedback: e.target.value }))}
-                    placeholder="Share your experience with this project"
+                    value={editData.achievements.join('\n')}
+                    onChange={(e) => setEditData(prev => ({ 
+                      ...prev, 
+                      achievements: e.target.value.split('\n').filter(item => item.trim()) 
+                    }))}
+                    placeholder="List your key achievements (one per line)"
+                    rows={4}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Why are you eligible for this role? *</label>
+                  <textarea
+                    value={editData.whyEligible}
+                    onChange={(e) => setEditData(prev => ({ ...prev, whyEligible: e.target.value }))}
+                    placeholder="Explain why you're a good fit for this position"
                     rows={4}
                     required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Suggestions for Improvement</label>
+                  <label>Reason for promotion/role change</label>
                   <textarea
-                    value={feedbackData.suggestions}
-                    onChange={(e) => setFeedbackData(prev => ({ ...prev, suggestions: e.target.value }))}
-                    placeholder="Any suggestions to improve similar projects in the future"
+                    value={editData.reasonForPromotion}
+                    onChange={(e) => setEditData(prev => ({ ...prev, reasonForPromotion: e.target.value }))}
+                    placeholder="Explain your motivation for this role change"
                     rows={3}
                   />
                 </div>
@@ -918,28 +1174,76 @@ const GigBoard = () => {
                   <label className="checkbox-label">
                     <input
                       type="checkbox"
-                      checked={feedbackData.wouldRecommend}
-                      onChange={(e) => setFeedbackData(prev => ({ ...prev, wouldRecommend: e.target.checked }))}
+                      checked={editData.prevExperience}
+                      onChange={(e) => setEditData(prev => ({ ...prev, prevExperience: e.target.checked }))}
                     />
-                    I would recommend this type of project to other team members
+                    I have previous experience in this type of role
                   </label>
+                </div>
+
+                <div className="form-group">
+                  <label>Resume (PDF, DOC, DOCX) - Leave empty to keep current</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => setEditFiles(prev => ({ ...prev, resume: e.target.files[0] }))}
+                  />
+                  {editFiles.resume && (
+                    <p className="file-info">Selected: {editFiles.resume.name}</p>
+                  )}
+                  {editingApplication.resume && (
+                    <p className="current-file">Current: {editingApplication.resume.originalName}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Certifications (PDF, DOC, DOCX) - Leave empty to keep current</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    multiple
+                    onChange={(e) => setEditFiles(prev => ({ 
+                      ...prev, 
+                      certifications: Array.from(e.target.files) 
+                    }))}
+                  />
+                  {editFiles.certifications.length > 0 && (
+                    <div className="file-list">
+                      <p>Selected files:</p>
+                      <ul>
+                        {editFiles.certifications.map((file, index) => (
+                          <li key={index}>{file.name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {editingApplication.certifications && editingApplication.certifications.length > 0 && (
+                    <div className="current-files">
+                      <p>Current files:</p>
+                      <ul>
+                        {editingApplication.certifications.map((cert, index) => (
+                          <li key={index}>{cert.originalName}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
             <div className="modal-footer">
               <button 
                 className="btn-secondary" 
-                onClick={() => setShowFeedbackModal(false)}
-                disabled={submittingFeedback}
+                onClick={() => setShowEditModal(false)}
+                disabled={updating}
               >
                 Cancel
               </button>
               <button 
                 className="btn-primary" 
-                onClick={handleSubmitFeedback}
-                disabled={submittingFeedback || !feedbackData.rating || !feedbackData.feedback}
+                onClick={handleUpdateApplication}
+                disabled={updating || !editData.desiredRole || !editData.whyEligible}
               >
-                {submittingFeedback ? 'Submitting...' : 'Submit Feedback'}
+                {updating ? 'Updating...' : 'Update Application'}
               </button>
             </div>
           </div>

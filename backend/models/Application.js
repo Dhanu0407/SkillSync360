@@ -5,8 +5,8 @@ const fileSchema = new mongoose.Schema(
     originalName: String,
     mimeType: String,
     size: Number,
-    url: String, 
-    path: String 
+    url: String,
+    path: String
   },
   { _id: false }
 );
@@ -17,26 +17,28 @@ const applicationSchema = new mongoose.Schema(
     employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true },
     jobPostId: { type: mongoose.Schema.Types.ObjectId, ref: "JobPost" },
 
-    // Personal Information
-    name: { type: String, trim: true },
-    phone: { type: String, trim: true },
-    email: { type: String, trim: true },
-    currentRole: { type: String, trim: true },
-    department: { type: String, trim: true },
-    resume: fileSchema,
-    certifications: [fileSchema],
+    // Employee information (copied from Employee model for quick access)
+    name: { type: String },
+    phone: { type: String },
+    email: { type: String },
+    currentRole: { type: String },
+    department: { type: String },
     skills: { type: [String], default: [] },
-    gitHub: { type: String, trim: true },
-    linkedIn: { type: String, trim: true },
-    workExperience: { type: String, trim: true },
+    gitHub: { type: String },
+    linkedIn: { type: String },
+    workExperience: { type: String },
 
-    // Application Details
+    // Application specific fields
     desiredRole: { type: String },
     achievements: { type: [String], default: [] },
     whyEligible: { type: String, trim: true },
     reasonForPromotion: { type: String, trim: true },
     prevExperience: { type: Boolean },
- 
+
+    // File upload fields
+    resume: fileSchema,                     // Single resume file
+    certifications: { type: [fileSchema] }, // Multiple certifications
+
     status: {
       type: String,
       enum: ["Pending", "Approved", "Rejected"],
@@ -50,5 +52,5 @@ const applicationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
- 
- module.exports = mongoose.model("Application", applicationSchema);
+
+module.exports = mongoose.model("Application", applicationSchema);

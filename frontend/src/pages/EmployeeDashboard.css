@@ -36,10 +36,22 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  
+  /* Background Gradients */
+  --gradient-main-bg: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+  --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  --gradient-primary-horizontal: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+  --gradient-success: linear-gradient(90deg, #10b981, #059669);
+  --gradient-info: linear-gradient(90deg, #3b82f6, #2563eb);
+  --gradient-warning: linear-gradient(90deg, #8b5cf6, #7c3aed);
+  --gradient-progress: linear-gradient(90deg, #f59e0b, #d97706);
+  --gradient-danger: linear-gradient(90deg, #ef4444, #dc2626);
+  --gradient-shimmer: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  --gradient-text: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
 }
 
 body {
-  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+  background: var(--gradient-main-bg);
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
@@ -61,7 +73,7 @@ html {
 .employee-dashboard {
   display: flex;
   min-height: 100vh;
-  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+  background: var(--gradient-main-bg);
 }
 
 /* Mobile Menu Button */
@@ -140,7 +152,7 @@ html {
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -213,7 +225,7 @@ html {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+  background: var(--gradient-primary-horizontal);
 }
 
 /* All cards now use primary styling for consistency */
@@ -235,7 +247,7 @@ html {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+  background: var(--gradient-primary-horizontal);
 }
 
 .employee-stat-header {
@@ -256,14 +268,14 @@ html {
 }
 
 .employee-stat-icon.primary {
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: var(--gradient-text);
 }
 
 /* All icons now use primary styling for consistency */
 .employee-stat-icon.secondary,
 .employee-stat-icon.success,
 .employee-stat-icon.warning {
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: var(--gradient-text);
 }
 
 .employee-stat-badge {
@@ -352,7 +364,7 @@ html {
 
 .employee-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+  background: var(--gradient-primary-horizontal);
   border-radius: 4px;
   transition: width 0.6s ease;
   position: relative;
@@ -360,23 +372,23 @@ html {
 
 /* Progress bar colors based on completion level */
 .employee-progress-fill.excellent {
-  background: linear-gradient(90deg, #10b981, #059669);
+  background: var(--gradient-success);
 }
 
 .employee-progress-fill.complete {
-  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  background: var(--gradient-info);
 }
 
 .employee-progress-fill.good {
-  background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+  background: var(--gradient-warning);
 }
 
 .employee-progress-fill.progress {
-  background: linear-gradient(90deg, #f59e0b, #d97706);
+  background: var(--gradient-progress);
 }
 
 .employee-progress-fill.needs-work {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+  background: var(--gradient-danger);
 }
 
 .employee-progress-fill::after {
@@ -386,7 +398,7 @@ html {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  background: var(--gradient-shimmer);
   animation: shimmer 2s infinite;
 }
 

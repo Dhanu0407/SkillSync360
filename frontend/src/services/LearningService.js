@@ -1,52 +1,93 @@
-import axios from "axios"
-import AuthService from "./AuthService"
-const api = axios.create({
-  baseURL: "/api/learning",
-})
-// :white_tick: Fetch all available courses
-const getAvailableCourses = async () => {
-  const { data } = await api.get("/available-courses")
-  return data.courses
-}
-// :white_tick: Apply for a course (add to learning path)
-const applyForCourse = async (userId, courseId) => {
-  const { data } = await api.post(`/${userId}/add`, { courseId })
-  return data
-}
-// :white_tick: Get user learning path
-const getLearningPath = async (userId) => {
-  const { data } = await api.get(`/${userId}`)
-  return data
-}
-// ✅ Fetch single course by ID
-const getCourseById = async (courseId) => {
-  const { data } = await api.get(`/courses/${courseId}`)
-  return data
+import api from './api'
+
+class LearningService {
+  // Get all available courses
+  static async getAvailableCourses() {
+    try {
+      const response = await api.get('/learning/available-courses')
+      return response.data.courses || []
+    } catch (error) {
+      console.error('Error fetching available courses:', error)
+      throw error
+    }
+  }
+
+  // Get user's learning path
+  static async getLearningPath(userId) {
+    try {
+      const response = await api.get(`/learning/${userId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching learning path:', error)
+      throw error
+    }
+  }
+
+  // Apply for a course (add to learning path)
+  static async applyForCourse(userId, courseId) {
+    try {
+      const response = await api.post(`/learning/${userId}/add`, { courseId })
+      return response.data
+    } catch (error) {
+      console.error('Error applying for course:', error)
+      throw error
+    }
+  }
+
+  // Update course progress
+  static async updateCourseProgress(userId, courseId, watchedDuration) {
+    try {
+      const response = await api.put(`/learning/${userId}/${courseId}/progress`, { watchedDuration })
+      return response.data
+    } catch (error) {
+      console.error('Error updating course progress:', error)
+      throw error
+    }
+  }
+
+  // Update course status
+  static async updateCourseStatus(userId, courseId, status) {
+    try {
+      const response = await api.put(`/learning/${userId}/courses/${courseId}/status`, { status })
+      return response.data
+    } catch (error) {
+      console.error('Error updating course status:', error)
+      throw error
+    }
+  }
+
+  // Get progress summary
+  static async getProgressSummary(userId) {
+    try {
+      const response = await api.get(`/learning/${userId}/progress-summary`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching progress summary:', error)
+      throw error
+    }
+  }
+
+  // Cancel a course
+  static async cancelCourse(userId, courseId) {
+    try {
+      const response = await api.delete(`/learning/${userId}/courses/${courseId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error canceling course:', error)
+      throw error
+    }
+  }
+
+  // Get course details
+  static async getCourseDetails(courseId) {
+    try {
+      const response = await api.get(`/learning/courses/${courseId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching course details:', error)
+      throw error
+    }
+  }
 }
 
-// :white_tick: Update course progress
-const updateCourseProgress = async (userId, courseId, watchedDuration) => {
-  const { data } = await api.put(`/${userId}/${courseId}/progress`, { watchedDuration })
-  return data
-}
-// :white_tick: Progress summary
-const getProgressSummary = async (userId) => {
-  const { data } = await api.get(`/${userId}/progress-summary`)
-  return data
-}
-// ✅ Cancel a course from learning path
-const cancelCourse = async (userId, courseId) => {
-  const { data } = await api.delete(`/${userId}/courses/${courseId}`)
-  return data
-}
-
-const LearningService = {
-  getAvailableCourses,
-  applyForCourse,
-  getLearningPath,
-  updateCourseProgress,
-  getProgressSummary,
-  cancelCourse,
-  getCourseById,   // ✅ new method
-}
 export default LearningService

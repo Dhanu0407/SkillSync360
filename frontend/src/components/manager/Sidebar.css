@@ -97,13 +97,14 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: var(--primary-color);
+  background: var(--gradient-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
   font-size: 1.5rem;
   color: white;
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.3);
 }
 
 .manager-profile-info {
@@ -171,12 +172,14 @@
 }
 
 .manager-sidebar-nav {
-  padding: 0.5rem 35px 6rem 0;/* Reduced top padding */
+  padding: 0.5rem 35px 6rem 0;
   flex: 1;
   overflow-y: hidden;
   min-height: 0;
-section {
-  margin-bottom: 0.5rem; /* Reduced margin between sections */
+}
+
+.manager-nav-section {
+  margin-bottom: 0.5rem;
 }
 
 /* Add border after specific sections */
@@ -441,6 +444,4 @@ section {
   .manager-sidebar-footer {
     padding: 1rem;
   }
-  
-  /* Mobile logout button styles removed to avoid conflicts */
-}}
+}

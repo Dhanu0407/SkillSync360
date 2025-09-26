@@ -19,12 +19,26 @@
 .analytics-reports .header-left h1 {
   margin: 0;
   font-size: 22px;
+  color: var(--text-primary);
 }
 
 .analytics-reports .header-left p {
   margin: 4px 0 0 0;
   color: #6b7280;
   font-size: 14px;
+}
+
+.analytics-reports .manager-welcome-section h1 {
+  color: var(--text-primary);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.analytics-reports .manager-welcome-section p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin: 0;
 }
 
 .analytics-reports .grid {
@@ -81,12 +95,26 @@
 }
 
 .analytics-reports .input {
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.75rem;
   outline: none;
   min-width: 180px;
-  background: #fff;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+}
+
+.analytics-reports .input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+}
+
+.analytics-reports .input::placeholder {
+  color: #000000;
+  opacity: 0.7;
+  font-weight: 400;
 }
 
 .analytics-reports .input[type="text"],
@@ -112,8 +140,8 @@
 /* Ensure dropdown opens downward */
 .analytics-reports select.input:focus {
   outline: none;
-  border-color: #036E65;
-  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.1);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
 }
 
 /* Force dropdown to open downward */
@@ -152,17 +180,19 @@
   gap: 8px;
   border: none;
   cursor: pointer;
-  border-radius: 12px;
-  padding: 8px 14px;
-  color: #111827;
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.35);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  color: white;
+  background: var(--gradient-primary);
+  box-shadow: 0 6px 16px rgba(20, 184, 166, 0.35);
+  transition: all 0.3s ease;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .analytics-reports .btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(3, 110, 101, 0.45);
+  box-shadow: 0 10px 20px rgba(20, 184, 166, 0.45);
 }
 
 .analytics-reports .table-wrapper {
@@ -333,13 +363,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  color: #ffffff;
-  font-weight: 700;
+  background: var(--gradient-primary);
+  color: white;
+  font-weight: 600;
   font-size: 16px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(3, 110, 101, 0.3);
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.3);
   border: 2px solid rgba(255, 255, 255, 0.2);
 }
 
@@ -374,18 +404,18 @@
   min-width: 64px;
   height: 36px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  color: #111827;
+  background: var(--gradient-primary);
+  color: white;
   font-weight: 700;
   font-size: 14px;
   line-height: 1;
   letter-spacing: 0.2px;
-  border: 1px solid rgba(0,0,0,0.06);
-  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.25);
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 6px 16px rgba(20, 184, 166, 0.25);
   user-select: none;
   cursor: pointer;
   transform: translateZ(0);
-  transition: box-shadow 0.15s ease, transform 0.12s ease, filter 0.15s ease;
+  transition: all 0.3s ease;
 }
 
 .analytics-reports .bench-count::before {
@@ -393,18 +423,18 @@
 }
 
 .analytics-reports .bench-count:hover {
-  box-shadow: 0 10px 22px rgba(3, 110, 101, 0.35);
-  filter: brightness(1.03);
+  box-shadow: 0 10px 22px rgba(20, 184, 166, 0.35);
+  transform: translateY(-1px);
 }
 
 .analytics-reports .bench-count:active {
-  transform: translateY(1px);
-  box-shadow: 0 6px 16px rgba(3, 110, 101, 0.28);
+  transform: translateY(0);
+  box-shadow: 0 6px 16px rgba(20, 184, 166, 0.28);
 }
 
 .analytics-reports .bench-count:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(3, 110, 101, 0.35), 0 6px 16px rgba(3, 110, 101, 0.25);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.35), 0 6px 16px rgba(20, 184, 166, 0.25);
 }
 
 .analytics-reports .bench-label {

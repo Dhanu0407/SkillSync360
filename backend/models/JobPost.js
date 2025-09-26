@@ -4,7 +4,7 @@ const jobPostSchema = new mongoose.Schema({
   title: { type: String, required: true }, // Job title
   position: { type: String, required: true }, // e.g., System Engineer, Project Manager
   description: { type: String, required: true }, // Job description
-  experienceRequired: { type: String, required: true }, // e.g., "2-4 years", "5+ years"
+  experienceRequired: { type: String, required: true }, // e.g., "2-4 years", "5+ years", "2", "5"
   workType: {
     type: String,
     enum: ["Remote", "Onsite", "Hybrid"],

@@ -11,6 +11,7 @@ import GigBoard from '../components/Employee/GigBoard.jsx'
 import EmployeeChat from '../components/Employee/EmployeeChat.jsx'
 import InterestSelection from '../components/Employee/InterestSelection.jsx'
 import MyMatches from '../components/Employee/MyMatches.jsx'
+import LearningDashboard from '../components/Employee/LearningDashboard.jsx'
 import './EmployeeDashboard.css'
 
 // Icons (using Lucide React for modern icons)
@@ -533,19 +534,7 @@ function EmployeeDashboard() {
   )
 
   const renderLearning = () => (
-    <div className="employee-page-container">
-      <div className="employee-dashboard-header">
-        <div className="employee-header-left">
-          <h1>Learning</h1>
-          <p>Access courses, tutorials, and learning resources.</p>
-        </div>
-      </div>
-      <div className="employee-content-placeholder">
-        <BookOpen size={48} />
-        <h3>Learning Center</h3>
-        <p>Learning features will be implemented here.</p>
-      </div>
-    </div>
+    <LearningDashboard userId={user?._id} />
   )
 
   const renderMessages = () => (

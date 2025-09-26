@@ -8,10 +8,12 @@ class GigBoardService {
   // Get all job posts
   static async getAllJobPosts() {
     try {
-      const response = await api.get('/jobposts')
+      const response = await api.get('/jobposts/available')
+      console.log('Job posts response:', response.data)
       return response.data
     } catch (error) {
       console.error('Error fetching job posts:', error)
+      console.error('Error details:', error.response?.data)
       throw error.response?.data || error
     }
   }
@@ -28,9 +30,38 @@ class GigBoardService {
   }
 
   // Apply to job post
-  static async applyToJobPost(jobPostId, applicationData) {
+  static async applyToJobPost(jobPostId, applicationData, files = {}) {
     try {
-      const response = await api.post(`/application/apply/${jobPostId}`, applicationData)
+      const formData = new FormData()
+      
+      // Add jobPostId to the form data
+      formData.append('jobPostId', jobPostId)
+      
+      // Add application data
+      Object.keys(applicationData).forEach(key => {
+        if (key === 'achievements' && Array.isArray(applicationData[key])) {
+          formData.append(key, JSON.stringify(applicationData[key]))
+        } else {
+          formData.append(key, applicationData[key])
+        }
+      })
+      
+      // Add files
+      if (files.resume) {
+        formData.append('resume', files.resume)
+      }
+      
+      if (files.certifications && files.certifications.length > 0) {
+        files.certifications.forEach((file, index) => {
+          formData.append('certifications', file)
+        })
+      }
+      
+      const response = await api.post(`/application/apply/${jobPostId}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
       return response.data
     } catch (error) {
       console.error('Error applying to job post:', error)
@@ -46,10 +77,12 @@ class GigBoardService {
   static async getMyApplications() {
     try {
       const response = await api.get('/application/my')
+      console.log('Raw response from /application/my:', response.data)
       // Backend returns { applications: [...] }, so we need to extract the applications array
       return response.data.applications || []
     } catch (error) {
       console.error('Error fetching my applications:', error)
+      console.error('Error details:', error.response?.data)
       throw error.response?.data || error
     }
   }
@@ -66,9 +99,35 @@ class GigBoardService {
   }
 
   // Update application
-  static async updateApplication(applicationId, updateData) {
+  static async updateApplication(applicationId, updateData, files = {}) {
     try {
-      const response = await api.put(`/application/${applicationId}`, updateData)
+      const formData = new FormData()
+      
+      // Add application data
+      Object.keys(updateData).forEach(key => {
+        if (key === 'achievements' && Array.isArray(updateData[key])) {
+          formData.append(key, JSON.stringify(updateData[key]))
+        } else {
+          formData.append(key, updateData[key])
+        }
+      })
+      
+      // Add files only if they exist
+      if (files.resume) {
+        formData.append('resume', files.resume)
+      }
+      
+      if (files.certifications && files.certifications.length > 0) {
+        files.certifications.forEach((file, index) => {
+          formData.append('certifications', file)
+        })
+      }
+      
+      const response = await api.put(`/application/${applicationId}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
       return response.data
     } catch (error) {
       console.error('Error updating application:', error)

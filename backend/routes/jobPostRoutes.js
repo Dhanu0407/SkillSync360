@@ -5,6 +5,7 @@ const { authorizeRoles } = require("../middlewares/roleMiddleware");
 const {
   createJobPost,
   getAllJobPosts,
+  getAllAvailableJobPosts,
   getJobPostById,
   deleteJobPost,
   updateJobPost,
@@ -23,6 +24,9 @@ router.post(
 );
 
 router.get("/", protect, getAllJobPosts);
+
+// Route for employees to get all available job posts
+router.get("/available", protect, getAllAvailableJobPosts);
 
 router.get("/:id", protect, getJobPostById);
 router.delete(

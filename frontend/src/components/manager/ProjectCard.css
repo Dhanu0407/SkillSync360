@@ -20,14 +20,14 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
+  background: var(--gradient-primary);
   border-radius: 20px 20px 0 0;
 }
 
 .project-card:hover {
-  box-shadow: 0 8px 25px rgba(3, 110, 101, 0.15);
+  box-shadow: 0 8px 25px rgba(20, 184, 166, 0.15);
   transform: translateY(-2px);
-  border-color: #036E65;
+  border-color: var(--primary-color);
 }
 
 /* Card Header */
@@ -148,39 +148,57 @@
 }
 
 .action-btn-inline.view-btn {
-  color: #036E65;
-  border-color: #036E65;
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: white;
 }
 
 .action-btn-inline.view-btn:hover {
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  color: #ffffff;
-  border-color: #036E65;
+  background: var(--gradient-primary);
+  color: white !important;
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 8px rgba(20, 184, 166, 0.3);
+}
+
+.action-btn-inline.view-btn:hover .btn-icon {
+  color: white !important;
+  stroke: white !important;
 }
 
 .action-btn-inline.edit-btn {
-  color: #036E65;
-  border-color: #036E65;
-  background: #ccfbf1;
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: white;
 }
 
 .action-btn-inline.edit-btn:hover {
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  color: #ffffff;
-  border-color: #036E65;
+  background: var(--gradient-primary);
+  color: white !important;
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 8px rgba(20, 184, 166, 0.3);
+}
+
+.action-btn-inline.edit-btn:hover .btn-icon {
+  color: white !important;
+  stroke: white !important;
 }
 
 .action-btn-inline.delete-btn {
   color: #dc2626;
-  border-color: #fca5a5;
-  background: #fef2f2;
+  border-color: #dc2626;
+  background: white;
 }
 
 .action-btn-inline.delete-btn:hover {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  color: #ffffff;
+  background: var(--gradient-danger);
+  color: white !important;
   border-color: #dc2626;
+  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+}
+
+.action-btn-inline.delete-btn:hover .btn-icon {
+  color: white !important;
+  stroke: white !important;
 }
 
 .status-section {
@@ -258,44 +276,59 @@
 
 /* Top View Button */
 .action-btn-top.view-btn {
-  color: #92400e;
-  border-color: #fbbf24;
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(146, 64, 14, 0.15));
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: white;
 }
 
 .action-btn-top.view-btn:hover {
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  color: white;
-  border-color: #fbbf24;
-  box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+  background: var(--gradient-primary);
+  color: white !important;
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);
+}
+
+.action-btn-top.view-btn:hover .btn-icon {
+  color: white !important;
+  stroke: white !important;
 }
 
 /* Top Edit Button */
 .action-btn-top.edit-btn {
-  color: #92400e;
-  border-color: #fbbf24;
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(146, 64, 14, 0.15));
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: white;
 }
 
 .action-btn-top.edit-btn:hover {
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  color: white;
-  border-color: #fbbf24;
-  box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+  background: var(--gradient-primary);
+  color: white !important;
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);
+}
+
+.action-btn-top.edit-btn:hover .btn-icon {
+  color: white !important;
+  stroke: white !important;
 }
 
 /* Top Delete Button */
 .action-btn-top.delete-btn {
   color: #dc2626;
-  border-color: #ef4444;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.15));
+  border-color: #dc2626;
+  background: white;
 }
 
 .action-btn-top.delete-btn:hover {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  color: white;
-  border-color: #ef4444;
-  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+  background: var(--gradient-danger);
+  color: white !important;
+  border-color: #dc2626;
+  box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+}
+
+.action-btn-top.delete-btn:hover .btn-icon {
+  color: white !important;
+  stroke: white !important;
 }
 
 .status-badge {
@@ -440,18 +473,21 @@
 }
 
 .role-tag {
-  background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
+  background: var(--gradient-primary);
   color: white;
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  box-shadow: 0 2px 4px rgba(3, 110, 101, 0.2);
+  box-shadow: 0 2px 4px rgba(20, 184, 166, 0.2);
+  border: 1px solid var(--primary-color);
 }
 
 .role-tag.more {
-  background: #6b7280;
+  background: var(--gradient-gray);
+  color: white;
   box-shadow: 0 2px 4px rgba(107, 114, 128, 0.2);
+  border: 1px solid #6b7280;
 }
 
 
