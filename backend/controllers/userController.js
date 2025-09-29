@@ -349,13 +349,21 @@ const createUser = async (req, res) => {
       }
     }
     
-    // Create notification for new employee creation
+    // Employee notification: assigned manager at creation
     if (role === 'Employee' && assignedManager) {
       try {
-        const employeeName = `${firstName} ${lastName}`;
-        await notifyNewEmployeeCreated(assignedManager, employeeName, savedUser._id);
+        const { createNotificationForEvent } = require('./EmployeeNotificationController');
+        const managerName = managerDetails ? `${managerDetails.firstName} ${managerDetails.lastName}` : 'your manager';
+        await createNotificationForEvent(
+          savedUser._id,
+          'manager_assigned',
+          'Manager Assigned',
+          `You have been assigned to ${managerName}. Welcome aboard!`,
+          null,
+          'medium'
+        );
       } catch (notificationError) {
-        console.error('Error creating employee creation notification:', notificationError);
+        console.error('Error creating employee manager assignment notification:', notificationError);
       }
     }
     

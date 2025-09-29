@@ -1,6 +1,7 @@
 const Message = require("../models/Message");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
+const { notifyNewChatMessage } = require("./EmployeeNotificationController");
 const configureCloudinary = require("../config/cloudinary")();
 const cloudinary = configureCloudinary;
 
@@ -240,6 +241,19 @@ const sendMessage = async (req, res) => {
     if (io) {
       io.to(`user:${receiverId}`).emit("message:new", message);
       io.to(`user:${senderId}`).emit("message:sent", message);
+    }
+
+    // Create employee notification when receiver is an Employee
+    try {
+      const receiverUser = await User.findById(receiverId).select("firstName lastName role");
+      const senderUser = await User.findById(senderId).select("firstName lastName");
+      if (receiverUser && receiverUser.role === 'Employee') {
+        const senderName = senderUser ? `${senderUser.firstName} ${senderUser.lastName}` : 'Manager';
+        const conversationId = `${senderId}_${receiverId}`;
+        await notifyNewChatMessage(receiverId, senderName, message.content || '', conversationId);
+      }
+    } catch (notificationError) {
+      console.error('Error creating employee chat notification:', notificationError);
     }
 
     res.status(201).json({
