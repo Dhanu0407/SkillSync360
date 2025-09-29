@@ -4,6 +4,7 @@ const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const multer = require('multer');
 const { notifyNewCourseAssignment } = require('./managerNotificationController');
 
+
 // Initialize cloudinary once per process
 const cloudinary = configureCloudinary();
 

@@ -5,6 +5,7 @@ const Application = require("../models/ApplicationProject");
 const Course = require("../models/Course");
 const LearningPath = require("../models/LearningPath");
 const ExcelJS = require("exceljs");
+const { notifyProjectAssignment, notifyJobApplicationStatus } = require("./EmployeeNotificationController");
 
 
 // -----------------------------
@@ -422,6 +423,13 @@ exports.updateApplicationStatus = async (req, res) => {
         project.assignedEmployees.push(userId);
         await project.save();
       }
+
+      // Notify employee about project assignment
+      try {
+        await notifyProjectAssignment(userId, project.title, project._id);
+      } catch (e) {
+        console.error("Error notifying project assignment:", e.message);
+      }
     }
 
     if (action === "reject") {
@@ -573,6 +581,13 @@ exports.assignCourseToEmployee = async (req, res) => {
     const updatedPath = await LearningPath.findById(learningPath._id)
       .populate("courses.course", "title description")
       .populate("courses.assignedBy", "firstName lastName email role");
+
+    // Notify employee about course assignment
+    try {
+      await require('./EmployeeNotificationController').notifyCourseAssignment(employee.userId._id, course.title, course._id);
+    } catch (e) {
+      console.error('Error notifying course assignment:', e.message);
+    }
 
     res.json({
       message: "Course assigned to employee learning path successfully.",

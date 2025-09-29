@@ -136,6 +136,22 @@ const assignEmployeeToManager = async (req, res) => {
             console.error('Error creating employee assignment notification:', notificationError);
         }
 
+        // Notify employee about assigned manager
+        try {
+            const { createNotificationForEvent } = require('./EmployeeNotificationController');
+            const managerName = `${manager.firstName} ${manager.lastName}`;
+            await createNotificationForEvent(
+                employee._id,
+                'manager_assigned',
+                'Manager Assigned',
+                `You have been assigned to ${managerName}.`,
+                null,
+                'medium'
+            );
+        } catch (empNotifError) {
+            console.error('Error creating employee manager assignment notification:', empNotifError);
+        }
+
         res.json({
             success: true,
             message: 'Employee assigned to manager successfully',
