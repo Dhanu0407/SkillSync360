@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { 
   LayoutDashboard, 
   User, 
-  Target, 
   Briefcase, 
   BookOpen, 
   MessageCircle, 
@@ -14,25 +13,31 @@ import {
 } from 'lucide-react'
 import Swal from 'sweetalert2'
 import AuthService from '../../services/AuthService'
+import EmployeeNotificationService from '../../services/EmployeeNotificationService'
 import './EmployeeSidebar.css'
 
 const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout, onClose, onProfileClick }) => {
-  const [loading, setLoading] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [notificationCount, setNotificationCount] = useState(0)
 
-  useEffect(() => {
-    loadNotificationCount()
-  }, [])
-
   const loadNotificationCount = async () => {
     try {
-      // Mock notification count for now
-      setNotificationCount(3)
+      const currentUser = user || AuthService.getCurrentUser()
+      const userId = currentUser?._id || currentUser?.id
+      if (!userId) return setNotificationCount(0)
+      const notifications = await EmployeeNotificationService.listForUser(userId)
+      const unread = Array.isArray(notifications) ? notifications.filter(n => !n.read).length : 0
+      setNotificationCount(unread)
     } catch (error) {
       console.error('Error loading notification count:', error)
+      setNotificationCount(0)
     }
   }
+
+  useEffect(() => {
+    loadNotificationCount()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Refresh notification count when notifications tab is clicked
   const handleNotificationClick = () => {

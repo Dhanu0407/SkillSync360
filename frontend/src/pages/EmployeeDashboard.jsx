@@ -12,6 +12,9 @@ import EmployeeChat from '../components/Employee/EmployeeChat.jsx'
 import InterestSelection from '../components/Employee/InterestSelection.jsx'
 import MyMatches from '../components/Employee/MyMatches.jsx'
 import LearningDashboard from '../components/Employee/LearningDashboard.jsx'
+import EmployeeNotificationService from '../services/EmployeeNotificationService.js'
+import { useCallback } from 'react'
+import EmployeeNotifications from '../components/Employee/EmployeeNotifications.jsx'
 import './EmployeeDashboard.css'
 
 // Icons (using Lucide React for modern icons)
@@ -56,6 +59,8 @@ function EmployeeDashboard() {
   const [dashboardLoading, setDashboardLoading] = useState(true)
   const [showInterestSelection, setShowInterestSelection] = useState(false)
   const [interestsLoaded, setInterestsLoaded] = useState(false)
+  const [notifications, setNotifications] = useState([])
+  const [notificationsLoading, setNotificationsLoading] = useState(false)
 
   useEffect(() => {
     const currentUser = AuthService.getCurrentUser()
@@ -63,8 +68,32 @@ function EmployeeDashboard() {
     loadEmployeeProfile()
     loadDashboardData()
     loadMatchesData()
+    loadNotificationStats(currentUser)
     setLoading(false)
   }, [])
+
+  const refreshNotifications = useCallback(async () => {
+    try {
+      if (!user?._id) return
+      setNotificationsLoading(true)
+      const list = await EmployeeNotificationService.listForUser(user._id)
+      setNotifications(list)
+      // update dashboard counts as well
+      const total = Array.isArray(list) ? list.length : 0
+      const unread = Array.isArray(list) ? list.filter(n => !n.read).length : 0
+      setDashboardData(prev => ({ ...prev, totalNotifications: total, unreadNotifications: unread }))
+    } catch (e) {
+      console.error('Error loading notifications:', e)
+    } finally {
+      setNotificationsLoading(false)
+    }
+  }, [user?._id])
+
+  useEffect(() => {
+    if (activeTab === 'notifications') {
+      refreshNotifications()
+    }
+  }, [activeTab, refreshNotifications])
 
   const loadEmployeeProfile = async () => {
     try {
@@ -113,6 +142,20 @@ function EmployeeDashboard() {
       }))
     } catch (error) {
       console.error('Error loading matches data:', error)
+    }
+  }
+
+  const loadNotificationStats = async (currentUserParam) => {
+    try {
+      const current = currentUserParam || AuthService.getCurrentUser()
+      const userId = current?._id || current?.id
+      if (!userId) return
+      const list = await EmployeeNotificationService.listForUser(userId)
+      const total = Array.isArray(list) ? list.length : 0
+      const unread = Array.isArray(list) ? list.filter(n => !n.read).length : 0
+      setDashboardData(prev => ({ ...prev, totalNotifications: total, unreadNotifications: unread }))
+    } catch {
+      // leave existing values on error
     }
   }
 
@@ -398,11 +441,7 @@ function EmployeeDashboard() {
                 <div className={`employee-stat-icon ${stat.variant}`}>
                   <stat.icon size={24} />
                 </div>
-                {stat.badge && stat.badge > 0 && (
-                  <div className="employee-stat-badge">
-                    {stat.badge}
-                  </div>
-                )}
+                {/* badge removed per request */}
           </div>
               <div className="employee-stat-value">{stat.value}</div>
               <div className="employee-stat-label">{stat.title}</div>
@@ -551,11 +590,7 @@ function EmployeeDashboard() {
           <p>Stay updated with important announcements and updates.</p>
         </div>
       </div>
-      <div className="employee-content-placeholder">
-        <Bell size={48} />
-        <h3>Notifications</h3>
-        <p>Notification features will be implemented here.</p>
-      </div>
+      <EmployeeNotifications notifications={notifications} loading={notificationsLoading} onRefresh={refreshNotifications} />
     </div>
   )
 

@@ -53,6 +53,17 @@ const createEmpAppReview = async (req, res) => {
       return res.status(404).json({ message: "Application not found" });
     }
 
+    // Notify employee about application status change
+    try {
+      const { notifyJobApplicationStatus } = require('./EmployeeNotificationController');
+      const jobTitle = updatedApplication?.desiredRole || 'Job Application';
+      const oldStatus = application.status || 'Pending';
+      const newStatus = updatedApplication?.status || status;
+      await notifyJobApplicationStatus(updatedApplication.userId, jobTitle, oldStatus, newStatus, updatedApplication._id);
+    } catch (e) {
+      console.error('Error notifying job application status:', e.message);
+    }
+
     res.status(201).json({
       message: "Application review created successfully",
       review: savedNewEmpApplicationReview,

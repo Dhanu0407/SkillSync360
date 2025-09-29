@@ -89,7 +89,7 @@ app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 app.use("/api/messages", require("./routes/messageRoutes")); // common user chat
 app.use("/api/manager-messages", require("./routes/MGRmessageRoutes")); // manager-focused chat endpoints
 
-
+app.use("/api/employee-notifications", require("./routes/EmployeeNotification"));
 
 // 🔔Dhananjay, create HTTP server + attach socket.io
 const server = http.createServer(app);

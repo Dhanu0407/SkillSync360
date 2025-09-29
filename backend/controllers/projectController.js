@@ -302,6 +302,24 @@ const updateProject = async (req, res) => {
       runValidators: true
     });
 
+    // If assignedEmployees were updated, notify newly assigned employees
+    try {
+      if (Array.isArray(updateData.assignedEmployees)) {
+        const beforeSet = new Set((project.assignedEmployees || []).map(id => id.toString()));
+        const afterSet = new Set(updateData.assignedEmployees.map(id => id.toString()));
+        const newlyAssigned = [...afterSet].filter(id => !beforeSet.has(id));
+        if (newlyAssigned.length > 0) {
+          const { notifyProjectAssignment } = require('./EmployeeNotificationController');
+          for (const userId of newlyAssigned) {
+            // eslint-disable-next-line no-await-in-loop
+            await notifyProjectAssignment(userId, updatedProject.title, updatedProject._id);
+          }
+        }
+      }
+    } catch (notificationError) {
+      console.error('Error notifying project assignment for updated employees:', notificationError);
+    }
+
     // Create notification for project status change
     if (updateData.status && project.status !== updateData.status) {
       try {
