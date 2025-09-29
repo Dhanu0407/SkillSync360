@@ -246,22 +246,46 @@ const LearningDashboard = ({ userId }) => {
       <div className="learning-progress-summary">
         <div className="progress-header">
           <h3>Learning Progress</h3>
-          <div className="progress-stats">
-            <div className="progress-stat">
-              <span className="stat-number">{totalCourses}</span>
-              <span className="stat-label">Total Courses</span>
+        </div>
+        
+        <div className="progress-cards-container">
+          <div className="progress-card">
+            <div className="progress-card-icon">
+              <BookOpen size={24} />
             </div>
-            <div className="progress-stat">
-              <span className="stat-number">{completed}</span>
-              <span className="stat-label">Completed</span>
+            <div className="progress-card-content">
+              <span className="progress-card-number">{totalCourses}</span>
+              <span className="progress-card-label">Total Courses</span>
             </div>
-            <div className="progress-stat">
-              <span className="stat-number">{inProgress}</span>
-              <span className="stat-label">In Progress</span>
+          </div>
+          
+          <div className="progress-card completed">
+            <div className="progress-card-icon">
+              <CheckCircle size={24} />
             </div>
-            <div className="progress-stat">
-              <span className="stat-number">{notStarted}</span>
-              <span className="stat-label">Not Started</span>
+            <div className="progress-card-content">
+              <span className="progress-card-number">{completed}</span>
+              <span className="progress-card-label">Completed</span>
+            </div>
+          </div>
+          
+          <div className="progress-card in-progress">
+            <div className="progress-card-icon">
+              <Clock size={24} />
+            </div>
+            <div className="progress-card-content">
+              <span className="progress-card-number">{inProgress}</span>
+              <span className="progress-card-label">In Progress</span>
+            </div>
+          </div>
+          
+          <div className="progress-card not-started">
+            <div className="progress-card-icon">
+              <PlayCircle size={24} />
+            </div>
+            <div className="progress-card-content">
+              <span className="progress-card-number">{notStarted}</span>
+              <span className="progress-card-label">Not Started</span>
             </div>
           </div>
         </div>
