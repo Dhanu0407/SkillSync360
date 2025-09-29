@@ -12,6 +12,8 @@ import EmployeeChat from '../components/Employee/EmployeeChat.jsx'
 import InterestSelection from '../components/Employee/InterestSelection.jsx'
 import MyMatches from '../components/Employee/MyMatches.jsx'
 import LearningDashboard from '../components/Employee/LearningDashboard.jsx'
+import HelpAndSupport from '../components/Employee/HelpAndSupport.jsx'
+import Chatbot from '../components/Employee/chatbot.jsx'
 import './EmployeeDashboard.css'
 
 // Icons (using Lucide React for modern icons)
@@ -498,6 +500,9 @@ function EmployeeDashboard() {
             </div>
           </div>
         </div>
+        <div className="employee-chatbot-section">
+          <Chatbot /> 
+        </div>
           </div>
     )
   }
@@ -561,17 +566,7 @@ function EmployeeDashboard() {
 
   const renderHelp = () => (
     <div className="employee-page-container">
-      <div className="employee-dashboard-header">
-        <div className="employee-header-left">
-          <h1>Help & Support</h1>
-          <p>Get help and support for using the platform.</p>
-        </div>
-      </div>
-      <div className="employee-content-placeholder">
-        <HelpCircle size={48} />
-        <h3>Help & Support</h3>
-        <p>Help and support features will be implemented here.</p>
-      </div>
+      <HelpAndSupport />
     </div>
   )
 
