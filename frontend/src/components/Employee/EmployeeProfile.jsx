@@ -622,27 +622,24 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   return (
     <div className={`employee-profile ${isModal ? 'modal-profile' : ''}`}>
       {!isModal && (
-        <div className="employee-profile-header">
-          <h2>Employee Profile</h2>
-          <div className="employee-profile-actions">
-            {!editing ? (
-              <button className="employee-btn-edit" onClick={() => setEditing(true)}>
-                <Edit3 size={16} />
-                Edit Profile
+        <div className="employee-profile-actions">
+          {!editing ? (
+            <button className="employee-btn-edit" onClick={() => setEditing(true)}>
+              <Edit3 size={16} />
+              Edit Profile
+            </button>
+          ) : (
+            <div className="employee-edit-actions">
+              <button className="employee-btn-save" onClick={handleSave} disabled={saving}>
+                <Save size={16} />
+                {saving ? 'Saving...' : 'Save'}
               </button>
-            ) : (
-              <div className="employee-edit-actions">
-                <button className="employee-btn-save" onClick={handleSave} disabled={saving}>
-                  <Save size={16} />
-                  {saving ? 'Saving...' : 'Save'}
-                </button>
-                <button className="employee-btn-cancel" onClick={handleCancel}>
-                  <X size={16} />
-                  Cancel
-                </button>
-              </div>
-            )}
-          </div>
+              <button className="employee-btn-cancel" onClick={handleCancel}>
+                <X size={16} />
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
       )}
 

@@ -1,22 +1,51 @@
 /* Internal Gig Board - Using Dashboard Layout */
 
-/* Header styling - Force black color */
+/* Header styling with theme color variation */
+.manager-internal-gigboard .dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.manager-internal-gigboard .dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #0f766e, #064e3b);
+  border-radius: 16px 16px 0 0;
+}
+
 .manager-internal-gigboard .dashboard-header h1 {
-  color: #000000 !important;
-  font-weight: 700;
-  background: none !important;
-  -webkit-background-clip: unset !important;
-  -webkit-text-fill-color: #000000 !important;
-  background-clip: unset !important;
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(135deg, #0f766e, #064e3b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #0f766e;
 }
 
 .manager-internal-gigboard .dashboard-header p {
-  color: #000000 !important;
+  font-size: 1.125rem;
+  margin-bottom: 0;
+  position: relative;
+  z-index: 1;
+  color: #064e3b !important;
   font-weight: 500;
-  background: none !important;
-  -webkit-background-clip: unset !important;
-  -webkit-text-fill-color: #000000 !important;
-  background-clip: unset !important;
 }
 
 /* Layout container: ensure inner grid arranges cards horizontally */

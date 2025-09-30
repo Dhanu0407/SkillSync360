@@ -498,21 +498,131 @@ html {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-color);
+  padding: 2rem;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.manager-dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-primary-horizontal);
+  border-radius: 16px 16px 0 0;
 }
 
 .manager-header-left h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #000000 !important;
-  margin-bottom: 0.5rem;
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+  position: relative;
+  z-index: 1;
 }
 
 .manager-header-left p {
-  font-size: 1rem;
-  color: #000000 !important;
+  font-size: 1.125rem;
   margin-bottom: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Employee Management Page Styling - Theme Color Variation 1 */
+.manager-dashboard-header.employee-management {
+  background: transparent;
+  border-color: var(--primary-color);
+}
+
+.manager-dashboard-header.employee-management h1 {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: var(--primary-color);
+}
+
+.manager-dashboard-header.employee-management p {
+  color: var(--primary-dark) !important;
+  font-weight: 500;
+}
+
+.manager-dashboard-header.employee-management::before {
+  background: var(--gradient-primary-horizontal);
+}
+
+/* Project Management Page Styling - Theme Color Variation 2 */
+.manager-dashboard-header.project-management {
+  background: transparent;
+  border-color: var(--primary-color);
+}
+
+.manager-dashboard-header.project-management h1 {
+  background: linear-gradient(135deg, var(--primary-color), #0f766e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: var(--primary-color);
+}
+
+.manager-dashboard-header.project-management p {
+  color: #0f766e !important;
+  font-weight: 500;
+}
+
+.manager-dashboard-header.project-management::before {
+  background: linear-gradient(135deg, var(--primary-color), #0f766e);
+}
+
+/* Talent Discovery Page Styling - Theme Color Variation 3 */
+.manager-dashboard-header.talent-discovery {
+  background: transparent;
+  border-color: var(--primary-color);
+}
+
+.manager-dashboard-header.talent-discovery h1 {
+  background: linear-gradient(135deg, var(--primary-dark), #0f766e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: var(--primary-dark);
+}
+
+.manager-dashboard-header.talent-discovery p {
+  color: #0f766e !important;
+  font-weight: 500;
+}
+
+.manager-dashboard-header.talent-discovery::before {
+  background: linear-gradient(135deg, var(--primary-dark), #0f766e);
+}
+
+/* Internal Gig Board Page Styling - Theme Color Variation 4 */
+.manager-dashboard-header.internal-gig-board {
+  background: linear-gradient(135deg, #f0fdfa 0%, #a7f3d0 100%);
+  border-color: var(--primary-color);
+}
+
+.manager-dashboard-header.internal-gig-board h1 {
+  background: linear-gradient(135deg, #0f766e, #064e3b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #0f766e;
+}
+
+.manager-dashboard-header.internal-gig-board p {
+  color: #064e3b !important;
+  font-weight: 500;
+}
+
+.manager-dashboard-header.internal-gig-board::before {
+  background: linear-gradient(135deg, #0f766e, #064e3b);
 }
 
 /* Topbar */

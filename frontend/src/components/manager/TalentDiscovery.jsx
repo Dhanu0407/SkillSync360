@@ -424,7 +424,7 @@ const TalentDiscovery = () => {
   return (
     <div className="talent-discovery">
       {/* Page Header */}
-      <div className="page-header">
+      <div className="page-header talent-discovery-header">
         <div className="page-title-section">
           <h1 className="page-title">Talent Discovery</h1>
           <p className="page-description">
