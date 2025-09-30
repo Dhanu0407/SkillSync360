@@ -68,6 +68,8 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/employees", require("./routes/employeeRoutes"));
 app.use("/api/talent", require("./routes/talentRoutes"));
 app.use("/api/learning", require("./routes/learningRoutes"));
+// Add this to your server.js routes section
+app.use("/api/certificates", require("./routes/certificateRoutes"));
 app.use("/api/support", require("./routes/supportRoutes"));
 
 app.use("/api/jobposts", require("./routes/jobPostRoutes")); // Import JobPost model
