@@ -66,9 +66,7 @@ function EmployeeDashboard() {
     const currentUser = AuthService.getCurrentUser()
     setUser(currentUser)
     loadEmployeeProfile()
-    loadDashboardData()
     loadMatchesData()
-    loadNotificationStats(currentUser)
     setLoading(false)
   }, [])
 
@@ -81,6 +79,7 @@ function EmployeeDashboard() {
       // update dashboard counts as well
       const total = Array.isArray(list) ? list.length : 0
       const unread = Array.isArray(list) ? list.filter(n => !n.read).length : 0
+      console.log('Notification counts:', { total, unread, list })
       setDashboardData(prev => ({ ...prev, totalNotifications: total, unreadNotifications: unread }))
     } catch (e) {
       console.error('Error loading notifications:', e)
@@ -94,6 +93,13 @@ function EmployeeDashboard() {
       refreshNotifications()
     }
   }, [activeTab, refreshNotifications])
+
+  // Refresh notification count when user changes
+  useEffect(() => {
+    if (user?._id) {
+      refreshNotifications()
+    }
+  }, [user?._id, refreshNotifications])
 
   const loadEmployeeProfile = async () => {
     try {
@@ -126,6 +132,13 @@ function EmployeeDashboard() {
     }
   }
 
+  // Load dashboard data when user is available
+  useEffect(() => {
+    if (user?._id) {
+      loadDashboardData()
+    }
+  }, [user?._id])
+
   const loadMatchesData = async () => {
     try {
       const [projects, applications] = await Promise.all([
@@ -142,20 +155,6 @@ function EmployeeDashboard() {
       }))
     } catch (error) {
       console.error('Error loading matches data:', error)
-    }
-  }
-
-  const loadNotificationStats = async (currentUserParam) => {
-    try {
-      const current = currentUserParam || AuthService.getCurrentUser()
-      const userId = current?._id || current?.id
-      if (!userId) return
-      const list = await EmployeeNotificationService.listForUser(userId)
-      const total = Array.isArray(list) ? list.length : 0
-      const unread = Array.isArray(list) ? list.filter(n => !n.read).length : 0
-      setDashboardData(prev => ({ ...prev, totalNotifications: total, unreadNotifications: unread }))
-    } catch {
-      // leave existing values on error
     }
   }
 
@@ -414,7 +413,7 @@ function EmployeeDashboard() {
       },
       {
         title: 'Notifications',
-        value: dashboardLoading ? '...' : (dashboardData.totalNotifications || 0).toString(),
+        value: dashboardLoading ? '...' : (dashboardData.unreadNotifications || 0).toString(),
         change: dashboardLoading ? 'Loading...' : 
                 (dashboardData.unreadNotifications || 0) > 0 ? `${dashboardData.unreadNotifications} unread` : 'All read',
         changeType: (dashboardData.unreadNotifications || 0) > 0 ? 'positive' : 'neutral',

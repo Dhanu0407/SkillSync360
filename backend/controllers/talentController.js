@@ -5,7 +5,6 @@ const Application = require("../models/ApplicationProject");
 const Course = require("../models/Course");
 const LearningPath = require("../models/LearningPath");
 const ExcelJS = require("exceljs");
-const { notifyProjectAssignment, notifyJobApplicationStatus } = require("./EmployeeNotificationController");
 
 
 // -----------------------------
@@ -413,6 +412,14 @@ exports.updateApplicationStatus = async (req, res) => {
     application.status = newStatus;
     await application.save();
 
+    // Notify employee about application status change
+    try {
+      const { notifyProjectApplicationStatus } = require('./EmployeeNotificationController');
+      await notifyProjectApplicationStatus(userId, project.title, application.status, newStatus, application._id);
+    } catch (e) {
+      console.error("Error notifying application status change:", e.message);
+    }
+
     // Update employee.currentProject & project.assignedEmployees
     if (action === "assign") {
       employee.currentProject = projectId;
@@ -426,6 +433,7 @@ exports.updateApplicationStatus = async (req, res) => {
 
       // Notify employee about project assignment
       try {
+        const { notifyProjectAssignment } = require('./EmployeeNotificationController');
         await notifyProjectAssignment(userId, project.title, project._id);
       } catch (e) {
         console.error("Error notifying project assignment:", e.message);
