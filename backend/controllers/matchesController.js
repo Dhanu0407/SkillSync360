@@ -30,7 +30,15 @@ const calculateMatchScore = (employee, projectRoles, project) => {
   ).filter(skill => skill.length > 0);
   
   const employeeSkills = (employee.skills || [])
-    .map(s => s.toLowerCase().trim())
+    .map(s => {
+      // Handle both old string format and new object format
+      if (typeof s === 'string') {
+        return s.toLowerCase().trim();
+      } else if (s && typeof s === 'object' && s.name) {
+        return s.name.toLowerCase().trim();
+      }
+      return '';
+    })
     .filter(skill => skill.length > 0);
   
   const employeeSkillSet = new Set(employeeSkills);

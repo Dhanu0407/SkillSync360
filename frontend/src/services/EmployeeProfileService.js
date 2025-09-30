@@ -33,6 +33,13 @@ class EmployeeProfileService {
                 formData.append(key, profileData[key])
               }
             }
+          } else if (key === 'skills') {
+            // Handle skills array specially - convert to JSON string
+            if (Array.isArray(profileData[key])) {
+              formData.append(key, JSON.stringify(profileData[key]))
+            } else {
+              formData.append(key, profileData[key])
+            }
           } else {
             formData.append(key, profileData[key])
           }
