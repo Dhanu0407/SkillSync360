@@ -5,6 +5,7 @@ const Application = require("../models/ApplicationProject");
 const Course = require("../models/Course");
 const LearningPath = require("../models/LearningPath");
 const ExcelJS = require("exceljs");
+const { notifyProjectApplicationStatus } = require('./EmployeeNotificationController');
 
 // -----------------------------
 // Match Configuration
