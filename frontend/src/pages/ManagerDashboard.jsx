@@ -17,6 +17,7 @@ import SidebarProfileEdit from '../components/manager/SidebarProfileEdit.jsx'
 import TalentDiscovery from '../components/manager/TalentDiscovery.jsx'
 import InternalGigBoard from '../components/manager/InternalGigBoard.jsx'
 import Chat from '../components/manager/Chat.jsx'
+import ManagerChatbot from '../components/manager/ManagerChatbot.jsx'
 import './ManagerDashboardLayout.css'
 
 // Utility function for consistent status handling
@@ -684,7 +685,7 @@ function ManagerDashboard() {
 
   const renderEmployees = () => (
     <div className="manager-page-container">
-      <div className="manager-dashboard-header">
+      <div className="manager-dashboard-header employee-management">
         <div className="manager-header-left">
           <h1>Employee Management</h1>
           <p>Manage your team members and their assignments.</p>
@@ -739,7 +740,7 @@ function ManagerDashboard() {
 
   const renderProjects = () => (
     <div className="manager-page-container">
-      <div className="manager-dashboard-header">
+      <div className="manager-dashboard-header project-management">
         <div className="manager-header-left">
           <h1>Project Management</h1>
           <p>Track and manage your team's projects and assignments.</p>
@@ -1057,6 +1058,9 @@ function ManagerDashboard() {
           </div>
         </div>
       )}
+
+      {/* AI Chatbot */}
+      <ManagerChatbot />
     </div>
   )
 }

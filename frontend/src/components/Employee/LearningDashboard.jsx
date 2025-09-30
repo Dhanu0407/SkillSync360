@@ -435,8 +435,10 @@ const LearningDashboard = ({ userId }) => {
           <h1>Learning Center</h1>
           <p>Enhance your skills with our comprehensive course library</p>
         </div>
-        {renderProgressSummary()}
       </div>
+
+      {/* Learning Progress Summary */}
+      {renderProgressSummary()}
 
       {/* Navigation Tabs */}
       <div className="learning-tabs">

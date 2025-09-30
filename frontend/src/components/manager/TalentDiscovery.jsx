@@ -18,7 +18,8 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
-  Eye
+  Eye,
+  UserMinus
 } from "lucide-react";
 import Swal from 'sweetalert2'
 import TalentService from "../../services/TalentService";
@@ -81,6 +82,8 @@ const TalentDiscovery = () => {
         limit: pagination.limit,
       });
 
+      console.log("Loaded talents data:", data); // Debug log
+
       const mergedTalents = (data.talents || []).map((app) => {
         const employee = app.employeeId || {};
         return {
@@ -101,6 +104,7 @@ const TalentDiscovery = () => {
             linkedIn: employee.linkedIn || app.linkedIn || "",
             gitHub: employee.gitHub || app.gitHub || "",
             currentProject: employee.currentProject || null,
+            currentProjectTitle: employee.currentProject ? employee.currentProject.title : null,
             userId: employee.userId || employee._id,
             // Add these new fields
             workExperience: employee.workExperience || {},
@@ -115,17 +119,25 @@ const TalentDiscovery = () => {
         };
       });
 
+      console.log("Merged talents with status:", mergedTalents.map(t => ({ 
+        name: `${t.employee.firstName} ${t.employee.lastName}`, 
+        status: t.status,
+        currentProject: t.employee.currentProjectTitle
+      }))); // Debug log
+
       setTalents(mergedTalents);
       setPagination((prev) => ({ ...prev, total: data.total || 0 }));
 
-      // Load application history for each talent
+      // Load application history for each talent - FIXED: Handle object IDs
       const historyData = {};
       for (const talent of mergedTalents) {
         try {
           if (talent.employee.userId) {
+            // Extract the actual ID if userId is an object
+            const userId = talent.employee.userId._id || talent.employee.userId;
             const history = await TalentService.getApplicationHistory(
               selectedProject,
-              talent.employee.userId
+              userId
             );
             historyData[talent._id] = history;
           }
@@ -174,10 +186,26 @@ const TalentDiscovery = () => {
     }
   }, [selectedProject, filters, pagination.page, pagination.limit, projects]);
 
-  // Filter talents by status
-  const filteredTalents = talents.filter(
-    (talent) => talent.status === activeStatusTab
-  );
+  // Filter talents by status - IMPROVED LOGIC
+  const filteredTalents = talents.filter((talent) => {
+    const status = talent.status || "Applied";
+    
+    // Handle status mapping for UI tabs
+    switch (activeStatusTab) {
+      case "Applied":
+        return status === "Applied";
+      case "In Review":
+        return status === "In Review";
+      case "Selected":
+        return status === "Selected";
+      case "Rejected":
+        return status === "Rejected";
+      default:
+        return false;
+    }
+  });
+
+  console.log("Filtered talents for tab", activeStatusTab, ":", filteredTalents.length); // Debug log
 
   // Load employees & courses
   const loadEmployees = useCallback(async () => {
@@ -267,43 +295,26 @@ const TalentDiscovery = () => {
     }
   };
 
-  // Update application status
+  // Update application status - FIXED to handle status properly
   const updateApplicationStatus = async (talentId, action) => {
     try {
       setLoading(true);
       const talent = talents.find((t) => t._id === talentId);
 
-      await TalentService.updateApplicationStatus(
+      console.log("Updating application status:", { talentId, action, currentStatus: talent.status }); // Debug log
+
+      const response = await TalentService.updateApplicationStatus(
         selectedProject,
         talent.employee.userId,
         action
       );
 
-      // Update local state
-      let newStatus = talent.status;
-      if (action === "accept") newStatus = "In Review";
-      else if (action === "reject") newStatus = "Rejected";
-      else if (action === "assign") newStatus = "Selected";
+      console.log("Update response:", response); // Debug log
 
-      setTalents((prev) =>
-        prev.map((t) => (t._id === talentId ? { ...t, status: newStatus } : t))
-      );
+      // Refresh the data to get updated status from server
+      await loadTalents();
 
-      // If assigned, update assigned talent IDs
-      if (action === "assign") {
-        setAssignedTalentIds((prev) => ({
-          ...prev,
-          current: [...prev.current, talent.employee.userId],
-        }));
-      }
-
-      // Refresh application history
-      const history = await TalentService.getApplicationHistory(
-        selectedProject,
-        talent.employee.userId
-      );
-      setApplicationHistory((prev) => ({ ...prev, [talentId]: history }));
-
+      // Show success message
       Swal.fire({
         icon: 'success',
         title: 'Success!',
@@ -311,7 +322,19 @@ const TalentDiscovery = () => {
         confirmButtonColor: '#10b981',
         timer: 2000,
         showConfirmButton: false
-      })
+      });
+
+      // Switch to the appropriate tab based on the action
+      if (action === "accept") {
+        setActiveStatusTab("In Review");
+      } else if (action === "assign") {
+        setActiveStatusTab("Selected");
+      } else if (action === "reject") {
+        setActiveStatusTab("Rejected");
+      } else if (action === "unassign" || action === "revoke") {
+        setActiveStatusTab("Applied");
+      }
+
     } catch (err) {
       console.error(`Error ${action}ing application:`, err);
       Swal.fire({
@@ -319,7 +342,7 @@ const TalentDiscovery = () => {
         title: 'Action Failed',
         text: `Error ${action}ing application`,
         confirmButtonColor: '#ef4444'
-      })
+      });
       setError(
         err?.response?.data?.message || `Failed to ${action} application`
       );
@@ -401,7 +424,7 @@ const TalentDiscovery = () => {
   return (
     <div className="talent-discovery">
       {/* Page Header */}
-      <div className="page-header">
+      <div className="page-header talent-discovery-header">
         <div className="page-title-section">
           <h1 className="page-title">Talent Discovery</h1>
           <p className="page-description">
@@ -502,7 +525,7 @@ const TalentDiscovery = () => {
             )}
           </div>
 
-          {/* Status Tabs */}
+          {/* Status Tabs - UPDATED LABELS */}
           {selectedProject && (
             <div className="status-tabs">
               <button
@@ -523,7 +546,7 @@ const TalentDiscovery = () => {
                 }
                 onClick={() => setActiveStatusTab("In Review")}
               >
-                Accepted Talents
+                In Review Talents
               </button>
               <button
                 className={
@@ -618,8 +641,8 @@ const TalentDiscovery = () => {
                                   {talent.status === "Selected" || isAssignedToCurrent
                                     ? "Assigned"
                                     : isAssignedToOther
-                                    ? `${talent.employee.currentProjectTitle || 'Assigned Elsewhere'}`
-                                    : `${talent.employee.matchScore || 0}%`}
+                                    ? `${emp.currentProjectTitle || 'Assigned Elsewhere'}`
+                                    : `${emp.matchScore || 0}%`}
                                 </span>
                               </div>
                             </div>
@@ -627,27 +650,52 @@ const TalentDiscovery = () => {
                             <div className="card-actions-inline">
                               <button 
                                 className="action-btn-inline view-btn" 
-                                onClick={() => setExpandedTalentId(isExpanded ? null : talent._id)}
+                                onClick={() => toggleExpandedView(talent._id)}
                                 title={isExpanded ? "Collapse Details" : "View Details"}
                               >
                                 <Eye className="btn-icon" size={16} />
                               </button>
-                              <button 
-                                className="action-btn-inline assign-btn" 
-                                onClick={() => updateApplicationStatus(talent._id, "accept")}
-                                title="Accept Application"
-                                disabled={talent.status === "Selected" || isAssignedToCurrent}
-                              >
-                                <CheckCircle className="btn-icon" size={16} />
-                              </button>
-                              <button 
-                                className="action-btn-inline reject-btn" 
-                                onClick={() => updateApplicationStatus(talent._id, "reject")}
-                                title="Reject Application"
-                                disabled={talent.status === "Rejected"}
-                              >
-                                <XCircle className="btn-icon" size={16} />
-                              </button>
+                              {/* Show unassign button only in Selected tab */}
+                              {activeStatusTab === "Selected" && talent.status === "Selected" && (
+                                <button 
+                                  className="action-btn-inline reject-btn" 
+                                  onClick={() => updateApplicationStatus(talent._id, "unassign")}
+                                  title="Unassign from Project"
+                                >
+                                  <UserMinus className="btn-icon" size={16} />
+                                </button>
+                              )}
+                              {/* Show accept button only in Applied tab */}
+                              {activeStatusTab === "Applied" && talent.status === "Applied" && (
+                                <button 
+                                  className="action-btn-inline assign-btn" 
+                                  onClick={() => updateApplicationStatus(talent._id, "accept")}
+                                  title="Accept Application"
+                                >
+                                  <CheckCircle className="btn-icon" size={16} />
+                                </button>
+                              )}
+                              {/* Show reject button in Applied and In Review tabs */}
+                              {(activeStatusTab === "Applied" || activeStatusTab === "In Review") && 
+                               talent.status !== "Rejected" && talent.status !== "Selected" && (
+                                <button 
+                                  className="action-btn-inline reject-btn" 
+                                  onClick={() => updateApplicationStatus(talent._id, "reject")}
+                                  title="Reject Application"
+                                >
+                                  <XCircle className="btn-icon" size={16} />
+                                </button>
+                              )}
+                              {/* Show revoke button in Rejected tab */}
+                              {activeStatusTab === "Rejected" && talent.status === "Rejected" && (
+                                <button 
+                                  className="action-btn-inline assign-btn" 
+                                  onClick={() => updateApplicationStatus(talent._id, "revoke")}
+                                  title="Revoke Rejection"
+                                >
+                                  <CheckCircle className="btn-icon" size={16} />
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -727,6 +775,12 @@ const TalentDiscovery = () => {
                                 <div className="detail-item">
                                   <Calendar size={14} />
                                   <span>{new Date(emp.birthDate).toLocaleDateString()}</span>
+                                </div>
+                              )}
+                              {emp.currentProjectTitle && (
+                                <div className="detail-item">
+                                  <Briefcase size={14} />
+                                  <span>Current Project: {emp.currentProjectTitle}</span>
                                 </div>
                               )}
                             </div>
@@ -850,9 +904,14 @@ const TalentDiscovery = () => {
                         {/* Card Footer Actions */}
                         <div className="card-footer">
                           {isAssignedToCurrent || talent.status === "Selected" ? (
-                            <div className="status-indicator">
-                              <CheckCircle size={16} />
-                              <span>Assigned to Project</span>
+                            <div className="action-buttons">
+                              <button
+                                className="action-btn unassign-btn"
+                                onClick={() => updateApplicationStatus(talent._id, "unassign")}
+                              >
+                                <UserMinus size={16} />
+                                Unassign from Project
+                              </button>
                             </div>
                           ) : (
                             <div className="action-buttons">
@@ -875,12 +934,30 @@ const TalentDiscovery = () => {
                                 </>
                               )}
                               {talent.status === "In Review" && (
+                                <>
+                                  <button
+                                    className="action-btn assign-btn"
+                                    onClick={() => updateApplicationStatus(talent._id, "assign")}
+                                  >
+                                    <UserPlus size={16} />
+                                    Assign to Project
+                                  </button>
+                                  <button
+                                    className="action-btn reject-btn"
+                                    onClick={() => updateApplicationStatus(talent._id, "reject")}
+                                  >
+                                    <XCircle size={16} />
+                                    Reject
+                                  </button>
+                                </>
+                              )}
+                              {talent.status === "Rejected" && (
                                 <button
-                                  className="action-btn assign-btn"
-                                  onClick={() => updateApplicationStatus(talent._id, "assign")}
+                                  className="action-btn revoke-btn"
+                                  onClick={() => updateApplicationStatus(talent._id, "revoke")}
                                 >
-                                  <UserPlus size={16} />
-                                  Assign to Project
+                                  <CheckCircle size={16} />
+                                  Revoke Rejection
                                 </button>
                               )}
                             </div>

@@ -33,20 +33,32 @@
 
 /* Header */
 .gig-board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   margin-bottom: 2rem;
+  padding: 2rem;
+  background: white;
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
 }
 
-.header-left h1 {
+.gig-board-title h1 {
   font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--text-primary, #111827);
-  margin: 0 0 0.5rem 0;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 1;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: var(--primary-color);
 }
 
-.header-left p {
-  color: var(--text-muted, #6b7280);
+.gig-board-title p {
+  color: var(--text-muted);
   font-size: 1.1rem;
-  margin: 0;
 }
 
 /* Section Header with Actions */
@@ -762,7 +774,7 @@
   flex-wrap: wrap;
 }
 
-.application-actions .btn-secondary {
+.gig-board .application-actions .btn-secondary {
   flex: 1;
   display: flex;
   align-items: center;
@@ -772,6 +784,9 @@
   border-radius: 10px;
   font-weight: 600;
   transition: all 0.3s ease;
+  background: var(--bg-secondary, #f9fafb) !important;
+  color: var(--text-primary, #111827) !important;
+  border: 1px solid var(--border-color, #e5e7eb) !important;
 }
 
 .application-actions .btn-edit {
@@ -866,14 +881,70 @@
   cursor: not-allowed;
 }
 
-.btn-secondary {
-  background: var(--bg-secondary, #f9fafb);
-  color: var(--text-primary, #111827);
-  border: 1px solid var(--border-color, #e5e7eb);
+.gig-board .btn-secondary {
+  background: var(--bg-secondary, #f9fafb) !important;
+  color: var(--text-primary, #111827) !important;
+  border: 1px solid var(--border-color, #e5e7eb) !important;
 }
 
-.btn-secondary:hover {
-  background: var(--border-color, #e5e7eb);
+/* More specific rule for job actions */
+.gig-board .job-actions .btn-secondary {
+  background: #f9fafb !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  font-weight: 500 !important;
+}
+
+/* Even more specific rule to override any other styles */
+.gig-board .job-card .job-actions button.btn-secondary {
+  background: #f9fafb !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  font-weight: 500 !important;
+  padding: 0.75rem 1.5rem !important;
+  border-radius: 8px !important;
+  font-size: 0.875rem !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+
+/* Ultra-specific rule for View Details button */
+div.gig-board div.job-card div.job-actions button.btn-secondary {
+  background: #f9fafb !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  font-weight: 500 !important;
+  padding: 0.75rem 1.5rem !important;
+  border-radius: 8px !important;
+  font-size: 0.875rem !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+/* Ultra-specific rule for modal Close buttons */
+div.gig-board div.modal-footer button.btn-secondary {
+  background: #f9fafb !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  font-weight: 500 !important;
+  padding: 0.75rem 1.5rem !important;
+  border-radius: 8px !important;
+  font-size: 0.875rem !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
 }
 
 .btn-danger {

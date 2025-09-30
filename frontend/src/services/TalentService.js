@@ -41,6 +41,19 @@ class TalentService {
         responseType: 'blob', // Excel comes as blob
       });
 
+      // Check if the response is actually an Excel file
+      if (response.headers['content-type']?.includes('application/json')) {
+        // This is likely an error response, not an Excel file
+        const text = await new Response(response.data).text();
+        let errorData;
+        try {
+          errorData = JSON.parse(text);
+        } catch {
+          errorData = { message: 'Unknown error occurred' };
+        }
+        throw new Error(errorData.message || 'Export failed');
+      }
+
       const blob = new Blob([response.data], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
@@ -57,17 +70,37 @@ class TalentService {
       return { success: true };
     } catch (error) {
       console.error('Error exporting to Excel:', error);
+      
+      // Handle blob errors by converting them to readable errors
+      if (error.response?.data instanceof Blob) {
+        try {
+          const errorText = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsText(error.response.data);
+          });
+          const errorData = JSON.parse(errorText);
+          throw new Error(errorData.message || 'Export failed');
+        } catch (parseError) {
+          throw new Error('Failed to export data. Please try again.', parseError);
+        }
+      }
+      
       throw error.response?.data || error;
     }
   }
 
   // -----------------------------
-  // Update application status (accept / assign / reject)
+  // Update application status (accept / assign / reject / unassign / revoke)
   // -----------------------------
   static async updateApplicationStatus(projectId, userId, action) {
     try {
+      // Ensure we have string IDs
+      const projectIdStr = typeof projectId === 'object' ? projectId._id || projectId.toString() : projectId;
+      const userIdStr = typeof userId === 'object' ? userId._id || userId.toString() : userId;
+      
       const response = await api.patch(
-        `/talent/applications/${projectId}/${userId}/status`,
+        `/talent/applications/${projectIdStr}/${userIdStr}/status`,
         { action }
       );
       return response.data;
@@ -82,13 +115,18 @@ class TalentService {
   // -----------------------------
   static async getApplicationHistory(projectId, userId) {
     try {
+      // Ensure we have string IDs
+      const projectIdStr = typeof projectId === 'object' ? projectId._id || projectId.toString() : projectId;
+      const userIdStr = typeof userId === 'object' ? userId._id || userId.toString() : userId;
+      
       const response = await api.get(
-        `/talent/applications/${projectId}/${userId}/history`
+        `/talent/applications/${projectIdStr}/${userIdStr}/history`
       );
       return response.data;
     } catch (error) {
       console.error('Error fetching application history:', error);
-      throw error.response?.data || error;
+      // Return empty history instead of throwing to prevent UI breaking
+      return { history: [] };
     }
   }
 
