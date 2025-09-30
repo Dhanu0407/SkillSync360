@@ -7,7 +7,6 @@ const LearningPath = require("../models/LearningPath");
 const ExcelJS = require("exceljs");
 const { notifyProjectAssignment, notifyJobApplicationStatus } = require("./EmployeeNotificationController");
 
-
 // -----------------------------
 // Match Configuration
 // -----------------------------
@@ -160,12 +159,36 @@ exports.getMatchingTalents = async (req, res) => {
     if (status) filter.status = status;
     // Note: location and availability filters are handled in the query after population
 
+    // FIXED: Properly populate employeeId with currentProject and user details
     let applications = await Application.find(filter)
-      .populate("employeeId")
+      .populate({
+        path: "employeeId",
+        populate: [
+          {
+            path: "userId",
+            select: "firstName lastName email role assignedManager"
+          },
+          {
+            path: "currentProject",
+            select: "title description"
+          }
+        ]
+      })
       .populate("projectId")
-      .sort({ appliedAt: -1 })
+      .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit);
+
+    console.log(`Found ${applications.length} applications for project ${projectId}`);
+    
+    // Debug log to check currentProject population
+    applications.forEach((app, index) => {
+      if (app.employeeId && app.employeeId.currentProject) {
+        console.log(`Application ${index}: Employee ${app.employeeId.userId?.firstName} has currentProject:`, app.employeeId.currentProject);
+      } else if (app.employeeId) {
+        console.log(`Application ${index}: Employee ${app.employeeId.userId?.firstName} has NO currentProject`);
+      }
+    });
 
     // Apply location and availability filters after population
     if (location || availability) {
@@ -203,7 +226,19 @@ exports.getMatchingTalents = async (req, res) => {
     let total = totalBeforeFilter;
     if (location || availability) {
       const allApplications = await Application.find(filter)
-        .populate("employeeId")
+        .populate({
+          path: "employeeId",
+          populate: [
+            {
+              path: "userId",
+              select: "firstName lastName email role assignedManager"
+            },
+            {
+              path: "currentProject",
+              select: "title description"
+            }
+          ]
+        })
         .populate("projectId");
       
       const filteredApplications = allApplications.filter(app => {
@@ -249,6 +284,7 @@ exports.getMatchingTalents = async (req, res) => {
       total,
     });
   } catch (error) {
+    console.error("Error in getMatchingTalents:", error);
     res.status(500).json({
       message: "Error fetching matching talents",
       error: error.message,
@@ -272,9 +308,24 @@ exports.exportToExcel = async (req, res) => {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    const applications = await Application.find({ projectId }).populate(
-      "employeeId"
-    );
+    const applications = await Application.find({ projectId })
+      .populate({
+        path: "employeeId",
+        populate: [
+          {
+            path: "userId",
+            select: "firstName lastName email"
+          },
+          {
+            path: "currentProject",
+            select: "title"
+          }
+        ]
+      });
+
+    if (!applications || applications.length === 0) {
+      return res.status(404).json({ message: "No applications found for this project" });
+    }
 
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Matching Talents");
@@ -288,29 +339,56 @@ exports.exportToExcel = async (req, res) => {
       { header: "Match Score", key: "matchScore", width: 15 },
       { header: "Status", key: "status", width: 15 },
       { header: "Applied At", key: "appliedAt", width: 20 },
+      { header: "Current Project", key: "currentProject", width: 25 },
     ];
 
     applications.forEach((app) => {
-      const matchScore = calculateMatchScore(
-        app.employeeId,
-        project.rolesRequired,
-        project
-      );
+      const matchScore = calculateMatchScore(app.employeeId, project.rolesRequired, project);
+      
+      const employee = app.employeeId;
+      const user = employee?.userId || {};
+      
+      let name = 'N/A';
+      if (user.firstName || user.lastName) {
+        name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+      } else if (employee?.firstName || employee?.lastName) {
+        name = `${employee.firstName || ''} ${employee.lastName || ''}`.trim();
+      }
+      
+      const email = user.email || employee?.email || 'N/A';
+      const skills = (employee?.skills || []).join(", ") || 'None';
+      const location = employee?.location || 'N/A';
+      const experience = `${employee?.workExperience?.years || 0} years`;
+      const status = app.status || 'N/A';
+      const appliedAt = app.createdAt ? app.createdAt.toLocaleDateString() : 'N/A';
+      const currentProject = employee?.currentProject?.title || 'Not assigned';
+
       worksheet.addRow({
-        name: `${app.employeeId.firstName} ${app.employeeId.lastName}`,
-        email: app.employeeId.email,
-        skills: (app.employeeId.skills || []).join(", "),
-        location: app.employeeId.location,
-        experience: `${app.employeeId.workExperience?.years || 0} years`,
+        name,
+        email,
+        skills,
+        location,
+        experience,
         matchScore: `${matchScore}%`,
-        status: app.status,
-        appliedAt: app.appliedAt.toLocaleDateString(),
+        status,
+        appliedAt,
+        currentProject,
       });
     });
 
     worksheet.getRow(1).eachCell((cell) => {
       cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFE6E6FA' }
+      };
     });
+
+    worksheet.autoFilter = {
+      from: 'A1',
+      to: `I${applications.length + 1}`
+    };
 
     res.setHeader(
       "Content-Type",
@@ -324,29 +402,33 @@ exports.exportToExcel = async (req, res) => {
     await workbook.xlsx.write(res);
     res.end();
   } catch (error) {
-    res.status(500).json({ message: "Error exporting to Excel", error: error.message });
+    console.error("Error exporting to Excel:", error);
+    res.status(500).json({ 
+      message: "Error exporting to Excel", 
+      error: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
   }
 };
 
 // -----------------------------
-// Update Application Status (accept / assign / reject)
+// Update Application Status (accept / assign / reject / unassign / revoke)
 // -----------------------------
 exports.updateApplicationStatus = async (req, res) => {
   try {
     const { projectId, userId } = req.params;
     const { action } = req.body;
 
-    if (!["accept", "reject", "assign"].includes(action)) {
+    if (!["accept", "reject", "assign", "unassign", "revoke"].includes(action)) {
       return res.status(400).json({ message: "Invalid action" });
     }
 
-    // ✅ Fetch project first (fix for "project is not defined")
     const project = await Project.findById(projectId);
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    const employee = await Employee.findOne({ userId });
+    const employee = await Employee.findOne({ userId }).populate("currentProject");
     if (!employee) {
       return res.status(404).json({ message: "Employee not found" });
     }
@@ -361,23 +443,21 @@ exports.updateApplicationStatus = async (req, res) => {
       });
     }
 
-    // Prevent multiple assignments
     if (action === "assign") {
-      if (employee.currentProject) {
-        if (String(employee.currentProject) === String(projectId)) {
-          return res.status(200).json({
-            message: "Employee is already assigned to this project",
-            application,
-          });
-        } else {
-          return res.status(400).json({
-            message: "Employee is already assigned to another project",
-          });
-        }
+      if (employee.currentProject && String(employee.currentProject._id) !== String(projectId)) {
+        return res.status(400).json({
+          message: "Employee is already assigned to another project",
+          currentProject: employee.currentProject
+        });
+      }
+      if (String(employee.currentProject?._id) === String(projectId)) {
+        return res.status(200).json({
+          message: "Employee is already assigned to this project",
+          application,
+        });
       }
     }
 
-    // Status transitions
     let newStatus;
     if (action === "accept") {
       if (application.status !== "Applied") {
@@ -400,9 +480,22 @@ exports.updateApplicationStatus = async (req, res) => {
         });
       }
       newStatus = "Selected";
+    } else if (action === "unassign") {
+      if (application.status !== "Selected") {
+        return res.status(400).json({
+          message: "Only applications with status 'Selected' can be unassigned",
+        });
+      }
+      newStatus = "In Review";
+    } else if (action === "revoke") {
+      if (application.status !== "Rejected") {
+        return res.status(400).json({
+          message: "Only applications with status 'Rejected' can be revoked",
+        });
+      }
+      newStatus = "In Review";
     }
 
-    // Save history
     application.history = application.history || [];
     application.history.push({
       action,
@@ -413,14 +506,13 @@ exports.updateApplicationStatus = async (req, res) => {
     application.status = newStatus;
     await application.save();
 
-    // Update employee.currentProject & project.assignedEmployees
     if (action === "assign") {
       employee.currentProject = projectId;
       await employee.save();
 
       project.assignedEmployees = project.assignedEmployees || [];
-      if (!project.assignedEmployees.includes(userId)) {
-        project.assignedEmployees.push(userId);
+      if (!project.assignedEmployees.includes(employee._id)) {
+        project.assignedEmployees.push(employee._id);
         await project.save();
       }
 
@@ -430,27 +522,39 @@ exports.updateApplicationStatus = async (req, res) => {
       } catch (e) {
         console.error("Error notifying project assignment:", e.message);
       }
-    }
-
-    if (action === "reject") {
-      if (String(employee.currentProject) === String(projectId)) {
+    } else if (["unassign"].includes(action)) {
+      if (String(employee.currentProject?._id) === String(projectId)) {
         employee.currentProject = null;
         await employee.save();
       }
+
+      project.assignedEmployees = project.assignedEmployees || [];
+      project.assignedEmployees = project.assignedEmployees.filter(
+        empId => String(empId) !== String(employee._id)
+      );
+      await project.save();
     }
 
+    const actionMessages = {
+      accept: "accepted",
+      reject: "rejected",
+      assign: "assigned",
+      unassign: "unassigned",
+      revoke: "revoked"
+    };
+
     return res.json({
-      message: `Application ${action}ed successfully`,
+      message: `Application ${actionMessages[action]} successfully`,
       application,
     });
   } catch (error) {
+    console.error("Error in updateApplicationStatus:", error);
     res.status(500).json({
       message: "Error updating application status",
       error: error.message,
     });
   }
 };
-
 
 // -----------------------------
 // Get Single Employee Application History
@@ -463,7 +567,7 @@ exports.getApplicationHistory = async (req, res) => {
       return res.status(400).json({ message: "Invalid project or user ID" });
     }
 
-    const employee = await Employee.findOne({ userId });
+    const employee = await Employee.findOne({ userId }).populate("currentProject");
     if (!employee) return res.status(404).json({ message: "Employee not found" });
 
     const application = await Application.findOne({ projectId, employeeId: employee._id });
@@ -473,6 +577,7 @@ exports.getApplicationHistory = async (req, res) => {
       applicationId: application._id,
       currentStatus: application.status,
       history: application.history || [],
+      currentProject: employee.currentProject
     });
   } catch (error) {
     res.status(500).json({ message: "Error fetching application history", error: error.message });
@@ -493,7 +598,15 @@ exports.getProjectApplicationsWithHistory = async (req, res) => {
     const project = await Project.findById(projectId);
     if (!project) return res.status(404).json({ message: "Project not found" });
 
-    const applications = await Application.find({ projectId }).populate("employeeId").sort({ appliedAt: -1 });
+    const applications = await Application.find({ projectId })
+      .populate({
+        path: "employeeId",
+        populate: {
+          path: "currentProject",
+          select: "title description"
+        }
+      })
+      .sort({ createdAt: -1 });
 
     const results = applications.map((app) => ({
       applicationId: app._id,
@@ -505,11 +618,12 @@ exports.getProjectApplicationsWithHistory = async (req, res) => {
             email: app.employeeId.email,
             location: app.employeeId.location,
             availability: app.employeeId.availability,
+            currentProject: app.employeeId.currentProject
           }
         : null,
       currentStatus: app.status,
       history: app.history || [],
-      appliedAt: app.appliedAt,
+      appliedAt: app.createdAt,
     }));
 
     return res.json({
@@ -535,7 +649,7 @@ exports.assignCourseToEmployee = async (req, res) => {
     }
 
     // find employee by userId
-    const employee = await Employee.findOne({ userId: employeeId }).populate("userId");
+    const employee = await Employee.findOne({ userId: employeeId }).populate("userId").populate("currentProject");
     if (!employee) return res.status(404).json({ message: "Employee not found." });
 
     if (!employee.userId || employee.userId.role !== "Employee") {
@@ -600,4 +714,3 @@ exports.assignCourseToEmployee = async (req, res) => {
     res.status(500).json({ message: "Error assigning course", error: error.message });
   }
 };
-

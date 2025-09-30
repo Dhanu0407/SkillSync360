@@ -37,7 +37,7 @@ const ApplicationSchema = new mongoose.Schema({
   
   status: {
     type: String,
-    enum: ["Applied", "In Review", "Selected", "Rejected"],
+    enum: ["Applied", "In Review", "Selected", "Rejected", "unassign"],
     default: "Applied",
   },
   history: [
@@ -48,6 +48,8 @@ const ApplicationSchema = new mongoose.Schema({
       updatedAt: { type: Date, default: Date.now },
     },
   ],
+}, { 
+  timestamps: true  // This adds createdAt and updatedAt fields automatically
 });
 
 module.exports = mongoose.model("ApplicationProject", ApplicationSchema);
