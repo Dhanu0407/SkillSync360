@@ -28,17 +28,51 @@
   font-size: 14px;
 }
 
+.analytics-reports .manager-welcome-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.analytics-reports .manager-welcome-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, var(--primary-color), #0f766e);
+  border-radius: 16px 16px 0 0;
+}
+
 .analytics-reports .manager-welcome-section h1 {
-  color: var(--text-primary);
-  font-size: 2rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin: 0 0 0.75rem 0;
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(135deg, var(--primary-color), #0f766e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: var(--primary-color);
 }
 
 .analytics-reports .manager-welcome-section p {
-  color: var(--text-secondary);
-  font-size: 1rem;
+  font-size: 1.125rem;
   margin: 0;
+  position: relative;
+  z-index: 1;
+  color: #0f766e !important;
+  font-weight: 500;
 }
 
 .analytics-reports .grid {

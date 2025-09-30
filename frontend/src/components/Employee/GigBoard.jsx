@@ -558,7 +558,7 @@ const GigBoard = () => {
 
       {/* Header */}
       <div className="gig-board-header">
-        <div className="header-left">
+        <div className="gig-board-title">
           <h1>Gig Board</h1>
           <p>Browse opportunities, track applications, and provide feedback</p>
         </div>

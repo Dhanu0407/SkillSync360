@@ -537,23 +537,52 @@ const ProjectApplicationModal = ({ project, onClose, onApply }) => {
         </div>
 
         <div className="matches-modal-body">
-          <div className="matches-project-info">
-            <h3>{project.title}</h3>
-            <p>{project.description}</p>
-            <div className="matches-project-details">
-              <div className="matches-project-detail">
+          <div className="matches-project-details-modal">
+            <div className="matches-project-meta">
+              <div className="matches-meta-item">
                 <Building size={16} />
                 <span>{project.department}</span>
               </div>
-              <div className="matches-project-detail">
+              <div className="matches-meta-item">
                 <MapPin size={16} />
                 <span>{project.location || 'Remote'}</span>
               </div>
-              <div className="matches-project-detail">
+              <div className="matches-meta-item">
                 <Clock size={16} />
                 <span>{project.availability || 'Flexible'}</span>
               </div>
             </div>
+
+            <div className="matches-project-description-section">
+              <h3>Description</h3>
+              <p>{project.description}</p>
+            </div>
+
+            {project.skills && project.skills.length > 0 && (
+              <div className="matches-project-skills-section">
+                <h3>Required Skills</h3>
+                <div className="matches-skills-list">
+                  {project.skills.map((skill, index) => (
+                    <span key={index} className="matches-skill-tag">
+                      {typeof skill === 'string' ? skill : skill.skill || skill.name || skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {project.rolesRequired && project.rolesRequired.length > 0 && (
+              <div className="matches-project-requirements-section">
+                <h3>Available Roles</h3>
+                <div className="matches-skills-list">
+                  {project.rolesRequired.map((role, index) => (
+                    <span key={index} className="matches-skill-tag">
+                      {typeof role === 'string' ? role : role.role || role.name || role}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="matches-application-form">
@@ -668,23 +697,52 @@ const EditApplicationModal = ({ application, onClose, onUpdate }) => {
         </div>
 
         <div className="matches-modal-body">
-          <div className="matches-project-info">
-            <h3>{application.projectId?.title || 'Unknown Project'}</h3>
-            <p>{application.projectId?.description || 'No description available'}</p>
-            <div className="matches-project-details">
-              <div className="matches-project-detail">
+          <div className="matches-project-details-modal">
+            <div className="matches-project-meta">
+              <div className="matches-meta-item">
                 <Building size={16} />
                 <span>{application.projectId?.department || 'Unknown Department'}</span>
               </div>
-              <div className="matches-project-detail">
+              <div className="matches-meta-item">
                 <MapPin size={16} />
                 <span>{application.projectId?.location || 'Remote'}</span>
               </div>
-              <div className="matches-project-detail">
+              <div className="matches-meta-item">
                 <Clock size={16} />
                 <span>Applied: {new Date(application.appliedAt || application.createdAt).toLocaleDateString()}</span>
               </div>
             </div>
+
+            <div className="matches-project-description-section">
+              <h3>Description</h3>
+              <p>{application.projectId?.description || 'No description available'}</p>
+            </div>
+
+            {application.projectId?.skills && application.projectId.skills.length > 0 && (
+              <div className="matches-project-skills-section">
+                <h3>Required Skills</h3>
+                <div className="matches-skills-list">
+                  {application.projectId.skills.map((skill, index) => (
+                    <span key={index} className="matches-skill-tag">
+                      {typeof skill === 'string' ? skill : skill.skill || skill.name || skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {application.projectId?.rolesRequired && application.projectId.rolesRequired.length > 0 && (
+              <div className="matches-project-requirements-section">
+                <h3>Available Roles</h3>
+                <div className="matches-skills-list">
+                  {application.projectId.rolesRequired.map((role, index) => (
+                    <span key={index} className="matches-skill-tag">
+                      {typeof role === 'string' ? role : role.role || role.name || role}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="matches-application-form">

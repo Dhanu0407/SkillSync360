@@ -8,29 +8,55 @@
 
 /* Page Header */
 .talent-discovery .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-color);
+  padding: 2rem;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.talent-discovery .page-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, var(--primary-dark), #0f766e);
+  border-radius: 16px 16px 0 0;
 }
 
 .talent-discovery .page-title-section {
   text-align: left;
+  position: relative;
+  z-index: 1;
 }
 
 .talent-discovery .page-title {
   font-size: 2.5rem;
   font-weight: 800;
-  color: #000000 !important;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.75rem 0;
   line-height: 1.2;
+  background: linear-gradient(135deg, var(--primary-dark), #0f766e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: var(--primary-dark);
 }
 
 .talent-discovery .page-description {
-  font-size: 1.1rem;
-  color: #000000 !important;
+  font-size: 1.125rem;
   margin: 0;
   line-height: 1.6;
   max-width: 600px;
+  color: #0f766e !important;
+  font-weight: 500;
 }
 
 /* Section Header */
