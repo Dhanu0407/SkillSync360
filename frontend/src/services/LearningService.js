@@ -171,7 +171,6 @@ class LearningService {
     }
   }
 
-  // Add force certificate generation method
   static async forceGenerateCertificate(userId, courseId) {
     try {
       console.log('Force generating certificate:', { userId, courseId });
@@ -218,7 +217,7 @@ class LearningService {
       }
       
       const blob = await response.blob();
-      console.log('Certificate blob received:', blob.size, 'bytes');
+      console.log('Certificate PDF blob received:', blob.size, 'bytes');
       
       // Create download link
       const url = window.URL.createObjectURL(blob);
@@ -240,14 +239,32 @@ class LearningService {
   static async viewCertificate(certificateId) {
     try {
       console.log('Viewing certificate:', certificateId);
-      const response = await fetch(`/api/certificates/${certificateId}/download`);
+      const response = await fetch(`/api/certificates/${certificateId}/view`);
       
       if (!response.ok) {
         throw new Error('Failed to view certificate');
       }
       
       const blob = await response.blob();
-      console.log('Certificate blob for viewing:', blob.size, 'bytes');
+      console.log('Certificate PDF blob for viewing:', blob.size, 'bytes');
+      
+      // Open PDF in new tab
+      const url = window.URL.createObjectURL(blob);
+      const newWindow = window.open(url, '_blank');
+      
+      if (!newWindow) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Pop-up Blocked',
+          text: 'Please allow pop-ups for this site to view the certificate.',
+          confirmButtonText: 'OK'
+        });
+        return;
+      }
+      
+      // Clean up the URL after some time
+      setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+      
       return blob;
     } catch (error) {
       console.error('Error viewing certificate:', error);

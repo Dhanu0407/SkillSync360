@@ -111,36 +111,75 @@ exports.downloadCertificate = async (req, res) => {
       return res.status(404).json({ message: 'Certificate not found' });
     }
 
-    // Generate PDF certificate
-    let pdfData;
-    try {
-      pdfData = await CertificateService.generatePDFCertificate({
-        userName: `${certificate.user.firstName} ${certificate.user.lastName}`,
-        courseTitle: certificate.course.title,
-        courseCategory: certificate.course.category,
-        issueDate: certificate.issueDate.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        }),
-        certificateId: certificate.certificateId,
-        verificationCode: certificate.verificationCode,
-        duration: certificate.metadata?.duration || 'Self-paced'
-      });
-    } catch (pdfError) {
-      console.error('PDF generation error:', pdfError);
-      return res.status(500).json({ 
-        message: 'Error generating certificate PDF' 
-      });
-    }
+    const certificateData = {
+      userName: `${certificate.user.firstName} ${certificate.user.lastName}`,
+      courseTitle: certificate.course.title,
+      courseCategory: certificate.course.category,
+      issueDate: certificate.issueDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }),
+      certificateId: certificate.certificateId,
+      verificationCode: certificate.verificationCode,
+      duration: certificate.metadata?.duration || 'Self-paced'
+    };
+
+    // Generate PDF on server using puppeteer
+    const pdfBuffer = await CertificateService.generatePDFCertificate(certificateData);
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=certificate-${certificateId}.pdf`);
-    res.send(pdfData);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.send(pdfBuffer);
   } catch (error) {
     console.error('Certificate download error:', error);
     res.status(500).json({ 
       message: 'Error downloading certificate', 
+      error: error.message 
+    });
+  }
+};
+
+exports.viewCertificate = async (req, res) => {
+  try {
+    const { certificateId } = req.params;
+    
+    console.log('Viewing certificate:', certificateId);
+    
+    const certificate = await Certificate.findOne({ certificateId })
+      .populate('user', 'firstName lastName')
+      .populate('course', 'title category');
+      
+    if (!certificate) {
+      return res.status(404).json({ message: 'Certificate not found' });
+    }
+
+    const certificateData = {
+      userName: `${certificate.user.firstName} ${certificate.user.lastName}`,
+      courseTitle: certificate.course.title,
+      courseCategory: certificate.course.category,
+      issueDate: certificate.issueDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }),
+      certificateId: certificate.certificateId,
+      verificationCode: certificate.verificationCode,
+      duration: certificate.metadata?.duration || 'Self-paced'
+    };
+
+    // Generate PDF on server using puppeteer
+    const pdfBuffer = await CertificateService.generatePDFCertificate(certificateData);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename=certificate-${certificateId}.pdf`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error('Certificate view error:', error);
+    res.status(500).json({ 
+      message: 'Error viewing certificate', 
       error: error.message 
     });
   }
@@ -189,14 +228,13 @@ exports.verifyCertificate = async (req, res) => {
     });
   }
 };
-// Add this method to your existing certificateController.js
+
 exports.forceGenerateCertificate = async (req, res) => {
   try {
     const { userId, courseId } = req.params;
     
     console.log('Force generating certificate for:', { userId, courseId });
 
-    // Validate ObjectId
     if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(courseId)) {
       return res.status(400).json({ message: 'Invalid user ID or course ID format' });
     }
