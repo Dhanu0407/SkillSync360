@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   BookOpen,
   Play,
@@ -16,12 +16,15 @@ import {
   PlayCircle,
   PauseCircle,
   RotateCcw,
-  X
+  X,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react'
 import Swal from 'sweetalert2'
 import LearningService from '../../services/LearningService'
 import CourseCard from './CourseCard'
 import CourseModal from './CourseModal'
+import CertificatesList from './CertificatesList'
 import './LearningDashboard.css'
 
 const LearningDashboard = ({ userId }) => {
@@ -31,6 +34,8 @@ const LearningDashboard = ({ userId }) => {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [levelFilter, setLevelFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [connectionError, setConnectionError] = useState(false)
+  const [showCertificates, setShowCertificates] = useState(false)
   
   // Data states
   const [availableCourses, setAvailableCourses] = useState([])
@@ -39,49 +44,84 @@ const LearningDashboard = ({ userId }) => {
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [showCourseModal, setShowCourseModal] = useState(false)
 
-  useEffect(() => {
-    if (userId) {
-      loadLearningData()
-    }
-  }, [userId])
-
-  const loadLearningData = async () => {
+  const loadLearningData = useCallback(async () => {
     if (!userId) {
+      console.error('No userId provided to LearningDashboard')
+      setLoading(false)
       return
     }
     
     try {
       setLoading(true)
+      setConnectionError(false)
+      console.log('Starting to load learning data for user:', userId)
       
+      // Test backend connection first
+      try {
+        await LearningService.testBackendConnection()
+        console.log('Backend connection successful')
+      } catch (connectionError) {
+        console.error('Backend connection failed:', connectionError)
+        setConnectionError(true)
+        throw new Error('Cannot connect to server. Please check your internet connection and try again.')
+      }
+
+      // Load all data in parallel
       const [courses, path, summary] = await Promise.all([
-        LearningService.getAvailableCourses(),
-        LearningService.getLearningPath(userId),
-        LearningService.getProgressSummary(userId)
+        LearningService.getAvailableCourses().catch(error => {
+          console.error('Error loading available courses:', error)
+          return []
+        }),
+        LearningService.getLearningPath(userId).catch(error => {
+          console.error('Error loading learning path:', error)
+          return { user: userId, courses: [], createdAt: new Date(), updatedAt: new Date() }
+        }),
+        LearningService.getProgressSummary(userId).catch(error => {
+          console.error('Error loading progress summary:', error)
+          return { totalCourses: 0, completed: 0, inProgress: 0, notStarted: 0, courses: [] }
+        })
       ])
+      
+      console.log('All data loaded successfully:', {
+        courses: courses?.length,
+        path: path?.courses?.length,
+        summary
+      })
       
       // Clean up null course references
       if (path?.courses) {
         const validCourses = path.courses.filter(c => c.course && c.course._id)
         if (validCourses.length !== path.courses.length) {
+          console.log(`Cleaned up ${path.courses.length - validCourses.length} null course references`)
           path.courses = validCourses
         }
       }
       
-      setAvailableCourses(courses)
-      setLearningPath(path)
-      setProgressSummary(summary)
+      setAvailableCourses(courses || [])
+      setLearningPath(path || { user: userId, courses: [] })
+      setProgressSummary(summary || { totalCourses: 0, completed: 0, inProgress: 0, notStarted: 0 })
+      
     } catch (error) {
       console.error('Error loading learning data:', error)
+      setConnectionError(true)
+      
       Swal.fire({
         icon: 'error',
-        title: 'Error',
-        text: 'Failed to load learning data. Please try again.',
-        confirmButtonText: 'OK'
+        title: 'Connection Error',
+        text: error.message || 'Failed to load learning data. Please check your connection and try again.',
+        confirmButtonText: 'OK',
+        footer: '<a href="#" onclick="window.location.reload()">Click here to refresh the page</a>'
       })
     } finally {
       setLoading(false)
     }
-  }
+  }, [userId])
+
+  useEffect(() => {
+    if (userId) {
+      loadLearningData()
+    }
+  }, [userId, loadLearningData])
 
   const handleApplyForCourse = async (courseId) => {
     try {
@@ -99,7 +139,7 @@ const LearningDashboard = ({ userId }) => {
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: error.response?.data?.message || 'Failed to apply for course. Please try again.',
+        text: error.message || 'Failed to apply for course. Please try again.',
         confirmButtonText: 'OK'
       })
     }
@@ -132,7 +172,7 @@ const LearningDashboard = ({ userId }) => {
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'Failed to cancel course. Please try again.',
+        text: error.message || 'Failed to cancel course. Please try again.',
         confirmButtonText: 'OK'
       })
     }
@@ -145,28 +185,72 @@ const LearningDashboard = ({ userId }) => {
       await loadLearningData()
     } catch (error) {
       console.error('Error updating progress:', error)
+      // Don't show error for progress updates to avoid interrupting user experience
     }
   }
 
   const handleUpdateStatus = async (courseId, status) => {
     try {
-      await LearningService.updateCourseStatus(userId, courseId, status)
-      Swal.fire({
-        icon: 'success',
-        title: 'Status Updated',
-        text: `Course status updated to ${status}`,
-        confirmButtonText: 'OK'
-      })
+      await LearningService.updateCourseStatus(userId, courseId, status);
+      
+      // Generate certificate if course is completed
+      if (status === 'completed') {
+        try {
+          // Wait a moment for the backend to process the status update
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          
+          // Generate certificate
+          const certificateResult = await LearningService.generateCertificate(userId, courseId);
+          
+          Swal.fire({
+            icon: 'success',
+            title: 'Certificate Generated!',
+            text: 'Course completed and certificate has been generated successfully.',
+            confirmButtonText: 'OK'
+          });
+          
+          console.log('Certificate generation result:', certificateResult);
+        } catch (certError) {
+          console.error('Certificate generation failed:', certError);
+          
+          // Try force generation as fallback
+          try {
+            await LearningService.forceGenerateCertificate(userId, courseId);
+            Swal.fire({
+              icon: 'success',
+              title: 'Certificate Generated!',
+              text: 'Course completed and certificate has been generated (force method).',
+              confirmButtonText: 'OK'
+            });
+          } catch (forceCertError) {
+            console.error('Force certificate generation also failed:', forceCertError);
+            Swal.fire({
+              icon: 'warning',
+              title: 'Course Completed',
+              text: 'Course marked as completed. Certificate generation failed. Please try generating it from your certificates page.',
+              confirmButtonText: 'OK'
+            });
+          }
+        }
+      } else {
+        Swal.fire({
+          icon: 'success',
+          title: 'Status Updated',
+          text: `Course status updated to ${status}`,
+          confirmButtonText: 'OK'
+        });
+      }
+      
       // Reload data
-      await loadLearningData()
+      await loadLearningData();
     } catch (error) {
-      console.error('Error updating status:', error)
+      console.error('Error updating status:', error);
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'Failed to update course status. Please try again.',
+        text: error.message || 'Failed to update course status. Please try again.',
         confirmButtonText: 'OK'
-      })
+      });
     }
   }
 
@@ -180,9 +264,72 @@ const LearningDashboard = ({ userId }) => {
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'Failed to load course details. Please try again.',
+        text: error.message || 'Failed to load course details. Please try again.',
         confirmButtonText: 'OK'
       })
+    }
+  }
+
+  const handleViewCertificate = async (courseId) => {
+    try {
+      // First, try to generate the certificate if it doesn't exist
+      try {
+        await LearningService.generateCertificate(userId, courseId);
+      } catch (genError) {
+        console.log('Certificate may already exist or course not completed:', genError);
+      }
+      
+      // Then find and view the certificate
+      const certificates = await LearningService.getUserCertificates(userId);
+      const certificate = certificates.certificates?.find(
+        cert => cert.course && cert.course._id === courseId
+      );
+      
+      if (certificate) {
+        await LearningService.viewCertificate(certificate.certificateId);
+      } else {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Certificate Not Available',
+          text: 'Certificate for this course is not available yet. Please ensure the course is marked as completed and try again.',
+          confirmButtonText: 'OK'
+        });
+      }
+    } catch (error) {
+      console.error('Error viewing certificate:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to view certificate. Please try again.',
+        confirmButtonText: 'OK'
+      });
+    }
+  };
+
+  const handleRetryConnection = async () => {
+    console.log('Retrying connection...')
+    await loadLearningData()
+  }
+
+  const handleTestEndpoints = async () => {
+    try {
+      const results = await LearningService.testLearningEndpoints(userId)
+      console.log('Endpoint test results:', results)
+      
+      Swal.fire({
+        title: 'Connection Test Results',
+        html: `
+          <div style="text-align: left; font-family: monospace; font-size: 12px;">
+            <strong>Available Courses:</strong> ${results['/api/learning/available-courses']?.ok ? '✅ OK' : '❌ Failed'}<br/>
+            <strong>Learning Path:</strong> ${results[`/api/learning/${userId}`]?.ok ? '✅ OK' : '❌ Failed'}<br/>
+            <strong>Progress Summary:</strong> ${results[`/api/learning/${userId}/progress-summary`]?.ok ? '✅ OK' : '❌ Failed'}<br/>
+          </div>
+        `,
+        icon: 'info',
+        confirmButtonText: 'OK'
+      })
+    } catch (error) {
+      console.error('Endpoint test failed:', error)
     }
   }
 
@@ -237,6 +384,25 @@ const LearningDashboard = ({ userId }) => {
     }
   }
 
+  const renderConnectionError = () => {
+    return (
+      <div className="connection-error">
+        <AlertCircle size={48} color="#ef4444" />
+        <h3>Connection Error</h3>
+        <p>Unable to connect to the learning server. Please check your internet connection and try again.</p>
+        <div className="error-actions">
+          <button className="btn-primary" onClick={handleRetryConnection}>
+            <RefreshCw size={16} />
+            Retry Connection
+          </button>
+          <button className="btn-secondary" onClick={handleTestEndpoints}>
+            Test Connection
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   const renderProgressSummary = () => {
     if (!progressSummary) return null
 
@@ -246,6 +412,12 @@ const LearningDashboard = ({ userId }) => {
       <div className="learning-progress-summary">
         <div className="progress-header">
           <h3>Learning Progress</h3>
+          {completed > 0 && (
+            <div className="certificates-badge">
+              <Award size={16} />
+              <span>{completed} Certificates Earned</span>
+            </div>
+          )}
         </div>
         
         <div className="progress-cards-container">
@@ -338,7 +510,7 @@ const LearningDashboard = ({ userId }) => {
     return (
       <div className="learning-courses-grid">
         {filteredCourses
-          .filter(courseEntry => courseEntry.course && courseEntry.course._id) // Filter out null courses
+          .filter(courseEntry => courseEntry.course && courseEntry.course._id)
           .map((courseEntry) => (
           <div key={courseEntry.course._id} className="learning-course-card">
             <div className="course-header">
@@ -355,6 +527,9 @@ const LearningDashboard = ({ userId }) => {
                 <span style={{ color: getStatusColor(courseEntry.status) }}>
                   {courseEntry.status.replace('_', ' ')}
                 </span>
+                {courseEntry.status === 'completed' && (
+                  <Award className="certificate-indicator" size={16} color="#10b981" />
+                )}
               </div>
             </div>
             
@@ -376,13 +551,23 @@ const LearningDashboard = ({ userId }) => {
                 <Play size={16} />
                 View Course
               </button>
-              <button 
-                className="btn-danger"
-                onClick={() => handleCancelCourse(courseEntry.course._id)}
-              >
-                <X size={16} />
-                Remove
-              </button>
+              {courseEntry.status === 'completed' ? (
+                <button 
+                  className="btn-success"
+                  onClick={() => handleViewCertificate(courseEntry.course._id)}
+                >
+                  <Award size={16} />
+                  View Certificate
+                </button>
+              ) : (
+                <button 
+                  className="btn-danger"
+                  onClick={() => handleCancelCourse(courseEntry.course._id)}
+                >
+                  <X size={16} />
+                  Remove
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -420,9 +605,34 @@ const LearningDashboard = ({ userId }) => {
             course={course}
             onApply={() => handleApplyForCourse(course._id)}
             onView={() => handleViewCourse(course._id)}
-            isInLearningPath={learningPath?.courses?.some(c => c.course._id === course._id)}
+            isInLearningPath={learningPath?.courses?.some(c => c.course && c.course._id === course._id)}
           />
         ))}
+      </div>
+    )
+  }
+
+  if (connectionError) {
+    return (
+      <div className="learning-dashboard">
+        <div className="learning-header">
+          <div className="header-left">
+            <h1>Learning Center</h1>
+            <p>Enhance your skills with our comprehensive course library</p>
+          </div>
+        </div>
+        {renderConnectionError()}
+      </div>
+    )
+  }
+
+  if (showCertificates) {
+    return (
+      <div className="learning-dashboard">
+        <CertificatesList 
+          userId={userId} 
+          onBack={() => setShowCertificates(false)} 
+        />
       </div>
     )
   }
@@ -435,6 +645,17 @@ const LearningDashboard = ({ userId }) => {
           <h1>Learning Center</h1>
           <p>Enhance your skills with our comprehensive course library</p>
         </div>
+        {progressSummary?.completed > 0 && (
+          <div className="header-right">
+            <button 
+              className="btn-success"
+              onClick={() => setShowCertificates(true)}
+            >
+              <Award size={20} />
+              View Certificates ({progressSummary.completed})
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Learning Progress Summary */}
