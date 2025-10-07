@@ -1,11 +1,11 @@
 import axios from 'axios';
 
-// 🔑 Axios instance with relative URL for Vite proxy
+// Axios instance with relative URL for Vite proxy
 const api = axios.create({
   baseURL: '/api', // Vite proxy will forward to backend
 });
 
-// 🔑 Attach token to every request
+// Attach token to every request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('auth_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -13,9 +13,7 @@ api.interceptors.request.use((config) => {
 });
 
 class TalentService {
-  // -----------------------------
   // Get matching talents with pagination
-  // -----------------------------
   static async getMatchingTalents(projectId, filters = {}) {
     try {
       const response = await api.get(`/talent/match/${projectId}`, {
@@ -28,9 +26,7 @@ class TalentService {
     }
   }
 
-  // -----------------------------
   // Export matching talents to Excel
-  // -----------------------------
   static async exportToExcel(projectId, filters = {}) {
     try {
       const response = await api.get(`/talent/export/${projectId}`, {
@@ -90,9 +86,7 @@ class TalentService {
     }
   }
 
-  // -----------------------------
   // Update application status (accept / assign / reject / unassign / revoke)
-  // -----------------------------
   static async updateApplicationStatus(projectId, userId, action) {
     try {
       // Ensure we have string IDs
@@ -110,9 +104,7 @@ class TalentService {
     }
   }
 
-  // -----------------------------
   // Get single employee application history
-  // -----------------------------
   static async getApplicationHistory(projectId, userId) {
     try {
       // Ensure we have string IDs
@@ -130,9 +122,7 @@ class TalentService {
     }
   }
 
-  // -----------------------------
   // Get all applications with history for a project
-  // -----------------------------
   static async getProjectApplicationsWithHistory(projectId) {
     try {
       const response = await api.get(
@@ -145,9 +135,7 @@ class TalentService {
     }
   }
 
-  // -----------------------------
   // Assign course to employee
-  // -----------------------------
   static async assignCourseToEmployee(employeeId, courseId) {
     try {
       const response = await api.post('/talent/assignCourse', {
@@ -158,6 +146,63 @@ class TalentService {
     } catch (error) {
       console.error('Error assigning course to employee:', error);
       throw error.response?.data || error;
+    }
+  }
+
+  // Transfer Request Management
+  static async getTransferRequests(filters = {}) {
+    try {
+      const response = await api.get('/talent/transfer-requests', {
+        params: filters,
+      });
+      return response.data;
+    } catch (err) {
+      console.error('Error fetching transfer requests:', err);
+      throw err.response?.data || err;
+    }
+  }
+
+  static async approveTransferRequest(transferRequestId, response = '') {
+    try {
+      const result = await api.patch(`/talent/transfer-requests/${transferRequestId}/approve`, {
+        action: 'approve',
+        response
+      });
+      return result.data;
+    } catch (err) {
+      console.error('Error approving transfer request:', err);
+      // Enhanced error handling
+      if (err.response?.data?.error) {
+        throw new Error(err.response.data.error);
+      }
+      throw err.response?.data || err;
+    }
+  }
+
+  static async rejectTransferRequest(transferRequestId, response = '') {
+    try {
+      const result = await api.patch(`/talent/transfer-requests/${transferRequestId}/approve`, {
+        action: 'reject',
+        response
+      });
+      return result.data;
+    } catch (err) {
+      console.error('Error rejecting transfer request:', err);
+      // Enhanced error handling
+      if (err.response?.data?.error) {
+        throw new Error(err.response.data.error);
+      }
+      throw err.response?.data || err;
+    }
+  }
+
+  static async completeTransferAssignment(transferRequestId) {
+    try {
+      const result = await api.patch(`/talent/transfer-requests/${transferRequestId}/assign`);
+      return result.data;
+    } catch (err) {
+      console.error('Error completing transfer assignment:', err);
+      throw err.response?.data || err;
     }
   }
 }
