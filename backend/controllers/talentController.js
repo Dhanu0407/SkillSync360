@@ -4,8 +4,17 @@ const Project = require("../models/Project");
 const Application = require("../models/ApplicationProject");
 const Course = require("../models/Course");
 const LearningPath = require("../models/LearningPath");
+const TransferRequest = require("../models/TransferRequest");
+const User = require("../models/User");
 const ExcelJS = require("exceljs");
 const { notifyProjectAssignment, notifyJobApplicationStatus } = require("./EmployeeNotificationController");
+const { 
+  notifyNewProjectApplication, 
+  createNotificationForEvent,
+  notifyTransferRequest,
+  notifyTransferApproval,
+  notifyTransferCompletion
+} = require("./managerNotificationController");
 
 // -----------------------------
 // Match Configuration
@@ -139,6 +148,81 @@ const calculateMatchScore = (employee, projectRoles, project) => {
 };
 
 // -----------------------------
+// Helper: Create Transfer Request (UPDATED - Prevent Duplicates)
+// -----------------------------
+const createTransferRequest = async (employee, project, application, newManagerId) => {
+  try {
+    const employeeUser = await User.findById(employee.userId);
+    if (!employeeUser) {
+      throw new Error("Employee user not found");
+    }
+
+    const currentManagerId = employeeUser.assignedManager;
+    if (!currentManagerId) {
+      throw new Error("Employee doesn't have a current manager");
+    }
+
+    // FIXED: Check if transfer request already exists for this employee and project
+    const existingRequest = await TransferRequest.findOne({
+      employeeId: employee._id,
+      projectId: project._id,
+      status: { $in: ["Pending", "Approved"] }
+    });
+
+    if (existingRequest) {
+      throw new Error("Transfer request already exists for this employee and project");
+    }
+
+    // Create transfer request
+    const transferRequest = new TransferRequest({
+      employeeId: employee._id,
+      employeeUserId: employee.userId,
+      currentManagerId,
+      newManagerId,
+      projectId: project._id,
+      applicationId: application._id,
+      currentProject: employee.currentProject,
+      status: "Pending"
+    });
+
+    await transferRequest.save();
+
+    // FIXED: Properly notify current manager about transfer request
+    await createNotificationForEvent(
+      currentManagerId,
+      'transfer_request',
+      'Transfer Request Received',
+      `A transfer request has been initiated for ${employeeUser.firstName} ${employeeUser.lastName} to join project "${project.title}". Please review the request.`,
+      `/transfer-requests`,
+      'high'
+    );
+
+    return transferRequest;
+  } catch (error) {
+    console.error("Error creating transfer request:", error);
+    throw error;
+  }
+};
+
+// -----------------------------
+// Helper: Notify New Manager After Approval
+// -----------------------------
+const notifyNewManagerAfterApproval = async (managerId, employee, projectId, transferRequestId) => {
+  try {
+    await createNotificationForEvent(
+      managerId,
+      'employee_transfer_approved',
+      'Employee Transfer Approved',
+      `${employee.firstName} ${employee.lastName} is now available for assignment to your project.`,
+      `/transfer-requests/${transferRequestId}/assign`,
+      'high'
+    );
+  } catch (error) {
+    console.error("Error notifying new manager:", error);
+  }
+};
+
+// -----------------------------
 // Get Matching Talents
 // -----------------------------
 exports.getMatchingTalents = async (req, res) => {
@@ -157,7 +241,6 @@ exports.getMatchingTalents = async (req, res) => {
 
     const filter = { projectId };
     if (status) filter.status = status;
-    // Note: location and availability filters are handled in the query after population
 
     // FIXED: Properly populate employeeId with currentProject and user details
     let applications = await Application.find(filter)
@@ -428,7 +511,10 @@ exports.updateApplicationStatus = async (req, res) => {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    const employee = await Employee.findOne({ userId }).populate("currentProject");
+    const employee = await Employee.findOne({ userId })
+      .populate("currentProject")
+      .populate("userId", "firstName lastName email assignedManager");
+    
     if (!employee) {
       return res.status(404).json({ message: "Employee not found" });
     }
@@ -441,6 +527,56 @@ exports.updateApplicationStatus = async (req, res) => {
       return res.status(404).json({
         message: "Application not found for this employee and project",
       });
+    }
+
+    let newStatus;
+
+    // Handle transfer request for accept action when employee has current project
+    if (action === "accept") {
+      if (application.status !== "Applied") {
+        return res.status(400).json({
+          message: "Only applications with status 'Applied' can be accepted",
+        });
+      }
+
+      // Check if employee has current project and manager
+      if (employee.currentProject && employee.userId.assignedManager) {
+        try {
+          // Create transfer request instead of directly accepting
+          const transferRequest = await createTransferRequest(
+            employee,
+            project,
+            application,
+            req.user._id
+          );
+
+          // Update application status to "In Review" during transfer process
+          application.history = application.history || [];
+          application.history.push({
+            action: "transfer_requested",
+            from: application.status,
+            to: "In Review",
+            updatedAt: new Date(),
+          });
+          application.status = "In Review"; // Use existing status during transfer
+          await application.save();
+
+          return res.json({
+            message: "Transfer request created and sent to current manager for approval",
+            transferRequest,
+            application,
+          });
+        } catch (transferError) {
+          console.error("Error creating transfer request:", transferError);
+          return res.status(500).json({
+            message: "Error creating transfer request",
+            error: transferError.message,
+          });
+        }
+      } else {
+        // No current project - directly accept
+        newStatus = "In Review";
+      }
     }
 
     if (action === "assign") {
@@ -458,57 +594,65 @@ exports.updateApplicationStatus = async (req, res) => {
       }
     }
 
-    let newStatus;
-    if (action === "accept") {
-      if (application.status !== "Applied") {
-        return res.status(400).json({
-          message: "Only applications with status 'Applied' can be accepted",
-        });
+    // Set newStatus for non-transfer cases
+    if (!newStatus) {
+      if (action === "accept") {
+        newStatus = "In Review";
+      } else if (action === "reject") {
+        if (!["Applied", "In Review", "Selected"].includes(application.status)) {
+          return res.status(400).json({
+            message: "Cannot reject application in current status",
+          });
+        }
+        newStatus = "Rejected";
+      } else if (action === "assign") {
+        if (application.status !== "In Review") {
+          return res.status(400).json({
+            message: "Only applications 'In Review' can be assigned",
+          });
+        }
+        newStatus = "Selected";
+      } else if (action === "unassign") {
+        if (application.status !== "Selected") {
+          return res.status(400).json({
+            message: "Only applications with status 'Selected' can be unassigned",
+          });
+        }
+        newStatus = "In Review";
+      } else if (action === "revoke") {
+        if (application.status !== "Rejected") {
+          return res.status(400).json({
+            message: "Only applications with status 'Rejected' can be revoked",
+          });
+        }
+        newStatus = "In Review";
       }
-      newStatus = "In Review";
-    } else if (action === "reject") {
-      if (!["Applied", "In Review", "Selected"].includes(application.status)) {
-        return res.status(400).json({
-          message: "Cannot reject application in current status",
-        });
-      }
-      newStatus = "Rejected";
-    } else if (action === "assign") {
-      if (application.status !== "In Review") {
-        return res.status(400).json({
-          message: "Only applications 'In Review' can be assigned",
-        });
-      }
-      newStatus = "Selected";
-    } else if (action === "unassign") {
-      if (application.status !== "Selected") {
-        return res.status(400).json({
-          message: "Only applications with status 'Selected' can be unassigned",
-        });
-      }
-      newStatus = "In Review";
-    } else if (action === "revoke") {
-      if (application.status !== "Rejected") {
-        return res.status(400).json({
-          message: "Only applications with status 'Rejected' can be revoked",
-        });
-      }
-      newStatus = "In Review";
     }
 
-    application.history = application.history || [];
-    application.history.push({
-      action,
-      from: application.status,
-      to: newStatus,
-      updatedAt: new Date(),
-    });
-    application.status = newStatus;
-    await application.save();
+    // Update application status and history for non-transfer cases
+    if (newStatus) {
+      application.history = application.history || [];
+      application.history.push({
+        action,
+        from: application.status,
+        to: newStatus,
+        updatedAt: new Date(),
+      });
+      application.status = newStatus;
+      await application.save();
+    }
 
+    // Handle project assignment/unassignment
     if (action === "assign") {
       employee.currentProject = projectId;
       await employee.save();
+
+      // Update user's assigned manager
+      const user = await User.findById(userId);
+      if (user) {
+        user.assignedManager = req.user._id;
+        await user.save();
+      }
 
       project.assignedEmployees = project.assignedEmployees || [];
       if (!project.assignedEmployees.includes(employee._id)) {
@@ -521,6 +665,20 @@ exports.updateApplicationStatus = async (req, res) => {
         await notifyProjectAssignment(userId, project.title, project._id);
       } catch (e) {
         console.error("Error notifying project assignment:", e.message);
+      }
+
+      // Notify new manager about employee assignment
+      try {
+        await createNotificationForEvent(
+          req.user._id,
+          'employee_assigned',
+          'Employee Assigned to Project',
+          `${employee.userId.firstName} ${employee.userId.lastName} has been assigned to your project "${project.title}".`,
+          `/employees/${employee._id}`,
+          'high'
+        );
+      } catch (e) {
+        console.error("Error notifying manager:", e.message);
       }
     } else if (["unassign"].includes(action)) {
       if (String(employee.currentProject?._id) === String(projectId)) {
@@ -552,6 +710,307 @@ exports.updateApplicationStatus = async (req, res) => {
     res.status(500).json({
       message: "Error updating application status",
       error: error.message,
+    });
+  }
+};
+
+// -----------------------------
+// Process Transfer Request Approval - FIXED: Don't set assignedManager to null
+// -----------------------------
+exports.processTransferApproval = async (req, res) => {
+  try {
+    const { transferRequestId } = req.params;
+    const { action } = req.body; // 'approve' or 'reject'
+    const currentManagerId = req.user._id;
+
+    const transferRequest = await TransferRequest.findById(transferRequestId)
+      .populate("employeeId")
+      .populate("employeeUserId")
+      .populate("projectId")
+      .populate("currentProject");
+
+    if (!transferRequest) {
+      return res.status(404).json({ message: "Transfer request not found" });
+    }
+
+    // Verify current manager is the approver
+    if (transferRequest.currentManagerId.toString() !== currentManagerId.toString()) {
+      return res.status(403).json({ 
+        message: "Only current manager can process this transfer" 
+      });
+    }
+
+    if (transferRequest.status !== "Pending") {
+      return res.status(400).json({ 
+        message: "Transfer request already processed" 
+      });
+    }
+
+    if (action === "reject") {
+      // Reject transfer request
+      transferRequest.status = "Rejected";
+      transferRequest.managerResponse = req.body.response || "Transfer rejected";
+      await transferRequest.save();
+
+      // Update application status back to Applied
+      await Application.findByIdAndUpdate(
+        transferRequest.applicationId,
+        { 
+          status: "Applied",
+          $push: {
+            history: {
+              action: "transfer_rejected",
+              from: "In Review", // Was "In Review" during transfer
+              to: "Applied",
+              updatedAt: new Date()
+            }
+          }
+        }
+      );
+
+      // Notify new manager about rejection
+      await createNotificationForEvent(
+        transferRequest.newManagerId,
+        'transfer_rejected',
+        'Transfer Request Rejected',
+        `Transfer request for ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName} has been rejected by their current manager.`,
+        `/projects/${transferRequest.projectId._id}/applications`,
+        'medium'
+      );
+
+      return res.json({
+        message: "Transfer request rejected",
+        transferRequest
+      });
+    }
+
+    if (action === "approve") {
+      // Update employee - remove current project but keep manager until new assignment
+      const employee = await Employee.findById(transferRequest.employeeId);
+      const user = await User.findById(transferRequest.employeeUserId);
+
+      if (employee.currentProject) {
+        // Remove employee from current project
+        await Project.findByIdAndUpdate(
+          employee.currentProject,
+          { $pull: { assignedEmployees: employee._id } }
+        );
+      }
+
+      // Clear current project but DO NOT clear assignedManager
+      employee.currentProject = null;
+      await employee.save();
+
+      // DO NOT set assignedManager to null - keep it until new manager assigns
+      // user.assignedManager = null;
+      // await user.save();
+
+      // Update transfer request
+      transferRequest.status = "Approved";
+      transferRequest.managerResponse = req.body.response || "Transfer approved";
+      await transferRequest.save();
+
+      // Update application status to In Review (ready for new manager to assign)
+      await Application.findByIdAndUpdate(
+        transferRequest.applicationId,
+        { 
+          status: "In Review",
+          $push: {
+            history: {
+              action: "transfer_approved",
+              from: "In Review", // Was "In Review" during transfer
+              to: "In Review", // Stays in review until assigned by new manager
+              updatedAt: new Date()
+            }
+          }
+        }
+      );
+
+      // Notify new manager that employee is now available
+      await notifyNewManagerAfterApproval(
+        transferRequest.newManagerId,
+        user,
+        transferRequest.projectId,
+        transferRequest._id
+      );
+
+      // Notify current manager about completion
+      await createNotificationForEvent(
+        currentManagerId,
+        'transfer_approved',
+        'Transfer Approved',
+        `Transfer of ${user.firstName} ${user.lastName} has been approved successfully. The employee is now available for the new manager to assign.`,
+        `/employees/${employee._id}`,
+        'medium'
+      );
+
+      return res.json({
+        message: "Transfer approved successfully. Employee is now available for new assignment",
+        transferRequest
+      });
+    }
+
+    return res.status(400).json({ message: "Invalid action" });
+  } catch (error) {
+    console.error("Error processing transfer approval:", error);
+    res.status(500).json({ 
+      message: "Error processing transfer approval", 
+      error: error.message 
+    });
+  }
+};
+
+// -----------------------------
+// Complete Transfer Assignment - FIXED: Properly set new manager
+// -----------------------------
+exports.completeTransferAssignment = async (req, res) => {
+  try {
+    const { transferRequestId } = req.params;
+    const newManagerId = req.user._id;
+
+    const transferRequest = await TransferRequest.findById(transferRequestId)
+      .populate("employeeId")
+      .populate("projectId");
+
+    if (!transferRequest) {
+      return res.status(404).json({ message: "Transfer request not found" });
+    }
+
+    if (transferRequest.status !== "Approved") {
+      return res.status(400).json({ 
+        message: "Transfer must be approved before assignment" 
+      });
+    }
+
+    if (transferRequest.newManagerId.toString() !== newManagerId.toString()) {
+      return res.status(403).json({ 
+        message: "Only new manager can assign this employee" 
+      });
+    }
+
+    const { employeeId, projectId, employeeUserId } = transferRequest;
+
+    // Assign employee to project
+    const employee = await Employee.findById(employeeId);
+    employee.currentProject = projectId;
+    await employee.save();
+
+    // Update user with new manager - THIS IS CRITICAL
+    const user = await User.findById(employeeUserId);
+    if (user) {
+      user.assignedManager = newManagerId; // Set to new manager
+      await user.save();
+    }
+
+    // Add employee to project's assigned employees
+    await Project.findByIdAndUpdate(
+      projectId,
+      { $addToSet: { assignedEmployees: employeeId } }
+    );
+
+    // Update application status to Selected
+    await Application.findByIdAndUpdate(
+      transferRequest.applicationId,
+      { 
+        status: "Selected",
+        $push: {
+          history: {
+            action: "assigned_after_transfer",
+            from: "In Review",
+            to: "Selected",
+            updatedAt: new Date()
+          }
+        }
+      }
+    );
+
+    // Update transfer request
+    transferRequest.status = "Completed";
+    await transferRequest.save();
+
+    // Notify new manager about successful assignment
+    await createNotificationForEvent(
+      newManagerId,
+      'employee_assigned',
+      'Employee Successfully Assigned',
+      `${user.firstName} ${user.lastName} has been successfully assigned to your project.`,
+      `/employees/${employee._id}`,
+      'high'
+    );
+
+    // Notify employee about new project assignment
+    try {
+      await notifyProjectAssignment(employeeUserId, transferRequest.projectId.title, projectId);
+    } catch (e) {
+      console.error("Error notifying employee:", e.message);
+    }
+
+    res.json({
+      message: "Employee successfully assigned to project",
+      transferRequest,
+      employee,
+      project: await Project.findById(projectId)
+    });
+
+  } catch (error) {
+    console.error("Error completing transfer assignment:", error);
+    res.status(500).json({ 
+      message: "Error assigning employee to project", 
+      error: error.message 
+    });
+  }
+};
+
+// -----------------------------
+// Get Transfer Requests for Manager (UPDATED - Remove Duplicates)
+// -----------------------------
+exports.getTransferRequests = async (req, res) => {
+  try {
+    const managerId = req.user._id;
+    const { status } = req.query;
+
+    // FIXED: Only show transfer requests where current user is either:
+    // 1. Current manager (can approve/reject)
+    // 2. New manager (can assign after approval)
+    let query = {
+      $or: [
+        { currentManagerId: managerId }, // Current manager - can approve
+        { newManagerId: managerId }      // New manager - can assign
+      ]
+    };
+
+    if (status) {
+      query.status = status;
+    }
+
+    const transferRequests = await TransferRequest.find(query)
+      .populate("employeeId")
+      .populate("employeeUserId", "firstName lastName email")
+      .populate("currentManagerId", "firstName lastName email")
+      .populate("newManagerId", "firstName lastName email")
+      .populate("projectId", "title description")
+      .populate("currentProject", "title")
+      .populate("applicationId")
+      .sort({ createdAt: -1 });
+
+    // FIXED: Remove duplicates by employeeId and projectId combination
+    const uniqueRequests = [];
+    const seenCombinations = new Set();
+    
+    transferRequests.forEach(request => {
+      const combination = `${request.employeeId}_${request.projectId}`;
+      if (!seenCombinations.has(combination)) {
+        seenCombinations.add(combination);
+        uniqueRequests.push(request);
+      }
+    });
+
+    res.json({ transferRequests: uniqueRequests });
+  } catch (error) {
+    console.error("Error fetching transfer requests:", error);
+    res.status(500).json({ 
+      message: "Error fetching transfer requests", 
+      error: error.message 
     });
   }
 };

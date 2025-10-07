@@ -159,6 +159,42 @@ const notifyApplicationStatusChange = async (managerId, applicantName, jobTitle,
   );
 };
 
+// Create notification for transfer request
+const notifyTransferRequest = async (managerId, employeeName, projectTitle, transferRequestId) => {
+  return await createNotificationForEvent(
+    managerId,
+    'transfer_request',
+    'Transfer Request Received',
+    `A transfer request has been initiated for ${employeeName} to join project "${projectTitle}". Please review the request.`,
+    `/transfer-requests/${transferRequestId}`,
+    'high'
+  );
+};
+
+// Create notification for transfer approval
+const notifyTransferApproval = async (managerId, employeeName, projectTitle) => {
+  return await createNotificationForEvent(
+    managerId,
+    'transfer_approved',
+    'Transfer Approved',
+    `Transfer of ${employeeName} to project "${projectTitle}" has been approved.`,
+    `/employees`,
+    'medium'
+  );
+};
+
+// Create notification for transfer completion
+const notifyTransferCompletion = async (managerId, employeeName, projectTitle) => {
+  return await createNotificationForEvent(
+    managerId,
+    'transfer_completed',
+    'Transfer Completed',
+    `Transfer of ${employeeName} to project "${projectTitle}" has been completed successfully.`,
+    `/employees`,
+    'medium'
+  );
+};
+
 // Get notifications for a specific user
 const getManagerNotifications = async (req, res) => {
   try {
@@ -226,5 +262,8 @@ module.exports = {
   notifyNewEmployeeCreated,
   notifyNewJobApplication,
   notifyNewProjectApplication,
-  notifyApplicationStatusChange
+  notifyApplicationStatusChange,
+  notifyTransferRequest,
+  notifyTransferApproval,
+  notifyTransferCompletion
 };

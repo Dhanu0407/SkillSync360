@@ -19,11 +19,13 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
-  UserMinus
+  UserMinus,
+  ArrowRightLeft // This is the correct icon for transfer
 } from "lucide-react";
 import Swal from 'sweetalert2'
 import TalentService from "../../services/TalentService";
 import ManagerService from "../../services/ManagerService";
+import TransferRequestModal from "../manager/TransferRequestModal";
 import "./TalentDiscovery.css";
 
 const TalentDiscovery = () => {
@@ -58,6 +60,30 @@ const TalentDiscovery = () => {
   // Expanded view state
   const [expandedTalentId, setExpandedTalentId] = useState(null);
 
+  // Transfer request state
+  const [transferRequests, setTransferRequests] = useState([]);
+  const [selectedTransferRequest, setSelectedTransferRequest] = useState(null);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [pendingTransferCount, setPendingTransferCount] = useState(0);
+
+  // User state
+  const [currentUser, setCurrentUser] = useState(null);
+
+  // Add this state for better error handling
+  const [initialLoad, setInitialLoad] = useState(true);
+
+  // Load current user
+  const loadCurrentUser = useCallback(async () => {
+  try {
+    const userData = await ManagerService.getCurrentUser();
+    console.log('👤 Current User Loaded:', userData); // Debug log
+    setCurrentUser(userData);
+  } catch (err) {
+    console.error("Error loading current user:", err);
+  }
+}, []);
+
+
   // Load all projects
   const loadProjects = useCallback(async () => {
     try {
@@ -69,9 +95,31 @@ const TalentDiscovery = () => {
     }
   }, []);
 
+  // Load transfer requests
+  const loadTransferRequests = useCallback(async () => {
+    try {
+      const data = await TalentService.getTransferRequests();
+      const uniqueRequests = data.transferRequests || [];
+      
+      // Count pending requests where current manager is the approver
+      const pendingCount = uniqueRequests.filter(
+        req => req.status === 'Pending' && req.currentManagerId?._id === currentUser?._id
+      ).length;
+      setPendingTransferCount(pendingCount);
+      
+      setTransferRequests(uniqueRequests);
+    } catch (err) {
+      console.error("Error loading transfer requests:", err);
+    }
+  }, [currentUser]);
+
   // Load talents for selected project
   const loadTalents = useCallback(async () => {
-    if (!selectedProject) return;
+    if (!selectedProject) {
+      setTalents([]);
+      return;
+    }
+    
     try {
       setLoading(true);
       setError("");
@@ -82,7 +130,15 @@ const TalentDiscovery = () => {
         limit: pagination.limit,
       });
 
-      console.log("Loaded talents data:", data); // Debug log
+      console.log("Loaded talents data:", data);
+
+      // Handle case where no talents are found
+      if (!data || !data.talents || data.talents.length === 0) {
+        setTalents([]);
+        setAssignedTalentIds({ current: [], other: [] });
+        setPagination(prev => ({ ...prev, total: 0 }));
+        return;
+      }
 
       const mergedTalents = (data.talents || []).map((app) => {
         const employee = app.employeeId || {};
@@ -123,7 +179,7 @@ const TalentDiscovery = () => {
         name: `${t.employee.firstName} ${t.employee.lastName}`, 
         status: t.status,
         currentProject: t.employee.currentProjectTitle
-      }))); // Debug log
+      })));
 
       setTalents(mergedTalents);
       setPagination((prev) => ({ ...prev, total: data.total || 0 }));
@@ -183,8 +239,73 @@ const TalentDiscovery = () => {
       setAssignedTalentIds({ current: [], other: [] });
     } finally {
       setLoading(false);
+      setInitialLoad(false);
     }
   }, [selectedProject, filters, pagination.page, pagination.limit, projects]);
+
+  // Handle accept application with transfer request support
+  const handleAcceptApplication = async (talentId) => {
+    try {
+      setLoading(true);
+      const talent = talents.find((t) => t._id === talentId);
+
+      console.log("Accepting application:", { 
+        talentId, 
+        currentProject: talent.employee.currentProject,
+        hasCurrentProject: !!talent.employee.currentProject
+      });
+
+      const response = await TalentService.updateApplicationStatus(
+        selectedProject,
+        talent.employee.userId,
+        "accept"
+      );
+
+      console.log("Accept response:", response);
+
+      // Check if a transfer request was created
+      if (response.transferRequest) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Transfer Request Sent',
+          html: `
+            <p>A transfer request has been sent to the employee's current manager.</p>
+            <p><strong>Current Manager:</strong> ${response.transferRequest.currentManagerId?.firstName} ${response.transferRequest.currentManagerId?.lastName}</p>
+            <p>You will be notified when the transfer is approved.</p>
+          `,
+          confirmButtonColor: '#3b82f6'
+        });
+        
+        // Reload transfer requests to show the new one
+        await loadTransferRequests();
+      } else {
+        Swal.fire({
+          icon: 'success',
+          title: 'Application Accepted!',
+          text: 'Application moved to In Review status.',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          showConfirmButton: false
+        });
+      }
+
+      // Refresh the data
+      await loadTalents();
+
+    } catch (err) {
+      console.error('Error accepting application:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to accept application';
+      
+      Swal.fire({
+        icon: 'error',
+        title: 'Accept Failed',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Filter talents by status - IMPROVED LOGIC
   const filteredTalents = talents.filter((talent) => {
@@ -205,7 +326,7 @@ const TalentDiscovery = () => {
     }
   });
 
-  console.log("Filtered talents for tab", activeStatusTab, ":", filteredTalents.length); // Debug log
+  console.log("Filtered talents for tab", activeStatusTab, ":", filteredTalents.length);
 
   // Load employees & courses
   const loadEmployees = useCallback(async () => {
@@ -301,7 +422,7 @@ const TalentDiscovery = () => {
       setLoading(true);
       const talent = talents.find((t) => t._id === talentId);
 
-      console.log("Updating application status:", { talentId, action, currentStatus: talent.status }); // Debug log
+      console.log("Updating application status:", { talentId, action, currentStatus: talent.status });
 
       const response = await TalentService.updateApplicationStatus(
         selectedProject,
@@ -309,7 +430,7 @@ const TalentDiscovery = () => {
         action
       );
 
-      console.log("Update response:", response); // Debug log
+      console.log("Update response:", response);
 
       // Refresh the data to get updated status from server
       await loadTalents();
@@ -407,8 +528,15 @@ const TalentDiscovery = () => {
 
   // Effects
   useEffect(() => {
+    loadCurrentUser();
     loadProjects();
-  }, [loadProjects]);
+  }, [loadCurrentUser, loadProjects]);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadTransferRequests();
+    }
+  }, [currentUser, loadTransferRequests]);
 
   useEffect(() => {
     if (activeTab === "talents" && selectedProject) loadTalents();
@@ -431,6 +559,24 @@ const TalentDiscovery = () => {
             Discover and manage talented employees for your projects. Review applications, assign courses, and build your dream team.
           </p>
         </div>
+        
+        {/* Add Transfer Requests Badge */}
+        <div className="header-actions">
+          <button 
+            className="transfer-requests-btn"
+            onClick={() => {
+              loadTransferRequests();
+              setActiveTab("transfers");
+            }}
+            title="View Transfer Requests"
+          >
+            <ArrowRightLeft size={20} />
+            Transfer Requests
+            {pendingTransferCount > 0 && (
+              <span className="notification-badge">{pendingTransferCount}</span>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -446,6 +592,18 @@ const TalentDiscovery = () => {
           onClick={() => setActiveTab("courses")}
         >
           <BookOpen size={18} /> Assigned Courses
+        </button>
+        <button
+          className={activeTab === "transfers" ? "tab active" : "tab"}
+          onClick={() => {
+            setActiveTab("transfers");
+            loadTransferRequests();
+          }}
+        >
+          <ArrowRightLeft size={18} /> Transfer Requests
+          {pendingTransferCount > 0 && (
+            <span className="tab-badge">{pendingTransferCount}</span>
+          )}
         </button>
       </div>
 
@@ -669,7 +827,7 @@ const TalentDiscovery = () => {
                               {activeStatusTab === "Applied" && talent.status === "Applied" && (
                                 <button 
                                   className="action-btn-inline assign-btn" 
-                                  onClick={() => updateApplicationStatus(talent._id, "accept")}
+                                  onClick={() => handleAcceptApplication(talent._id)}
                                   title="Accept Application"
                                 >
                                   <CheckCircle className="btn-icon" size={16} />
@@ -919,7 +1077,7 @@ const TalentDiscovery = () => {
                                 <>
                                   <button
                                     className="action-btn accept-btn"
-                                    onClick={() => updateApplicationStatus(talent._id, "accept")}
+                                    onClick={() => handleAcceptApplication(talent._id)}
                                   >
                                     <CheckCircle size={16} />
                                     Accept
@@ -1097,6 +1255,139 @@ const TalentDiscovery = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* Transfer Requests Tab */}
+      {activeTab === "transfers" && (
+        <div className="transfers-section">
+          <div className="section-header">
+            <h2 className="section-title">
+              <ArrowRightLeft size={24} /> Transfer Requests
+            </h2>
+            <p className="section-description">
+              Manage employee transfer requests between projects and managers.
+            </p>
+          </div>
+
+          {transferRequests.length === 0 ? (
+            <div className="empty-state">
+              <ArrowRightLeft size={48} />
+              <h3>No Transfer Requests</h3>
+              <p>There are no transfer requests to display.</p>
+            </div>
+          ) : (
+            <div className="transfer-requests-list">
+              {transferRequests
+                .filter((request, index, self) => 
+                  // Remove duplicates based on employee and project combination
+                  index === self.findIndex(r => 
+                    r.employeeId?._id === request.employeeId?._id && 
+                    r.projectId?._id === request.projectId?._id
+                  )
+                )
+                .map((request) => (
+                  <div key={request._id} className="transfer-request-card">
+                    <div className="request-header">
+                      <div className="employee-info">
+                        <h3>
+                          {request.employeeUserId?.firstName} {request.employeeUserId?.lastName}
+                        </h3>
+                        <p>{request.employeeUserId?.email}</p>
+                      </div>
+                      <div className={`status-badge status-${request.status.toLowerCase()}`}>
+                        {request.status}
+                      </div>
+                    </div>
+
+                    <div className="request-details">
+                      <div className="detail-row">
+                        <span className="label">From Project:</span>
+                        <span>{request.currentProject?.title || 'Not specified'}</span>
+                      </div>
+                      <div className="detail-row">
+                        <span className="label">To Project:</span>
+                        <span>{request.projectId?.title}</span>
+                      </div>
+                      <div className="detail-row">
+                        <span className="label">Requested By:</span>
+                        <span>
+                          {request.newManagerId?.firstName} {request.newManagerId?.lastName}
+                        </span>
+                      </div>
+                      <div className="detail-row">
+                        <span className="label">Current Manager:</span>
+                        <span>
+                          {request.currentManagerId?.firstName} {request.currentManagerId?.lastName}
+                        </span>
+                      </div>
+                      {request.createdAt && (
+                        <div className="detail-row">
+                          <span className="label">Requested:</span>
+                          <span>{new Date(request.createdAt).toLocaleDateString()}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="request-actions">
+                      <button
+                        className="btn btn-outline"
+                        onClick={() => {
+                          setSelectedTransferRequest(request);
+                          setShowTransferModal(true);
+                        }}
+                      >
+                        View Details
+                      </button>
+
+                      {/* FIXED: Only show "Assign to Project" button if current user is the new manager */}
+                      {request.status === 'Approved' && request.newManagerId?._id === currentUser?._id && (
+                        <button
+                          className="btn btn-primary"
+                          onClick={async () => {
+                            try {
+                              await TalentService.completeTransferAssignment(request._id);
+                              Swal.fire({
+                                icon: 'success',
+                                title: 'Assignment Complete',
+                                text: 'Employee successfully assigned to your project.',
+                                confirmButtonColor: '#10b981'
+                              });
+                              loadTransferRequests();
+                              loadTalents();
+                            } catch (err) {
+                              console.error('Error completing assignment:', err);
+                              Swal.fire({
+                                icon: 'error',
+                                title: 'Assignment Failed',
+                                text: err.response?.data?.message || 'Failed to assign employee',
+                                confirmButtonColor: '#ef4444'
+                              });
+                            }
+                          }}
+                        >
+                          Assign to Project
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Transfer Request Modal */}
+      {showTransferModal && (
+        <TransferRequestModal
+          isOpen={showTransferModal}
+          onClose={() => {
+            setShowTransferModal(false);
+            setSelectedTransferRequest(null);
+          }}
+          transferRequest={selectedTransferRequest}
+          onUpdate={loadTransferRequests}
+          currentUserId={currentUser?._id}
+        />
       )}
     </div>
   );
