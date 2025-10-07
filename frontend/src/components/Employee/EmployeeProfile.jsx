@@ -826,8 +826,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 name="employeeId"
                 value={getFieldValue('employeeId', formData.employeeId, profile?.userId?.employeeId, user?.employeeId)}
                 onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
+                disabled={true} // Always disabled - Employee ID should not be editable
+                className="read-only"
               />
             </div>
             <div className="employee-form-group">

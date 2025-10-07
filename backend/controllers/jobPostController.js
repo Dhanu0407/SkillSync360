@@ -72,6 +72,7 @@ const createJobPost = async (req, res) => {
       skills,
       location,
       salaryRange,
+      status = 'active', // Default to active if not provided
     } = req.body;
 
     const errors = validateJobPost(req.body);
@@ -90,6 +91,7 @@ const createJobPost = async (req, res) => {
       skills,
       location,
       salaryRange,
+      status,
       postedBy: req.user ? req.user._id : null, // only if using auth
     });
     const newJobPost = new JobPost(job);

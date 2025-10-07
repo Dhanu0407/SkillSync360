@@ -368,11 +368,19 @@ exports.applyProject = async (req, res) => {
     const employee = await Employee.findOne({ userId }).populate(
       "userId",
       "firstName lastName email"
-    );
+    ).populate('currentProject', 'title');
     console.log('Employee found:', employee);
     
     if (!employee) {
       return res.status(404).json({ message: "Employee profile not found" });
+    }
+
+    // Check if employee is already assigned to a project
+    if (employee.currentProject) {
+      return res.status(400).json({ 
+        message: `You are already assigned to "${employee.currentProject.title}". Please complete your current project before applying to new ones.`,
+        currentProject: employee.currentProject.title
+      });
     }
 
     const project = await Project.findById(projectId);
