@@ -120,12 +120,30 @@ const EmployeeMatches = () => {
       loadData() // Refresh data
     } catch (error) {
       console.error('Error applying to project:', error)
-      Swal.fire({
-        icon: 'error',
-        title: 'Application Error',
-        text: error.message || 'Error submitting application',
-        confirmButtonColor: '#ef4444'
-      })
+      
+      // Check if it's a current project assignment error
+      if (error.response?.status === 400 && error.response?.data?.currentProject) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Already Assigned to Project',
+          html: `
+            <div style="text-align: left;">
+              <p><strong>You are already assigned to:</strong></p>
+              <p style="color: #14b8a6; font-weight: bold; margin: 10px 0;">"${error.response.data.currentProject}"</p>
+              <p>Please complete your current project before applying to new ones.</p>
+            </div>
+          `,
+          confirmButtonColor: '#14b8a6',
+          confirmButtonText: 'Understood'
+        })
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Application Error',
+          text: error.response?.data?.message || error.message || 'Error submitting application',
+          confirmButtonColor: '#ef4444'
+        })
+      }
     } finally {
       setApplying(false)
     }

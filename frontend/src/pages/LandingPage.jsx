@@ -1,35 +1,33 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
+  ArrowRight, 
+  CheckCircle, 
+  Star, 
+  Users, 
   Briefcase, 
   BookOpen, 
+  BarChart3, 
   Shield, 
-  MessageCircle, 
+  Zap, 
+  Rocket, 
+  Target, 
   Award,
-  ArrowRight,
-  CheckCircle,
-  Star,
-  Zap,
-  Rocket,
-  Lightbulb,
   Globe,
-  BarChart3,
-  UserCheck,
-  Clock,
+  Heart,
   Sparkles,
   PlayCircle,
-  Brain,
-  Heart,
-  Gem,
-  Crown,
-  Flame,
-  Sparkle
+  ChevronRight,
+  Menu,
+  X,
+  MessageCircle,
+  Building
 } from 'lucide-react';
 import './LandingPage.css';
 
 const LandingPage = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState({});
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,87 +43,112 @@ const LandingPage = () => {
       });
     };
 
-    const handleMouseMove = (e) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-      
-      // Parallax effect for background elements
-      const parallaxElements = document.querySelectorAll('.orb, .circle, .particle');
-      const x = (e.clientX / window.innerWidth) * 100;
-      const y = (e.clientY / window.innerHeight) * 100;
-      
-      parallaxElements.forEach((element, index) => {
-        const speed = (index + 1) * 0.5;
-        const xPos = (x - 50) * speed;
-        const yPos = (y - 50) * speed;
-        element.style.transform = `translate(${xPos}px, ${yPos}px)`;
-      });
-    };
-
-    // Counter animation
-    const animateCounters = () => {
-      const counters = document.querySelectorAll('.stat-number[data-target]');
-      counters.forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-target'));
-        const duration = 2000; // 2 seconds
-        const increment = target / (duration / 16); // 60fps
-        let current = 0;
-        
-        const updateCounter = () => {
-          if (current < target) {
-            current += increment;
-            counter.textContent = Math.floor(current);
-            requestAnimationFrame(updateCounter);
-          } else {
-            counter.textContent = target;
-          }
-        };
-        
-        updateCounter();
-      });
-    };
-
-    // Trigger counter animation when stats section is visible
-    const statsObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          animateCounters();
-          statsObserver.unobserve(entry.target);
-        }
-      });
-    });
-
-    const statsSection = document.querySelector('.hero-stats');
-    if (statsSection) {
-      statsObserver.observe(statsSection);
-    }
-
     window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-    handleScroll(); // Check initial state
+    handleScroll();
 
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-      statsObserver.disconnect();
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const features = [
+    {
+      icon: <Target className="feature-icon" />,
+      title: "Smart Matching",
+      description: "AI-powered algorithms match employees with perfect projects based on skills and interests."
+    },
+    {
+      icon: <BookOpen className="feature-icon" />,
+      title: "Learning Paths",
+      description: "Personalized learning recommendations and skill development tracks for career growth."
+    },
+    {
+      icon: <Users className="feature-icon" />,
+      title: "Team Collaboration",
+      description: "Seamless communication and collaboration tools for project teams."
+    },
+    {
+      icon: <BarChart3 className="feature-icon" />,
+      title: "Analytics & Insights",
+      description: "Comprehensive dashboards and reports for managers and employees."
+    },
+    {
+      icon: <Shield className="feature-icon" />,
+      title: "Secure & Private",
+      description: "Enterprise-grade security with role-based access control."
+    },
+    {
+      icon: <Award className="feature-icon" />,
+      title: "Recognition System",
+      description: "Gamified achievements and recognition for project contributions."
+    }
+  ];
+
+  const stats = [
+    { number: "500+", label: "Active Projects" },
+    { number: "2000+", label: "Employees" },
+    { number: "95%", label: "Success Rate" },
+    { number: "50+", label: "Companies" }
+  ];
+
+  const testimonials = [
+    {
+      name: "Sarah Johnson",
+      role: "Senior Developer",
+      company: "TechCorp",
+      content: "SkillSync transformed how we manage internal projects. The matching algorithm is incredibly accurate!",
+      avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face"
+    },
+    {
+      name: "Michael Chen",
+      role: "Project Manager",
+      company: "InnovateLab",
+      content: "Our team productivity increased by 40% since using SkillSync. Highly recommended!",
+      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
+    },
+    {
+      name: "Emily Rodriguez",
+      role: "HR Director",
+      company: "GrowthCo",
+      content: "The learning paths feature has revolutionized our employee development program.",
+      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face"
+    }
+  ];
 
   return (
     <div className="landing-page">
-      {/* Animated Background Elements */}
-      <div className="animated-bg">
-        {/* Geometric Grid Pattern */}
-        <div className="grid-pattern">
-          <div className="grid-line horizontal"></div>
-          <div className="grid-line horizontal"></div>
-          <div className="grid-line horizontal"></div>
-          <div className="grid-line vertical"></div>
-          <div className="grid-line vertical"></div>
-          <div className="grid-line vertical"></div>
+      {/* Navigation */}
+      <nav className="navbar">
+        <div className="nav-container">
+          <div className="nav-brand">
+            <div className="logo">
+              <Zap className="logo-icon" />
+              <span>SkillSync</span>
+            </div>
+          </div>
+          
+          <div className={`nav-menu ${isMenuOpen ? 'active' : ''}`}>
+            <a href="#features" className="nav-link">Features</a>
+            <a href="#how-it-works" className="nav-link">How it Works</a>
+            <a href="#testimonials" className="nav-link">Testimonials</a>
+            <a href="#pricing" className="nav-link">Pricing</a>
+            <Link to="/login" className="nav-cta">
+              Get Started
+              <ArrowRight className="nav-cta-icon" />
+            </Link>
+          </div>
+          
+          <button 
+            className="mobile-menu-btn"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            {isMenuOpen ? <X /> : <Menu />}
+          </button>
         </div>
+      </nav>
         
+      {/* Hero Section */}
+      <section className="hero">
         {/* Floating Particles */}
-        <div className="particles-container">
+        <div className="hero-particles">
           <div className="particle particle-1"></div>
           <div className="particle particle-2"></div>
           <div className="particle particle-3"></div>
@@ -136,306 +159,597 @@ const LandingPage = () => {
           <div className="particle particle-8"></div>
         </div>
         
-        {/* Animated Circles */}
-        <div className="circles-container">
-          <div className="circle circle-1"></div>
-          <div className="circle circle-2"></div>
-          <div className="circle circle-3"></div>
-          <div className="circle circle-4"></div>
-        </div>
-        
-        {/* Wave Animation */}
-        <div className="wave-container">
-          <div className="wave wave-1"></div>
-          <div className="wave wave-2"></div>
-          <div className="wave wave-3"></div>
-        </div>
-        
         {/* Gradient Orbs */}
-        <div className="gradient-orbs">
-          <div className="orb orb-1"></div>
-          <div className="orb orb-2"></div>
-          <div className="orb orb-3"></div>
+        <div className="hero-gradient-orb orb-1"></div>
+        <div className="hero-gradient-orb orb-2"></div>
+        <div className="hero-gradient-orb orb-3"></div>
+        
+        {/* Animated Background Elements */}
+        <div className="hero-shapes">
+          <div className="shape shape-1"></div>
+          <div className="shape shape-2"></div>
+          <div className="shape shape-3"></div>
         </div>
-      </div>
-      {/* Navigation */}
-      <nav className="landing-nav">
-        <div className="nav-container">
-          <div className="nav-logo">
-            <div className="logo-icon">
-              <Zap size={32} />
+        
+        <div className="hero-container">
+          <div className="hero-content">
+            <div className="hero-badge">
+              <Star className="badge-icon" />
+              <span>Empowering Internal Talent</span>
             </div>
-            <span className="logo-text">SkillSync</span>
-          </div>
-          <div className="nav-actions">
-            <Link to="/login" className="nav-cta-btn">
-              Get Started
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-        <section className="hero-section">
-          <div className="hero-container">
-            <div className="hero-content animate-on-scroll" id="hero-content">
-              <div className="hero-badge animate-fade-in">
-                <Star size={16} className="pulse-icon" />
-                <span>Empowering Internal Talent</span>
-              </div>
-              <h1 className="hero-title animate-slide-up">
+            
+            <h1 className="hero-title">
                 Connect, Learn, and Grow with
-                <span className="gradient-text typing-animation"> SkillSync</span>
+              <span className="gradient-text"> SkillSync</span>
+              <div className="title-underline"></div>
               </h1>
-              <p className="hero-description animate-fade-in-delay">
+            
+            <p className="hero-description">
                 The ultimate internal talent marketplace that connects employees with projects, 
                 learning opportunities, and career growth within your organization.
               </p>
-              <div className="hero-actions animate-slide-up-delay">
-                <Link to="/login" className="hero-primary-btn hover-lift">
-                  <Rocket size={20} className="btn-icon" />
+            
+            <div className="hero-actions">
+              <Link to="/login" className="btn btn-primary">
+                <Rocket className="btn-icon" />
                   Start Your Journey
-                  <ArrowRight size={20} className="btn-arrow" />
+                <ArrowRight className="btn-arrow" />
                 </Link>
-                <button className="hero-secondary-btn hover-lift">
-                  <PlayCircle size={20} className="btn-icon" />
+              <button className="btn btn-secondary">
+                <PlayCircle className="btn-icon" />
                   Watch Demo
                 </button>
               </div>
-              <div className="hero-stats animate-fade-in-delay-2">
-                <div className="stat-item counter-animation">
-                  <span className="stat-number" data-target="500">0</span>
-                  <span className="stat-label">Active Projects</span>
-                </div>
-                <div className="stat-item counter-animation">
-                  <span className="stat-number" data-target="2000">0</span>
-                  <span className="stat-label">Employees</span>
-                </div>
-                <div className="stat-item counter-animation">
-                  <span className="stat-number" data-target="95">0</span>
-                  <span className="stat-label">Success Rate</span>
-                </div>
-              </div>
-            </div>
-            <div className="hero-visual animate-on-scroll" id="hero-visual">
-              <div className="hero-card floating-card">
-                <div className="card-glow"></div>
-                <div className="card-header">
-                  <div className="card-avatar pulse-avatar">
-                    <div className="avatar-ring"></div>
+            
+            <div className="hero-stats">
+              {stats.map((stat, index) => (
+                <div key={index} className="hero-stat-card">
+                  <div className="hero-stat-icon">
+                    {index === 0 && <Briefcase className="icon" />}
+                    {index === 1 && <Users className="icon" />}
+                    {index === 2 && <Award className="icon" />}
+                    {index === 3 && <Building className="icon" />}
                   </div>
+                  <div className="hero-stat-content">
+                    <span className="hero-stat-number">{stat.number}</span>
+                    <span className="hero-stat-label">{stat.label}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div className="hero-visual">
+            <div className="hero-image-container">
+              <img 
+                src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&h=600&fit=crop&crop=center" 
+                alt="Modern Team Collaboration" 
+                className="hero-image"
+              />
+              <div className="floating-card card-1">
+                <div className="card-header">
+                  <img 
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face" 
+                    alt="User" 
+                    className="card-avatar"
+                  />
                   <div className="card-info">
-                    <div className="card-name">Sarah Johnson</div>
+                    <div className="card-name">Sarah Chen</div>
                     <div className="card-role">Senior Developer</div>
                   </div>
-                  <div className="card-status status-pulse">Available</div>
                 </div>
                 <div className="card-content">
-                  <h3>AI-Powered Project Matching</h3>
-                  <p>Find the perfect projects that match your skills and interests</p>
-                  <div className="card-skills">
-                    <span className="skill-tag skill-tag-animate">React</span>
-                    <span className="skill-tag skill-tag-animate">Node.js</span>
-                    <span className="skill-tag skill-tag-animate">AI/ML</span>
-                  </div>
-                </div>
-                <div className="card-particles">
-                  <div className="particle"></div>
-                  <div className="particle"></div>
-                  <div className="particle"></div>
+                  <div className="card-status">Available</div>
+                  <p>Looking for React projects</p>
                 </div>
               </div>
               
+              <div className="floating-card card-2">
+                <div className="card-header">
+                  <Briefcase className="card-icon" />
+                  <div className="card-info">
+                    <div className="card-name">E-commerce Platform</div>
+                    <div className="card-role">Frontend Development</div>
+                  </div>
+                </div>
+                <div className="card-content">
+                  <div className="card-status">Urgent</div>
+                  <p>Need React + TypeScript</p>
+                </div>
+              </div>
+
+              <div className="floating-card card-3">
+                <div className="card-header">
+                  <img 
+                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" 
+                    alt="AI Assistant" 
+                    className="card-avatar"
+                  />
+                  <div className="card-info">
+                    <div className="card-name">AI Assistant</div>
+                    <div className="card-role">24/7 Support</div>
+                  </div>
+                </div>
+                <div className="card-content">
+                  <div className="card-status">Online</div>
+                  <p>Ready to help you</p>
+                </div>
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dashboard Preview Section */}
+      <section className="dashboard-preview">
+        <div className="container">
+          <div className="section-header">
+            <h2 className="section-title">Experience the Power of SkillSync</h2>
+            <p className="section-description">
+              See how our intuitive dashboard transforms talent management
+            </p>
+          </div>
+          
+          <div className="dashboard-showcase">
+            <div className="dashboard-tabs">
+              <button className="tab-btn active">Employee Dashboard</button>
+              <button className="tab-btn">Manager Dashboard</button>
+              <button className="tab-btn">Admin Dashboard</button>
+            </div>
+            
+            <div className="dashboard-container">
+              <div className="dashboard-mockup">
+                <img 
+                  src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&h=600&fit=crop&crop=center" 
+                  alt="Modern Dashboard Interface" 
+                  className="dashboard-image"
+                />
+                <div className="dashboard-features">
+                  <div className="feature-highlight">
+                    <div className="highlight-icon">
+                      <Users className="icon" />
+                    </div>
+                    <div className="highlight-content">
+                      <h4>Smart Matching</h4>
+                      <p>AI-powered project recommendations</p>
+                    </div>
+                  </div>
+                  
+                  <div className="feature-highlight">
+                    <div className="highlight-icon">
+                      <BookOpen className="icon" />
+                    </div>
+                    <div className="highlight-content">
+                      <h4>Learning Paths</h4>
+                      <p>Personalized skill development</p>
+                    </div>
+                  </div>
+                  
+                  <div className="feature-highlight">
+                    <div className="highlight-icon">
+                      <BarChart3 className="icon" />
+                    </div>
+                    <div className="highlight-content">
+                      <h4>Analytics</h4>
+                      <p>Real-time insights and reports</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Modern Showcase Section */}
+      <section className="modern-showcase">
+        <div className="container">
+          <div className="showcase-content">
+            <div className="showcase-text">
+              <h2 className="section-title">Built for Modern Teams</h2>
+              <p className="section-description">
+                Experience the future of talent management with our cutting-edge platform 
+                designed for the modern workplace.
+              </p>
+              <div className="showcase-features">
+                <div className="showcase-feature">
+                  <div className="feature-icon">
+                    <Zap className="icon" />
+                  </div>
+                  <div className="feature-content">
+                    <h4>Lightning Fast</h4>
+                    <p>Instant project matching and real-time updates</p>
+                  </div>
+                </div>
+                <div className="showcase-feature">
+                  <div className="feature-icon">
+                    <Shield className="icon" />
+                  </div>
+                  <div className="feature-content">
+                    <h4>Enterprise Security</h4>
+                    <p>Bank-level security with end-to-end encryption</p>
+                  </div>
+                </div>
+                <div className="showcase-feature">
+                  <div className="feature-icon">
+                    <Globe className="icon" />
+                  </div>
+                  <div className="feature-content">
+                    <h4>Global Scale</h4>
+                    <p>Connect teams across the world seamlessly</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="showcase-visual">
+              <div className="image-grid">
+                <div className="image-item image-1">
+                  <img 
+                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&h=300&fit=crop&crop=center" 
+                    alt="Smart Matching" 
+                  />
+                  <div className="image-overlay">
+                    <Users className="overlay-icon" />
+                    <span>Smart Matching</span>
+                    <p>AI-powered project recommendations</p>
+                  </div>
+                </div>
+                <div className="image-item image-2">
+                  <img 
+                    src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop&crop=center" 
+                    alt="Analytics" 
+                  />
+                  <div className="image-overlay">
+                    <BarChart3 className="overlay-icon" />
+                    <span>Analytics</span>
+                    <p>Real-time insights and reports</p>
+                  </div>
+                </div>
+                <div className="image-item image-3">
+                  <img 
+                    src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=300&fit=crop&crop=center" 
+                    alt="Learning Paths" 
+                  />
+                  <div className="image-overlay">
+                    <BookOpen className="overlay-icon" />
+                    <span>Learning Paths</span>
+                    <p>Personalized skill development</p>
+                  </div>
+                </div>
+                <div className="image-item image-4">
+                  <img 
+                    src="https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400&h=300&fit=crop&crop=center" 
+                    alt="Project Management" 
+                  />
+                  <div className="image-overlay">
+                    <Target className="overlay-icon" />
+                    <span>Project Management</span>
+                    <p>Streamlined workflow management</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Animated Cards Section */}
+      <section className="animated-cards">
+        <div className="container">
+          <div className="cards-header">
+            <h2 className="section-title">Why Choose SkillSync?</h2>
+            <p className="section-description">
+              Discover the features that make us the leading talent management platform
+            </p>
+          </div>
+          
+          <div className="feature-cards-grid">
+            <div className="feature-card feature-card-1">
+              <div className="feature-card-glow"></div>
+              <div className="feature-card-icon">
+                <Users className="icon" />
+              </div>
+              <h3>Smart Matching</h3>
+              <p>AI-powered algorithm matches employees with perfect project opportunities</p>
+              <div className="feature-card-stats">
+                <span className="feature-stat">98% Match Rate</span>
+                <span className="feature-stat">2.3s Average</span>
+              </div>
+            </div>
+            
+            <div className="feature-card feature-card-2">
+              <div className="feature-card-glow"></div>
+              <div className="feature-card-icon">
+                <BookOpen className="icon" />
+              </div>
+              <h3>Learning Paths</h3>
+              <p>Personalized skill development tracks tailored to career goals</p>
+              <div className="feature-card-stats">
+                <span className="feature-stat">500+ Courses</span>
+                <span className="feature-stat">24/7 Access</span>
+              </div>
+            </div>
+            
+            <div className="feature-card feature-card-3">
+              <div className="feature-card-glow"></div>
+              <div className="feature-card-icon">
+                <BarChart3 className="icon" />
+              </div>
+              <h3>Analytics Dashboard</h3>
+              <p>Real-time insights into team performance and skill development</p>
+              <div className="feature-card-stats">
+                <span className="feature-stat">Live Data</span>
+                <span className="feature-stat">Custom Reports</span>
+              </div>
+            </div>
+              
+            <div className="feature-card feature-card-4">
+              <div className="feature-card-glow"></div>
+              <div className="feature-card-icon">
+                <Shield className="icon" />
+              </div>
+              <h3>Enterprise Security</h3>
+              <p>Bank-level security with end-to-end encryption and compliance</p>
+              <div className="feature-card-stats">
+                <span className="feature-stat">SOC 2 Type II</span>
+                <span className="feature-stat">GDPR Ready</span>
+              </div>
+            </div>
+          </div>
           </div>
         </section>
 
       {/* Features Section */}
-        <section className="features-section">
-          <div className="features-container">
-            <div className="section-header animate-on-scroll" id="features-header">
+      <section id="features" className="features">
+        <div className="container">
+          <div className="section-header">
               <h2 className="section-title">Why Choose SkillSync?</h2>
               <p className="section-description">
                 Transform your organization's talent management with our comprehensive platform
               </p>
             </div>
+          
             <div className="features-grid">
-              <div className="feature-card animate-on-scroll hover-3d" id="feature-1">
-                <div className="feature-icon icon-bounce">
-                  <Gem size={32} />
-                  <div className="icon-glow"></div>
+            {features.map((feature, index) => (
+              <div key={index} className="feature-card animate-on-scroll" id={`feature-${index}`}>
+                <div className="feature-icon-container">
+                  {feature.icon}
                 </div>
-                <h3 className="feature-title">Smart Matching</h3>
-                <p className="feature-description">
-                  AI-powered algorithms match employees with projects based on skills, interests, and availability
-                </p>
-                <div className="feature-decoration"></div>
+                <h3 className="feature-title">{feature.title}</h3>
+                <p className="feature-description">{feature.description}</p>
               </div>
-              <div className="feature-card animate-on-scroll hover-3d" id="feature-2">
-                <div className="feature-icon icon-bounce">
-                  <BookOpen size={32} />
-                  <div className="icon-glow"></div>
+            ))}
                 </div>
-                <h3 className="feature-title">Learning Paths</h3>
-                <p className="feature-description">
-                  Personalized learning recommendations and skill development tracks for career growth
-                </p>
-                <div className="feature-decoration"></div>
               </div>
-              <div className="feature-card animate-on-scroll hover-3d" id="feature-3">
-                <div className="feature-icon icon-bounce">
-                  <Heart size={32} />
-                  <div className="icon-glow"></div>
-                </div>
-                <h3 className="feature-title">Team Collaboration</h3>
-                <p className="feature-description">
-                  Seamless communication and collaboration tools for project teams
-                </p>
-                <div className="feature-decoration"></div>
+      </section>
+
+      {/* Statistics Section */}
+      <section className="statistics">
+        <div className="container">
+          <div className="stats-grid">
+            <div className="stat-card stat-card-1">
+              <div className="stat-card-glow"></div>
+              <div className="stat-icon">
+                <Users className="icon" />
               </div>
-              <div className="feature-card animate-on-scroll hover-3d" id="feature-4">
-                <div className="feature-icon icon-bounce">
-                  <BarChart3 size={32} />
-                  <div className="icon-glow"></div>
-                </div>
-                <h3 className="feature-title">Analytics & Insights</h3>
-                <p className="feature-description">
-                  Comprehensive dashboards and reports for managers and employees
-                </p>
-                <div className="feature-decoration"></div>
-              </div>
-              <div className="feature-card animate-on-scroll hover-3d" id="feature-5">
-                <div className="feature-icon icon-bounce">
-                  <Shield size={32} />
-                  <div className="icon-glow"></div>
-                </div>
-                <h3 className="feature-title">Secure & Private</h3>
-                <p className="feature-description">
-                  Enterprise-grade security with role-based access control
-                </p>
-                <div className="feature-decoration"></div>
-              </div>
-              <div className="feature-card animate-on-scroll hover-3d" id="feature-6">
-                <div className="feature-icon icon-bounce">
-                  <Crown size={32} />
-                  <div className="icon-glow"></div>
-                </div>
-                <h3 className="feature-title">Recognition System</h3>
-                <p className="feature-description">
-                  Gamified achievements and recognition for project contributions
-                </p>
-                <div className="feature-decoration"></div>
-              </div>
+              <div className="stat-number" data-target="2000">0</div>
+              <div className="stat-label">Active Users</div>
+              <div className="stat-description">Growing community of professionals</div>
             </div>
+            
+            <div className="stat-card stat-card-2">
+              <div className="stat-card-glow"></div>
+              <div className="stat-icon">
+                <Briefcase className="icon" />
+              </div>
+              <div className="stat-number" data-target="500">0</div>
+              <div className="stat-label">Projects Completed</div>
+              <div className="stat-description">Successfully delivered projects</div>
+            </div>
+            
+            <div className="stat-card stat-card-3">
+              <div className="stat-card-glow"></div>
+              <div className="stat-icon">
+                <BookOpen className="icon" />
+              </div>
+              <div className="stat-number" data-target="1000">0</div>
+              <div className="stat-label">Learning Hours</div>
+              <div className="stat-description">Total skill development time</div>
+            </div>
+            
+            <div className="stat-card stat-card-4">
+              <div className="stat-card-glow"></div>
+              <div className="stat-icon">
+                <Award className="icon" />
+              </div>
+              <div className="stat-number" data-target="95">0</div>
+              <div className="stat-label">Success Rate %</div>
+              <div className="stat-description">Client satisfaction rate</div>
+            </div>
+          </div>
           </div>
         </section>
 
       {/* How It Works Section */}
-        <section className="how-it-works-section">
-          <div className="how-it-works-container">
-            <div className="section-header animate-on-scroll" id="steps-header">
+      <section id="how-it-works" className="how-it-works">
+        <div className="container">
+          <div className="section-header">
               <h2 className="section-title">How It Works</h2>
               <p className="section-description">
                 Get started in three simple steps
               </p>
             </div>
+          
             <div className="steps-container">
-              <div className="step-item animate-on-scroll step-bounce" id="step-1">
-                <div className="step-number step-pulse">
-                  <span>1</span>
-                  <div className="step-glow"></div>
-                </div>
+            <div className="step-item animate-on-scroll" id="step-1">
+              <div className="step-number">1</div>
                 <div className="step-content">
-                  <div className="step-icon">
-                    <UserCheck size={24} />
-                  </div>
+                <Users className="step-icon" />
                   <h3>Create Your Profile</h3>
                   <p>Set up your profile with skills, interests, and career goals</p>
-                </div>
-                <div className="step-decoration"></div>
               </div>
-              <div className="step-connector animate-line"></div>
-              <div className="step-item animate-on-scroll step-bounce" id="step-2">
-                <div className="step-number step-pulse">
-                  <span>2</span>
-                  <div className="step-glow"></div>
                 </div>
+            
+            <div className="step-connector"></div>
+            
+            <div className="step-item animate-on-scroll" id="step-2">
+              <div className="step-number">2</div>
                 <div className="step-content">
-                  <div className="step-icon">
-                    <Lightbulb size={24} />
-                  </div>
+                <Target className="step-icon" />
                   <h3>Discover Opportunities</h3>
                   <p>Browse and apply to projects that match your skills and interests</p>
-                </div>
-                <div className="step-decoration"></div>
               </div>
-              <div className="step-connector animate-line"></div>
-              <div className="step-item animate-on-scroll step-bounce" id="step-3">
-                <div className="step-number step-pulse">
-                  <span>3</span>
-                  <div className="step-glow"></div>
                 </div>
+            
+            <div className="step-connector"></div>
+            
+            <div className="step-item animate-on-scroll" id="step-3">
+              <div className="step-number">3</div>
                 <div className="step-content">
-                  <div className="step-icon">
-                    <Rocket size={24} />
-                  </div>
+                <Rocket className="step-icon" />
                   <h3>Grow & Learn</h3>
                   <p>Work on projects, learn new skills, and advance your career</p>
-                </div>
-                <div className="step-decoration"></div>
+              </div>
               </div>
             </div>
           </div>
         </section>
 
-      {/* Benefits Section */}
-      <section className="benefits-section">
-        <div className="benefits-container">
-          <div className="benefits-content">
-            <div className="benefits-text">
-              <h2 className="section-title">Transform Your Organization</h2>
-              <p className="section-description">
-                SkillSync helps organizations unlock the full potential of their internal talent, 
-                fostering innovation, collaboration, and career growth.
-              </p>
-              <div className="benefits-list">
-                <div className="benefit-item">
-                  <CheckCircle size={20} />
-                  <span>Increase employee engagement by 40%</span>
-                </div>
-                <div className="benefit-item">
-                  <CheckCircle size={20} />
-                  <span>Reduce project completion time by 25%</span>
-                </div>
-                <div className="benefit-item">
-                  <CheckCircle size={20} />
-                  <span>Improve skill development and retention</span>
-                </div>
-                <div className="benefit-item">
-                  <CheckCircle size={20} />
-                  <span>Foster cross-departmental collaboration</span>
+      {/* AI Assistant Section */}
+      <section className="ai-assistant">
+        <div className="container">
+          <div className="ai-content">
+            <div className="ai-visual">
+              <div className="ai-robot-container">
+                <img 
+                  src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=400&fit=crop&crop=center" 
+                  alt="AI Assistant" 
+                  className="ai-robot"
+                />
+                <div className="ai-glow"></div>
+                <div className="ai-particles">
+                  <div className="particle"></div>
+                  <div className="particle"></div>
+                  <div className="particle"></div>
                 </div>
               </div>
             </div>
-            <div className="benefits-visual">
-              <div className="benefits-card">
-                <div className="benefits-header">
-                  <h3>Real-time Dashboard</h3>
-                  <div className="benefits-status">Live</div>
+            
+            <div className="ai-text">
+              <h2 className="section-title">Meet Your AI Assistant</h2>
+              <p className="section-description">
+                Get instant help and guidance with our intelligent AI chatbot. 
+                Available 24/7 to answer questions, provide support, and help you 
+                navigate the SkillSync platform.
+              </p>
+              
+              <div className="ai-features">
+                <div className="ai-feature">
+                  <CheckCircle className="feature-icon" />
+                  <span>Instant responses to your questions</span>
                 </div>
-                <div className="benefits-metrics">
-                  <div className="metric-item">
-                    <span className="metric-value">127</span>
-                    <span className="metric-label">Active Projects</span>
+                <div className="ai-feature">
+                  <CheckCircle className="feature-icon" />
+                  <span>Personalized learning recommendations</span>
+                </div>
+                <div className="ai-feature">
+                  <CheckCircle className="feature-icon" />
+                  <span>Project matching assistance</span>
+                </div>
+                <div className="ai-feature">
+                  <CheckCircle className="feature-icon" />
+                  <span>24/7 availability</span>
+                </div>
+              </div>
+              
+              <button className="btn btn-primary">
+                <MessageCircle className="btn-icon" />
+                Try AI Assistant
+                <ArrowRight className="btn-arrow" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section id="testimonials" className="testimonials">
+        <div className="container">
+          <div className="section-header">
+            <h2 className="section-title">What Our Users Say</h2>
+            <p className="section-description">
+              Join thousands of satisfied users who have transformed their careers
+            </p>
+                </div>
+          
+          <div className="testimonials-grid">
+            {testimonials.map((testimonial, index) => (
+              <div key={index} className="testimonial-card animate-on-scroll" id={`testimonial-${index}`}>
+                <div className="testimonial-content">
+                  <div className="quote-icon">
+                    <Heart className="heart-icon" />
                   </div>
-                  <div className="metric-item">
-                    <span className="metric-value">89%</span>
-                    <span className="metric-label">Success Rate</span>
+                  <p className="testimonial-text">"{testimonial.content}"</p>
+                </div>
+                <div className="testimonial-author">
+                  <img 
+                    src={testimonial.avatar} 
+                    alt={testimonial.name}
+                    className="author-avatar"
+                  />
+                  <div className="author-info">
+                    <div className="author-name">{testimonial.name}</div>
+                    <div className="author-role">{testimonial.role}</div>
+                    <div className="author-company">{testimonial.company}</div>
                   </div>
-                  <div className="metric-item">
-                    <span className="metric-value">342</span>
-                    <span className="metric-label">Team Members</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Visual Impact Section */}
+      <section className="visual-impact">
+        <div className="container">
+          <div className="impact-content">
+            <div className="impact-text">
+              <h2 className="section-title">Transform Your Workplace Today</h2>
+              <p className="section-description">
+                Join thousands of forward-thinking companies that have revolutionized 
+                their talent management with SkillSync.
+              </p>
+              <div className="impact-stats">
+                <div className="impact-stat">
+                  <div className="stat-number">98%</div>
+                  <div className="stat-label">User Satisfaction</div>
+                </div>
+                <div className="impact-stat">
+                  <div className="stat-number">3x</div>
+                  <div className="stat-label">Faster Project Matching</div>
+                </div>
+                <div className="impact-stat">
+                  <div className="stat-number">50%</div>
+                  <div className="stat-label">Reduced Hiring Time</div>
+                </div>
+              </div>
+            </div>
+            <div className="impact-visual">
+              <div className="impact-image-container">
+                <img 
+                  src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=600&h=400&fit=crop&crop=center" 
+                  alt="Modern Office Environment" 
+                  className="impact-image"
+                />
+                <div className="impact-overlay">
+                  <div className="overlay-content">
+                    <h3>Ready to Get Started?</h3>
+                    <p>Experience the future of talent management</p>
+                    <Link to="/login" className="btn btn-primary">
+                      <Rocket className="btn-icon" />
+                      Start Your Journey
+                      <ArrowRight className="btn-arrow" />
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -445,21 +759,21 @@ const LandingPage = () => {
       </section>
 
       {/* CTA Section */}
-        <section className="cta-section">
-          <div className="cta-container">
-            <div className="cta-content animate-on-scroll" id="cta-content">
-              <h2 className="cta-title animate-slide-up">Ready to Transform Your Talent Management?</h2>
-              <p className="cta-description animate-fade-in-delay">
+      <section className="cta">
+        <div className="container">
+          <div className="cta-content">
+            <h2 className="cta-title">Ready to Transform Your Talent Management?</h2>
+            <p className="cta-description">
                 Join thousands of organizations already using SkillSync to unlock their internal talent potential
               </p>
-              <div className="cta-actions animate-slide-up-delay">
-                <Link to="/login" className="cta-primary-btn hover-lift">
-                  <Sparkles size={20} className="btn-icon" />
+            <div className="cta-actions">
+              <Link to="/login" className="btn btn-primary btn-large">
+                <Sparkles className="btn-icon" />
                   Get Started Today
-                  <ArrowRight size={20} className="btn-arrow" />
+                <ArrowRight className="btn-arrow" />
                 </Link>
-                <button className="cta-secondary-btn hover-lift">
-                  <Clock size={20} className="btn-icon" />
+              <button className="btn btn-outline btn-large">
+                <Globe className="btn-icon" />
                   Schedule Demo
                 </button>
               </div>
@@ -467,13 +781,21 @@ const LandingPage = () => {
           </div>
         </section>
 
+      {/* Floating Action Button */}
+      <div className="floating-action-btn">
+        <button className="fab-main">
+          <MessageCircle className="fab-icon" />
+        </button>
+        <div className="fab-tooltip">Chat with us!</div>
+      </div>
+
       {/* Footer */}
-      <footer className="landing-footer">
-        <div className="footer-container">
+      <footer className="footer">
+        <div className="container">
           <div className="footer-content">
             <div className="footer-brand">
-              <div className="footer-logo">
-                <Zap size={24} />
+              <div className="logo">
+                <Zap className="logo-icon" />
                 <span>SkillSync</span>
               </div>
               <p className="footer-description">
@@ -481,6 +803,7 @@ const LandingPage = () => {
                 intelligent project matching and skill development.
               </p>
             </div>
+            
             <div className="footer-links">
               <div className="footer-column">
                 <h4>Product</h4>
@@ -491,6 +814,7 @@ const LandingPage = () => {
                   <li><a href="#integrations">Integrations</a></li>
                 </ul>
               </div>
+              
               <div className="footer-column">
                 <h4>Company</h4>
                 <ul>
@@ -500,6 +824,7 @@ const LandingPage = () => {
                   <li><a href="#contact">Contact</a></li>
                 </ul>
               </div>
+              
               <div className="footer-column">
                 <h4>Support</h4>
                 <ul>
@@ -511,6 +836,7 @@ const LandingPage = () => {
               </div>
             </div>
           </div>
+          
           <div className="footer-bottom">
             <p>&copy; 2024 SkillSync. All rights reserved.</p>
             <div className="footer-legal">

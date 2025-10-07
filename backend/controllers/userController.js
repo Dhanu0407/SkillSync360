@@ -584,3 +584,4 @@ const deleteUser = async (req, res) => {
 };
 
 module.exports = { getAllUsers, getUserById, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser };
+

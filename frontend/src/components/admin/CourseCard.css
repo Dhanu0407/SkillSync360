@@ -20,7 +20,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: var(--gradient-primary-horizontal);
   border-radius: 12px 12px 0 0;
 }
 
@@ -32,7 +32,7 @@
 
 .course-card:hover .course-icon {
   transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(255, 180, 87, 0.3);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
 }
 
 .course-card-header {
@@ -46,7 +46,7 @@
   width: 48px;
   height: 48px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: var(--gradient-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -183,7 +183,7 @@
 }
 
 .tag-more {
-  background: linear-gradient(135deg, #FFB457, #FF9A3C);
+  background: var(--gradient-primary);
   color: white;
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
@@ -213,12 +213,13 @@
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s ease;
   font-size: 0.875rem;
   position: relative;
   overflow: hidden;
   font-weight: 500;
   z-index: 1;
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-action:focus {
@@ -248,9 +249,8 @@
 }
 
 .btn-view {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: var(--gradient-primary);
   color: white;
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
 }
 
 .btn-view svg {
@@ -259,18 +259,17 @@
 }
 
 .btn-view:hover {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-view:active {
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-edit {
-  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
+  background: var(--gradient-primary);
   color: white;
 }
 
@@ -280,26 +279,23 @@
 }
 
 .btn-edit:hover {
-  background: linear-gradient(135deg, #FF9A3C, #FF8C00);
   transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(255, 180, 87, 0.4);
-  border-color: rgba(255, 180, 87, 0.5);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-edit:active {
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(255, 180, 87, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-edit:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 180, 87, 0.3);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.3);
 }
 
 .btn-delete {
   background: linear-gradient(135deg, #ef4444, #dc2626);
   color: white;
-  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
 }
 
 .btn-delete svg {
@@ -308,14 +304,13 @@
 }
 
 .btn-delete:hover {
-  background: linear-gradient(135deg, #dc2626, #b91c1c);
   transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-delete:active {
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Button tooltip effect */

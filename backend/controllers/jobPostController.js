@@ -72,6 +72,7 @@ const createJobPost = async (req, res) => {
       skills,
       location,
       salaryRange,
+      status = 'active', // Default to active if not provided
     } = req.body;
 
     const errors = validateJobPost(req.body);
@@ -90,6 +91,7 @@ const createJobPost = async (req, res) => {
       skills,
       location,
       salaryRange,
+      status,
       postedBy: req.user ? req.user._id : null, // only if using auth
     });
     const newJobPost = new JobPost(job);
@@ -419,6 +421,17 @@ const approveApplication = async (req, res) => {
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department position skills experience rating location');
 
+    // Notify employee about application approval
+    try {
+      const { notifyJobApplicationStatus } = require('./EmployeeNotificationController');
+      const jobTitle = jobPost.title || 'Job Application';
+      const oldStatus = application.status || 'Applied';
+      const newStatus = 'Approved';
+      await notifyJobApplicationStatus(updatedApplication.userId, jobTitle, oldStatus, newStatus, updatedApplication._id);
+    } catch (e) {
+      console.error('Error notifying application approval:', e.message);
+    }
+
     res.json({ 
       message: isUpdate ? "Application approval updated successfully" : "Application approved successfully", 
       application: updatedApplication,
@@ -489,6 +502,17 @@ const rejectApplication = async (req, res) => {
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department position skills experience rating location');
+
+    // Notify employee about application rejection
+    try {
+      const { notifyJobApplicationStatus } = require('./EmployeeNotificationController');
+      const jobTitle = jobPost.title || 'Job Application';
+      const oldStatus = application.status || 'Applied';
+      const newStatus = 'Rejected';
+      await notifyJobApplicationStatus(updatedApplication.userId, jobTitle, oldStatus, newStatus, updatedApplication._id);
+    } catch (e) {
+      console.error('Error notifying application rejection:', e.message);
+    }
 
     res.json({ 
       message: isUpdate ? "Application rejection updated successfully" : "Application rejected successfully", 
