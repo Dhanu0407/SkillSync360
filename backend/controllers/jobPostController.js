@@ -3,6 +3,7 @@ const Application = require("../models/Application");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
 const EmpApplicationReview = require("../models/EmpApplicationReview");
+const InterviewSchedule = require("../models/InterviewSchedule");
 const { notifyNewJobPost } = require('./managerNotificationController');
 
 const validateJobPost = (data) => {
@@ -629,6 +630,327 @@ const debugAllApplications = async (req, res) => {
   }
 };
 
+// Schedule interview for an application
+const scheduleInterview = async (req, res) => {
+  try {
+    const { id, applicationId } = req.params;
+    const { 
+      interviewDate, 
+      interviewTime, 
+      interviewType, 
+      location, 
+      meetingLink, 
+      notes 
+    } = req.body;
+
+    // Validate required fields
+    if (!interviewDate || !interviewTime || !interviewType) {
+      return res.status(400).json({ 
+        message: "Interview date, time, and type are required" 
+      });
+    }
+
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ 
+        message: "Job post not found or you do not have permission to manage applications for this job post" 
+      });
+    }
+
+    // Check if application exists
+    const application = await Application.findById(applicationId)
+      .populate('userId', 'firstName lastName email')
+      .populate('employeeId', 'department position skills experience rating location');
+    
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // Check if interview is already scheduled
+    const existingInterview = await InterviewSchedule.findOne({ applicationId });
+    if (existingInterview && existingInterview.status === 'scheduled') {
+      return res.status(400).json({ 
+        message: "An interview is already scheduled for this application" 
+      });
+    }
+
+    // Create interview schedule
+    const interviewSchedule = new InterviewSchedule({
+      applicationId,
+      jobPostId: id,
+      employeeId: application.employeeId._id,
+      managerId: req.user._id,
+      interviewDate: new Date(interviewDate),
+      interviewTime,
+      interviewType,
+      location: interviewType === 'in-person' ? location : undefined,
+      meetingLink: interviewType === 'video' ? meetingLink : undefined,
+      notes,
+      createdBy: req.user._id
+    });
+
+    await interviewSchedule.save();
+
+    // Update application with interview schedule reference
+    const updatedApplication = await Application.findByIdAndUpdate(
+      applicationId,
+      { interviewSchedule: interviewSchedule._id },
+      { new: true }
+    ).populate('userId', 'firstName lastName email phone')
+     .populate('employeeId', 'department position skills experience rating location')
+     .populate('interviewSchedule');
+
+    // Send email notification to employee
+    try {
+      const { sendInterviewScheduleEmail } = require('../utils/sendEmail');
+      await sendInterviewScheduleEmail(
+        application.userId.email,
+        application.userId.firstName,
+        application.userId.lastName,
+        jobPost.title,
+        jobPost.position,
+        interviewDate,
+        interviewTime,
+        interviewType,
+        location,
+        meetingLink,
+        notes,
+        req.user.firstName,
+        req.user.lastName,
+        req.user.email
+      );
+    } catch (emailError) {
+      console.error('Error sending interview schedule email:', emailError.message);
+    }
+
+    res.json({
+      message: "Interview scheduled successfully",
+      interviewSchedule,
+      application: updatedApplication
+    });
+  } catch (error) {
+    console.error('Error scheduling interview:', error);
+    res.status(500).json({ 
+      message: "Error scheduling interview", 
+      error: error.message 
+    });
+  }
+};
+
+// Reschedule interview
+const rescheduleInterview = async (req, res) => {
+  try {
+    const { id, applicationId } = req.params;
+    const { 
+      interviewDate, 
+      interviewTime, 
+      interviewType, 
+      location, 
+      meetingLink, 
+      notes 
+    } = req.body;
+
+    // Validate required fields
+    if (!interviewDate || !interviewTime || !interviewType) {
+      return res.status(400).json({ 
+        message: "Interview date, time, and type are required" 
+      });
+    }
+
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ 
+        message: "Job post not found or you do not have permission to manage applications for this job post" 
+      });
+    }
+
+    // Check if application exists
+    const application = await Application.findById(applicationId)
+      .populate('userId', 'firstName lastName email')
+      .populate('employeeId', 'department position skills experience rating location')
+      .populate('interviewSchedule');
+    
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // Check if interview exists
+    const interviewSchedule = await InterviewSchedule.findById(application.interviewSchedule);
+    if (!interviewSchedule) {
+      return res.status(404).json({ message: "No interview scheduled for this application" });
+    }
+
+    // Update interview schedule
+    const updatedInterview = await InterviewSchedule.findByIdAndUpdate(
+      interviewSchedule._id,
+      {
+        interviewDate: new Date(interviewDate),
+        interviewTime,
+        interviewType,
+        location: interviewType === 'in-person' ? location : undefined,
+        meetingLink: interviewType === 'video' ? meetingLink : undefined,
+        notes,
+        status: 'rescheduled',
+        updatedAt: new Date()
+      },
+      { new: true }
+    );
+
+    // Send email notification to employee about reschedule
+    try {
+      const { sendInterviewRescheduleEmail } = require('../utils/sendEmail');
+      await sendInterviewRescheduleEmail(
+        application.userId.email,
+        application.userId.firstName,
+        application.userId.lastName,
+        jobPost.title,
+        jobPost.position,
+        interviewDate,
+        interviewTime,
+        interviewType,
+        location,
+        meetingLink,
+        notes,
+        req.user.firstName,
+        req.user.lastName,
+        req.user.email
+      );
+    } catch (emailError) {
+      console.error('Error sending interview reschedule email:', emailError.message);
+    }
+
+    res.json({
+      message: "Interview rescheduled successfully",
+      interviewSchedule: updatedInterview
+    });
+  } catch (error) {
+    console.error('Error rescheduling interview:', error);
+    res.status(500).json({ 
+      message: "Error rescheduling interview", 
+      error: error.message 
+    });
+  }
+};
+
+// Cancel interview
+const cancelInterview = async (req, res) => {
+  try {
+    const { id, applicationId } = req.params;
+    const { reason } = req.body;
+
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ 
+        message: "Job post not found or you do not have permission to manage applications for this job post" 
+      });
+    }
+
+    // Check if application exists
+    const application = await Application.findById(applicationId)
+      .populate('userId', 'firstName lastName email')
+      .populate('employeeId', 'department position skills experience rating location')
+      .populate('interviewSchedule');
+    
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    // Check if interview exists
+    const interviewSchedule = await InterviewSchedule.findById(application.interviewSchedule);
+    if (!interviewSchedule) {
+      return res.status(404).json({ message: "No interview scheduled for this application" });
+    }
+
+    // Update interview status to cancelled
+    const updatedInterview = await InterviewSchedule.findByIdAndUpdate(
+      interviewSchedule._id,
+      {
+        status: 'cancelled',
+        notes: reason ? `Cancelled: ${reason}` : 'Interview cancelled',
+        updatedAt: new Date()
+      },
+      { new: true }
+    );
+
+    // Send email notification to employee about cancellation
+    try {
+      const { sendInterviewCancellationEmail } = require('../utils/sendEmail');
+      await sendInterviewCancellationEmail(
+        application.userId.email,
+        application.userId.firstName,
+        application.userId.lastName,
+        jobPost.title,
+        jobPost.position,
+        reason,
+        req.user.firstName,
+        req.user.lastName,
+        req.user.email
+      );
+    } catch (emailError) {
+      console.error('Error sending interview cancellation email:', emailError.message);
+    }
+
+    res.json({
+      message: "Interview cancelled successfully",
+      interviewSchedule: updatedInterview
+    });
+  } catch (error) {
+    console.error('Error cancelling interview:', error);
+    res.status(500).json({ 
+      message: "Error cancelling interview", 
+      error: error.message 
+    });
+  }
+};
+
+// Get interview details
+const getInterviewDetails = async (req, res) => {
+  try {
+    const { id, applicationId } = req.params;
+
+    // Check if job post exists and belongs to current manager
+    const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
+    if (!jobPost) {
+      return res.status(404).json({ 
+        message: "Job post not found or you do not have permission to manage applications for this job post" 
+      });
+    }
+
+    // Check if application exists
+    const application = await Application.findById(applicationId)
+      .populate('interviewSchedule')
+      .populate('userId', 'firstName lastName email')
+      .populate('employeeId', 'department position skills experience rating location');
+    
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    if (!application.interviewSchedule) {
+      return res.status(404).json({ message: "No interview scheduled for this application" });
+    }
+
+    res.json({
+      interviewSchedule: application.interviewSchedule,
+      application: {
+        _id: application._id,
+        applicant: application.userId,
+        employee: application.employeeId,
+        status: application.status
+      }
+    });
+  } catch (error) {
+    console.error('Error getting interview details:', error);
+    res.status(500).json({ 
+      message: "Error getting interview details", 
+      error: error.message 
+    });
+  }
+};
+
 module.exports = {
   createJobPost,
   getJobPostById,
@@ -640,5 +962,9 @@ module.exports = {
   approveApplication,
   rejectApplication,
   submitApplicationFeedback,
+  scheduleInterview,
+  rescheduleInterview,
+  cancelInterview,
+  getInterviewDetails,
   debugAllApplications,
 };

@@ -14,6 +14,7 @@ import CourseViewModal from '../components/admin/CourseViewModal.jsx'
 import AdminProfile from '../components/admin/AdminProfile.jsx'
 import InsightsReports from '../components/admin/InsightsReports.jsx'
 import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
+import PricingCards from '../components/admin/PricingCards.jsx'
 import { 
   Users, 
   BookOpen, 
@@ -1008,10 +1009,27 @@ function AdminDashboard() {
                 <p>Configure system-wide settings and preferences.</p>
               </div>
             </div>
-            <div className="empty-state">
-              <Cog size={48} />
-              <h3>System Settings</h3>
-              <p>System configuration and settings management will be implemented here.</p>
+            
+            {/* Pricing Plans Section */}
+            <div className="settings-section">
+              <div className="section-header">
+                <h2>Pricing Plans</h2>
+                <p>Manage subscription plans and pricing tiers for your organization</p>
+              </div>
+              <PricingCards />
+            </div>
+
+            {/* Other Settings Placeholder */}
+            <div className="settings-section">
+              <div className="section-header">
+                <h2>General Settings</h2>
+                <p>Configure general system settings and preferences</p>
+              </div>
+              <div className="empty-state">
+                <Cog size={48} />
+                <h3>General Settings</h3>
+                <p>System configuration and settings management will be implemented here.</p>
+              </div>
             </div>
           </div>
         )

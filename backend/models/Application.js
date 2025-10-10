@@ -48,6 +48,10 @@ const applicationSchema = new mongoose.Schema(
     managerFeedback: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "EmpApplicationReview"
+    },
+    interviewSchedule: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "InterviewSchedule"
     }
   },
   { timestamps: true }
