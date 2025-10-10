@@ -1,6 +1,8 @@
+// [file name]: matchesController.js
 const Employee = require("../models/Employee");
 const Project = require("../models/Project");
 const Application = require("../models/ApplicationProject");
+const mlRecommendationService = require("../Services/mlRecommendationService");
 
 // -----------------------------
 // Helper: Calculate Match Score
@@ -154,7 +156,7 @@ const calculateMatchScore = (employee, projectRoles, project) => {
 };
 
 // -----------------------------
-// Get Recommended Projects
+// Get Recommended Projects (Rule-based)
 // -----------------------------
 exports.getRecommendedProjects = async (req, res) => {
   try {
@@ -207,14 +209,84 @@ exports.getRecommendedProjects = async (req, res) => {
           availability: project.availability,
           roles: project.rolesRequired,
           matchScore,
-          hasApplied: !!existingApplication
+          hasApplied: !!existingApplication,
+          recommendationType: 'rule_based'
         };
       })
     );
 
     recommended.sort((a, b) => b.matchScore - a.matchScore);
 
-    res.json(recommended);
+    res.json({
+      recommendations: recommended,
+      total: recommended.length,
+      recommendationType: 'rule_based',
+      modelStatus: 'rule_based_only'
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// -----------------------------
+// Get ML Recommended Projects
+// -----------------------------
+exports.getMLRecommendedProjects = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { limit = 20, useML = 'true' } = req.query;
+
+    let result;
+    
+    if (useML === 'true') {
+      // Use hybrid approach (ML with fallback)
+      result = await mlRecommendationService.getHybridProjectRecommendations(userId, parseInt(limit));
+    } else {
+      // Use rule-based only
+      result = await getRuleBasedRecommendations(userId, parseInt(limit));
+    }
+
+    res.json({
+      ...result,
+      userId: userId,
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('Error in getMLRecommendedProjects:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// -----------------------------
+// Get ML Recommendation Stats
+// -----------------------------
+exports.getMLRecommendationStats = async (req, res) => {
+  try {
+    const stats = await mlRecommendationService.getModelStatistics();
+    
+    res.json({
+      modelStatus: stats.initialized ? 'active' : 'inactive',
+      statistics: stats,
+      lastUpdated: new Date().toISOString()
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// -----------------------------
+// Update ML Model
+// -----------------------------
+exports.updateMLModel = async (req, res) => {
+  try {
+    await mlRecommendationService.updateModelWithNewData();
+    const stats = await mlRecommendationService.getModelStatistics();
+    
+    res.json({
+      message: 'ML model updated successfully',
+      statistics: stats,
+      timestamp: new Date().toISOString()
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -430,7 +502,6 @@ exports.applyProject = async (req, res) => {
   }
 };
 
-
 // -----------------------------
 // Get Applications (Employee & Manager)
 // -----------------------------
@@ -550,4 +621,43 @@ exports.deleteApplication = async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+};
+
+// Helper function for rule-based recommendations
+const getRuleBasedRecommendations = async (userId, limit) => {
+  const employee = await Employee.findOne({ userId }).populate("userId");
+  if (!employee) throw new Error("Employee profile not found");
+
+  const projects = await Project.find({ status: "Active" })
+    .select("title description rolesRequired department location availability");
+
+  const recommendations = await Promise.all(
+    projects.map(async (project) => {
+      const matchScore = calculateMatchScore(employee, project.rolesRequired, project);
+      
+      const existingApplication = await Application.findOne({
+        employeeId: employee._id,
+        projectId: project._id
+      });
+
+      return {
+        _id: project._id,
+        title: project.title,
+        description: project.description,
+        department: project.department,
+        location: project.location,
+        availability: project.availability,
+        roles: project.rolesRequired,
+        matchScore,
+        hasApplied: !!existingApplication,
+        recommendationType: 'rule_based'
+      };
+    })
+  );
+
+  return {
+    recommendations: recommendations.sort((a, b) => b.matchScore - a.matchScore).slice(0, limit),
+    recommendationType: 'rule_based',
+    modelStatus: 'rule_based_only'
+  };
 };

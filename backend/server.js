@@ -1,20 +1,31 @@
-
+// [file name]: server.js
 const express = require("express");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const seedAdmin = require("./seedAdmin");
 const path = require("path");
 const cors = require("cors");
-// const reportRoutes = require("./routes/managerReportRoutes");
 // 🔔 dhananjay , added: http server + socket.io
 const http = require("http");
 const { Server } = require("socket.io");
 // --
+const mlRecommendationService = require("./Services/mlRecommendationService");
 
 dotenv.config();
 
 connectDB().then(() => {
   seedAdmin();
+  
+  // Initialize ML recommendation system in background with delay
+  setTimeout(() => {
+    mlRecommendationService.initializeOnStartup()
+      .then(result => {
+        console.log('🎯 ML Recommendation System:', result.message);
+      })
+      .catch(error => {
+        console.error('❌ ML System initialization error:', error);
+      });
+  }, 5000); // Delay 5 seconds to let database connect first
 });
 
 const app = express();
@@ -138,7 +149,6 @@ io.on("connection", (socket) => {
   });
 });
 // --
-
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT);
