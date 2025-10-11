@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import AuthService from '../services/AuthService.js'
 import EmployeeProfileService from '../services/EmployeeProfileService.js'
 import DashboardService from '../services/DashboardService.js'
@@ -45,9 +46,20 @@ import {
 } from 'lucide-react'
 
 function EmployeeDashboard() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [user, setUser] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('dashboard')
+  
+  // Get current tab from URL path
+  const getCurrentTab = () => {
+    const path = location.pathname
+    if (path === '/employee' || path === '/employee/') return 'dashboard'
+    const tab = path.split('/employee/')[1]
+    return tab || 'dashboard'
+  }
+  
+  const [activeTab, setActiveTab] = useState(getCurrentTab())
   const [loading, setLoading] = useState(true)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showProfileModal, setShowProfileModal] = useState(false)
@@ -74,6 +86,22 @@ function EmployeeDashboard() {
     loadMatchesData()
     setLoading(false)
   }, [])
+
+  // Sync activeTab with URL changes
+  useEffect(() => {
+    const newTab = getCurrentTab()
+    setActiveTab(newTab)
+  }, [location.pathname])
+
+  // Function to handle tab changes with navigation
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    if (tab === 'dashboard') {
+      navigate('/employee')
+    } else {
+      navigate(`/employee/${tab}`)
+    }
+  }
 
   const refreshNotifications = useCallback(async () => {
     try {
@@ -489,19 +517,19 @@ function EmployeeDashboard() {
         <div className="employee-quick-actions">
           <h2>Quick Actions</h2>
           <div className="employee-actions-grid">
-            <button className="employee-action-card" onClick={() => setActiveTab('profile')}>
+            <button className="employee-action-card" onClick={() => handleTabChange('profile')}>
               <User size={24} />
               <span>Update Profile</span>
             </button>
-            <button className="employee-action-card" onClick={() => setActiveTab('gig-board')}>
+            <button className="employee-action-card" onClick={() => handleTabChange('gig-board')}>
               <Briefcase size={24} />
               <span>Browse Projects</span>
             </button>
-            <button className="employee-action-card" onClick={() => setActiveTab('learning')}>
+            <button className="employee-action-card" onClick={() => handleTabChange('learning')}>
               <BookOpen size={24} />
               <span>Start Learning</span>
             </button>
-            <button className="employee-action-card" onClick={() => setActiveTab('matches')}>
+            <button className="employee-action-card" onClick={() => handleTabChange('matches')}>
               <Target size={24} />
               <span>View Matches</span>
             </button>
@@ -607,28 +635,6 @@ function EmployeeDashboard() {
     </div>
   )
 
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return renderDashboard()
-      case 'profile':
-        return renderProfile()
-      case 'matches':
-        return renderMatches()
-      case 'gig-board':
-        return renderGigBoard()
-      case 'learning':
-        return renderLearning()
-      case 'messages':
-        return renderMessages()
-      case 'notifications':
-        return renderNotifications()
-      case 'help':
-        return renderHelp()
-      default:
-        return renderDashboard()
-    }
-  }
 
   if (loading || !interestsLoaded) {
     return (
@@ -663,8 +669,8 @@ function EmployeeDashboard() {
       <div className={`employee-sidebar-container ${sidebarOpen ? 'open' : ''}`}>
         <EmployeeSidebar
           currentPage={activeTab}
-          setCurrentPage={setActiveTab}
-                user={user}
+          setCurrentPage={handleTabChange}
+          user={user}
           profile={employeeProfile}
           onLogout={handleLogout}
           onClose={() => setSidebarOpen(false)}
@@ -675,7 +681,17 @@ function EmployeeDashboard() {
       {/* Main Content */}
       <main className="employee-main-content">
         <div className="employee-content">
-          {renderContent()}
+          <Routes>
+            <Route path="/" element={renderDashboard()} />
+            <Route path="/dashboard" element={renderDashboard()} />
+            <Route path="/profile" element={renderProfile()} />
+            <Route path="/matches" element={renderMatches()} />
+            <Route path="/gig-board" element={renderGigBoard()} />
+            <Route path="/learning" element={renderLearning()} />
+            <Route path="/messages" element={renderMessages()} />
+            <Route path="/notifications" element={renderNotifications()} />
+            <Route path="/help" element={renderHelp()} />
+          </Routes>
         </div>
       </main>
 
