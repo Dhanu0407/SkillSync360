@@ -24,6 +24,24 @@ const projectSchema = new mongoose.Schema({
 
   assignedEmployees: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
 
+  // Project progress tracking
+  progress: { 
+    percentage: { type: Number, default: 0, min: 0, max: 100 },
+    lastUpdated: { type: Date, default: Date.now },
+    milestones: [{
+      name: { type: String, required: true },
+      description: { type: String },
+      targetDate: { type: Date, required: true },
+      completedDate: { type: Date },
+      status: { type: String, enum: ['Pending', 'In Progress', 'Completed', 'Overdue'], default: 'Pending' }
+    }]
+  },
+
+  // Team management
+  teamLead: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  teamSize: { type: Number, default: 0 },
+  maxTeamSize: { type: Number, default: 10 },
+
   // Optional single attachment (e.g., PDF, DOCX, image) uploaded at creation time
   attachment: {
     url: { type: String },

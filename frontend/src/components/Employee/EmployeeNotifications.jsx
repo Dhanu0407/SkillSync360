@@ -110,10 +110,9 @@ const EmployeeNotifications = ({ notifications = [], loading = false, onRefresh 
           <option value="all">All Types</option>
           <option value="project_assigned">Project Assigned</option>
           <option value="course_assigned">Course Assigned</option>
-          <option value="chat_message">Chat Message</option>
-          <option value="job_application_status">Application Status</option>
-          <option value="manager_assigned">Manager Assigned</option>
-          <option value="general_announcement">Announcements</option>
+          <option value="job_application_status">Job Application Status</option>
+          <option value="project_application_status">Project Application Status</option>
+          
         </select>
         <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="filter-select">
           <option value="all">All Priority</option>

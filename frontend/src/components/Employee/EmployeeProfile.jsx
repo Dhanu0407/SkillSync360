@@ -50,16 +50,27 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           location: profileData.location || '',
           linkedIn: profileData.linkedIn || '',
           gitHub: profileData.gitHub || '',
-          skills: profileData.skills || [],
+          skills: profileData.skills ? profileData.skills.map(skill => {
+            if (typeof skill === 'string') {
+              return { name: skill, level: 'beginner' }
+            } else if (skill && typeof skill === 'object' && skill.name) {
+              return { name: skill.name, level: skill.level || 'beginner' }
+            }
+            return { name: String(skill), level: 'beginner' }
+          }) : [],
           workExperience: profileData.workExperience || { years: 0, months: 0, days: 0 },
           completedProjects: profileData.completedProjects || 0,
-          birthDate: profileData.birthDate ? (typeof profileData.birthDate === 'string' && profileData.birthDate.includes('T') ? profileData.birthDate.split('T')[0] : profileData.birthDate) : '',
+          birthDate: profileData.birthDate ? (typeof profileData.birthDate === 'string' ? 
+            (profileData.birthDate.includes('T') ? profileData.birthDate.split('T')[0] : profileData.birthDate) : 
+            profileData.birthDate) : '',
           gender: profileData.gender || '',
           nationalId: profileData.nationalId || '',
           maritalStatus: profileData.maritalStatus || 'Single',
           nationality: profileData.nationality || '',
           bloodGroup: profileData.bloodGroup || '',
-          joiningDate: profileData.joiningDate ? (typeof profileData.joiningDate === 'string' && profileData.joiningDate.includes('T') ? profileData.joiningDate.split('T')[0] : profileData.joiningDate) : '',
+          joiningDate: profileData.joiningDate ? (typeof profileData.joiningDate === 'string' ? 
+            (profileData.joiningDate.includes('T') ? profileData.joiningDate.split('T')[0] : profileData.joiningDate) : 
+            profileData.joiningDate) : '',
           interests: profileData.interests || [],
           photo: null,
           resume: profileData.resume || null,
@@ -146,10 +157,12 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault()
       const newSkill = e.target.value.trim()
-      if (newSkill && !formData.skills.includes(newSkill)) {
+      if (newSkill && !formData.skills.some(skill => 
+        (typeof skill === 'string' ? skill : skill.name) === newSkill
+      )) {
         setFormData(prev => ({
           ...prev,
-          skills: [...prev.skills, newSkill]
+          skills: [...prev.skills, { name: newSkill, level: 'beginner' }]
         }))
         e.target.value = ''
       }
@@ -160,11 +173,15 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     e.preventDefault()
     const pastedText = e.clipboardData.getData('text')
     const skills = pastedText.split(',').map(s => s.trim()).filter(s => s.length > 0)
-    const newSkills = skills.filter(skill => !formData.skills.includes(skill))
+    const newSkills = skills.filter(skill => 
+      !formData.skills.some(existingSkill => 
+        (typeof existingSkill === 'string' ? existingSkill : existingSkill.name) === skill
+      )
+    )
     if (newSkills.length > 0) {
       setFormData(prev => ({
         ...prev,
-        skills: [...prev.skills, ...newSkills]
+        skills: [...prev.skills, ...newSkills.map(skill => ({ name: skill, level: 'beginner' }))]
       }))
     }
   }
@@ -172,7 +189,24 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const handleRemoveSkill = (skillToRemove) => {
     setFormData(prev => ({
       ...prev,
-      skills: prev.skills.filter(skill => skill !== skillToRemove)
+      skills: prev.skills.filter(skill => {
+        const skillName = typeof skill === 'string' ? skill : skill.name
+        const removeName = typeof skillToRemove === 'string' ? skillToRemove : skillToRemove.name
+        return skillName !== removeName
+      })
+    }))
+  }
+
+  const handleSkillLevelChange = (skillName, newLevel) => {
+    setFormData(prev => ({
+      ...prev,
+      skills: prev.skills.map(skill => {
+        const currentName = typeof skill === 'string' ? skill : skill.name
+        if (currentName === skillName) {
+          return { name: skillName, level: newLevel }
+        }
+        return skill
+      })
     }))
   }
 
@@ -434,7 +468,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         location: formData.location || '',
         linkedIn: formData.linkedIn || '',
         gitHub: formData.gitHub || '',
-        skills: formData.skills?.join(',') || '', // Convert array to comma-separated string
+        skills: formData.skills || [], // Send skills as array of objects
         workExperience: JSON.stringify(formData.workExperience || { years: 0, months: 0, days: 0 }), // Convert to JSON string
         completedProjects: parseInt(formData.completedProjects) || 0,
         birthDate: formData.birthDate || '',
@@ -792,8 +826,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 name="employeeId"
                 value={getFieldValue('employeeId', formData.employeeId, profile?.userId?.employeeId, user?.employeeId)}
                 onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
+                disabled={true} // Always disabled - Employee ID should not be editable
+                className="read-only"
               />
             </div>
             <div className="employee-form-group">
@@ -1038,18 +1072,33 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               {editing ? (
                 <div className="employee-skills-input-container">
                   <div className="employee-skills-tags">
-                    {formData.skills?.map((skill, index) => (
-                      <span key={index} className="employee-skill-tag">
-                        {skill}
-                        <button
-                          type="button"
-                          className="employee-skill-remove"
-                          onClick={() => handleRemoveSkill(skill)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </span>
-                    ))}
+                    {formData.skills?.map((skill, index) => {
+                      const skillName = typeof skill === 'string' ? skill : (skill?.name || 'Unknown Skill')
+                      const skillLevel = typeof skill === 'string' ? 'beginner' : (skill?.level || 'beginner')
+                      return (
+                        <div key={index} className="employee-skill-item">
+                          <span className="employee-skill-tag">
+                            {skillName}
+                          </span>
+                          <select
+                            value={skillLevel}
+                            onChange={(e) => handleSkillLevelChange(skillName, e.target.value)}
+                            className="employee-skill-level-select"
+                          >
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                          </select>
+                          <button
+                            type="button"
+                            className="employee-skill-remove"
+                            onClick={() => handleRemoveSkill(skill)}
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      )
+                    })}
                   </div>
                   <input
                     type="text"
@@ -1066,11 +1115,20 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <div className="employee-skills-display">
                   {formData.skills?.length > 0 ? (
                     <div className="employee-skills-tags">
-                      {formData.skills.map((skill, index) => (
-                        <span key={index} className="employee-skill-tag read-only">
-                          {skill}
-                        </span>
-                      ))}
+                      {formData.skills.map((skill, index) => {
+                        const skillName = typeof skill === 'string' ? skill : (skill?.name || 'Unknown Skill')
+                        const skillLevel = typeof skill === 'string' ? 'beginner' : (skill?.level || 'beginner')
+                        return (
+                          <div key={index} className="employee-skill-item read-only">
+                            <span className="employee-skill-tag">
+                              {skillName}
+                            </span>
+                            <span className={`employee-skill-level employee-skill-level-${skillLevel}`}>
+                              {skillLevel.charAt(0).toUpperCase() + skillLevel.slice(1)}
+                            </span>
+                          </div>
+                        )
+                      })}
                     </div>
                   ) : (
                     <span className="employee-no-skills">No skills added</span>
@@ -1086,40 +1144,74 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
             <div className="employee-profile-grid">
               <div className="employee-form-group">
                 <label>LinkedIn</label>
-                <div className="employee-linkedin-container">
-                  <input
-                    type="url"
-                    name="linkedIn"
-                    value={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
-                    onChange={handleInputChange}
-                    disabled={!editing}
-                    className={editing ? 'editable' : ''}
-                    placeholder="https://linkedin.com/in/yourusername"
-                  />
-                  {editing && formData.linkedIn && (
-                    <button
-                      type="button"
-                      className="employee-linkedin-sync-btn"
-                      onClick={handleLinkedInSync}
-                      title="Sync data from LinkedIn"
-                    >
-                      <ExternalLink size={16} />
-                      Sync
-                    </button>
-                  )}
-                </div>
+                {editing ? (
+                  <div className="employee-linkedin-container">
+                    <input
+                      type="url"
+                      name="linkedIn"
+                      value={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
+                      onChange={handleInputChange}
+                      className="editable"
+                      placeholder="https://linkedin.com/in/yourusername"
+                    />
+                    {formData.linkedIn && (
+                      <button
+                        type="button"
+                        className="employee-linkedin-sync-btn"
+                        onClick={handleLinkedInSync}
+                        title="Sync data from LinkedIn"
+                      >
+                        <ExternalLink size={16} />
+                        Sync
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="employee-social-display">
+                    {getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn) ? (
+                      <a
+                        href={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="employee-social-link"
+                      >
+                        <ExternalLink size={16} />
+                        {getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
+                      </a>
+                    ) : (
+                      <span className="employee-no-link">No LinkedIn profile added</span>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="employee-form-group">
                 <label>GitHub</label>
-                <input
-                  type="url"
-                  name="gitHub"
-                  value={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
-                  onChange={handleInputChange}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  placeholder="https://github.com/yourusername"
-                />
+                {editing ? (
+                  <input
+                    type="url"
+                    name="gitHub"
+                    value={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
+                    onChange={handleInputChange}
+                    className="editable"
+                    placeholder="https://github.com/yourusername"
+                  />
+                ) : (
+                  <div className="employee-social-display">
+                    {getFieldValue('gitHub', formData.gitHub, profile?.gitHub) ? (
+                      <a
+                        href={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="employee-social-link"
+                      >
+                        <ExternalLink size={16} />
+                        {getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
+                      </a>
+                    ) : (
+                      <span className="employee-no-link">No GitHub profile added</span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -1,4 +1,6 @@
 const Project = require('../models/Project');
+const User = require('../models/User');
+const Employee = require('../models/Employee');
 const configureCloudinary = require('../config/cloudinary');
 const cloudinary = configureCloudinary();
 const { notifyNewProjectAssignment, notifyProjectStatusChange } = require('./managerNotificationController');
@@ -14,7 +16,7 @@ const createProject = async (req, res) => {
     console.log('[createProject] attachment.url:', req.body && (req.body['attachment.url'] || req.body['attachment[url]']));
     console.log('[createProject] attachmentUrl shorthand:', req.body && (req.body.attachmentUrl || req.body.attachment_url));
 
-    const { title, description, department, location, availability, rolesRequired, priority, startDate, endDate, status } = req.body;
+    const { title, description, department, location, availability, rolesRequired, priority, startDate, endDate, status, teamLead, maxTeamSize } = req.body;
 
     // Allow rolesRequired to be sent as JSON string in multipart/form-data
     let parsedRolesRequired = rolesRequired;
@@ -88,6 +90,8 @@ const createProject = async (req, res) => {
       endDate,
       status: status || 'Draft',
       createdBy: req.user._id,
+      teamLead: teamLead || undefined,
+      maxTeamSize: maxTeamSize || 10,
       attachment: attachmentData
     });
 
@@ -109,10 +113,17 @@ const createProject = async (req, res) => {
 // Get all projects (Manager/Admin)
 const getAllProjects = async (req, res) => {
   try {
-    // Filter projects to only show those created by the current manager
-    const projects = await Project.find({ createdBy: req.user._id })
+    // Filter projects to show those created by the current manager OR assigned as team lead
+    const projects = await Project.find({ 
+      $or: [
+        { createdBy: req.user._id },
+        { teamLead: req.user._id }
+      ]
+    })
       .populate('createdBy', 'firstName lastName email role')
-      .populate('assignedEmployees', 'firstName lastName email role');
+      .populate('teamLead', 'firstName lastName email role')
+      .populate('assignedEmployees', 'firstName lastName email role')
+      .sort({ createdAt: -1 });
     
     res.json(projects);
   } catch (error) {
@@ -126,9 +137,13 @@ const getProjectById = async (req, res) => {
   try {
     const project = await Project.findOne({ 
       _id: req.params.id, 
-      createdBy: req.user._id 
+      $or: [
+        { createdBy: req.user._id },
+        { teamLead: req.user._id }
+      ]
     })
-      .populate('createdBy', 'firstName lastName email')
+      .populate('createdBy', 'firstName lastName email role')
+      .populate('teamLead', 'firstName lastName email role')
       .populate('assignedEmployees', 'firstName lastName email role');
 
     if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to view this project' });
@@ -144,7 +159,10 @@ const updateProject = async (req, res) => {
   try {
     const project = await Project.findOne({ 
       _id: req.params.id, 
-      createdBy: req.user._id 
+      $or: [
+        { createdBy: req.user._id },
+        { teamLead: req.user._id }
+      ]
     });
     if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to update this project' });
 
@@ -340,7 +358,10 @@ const deleteProject = async (req, res) => {
   try {
     const project = await Project.findOne({ 
       _id: req.params.id, 
-      createdBy: req.user._id 
+      $or: [
+        { createdBy: req.user._id },
+        { teamLead: req.user._id }
+      ]
     });
     if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to delete this project' });
 
@@ -435,13 +456,389 @@ const getMyProjectFeedback = async (req, res) => {
   }
 };
 
+// Get all projects for admin (no filtering by createdBy)
+const getAllProjectsAdmin = async (req, res) => {
+  try {
+    const projects = await Project.find()
+      .populate('createdBy', 'firstName lastName email role')
+      .populate('assignedEmployees', 'firstName lastName email role')
+      .populate('teamLead', 'firstName lastName email role')
+      .sort({ createdAt: -1 });
+    
+    res.json(projects);
+  } catch (error) {
+    console.error('Error fetching all projects for admin:', error);
+    res.status(500).json({ message: 'Error fetching projects', error: error.message });
+  }
+};
+
+// Get projects overview with statistics
+const getProjectsOverview = async (req, res) => {
+  try {
+    const projects = await Project.find()
+      .populate('createdBy', 'firstName lastName email role')
+      .populate('assignedEmployees', 'firstName lastName email role')
+      .populate('teamLead', 'firstName lastName email role')
+      .sort({ createdAt: -1 });
+
+    // Calculate statistics
+    const totalProjects = projects.length;
+    const activeProjects = projects.filter(p => p.status === 'Active').length;
+    const completedProjects = projects.filter(p => p.status === 'Completed').length;
+    const draftProjects = projects.filter(p => p.status === 'Draft').length;
+    const onHoldProjects = projects.filter(p => p.status === 'On-Hold').length;
+
+    // Calculate average progress
+    const activeProjectsWithProgress = projects.filter(p => p.status === 'Active' && p.progress);
+    const averageProgress = activeProjectsWithProgress.length > 0 
+      ? Math.round(activeProjectsWithProgress.reduce((sum, p) => sum + (p.progress.percentage || 0), 0) / activeProjectsWithProgress.length)
+      : 0;
+
+    // Projects by priority
+    const priorityStats = {
+      Critical: projects.filter(p => p.priority === 'Critical').length,
+      High: projects.filter(p => p.priority === 'High').length,
+      Medium: projects.filter(p => p.priority === 'Medium').length,
+      Low: projects.filter(p => p.priority === 'Low').length
+    };
+
+    // Projects by department
+    const departmentStats = projects.reduce((acc, project) => {
+      const dept = project.department || 'Unassigned';
+      acc[dept] = (acc[dept] || 0) + 1;
+      return acc;
+    }, {});
+
+    // Recent projects (last 10)
+    const recentProjects = projects.slice(0, 10);
+
+    // Overdue projects (past end date and not completed)
+    const now = new Date();
+    const overdueProjects = projects.filter(p => 
+      p.status !== 'Completed' && 
+      new Date(p.endDate) < now
+    );
+
+    res.json({
+      statistics: {
+        totalProjects,
+        activeProjects,
+        completedProjects,
+        draftProjects,
+        onHoldProjects,
+        averageProgress,
+        overdueProjects: overdueProjects.length
+      },
+      priorityStats,
+      departmentStats,
+      recentProjects,
+      overdueProjects
+    });
+  } catch (error) {
+    console.error('Error fetching projects overview:', error);
+    res.status(500).json({ message: 'Error fetching projects overview', error: error.message });
+  }
+};
+
+// Get bench utilization (employees not assigned to any project)
+const getBenchUtilization = async (req, res) => {
+  try {
+    // Get all users with role 'Employee' for accurate total count
+    const allUsers = await User.find({ role: 'Employee' });
+    const totalEmployees = allUsers.length;
+
+    // Get all employees from Employee model for detailed data
+    const employees = await Employee.find()
+      .populate('userId', 'firstName lastName email department role status')
+      .select('userId skills certifications workExperience location');
+
+    // Get all projects with assigned employees
+    const projects = await Project.find()
+      .select('assignedEmployees teamLead')
+      .populate('assignedEmployees', '_id')
+      .populate('teamLead', '_id');
+
+    // Create a set of all assigned employee IDs
+    const assignedEmployeeIds = new Set();
+    projects.forEach(project => {
+      if (project.assignedEmployees) {
+        project.assignedEmployees.forEach(emp => {
+          assignedEmployeeIds.add(emp._id.toString());
+        });
+      }
+      if (project.teamLead) {
+        assignedEmployeeIds.add(project.teamLead._id.toString());
+      }
+    });
+
+    // Filter employees who are not assigned to any project
+    const benchEmployees = employees.filter(emp => 
+      emp.userId && !assignedEmployeeIds.has(emp.userId._id.toString())
+    );
+
+    // Calculate bench statistics using total users count
+    const assignedEmployees = totalEmployees - benchEmployees.length;
+    const benchUtilization = totalEmployees > 0 ? Math.round((benchEmployees.length / totalEmployees) * 100) : 0;
+
+    // Group by department
+    const benchByDepartment = benchEmployees.reduce((acc, emp) => {
+      const dept = emp.userId?.department || 'Unassigned';
+      if (!acc[dept]) {
+        acc[dept] = [];
+      }
+      acc[dept].push({
+        _id: emp._id,
+        userId: emp.userId._id,
+        name: `${emp.userId.firstName} ${emp.userId.lastName}`,
+        email: emp.userId.email,
+        department: emp.userId.department,
+        skills: emp.skills || [],
+        certifications: emp.certifications || [],
+        experience: emp.workExperience?.years || 0,
+        location: emp.location || 'Not specified'
+      });
+      return acc;
+    }, {});
+
+    // Calculate skills distribution on bench
+    const benchSkills = {};
+    benchEmployees.forEach(emp => {
+      if (emp.skills) {
+        emp.skills.forEach(skill => {
+          const skillName = skill.name || skill;
+          benchSkills[skillName] = (benchSkills[skillName] || 0) + 1;
+        });
+      }
+    });
+
+    res.json({
+      statistics: {
+        totalEmployees,
+        assignedEmployees,
+        benchEmployees: benchEmployees.length,
+        benchUtilization
+      },
+      benchEmployees: benchEmployees.map(emp => ({
+        _id: emp._id,
+        userId: emp.userId._id,
+        name: `${emp.userId.firstName} ${emp.userId.lastName}`,
+        email: emp.userId.email,
+        department: emp.userId.department,
+        skills: emp.skills || [],
+        certifications: emp.certifications || [],
+        experience: emp.workExperience?.years || 0,
+        location: emp.location || 'Not specified'
+      })),
+      benchByDepartment,
+      benchSkills
+    });
+  } catch (error) {
+    console.error('Error fetching bench utilization:', error);
+    res.status(500).json({ message: 'Error fetching bench utilization', error: error.message });
+  }
+};
+
+// Update project progress
+const updateProjectProgress = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const { percentage, milestones } = req.body;
+
+    if (percentage < 0 || percentage > 100) {
+      return res.status(400).json({ message: 'Progress percentage must be between 0 and 100' });
+    }
+
+    // Check if user has permission to update this project
+    const projectCheck = await Project.findOne({
+      _id: projectId,
+      $or: [
+        { createdBy: req.user._id },
+        { teamLead: req.user._id }
+      ]
+    });
+
+    if (!projectCheck) {
+      return res.status(404).json({ message: 'Project not found or you do not have permission to update this project' });
+    }
+
+    const updateData = {
+      'progress.percentage': percentage,
+      'progress.lastUpdated': new Date()
+    };
+
+    if (milestones) {
+      updateData['progress.milestones'] = milestones;
+    }
+
+    const project = await Project.findByIdAndUpdate(
+      projectId,
+      { $set: updateData },
+      { new: true }
+    ).populate('createdBy', 'firstName lastName email role')
+     .populate('assignedEmployees', 'firstName lastName email role')
+     .populate('teamLead', 'firstName lastName email role');
+
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    res.json({ message: 'Project progress updated successfully', project });
+  } catch (error) {
+    console.error('Error updating project progress:', error);
+    res.status(500).json({ message: 'Error updating project progress', error: error.message });
+  }
+};
+
+// Assign employee to project
+const assignEmployeeToProject = async (req, res) => {
+  try {
+    const { projectId, employeeId } = req.params;
+    
+    console.log('🔍 Assign employee to project:', { projectId, employeeId, userRole: req.user?.role, userId: req.user?._id });
+
+    // Check if project exists
+    const project = await Project.findById(projectId);
+    if (!project) {
+      console.log('❌ Project not found:', projectId);
+      return res.status(404).json({ message: 'Project not found' });
+    }
+    
+    console.log('✅ Project found:', project.title);
+
+    // Check if user has permission to manage this project
+    // Admin can assign to any project, Manager can only assign to their own projects
+    console.log('🔐 Checking permissions:', { 
+      userRole: req.user.role, 
+      projectCreatedBy: project.createdBy.toString(), 
+      projectTeamLead: project.teamLead?.toString(),
+      userId: req.user._id.toString()
+    });
+    
+    if (req.user.role !== 'Admin') {
+      const hasPermission = project.createdBy.toString() === req.user._id.toString() || 
+                           project.teamLead?.toString() === req.user._id.toString();
+      console.log('🔐 Permission check result:', hasPermission);
+      if (!hasPermission) {
+        console.log('❌ Permission denied');
+        return res.status(403).json({ message: 'You do not have permission to manage this project' });
+      }
+    } else {
+      console.log('✅ Admin user - permission granted');
+    }
+
+    const employee = await Employee.findById(employeeId).populate('userId');
+    if (!employee) {
+      console.log('❌ Employee not found:', employeeId);
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+    
+    console.log('✅ Employee found:', employee.userId?.firstName, employee.userId?.lastName);
+
+    // Check if employee is already assigned
+    if (project.assignedEmployees.includes(employee.userId._id)) {
+      return res.status(400).json({ message: 'Employee is already assigned to this project' });
+    }
+
+    // Check team size limit
+    if (project.assignedEmployees.length >= project.maxTeamSize) {
+      return res.status(400).json({ message: 'Project team size limit reached' });
+    }
+
+    // Add employee to project
+    project.assignedEmployees.push(employee.userId._id);
+    project.teamSize = project.assignedEmployees.length;
+    await project.save();
+
+    // Update employee's current project
+    employee.currentProject = projectId;
+    await employee.save();
+
+    // Create notification for project assignment
+    try {
+      const { notifyProjectAssignment } = require('./EmployeeNotificationController');
+      await notifyProjectAssignment(employee.userId._id, project.title, project._id);
+    } catch (notificationError) {
+      console.error('Error creating project assignment notification:', notificationError);
+    }
+
+    // Populate the updated project
+    const updatedProject = await Project.findById(projectId)
+      .populate('createdBy', 'firstName lastName email role')
+      .populate('assignedEmployees', 'firstName lastName email role')
+      .populate('teamLead', 'firstName lastName email role');
+
+    res.json({ message: 'Employee assigned to project successfully', project: updatedProject });
+  } catch (error) {
+    console.error('Error assigning employee to project:', error);
+    res.status(500).json({ message: 'Error assigning employee to project', error: error.message });
+  }
+};
+
+// Remove employee from project
+const removeEmployeeFromProject = async (req, res) => {
+  try {
+    const { projectId, employeeId } = req.params;
+
+    // Check if project exists
+    const project = await Project.findById(projectId);
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    // Check if user has permission to manage this project
+    // Admin can remove from any project, Manager can only remove from their own projects
+    if (req.user.role !== 'Admin') {
+      const hasPermission = project.createdBy.toString() === req.user._id.toString() || 
+                           project.teamLead?.toString() === req.user._id.toString();
+      if (!hasPermission) {
+        return res.status(403).json({ message: 'You do not have permission to manage this project' });
+      }
+    }
+
+    const employee = await Employee.findById(employeeId).populate('userId');
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+
+    // Remove employee from project
+    project.assignedEmployees = project.assignedEmployees.filter(
+      empId => empId.toString() !== employee.userId._id.toString()
+    );
+    project.teamSize = project.assignedEmployees.length;
+    await project.save();
+
+    // Clear employee's current project if it matches this project
+    if (employee.currentProject && employee.currentProject.toString() === projectId) {
+      employee.currentProject = null;
+      await employee.save();
+    }
+
+    // Populate the updated project
+    const updatedProject = await Project.findById(projectId)
+      .populate('createdBy', 'firstName lastName email role')
+      .populate('assignedEmployees', 'firstName lastName email role')
+      .populate('teamLead', 'firstName lastName email role');
+
+    res.json({ message: 'Employee removed from project successfully', project: updatedProject });
+  } catch (error) {
+    console.error('Error removing employee from project:', error);
+    res.status(500).json({ message: 'Error removing employee from project', error: error.message });
+  }
+};
+
 module.exports = { 
   createProject, 
   getAllProjects, 
+  getAllProjectsAdmin,
   getProjectById, 
   updateProject, 
   deleteProject,
   getCompletedProjects,
   submitProjectFeedback,
-  getMyProjectFeedback
+  getMyProjectFeedback,
+  getProjectsOverview,
+  getBenchUtilization,
+  updateProjectProgress,
+  assignEmployeeToProject,
+  removeEmployeeFromProject
 };

@@ -1,4 +1,5 @@
 import api from './api'
+import AuthService from './AuthService'
 
 class DashboardService {
   // Get employee's applications
@@ -36,8 +37,12 @@ class DashboardService {
   // Get employee's notifications
   async getMyNotifications() {
     try {
-      const response = await api.get('/notifications/')
-      return response.data
+      const currentUser = AuthService.getCurrentUser()
+      const userId = currentUser?._id || currentUser?.id
+      if (!userId) return []
+      
+      const response = await api.get(`/employee-notifications/user/${userId}`)
+      return response.data?.notifications || []
     } catch (error) {
       console.error('Error fetching notifications:', error)
       throw error
@@ -47,8 +52,14 @@ class DashboardService {
   // Get unread notification count
   async getUnreadNotificationCount() {
     try {
-      const response = await api.get('/notifications/unread-count')
-      return response.data
+      const currentUser = AuthService.getCurrentUser()
+      const userId = currentUser?._id || currentUser?.id
+      if (!userId) return { count: 0 }
+      
+      const notifications = await api.get(`/employee-notifications/user/${userId}`)
+      const notificationList = notifications.data?.notifications || []
+      const unreadCount = notificationList.filter(n => !n.read).length
+      return { count: unreadCount }
     } catch (error) {
       console.error('Error fetching unread count:', error)
       return { count: 0 }
@@ -89,6 +100,13 @@ class DashboardService {
 
       // Get total notifications
       const totalNotifications = notifications.length
+
+      console.log('Dashboard data:', { 
+        totalNotifications, 
+        unreadNotifications: unreadCount.count, 
+        notifications: notifications.length,
+        unreadCount 
+      })
 
       return {
         activeApplications,

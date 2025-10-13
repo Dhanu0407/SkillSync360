@@ -15,6 +15,7 @@ const {
   notifyTransferApproval,
   notifyTransferCompletion
 } = require("./managerNotificationController");
+const { notifyProjectApplicationStatus } = require('./EmployeeNotificationController');
 
 // -----------------------------
 // Match Configuration
@@ -662,6 +663,7 @@ exports.updateApplicationStatus = async (req, res) => {
 
       // Notify employee about project assignment
       try {
+        const { notifyProjectAssignment } = require('./EmployeeNotificationController');
         await notifyProjectAssignment(userId, project.title, project._id);
       } catch (e) {
         console.error("Error notifying project assignment:", e.message);
