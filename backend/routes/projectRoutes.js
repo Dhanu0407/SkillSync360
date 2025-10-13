@@ -31,7 +31,7 @@ router.get('/admin/bench-utilization', protect, authorizeRoles('Admin'), getBenc
 
 // Project management routes
 router.put('/:projectId/progress', protect, authorizeRoles('Manager', 'Admin'), updateProjectProgress);
-router.post('/:projectId/assign/:employeeId', protect, authorizeRoles('Manager', 'Admin'), assignEmployeeToProject);
+router.post('/:projectId/assign/:userId', protect, authorizeRoles('Manager', 'Admin'), assignEmployeeToProject);
 router.delete('/:projectId/remove/:employeeId', protect, authorizeRoles('Manager', 'Admin'), removeEmployeeFromProject);
 router.get('/:id', protect, authorizeRoles('Manager', 'Admin'), getProjectById);
 router.put('/:id', protect, authorizeRoles('Manager', 'Admin'), uploadAttachment.single('attachment'), updateProject);
