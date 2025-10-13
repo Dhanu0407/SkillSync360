@@ -36,6 +36,11 @@ const ManagerService = {
     }
   },
 
+  // Get current user (alias for getMyProfile)
+  async getCurrentUser() {
+    return await this.getMyProfile()
+  },
+
   // Manager Profile
   async getMyProfile() {
     try {
@@ -293,6 +298,16 @@ const ManagerService = {
       return response.data
     } catch (error) {
       console.error('Error fetching applications:', error)
+      throw error
+    }
+  },
+
+  async assignEmployeeToProject(projectId, employeeId) {
+    try {
+      const response = await api.post(`/projects/${projectId}/assign/${employeeId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error assigning employee to project:', error)
       throw error
     }
   },
