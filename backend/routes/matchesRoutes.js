@@ -1,4 +1,3 @@
-// [file name]: matchesRoutes.js
 const express = require("express");
 const router = express.Router();
 
@@ -11,22 +10,13 @@ const {
   updateApplication,
   deleteApplication,
   testMatchScore,
-  testApplicationFlow,
-  getMLRecommendedProjects,
-  getMLRecommendationStats,
-  updateMLModel
+  testApplicationFlow
 } = require("../controllers/matchesController");
 
 const { protect } = require("../middlewares/authMiddleware");
 const { authorizeRoles } = require("../middlewares/roleMiddleware")
 
-// Existing rule-based recommendations
 router.get("/projects", protect, authorizeRoles("Employee"), getRecommendedProjects);
-
-// NEW: ML-enhanced project recommendations
-router.get("/ml-projects", protect, authorizeRoles("Employee"), getMLRecommendedProjects);
-router.get("/ml-stats", protect, authorizeRoles("Employee"), getMLRecommendationStats);
-router.post("/ml-model/update", protect, authorizeRoles("Employee"), updateMLModel);
 
 // Get project details (any logged-in employee)
 router.get("/project/:id", protect, authorizeRoles("Employee"), getProjectDetails);

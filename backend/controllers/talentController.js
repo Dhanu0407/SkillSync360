@@ -1,4 +1,3 @@
-// [file name]: talentController.js
 const mongoose = require("mongoose");
 const Employee = require("../models/Employee");
 const Project = require("../models/Project");
@@ -17,7 +16,6 @@ const {
   notifyTransferCompletion
 } = require("./managerNotificationController");
 const { notifyProjectApplicationStatus } = require('./EmployeeNotificationController');
-const mlRecommendationService = require("../Services/mlRecommendationService");
 
 // -----------------------------
 // Match Configuration
@@ -151,181 +149,78 @@ const calculateMatchScore = (employee, projectRoles, project) => {
 };
 
 // -----------------------------
-// Get ML Talent Matches (Manager)
+// Helper: Create Transfer Request (UPDATED - Prevent Duplicates)
 // -----------------------------
-exports.getMLMatchingTalents = async (req, res) => {
+const createTransferRequest = async (employee, project, application, newManagerId) => {
   try {
-    const { projectId } = req.params;
-    const { limit = 20, useML = 'true', minConfidence = 0.3 } = req.query;
-
-    if (!mongoose.Types.ObjectId.isValid(projectId)) {
-      return res.status(400).json({ message: "Invalid project ID" });
+    const employeeUser = await User.findById(employee.userId);
+    if (!employeeUser) {
+      throw new Error("Employee user not found");
     }
 
-    const project = await Project.findById(projectId);
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
+    const currentManagerId = employeeUser.assignedManager;
+    if (!currentManagerId) {
+      throw new Error("Employee doesn't have a current manager");
     }
 
-    let recommendations;
-    const stats = await mlRecommendationService.getModelStatistics();
-    
-    if (useML === 'true' && stats.initialized) {
-      try {
-        // Use ML recommendations
-        recommendations = await mlRecommendationService.getMLTalentRecommendations(
-          projectId, 
-          parseInt(limit), 
-          parseFloat(minConfidence)
-        );
-      } catch (mlError) {
-        console.warn('ML recommendations failed, falling back to rule-based:', mlError.message);
-        recommendations = await getRuleBasedTalentMatches(projectId, parseInt(limit));
-      }
-    } else {
-      // Use rule-based only
-      recommendations = await getRuleBasedTalentMatches(projectId, parseInt(limit));
-    }
-
-    res.json({
-      project: {
-        _id: project._id,
-        title: project.title,
-        department: project.department
-      },
-      recommendations,
-      total: recommendations.length,
-      recommendationType: useML === 'true' ? 'ml_enhanced' : 'rule_based',
-      modelStatus: stats.initialized ? 'active' : 'inactive'
+    // FIXED: Check if transfer request already exists for this employee and project
+    const existingRequest = await TransferRequest.findOne({
+      employeeId: employee._id,
+      projectId: project._id,
+      status: { $in: ["Pending", "Approved"] }
     });
+
+    if (existingRequest) {
+      throw new Error("Transfer request already exists for this employee and project");
+    }
+
+    // Create transfer request
+    const transferRequest = new TransferRequest({
+      employeeId: employee._id,
+      employeeUserId: employee.userId,
+      currentManagerId,
+      newManagerId,
+      projectId: project._id,
+      applicationId: application._id,
+      currentProject: employee.currentProject,
+      status: "Pending"
+    });
+
+    await transferRequest.save();
+
+    // FIXED: Properly notify current manager about transfer request
+    await createNotificationForEvent(
+      currentManagerId,
+      'transfer_request',
+      'Transfer Request Received',
+      `A transfer request has been initiated for ${employeeUser.firstName} ${employeeUser.lastName} to join project "${project.title}". Please review the request.`,
+      `/transfer-requests`,
+      'high'
+    );
+
+    return transferRequest;
   } catch (error) {
-    console.error("Error in getMLMatchingTalents:", error);
-    res.status(500).json({
-      message: "Error fetching ML talent matches",
-      error: error.message,
-    });
+    console.error("Error creating transfer request:", error);
+    throw error;
   }
 };
 
 // -----------------------------
-// Compare ML vs Rule-based Matches
+// Helper: Notify New Manager After Approval
 // -----------------------------
-exports.compareRecommendationMethods = async (req, res) => {
+const notifyNewManagerAfterApproval = async (managerId, employee, projectId, transferRequestId) => {
   try {
-    const { projectId } = req.params;
-    
-    const project = await Project.findById(projectId);
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
-    }
-
-    const stats = await mlRecommendationService.getModelStatistics();
-    
-    // Get ML recommendations
-    let mlRecommendations = [];
-    if (stats.initialized) {
-      try {
-        mlRecommendations = await mlRecommendationService.getMLTalentRecommendations(projectId, 10);
-      } catch (mlError) {
-        console.warn('ML recommendations failed:', mlError.message);
-      }
-    }
-    
-    // Get rule-based recommendations
-    const ruleBasedRecommendations = await getRuleBasedTalentMatches(projectId, 10);
-
-    res.json({
-      project: {
-        _id: project._id,
-        title: project.title
-      },
-      mlRecommendations: {
-        count: mlRecommendations.length,
-        talents: mlRecommendations
-      },
-      ruleBasedRecommendations: {
-        count: ruleBasedRecommendations.length,
-        talents: ruleBasedRecommendations
-      },
-      comparison: {
-        mlModelActive: stats.initialized,
-        totalCompared: Math.max(mlRecommendations.length, ruleBasedRecommendations.length)
-      }
-    });
+    await createNotificationForEvent(
+      managerId,
+      'employee_transfer_approved',
+      'Employee Transfer Approved',
+      `${employee.firstName} ${employee.lastName} is now available for assignment to your project.`,
+      `/transfer-requests/${transferRequestId}/assign`,
+      'high'
+    );
   } catch (error) {
-    console.error("Error in compareRecommendationMethods:", error);
-    res.status(500).json({ message: "Error comparing recommendation methods", error: error.message });
+    console.error("Error notifying new manager:", error);
   }
-};
-
-// -----------------------------
-// Get ML Model Statistics
-// -----------------------------
-exports.getMLModelStatistics = async (req, res) => {
-  try {
-    const stats = await mlRecommendationService.getModelStatistics();
-    
-    res.json({
-      modelStatus: stats.initialized ? 'active' : 'inactive',
-      statistics: stats,
-      lastUpdated: new Date().toISOString()
-    });
-  } catch (error) {
-    console.error("Error getting ML model statistics:", error);
-    res.status(500).json({ 
-      message: "Error getting ML model statistics", 
-      error: error.message 
-    });
-  }
-};
-
-// -----------------------------
-// Update ML Model
-// -----------------------------
-exports.updateMLModel = async (req, res) => {
-  try {
-    await mlRecommendationService.updateModelWithNewData();
-    const stats = await mlRecommendationService.getModelStatistics();
-    
-    res.json({
-      message: 'ML model updated successfully',
-      statistics: stats,
-      timestamp: new Date().toISOString()
-    });
-  } catch (error) {
-    console.error("Error updating ML model:", error);
-    res.status(500).json({ 
-      message: "Error updating ML model", 
-      error: error.message 
-    });
-  }
-};
-
-// Helper function for rule-based talent matching
-const getRuleBasedTalentMatches = async (projectId, limit) => {
-  const project = await Project.findById(projectId);
-  const applications = await Application.find({ projectId })
-    .populate({
-      path: "employeeId",
-      populate: [
-        {
-          path: "userId",
-          select: "firstName lastName email"
-        },
-        {
-          path: "currentProject",
-          select: "title"
-        }
-      ]
-    });
-
-  return applications
-    .map(app => ({
-      ...app.toObject(),
-      matchScore: calculateMatchScore(app.employeeId, project.rolesRequired, project),
-    }))
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, limit);
 };
 
 // -----------------------------
@@ -818,81 +713,6 @@ exports.updateApplicationStatus = async (req, res) => {
       message: "Error updating application status",
       error: error.message,
     });
-  }
-};
-
-// -----------------------------
-// Helper: Create Transfer Request (UPDATED - Prevent Duplicates)
-// -----------------------------
-const createTransferRequest = async (employee, project, application, newManagerId) => {
-  try {
-    const employeeUser = await User.findById(employee.userId);
-    if (!employeeUser) {
-      throw new Error("Employee user not found");
-    }
-
-    const currentManagerId = employeeUser.assignedManager;
-    if (!currentManagerId) {
-      throw new Error("Employee doesn't have a current manager");
-    }
-
-    // FIXED: Check if transfer request already exists for this employee and project
-    const existingRequest = await TransferRequest.findOne({
-      employeeId: employee._id,
-      projectId: project._id,
-      status: { $in: ["Pending", "Approved"] }
-    });
-
-    if (existingRequest) {
-      throw new Error("Transfer request already exists for this employee and project");
-    }
-
-    // Create transfer request
-    const transferRequest = new TransferRequest({
-      employeeId: employee._id,
-      employeeUserId: employee.userId,
-      currentManagerId,
-      newManagerId,
-      projectId: project._id,
-      applicationId: application._id,
-      currentProject: employee.currentProject,
-      status: "Pending"
-    });
-
-    await transferRequest.save();
-
-    // FIXED: Properly notify current manager about transfer request
-    await createNotificationForEvent(
-      currentManagerId,
-      'transfer_request',
-      'Transfer Request Received',
-      `A transfer request has been initiated for ${employeeUser.firstName} ${employeeUser.lastName} to join project "${project.title}". Please review the request.`,
-      `/transfer-requests`,
-      'high'
-    );
-
-    return transferRequest;
-  } catch (error) {
-    console.error("Error creating transfer request:", error);
-    throw error;
-  }
-};
-
-// -----------------------------
-// Helper: Notify New Manager After Approval
-// -----------------------------
-const notifyNewManagerAfterApproval = async (managerId, employee, projectId, transferRequestId) => {
-  try {
-    await createNotificationForEvent(
-      managerId,
-      'employee_transfer_approved',
-      'Employee Transfer Approved',
-      `${employee.firstName} ${employee.lastName} is now available for assignment to your project.`,
-      `/transfer-requests/${transferRequestId}/assign`,
-      'high'
-    );
-  } catch (error) {
-    console.error("Error notifying new manager:", error);
   }
 };
 
