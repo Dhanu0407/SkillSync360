@@ -93,9 +93,6 @@ app.use("/api/manager-messages", require("./routes/MGRmessageRoutes")); // manag
 
 app.use("/api/employee-notifications", require("./routes/EmployeeNotification"));
 
-// Admin dashboard routes
-app.use("/api/admin", require("./routes/adminDashboardRoutes"));
-
 // 🔔Dhananjay, create HTTP server + attach socket.io
 const server = http.createServer(app);
 const io = new Server(server, {

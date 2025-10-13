@@ -72,12 +72,6 @@ class SocketService {
     }
   }
 
-  onMessageDeleted(callback) {
-    if (this.socket) {
-      this.socket.on('message:deleted', callback)
-    }
-  }
-
   // Emit message read status
   markMessageAsRead(messageId, senderId) {
     if (this.socket && this.isConnected) {

@@ -42,7 +42,6 @@ const InternalGigBoard = () => {
     try {
       setLoading(true)
       const data = await JobService.getAllJobPosts()
-      
       setJobPosts(data)
       
       // Fetch application counts for each job
@@ -126,12 +125,10 @@ const InternalGigBoard = () => {
                          job.location.toLowerCase().includes(searchTerm.toLowerCase())
     
     const matchesWorkType = filterWorkType === 'all' || job.workType === filterWorkType
-    const matchesStatus = filterStatus === 'all' || (job.status || 'active') === filterStatus
-
+    const matchesStatus = filterStatus === 'all' || job.status === filterStatus
 
     return matchesSearch && matchesWorkType && matchesStatus
   })
-
 
   const getWorkTypeIcon = (workType) => {
     switch (workType) {
@@ -245,7 +242,7 @@ const InternalGigBoard = () => {
                 <div className="job-header-right">
                   <div className="job-status">
                     <span className={`status-badge ${job.status || 'active'}`}>
-                      {(job.status || 'active').charAt(0).toUpperCase() + (job.status || 'active').slice(1)}
+                      {job.status || 'Active'}
                     </span>
                   </div>
                   {/* Action Buttons positioned on the right side */}

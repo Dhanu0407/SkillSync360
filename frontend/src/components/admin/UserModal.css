@@ -34,7 +34,7 @@
   align-items: center;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: var(--gradient-primary);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
   border-radius: 16px 16px 0 0;
 }
@@ -117,8 +117,8 @@
 .form-select:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+  border-color: #FF9A3C;
+  box-shadow: 0 0 0 3px rgba(255, 154, 60, 0.1);
 }
 
 .form-input.error,
@@ -219,14 +219,14 @@
 }
 
 .btn-primary {
-  background: var(--gradient-primary);
+  background: linear-gradient(135deg, #FFB457 0%, #FF9A3C 100%);
   color: white;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 4px rgba(255, 154, 60, 0.2);
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 154, 60, 0.3);
 }
 
 .btn-primary:disabled {
@@ -236,15 +236,14 @@
 }
 
 .btn-secondary {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
 }
 
 .btn-secondary:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-hover);
-  transform: translateY(-1px);
+  background: #f9fafb;
+  border-color: #9ca3af;
 }
 
 .animate-spin {
@@ -317,28 +316,6 @@
 }
 
 /* Accessibility */
-/* Disabled field styles */
-.form-select.disabled {
-  background-color: #f9fafb;
-  color: #9ca3af;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.form-select.disabled:focus {
-  border-color: #d1d5db;
-  box-shadow: none;
-}
-
-/* Field note styles */
-.field-note {
-  font-size: 0.75rem;
-  color: #6b7280;
-  font-style: italic;
-  margin-left: 0.5rem;
-  font-weight: 400;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .user-modal-container {
     animation: none;

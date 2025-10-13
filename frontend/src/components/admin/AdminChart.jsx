@@ -2,7 +2,7 @@ import React from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts'
 import './AdminChart.css'
 
-const COLORS = ['#14b8a6', '#0d9488', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#6366f1']
+const COLORS = ['#FFB457', '#FF9A3C', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6']
 
 const AdminChart = ({ type, data, title, height = 300 }) => {
   console.log(`Rendering ${type} chart with data:`, data)
@@ -17,7 +17,7 @@ const AdminChart = ({ type, data, title, height = 300 }) => {
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="value" fill="#14b8a6" />
+              <Bar dataKey="value" fill="#FFB457" />
             </BarChart>
           </ResponsiveContainer>
         )
@@ -33,7 +33,7 @@ const AdminChart = ({ type, data, title, height = 300 }) => {
                 labelLine={false}
                 label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                 outerRadius={80}
-                fill="#14b8a6"
+                fill="#8884d8"
                 dataKey="value"
               >
                 {data.map((entry, index) => (
@@ -53,7 +53,7 @@ const AdminChart = ({ type, data, title, height = 300 }) => {
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Line type="monotone" dataKey="value" stroke="#14b8a6" strokeWidth={2} />
+              <Line type="monotone" dataKey="value" stroke="#FFB457" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         )
@@ -65,13 +65,29 @@ const AdminChart = ({ type, data, title, height = 300 }) => {
 
   if (!data || data.length === 0) {
     return (
-      <div className="no-data">
-        <p>No data available</p>
+      <div className="admin-chart">
+        <div className="chart-header">
+          <h3 className="chart-title">{title}</h3>
+        </div>
+        <div className="chart-content">
+          <div className="no-data">
+            <p>No data available</p>
+          </div>
+        </div>
       </div>
     )
   }
 
-  return renderChart()
+  return (
+    <div className="admin-chart">
+      <div className="chart-header">
+        <h3 className="chart-title">{title}</h3>
+      </div>
+      <div className="chart-content">
+        {renderChart()}
+      </div>
+    </div>
+  )
 }
 
 export default AdminChart

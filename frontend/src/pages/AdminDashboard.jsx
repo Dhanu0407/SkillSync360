@@ -11,9 +11,6 @@ import UserModal from '../components/admin/UserModal.jsx'
 import UserViewModal from '../components/admin/UserViewModal.jsx'
 import CourseModal from '../components/admin/CourseModal.jsx'
 import CourseViewModal from '../components/admin/CourseViewModal.jsx'
-import AdminProfile from '../components/admin/AdminProfile.jsx'
-import InsightsReports from '../components/admin/InsightsReports.jsx'
-import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import { 
   Users, 
   BookOpen, 
@@ -21,6 +18,7 @@ import {
   FileText, 
   BarChart3, 
   Bell, 
+  MessageCircle,
   TrendingUp,
   Plus,
   Search,
@@ -31,10 +29,7 @@ import {
   Activity,
   Shield,
   UserCheck,
-  AlertCircle,
-  GraduationCap,
-  FolderOpen,
-  Cog
+  AlertCircle
 } from 'lucide-react'
 import './AdminDashboardLayout.css'
 
@@ -73,7 +68,6 @@ function AdminDashboard() {
   const [showUserViewModal, setShowUserViewModal] = useState(false)
   const [showCourseModal, setShowCourseModal] = useState(false)
   const [showCourseViewModal, setShowCourseViewModal] = useState(false)
-  const [showProfileModal, setShowProfileModal] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
@@ -117,89 +111,25 @@ function AdminDashboard() {
         setLoading(true)
       }
       
-      console.log('🔄 Loading dashboard data...')
+      const [data, health] = await Promise.all([
+        AdminService.getDashboardData(),
+        AdminService.getSystemHealth()
+      ])
       
-      try {
-        // Try the main dashboard endpoint first
-        const [data, health] = await Promise.all([
-          AdminService.getDashboardData(),
-          AdminService.getSystemHealth()
-        ])
-        
-        console.log('✅ Dashboard data received:', data)
-        console.log('📊 Overview data:', data.overview)
-        console.log('📈 Analytics data:', data.analytics)
-        console.log('🔄 Recent activity:', data.recentActivity)
-        console.log('🏥 System health:', health)
-        
-        setDashboardData(data)
-        setSystemHealth(health)
-        setLastUpdated(new Date())
-        
-        setUsers(data.rawData?.users || [])
-        setCourses(data.rawData?.courses || [])
-        setJobPosts(data.rawData?.jobPosts || [])
-        setProjects(data.rawData?.projects || [])
-        
-        console.log('✅ Dashboard data loaded successfully')
-      } catch (dashboardError) {
-        console.warn('⚠️ Main dashboard endpoint failed, trying fallback...', dashboardError)
-        
-        // Fallback: fetch data from individual endpoints
-        const [usersData, coursesData, projectsData, jobPostsData] = await Promise.all([
-          AdminService.getAllUsers().catch(() => []),
-          AdminService.getAllCourses().catch(() => []),
-          AdminService.getAllProjects().catch(() => []),
-          AdminService.getAllJobPosts().catch(() => [])
-        ])
-        
-        // Calculate stats manually
-        const totalUsers = usersData.length || 0
-        const totalAdmins = usersData.filter(user => user.role === 'Admin').length || 0
-        const totalManagers = usersData.filter(user => user.role === 'Manager').length || 0
-        const totalEmployees = usersData.filter(user => user.role === 'Employee').length || 0
-        const totalCourses = coursesData.length || 0
-        const totalJobPosts = jobPostsData.length || 0
-        const totalProjects = projectsData.length || 0
-        const activeProjects = projectsData.filter(project => project.status === 'Active').length || 0
-        
-        const fallbackData = {
-          overview: {
-            totalUsers,
-            totalAdmins,
-            totalManagers,
-            totalEmployees,
-            totalCourses,
-            totalJobPosts,
-            totalProjects,
-            activeProjects,
-            unreadNotifications: 0
-          },
-          analytics: {},
-          recentActivity: {},
-          rawData: {
-            users: usersData,
-            courses: coursesData,
-            projects: projectsData,
-            jobPosts: jobPostsData
-          }
-        }
-        
-        console.log('✅ Fallback data loaded:', fallbackData)
-        
-        setDashboardData(fallbackData)
-        setSystemHealth({ healthScore: 100 })
-        setLastUpdated(new Date())
-        
-        setUsers(usersData)
-        setCourses(coursesData)
-        setJobPosts(jobPostsData)
-        setProjects(projectsData)
-      }
+      console.log('Dashboard data received:', data)
+      console.log('Analytics data:', data.analytics)
+      console.log('Recent activity:', data.recentActivity)
+      
+      setDashboardData(data)
+      setSystemHealth(health)
+      setLastUpdated(new Date())
+      
+      setUsers(data.rawData?.users || [])
+      setCourses(data.rawData?.courses || [])
+      setJobPosts(data.rawData?.jobPosts || [])
+      setProjects(data.rawData?.projects || [])
     } catch (error) {
-      console.error('❌ Error loading dashboard data:', error)
-      console.error('❌ Error details:', error.response?.data)
-      console.error('❌ Error status:', error.response?.status)
+      console.error('Error loading dashboard data:', error)
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -319,18 +249,6 @@ function AdminDashboard() {
     } finally {
       setLoading(false)
     }
-  }
-
-  const handleProfileUpdate = (updatedProfile) => {
-    setUser(updatedProfile)
-    Swal.fire({
-      icon: 'success',
-      title: 'Profile Updated',
-      text: 'Your profile has been updated successfully!',
-      confirmButtonColor: '#10b981',
-      timer: 2000,
-      showConfirmButton: false
-    })
   }
 
   const handleLogout = async () => {
@@ -477,190 +395,97 @@ function AdminDashboard() {
     return matchesSearch
   })
 
-  // Data generation functions for charts
-  const generateUserGrowthData = (users) => {
-    const last6Months = []
-    const currentDate = new Date()
-    
-    for (let i = 5; i >= 0; i--) {
-      const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
-      const monthName = date.toLocaleDateString('en-US', { month: 'short' })
-      
-      const usersInMonth = users.filter(user => {
-        const userDate = new Date(user.createdAt)
-        return userDate.getFullYear() === date.getFullYear() && 
-               userDate.getMonth() === date.getMonth()
-      }).length
-      
-      last6Months.push({
-        name: monthName,
-        value: usersInMonth
-      })
-    }
-    
-    return last6Months
-  }
-
-  const generateProjectStatusData = (projects) => {
-    const statusCounts = {}
-    
-    projects.forEach(project => {
-      const status = project.status || 'Draft'
-      statusCounts[status] = (statusCounts[status] || 0) + 1
-    })
-    
-    return Object.entries(statusCounts).map(([name, value]) => ({
-      name,
-      value
-    }))
-  }
-
-  const generateDepartmentData = (users) => {
-    const departmentCounts = {}
-    
-    users.forEach(user => {
-      const department = user.department || 'Unassigned'
-      departmentCounts[department] = (departmentCounts[department] || 0) + 1
-    })
-    
-    return Object.entries(departmentCounts)
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 8) // Top 8 departments
-  }
-
-  const generateTopSkillsData = (courses) => {
-    const skillCounts = {}
-    
-    courses.forEach(course => {
-      if (course.skillsCovered && Array.isArray(course.skillsCovered)) {
-        course.skillsCovered.forEach(skill => {
-          skillCounts[skill] = (skillCounts[skill] || 0) + 1
-        })
-      }
-    })
-    
-    return Object.entries(skillCounts)
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 8) // Top 8 skills
-  }
-
   const renderDashboard = () => {
     const overview = dashboardData.overview || {}
     const analytics = dashboardData.analytics || {}
     const recentActivity = dashboardData.recentActivity || {}
-    
-    // Debug logging
-    console.log('Dashboard overview data:', overview)
-    console.log('Dashboard analytics data:', analytics)
-    console.log('Dashboard recent activity:', recentActivity)
-
-    // Calculate dynamic changes based on actual data
-    const calculateChange = (current, previous) => {
-      if (!previous || previous === 0) return current > 0 ? '+100%' : '0%'
-      const change = ((current - previous) / previous) * 100
-      return change >= 0 ? `+${change.toFixed(1)}%` : `${change.toFixed(1)}%`
-    }
-
-    const getChangeType = (change) => {
-      const numChange = parseFloat(change.replace('%', ''))
-      if (numChange > 0) return 'positive'
-      if (numChange < 0) return 'negative'
-      return 'neutral'
-    }
 
     const stats = [
       {
         title: 'Total Users',
         value: overview.totalUsers?.toString() || '0',
-        change: calculateChange(overview.totalUsers, overview.previousUsers),
-        changeType: getChangeType(calculateChange(overview.totalUsers, overview.previousUsers)),
+        change: '+12%',
+        changeType: 'positive',
         icon: Users,
-        variant: 'primary',
-        description: 'All registered users'
-      },
-      {
-        title: 'Admins',
-        value: overview.totalAdmins?.toString() || '0',
-        change: calculateChange(overview.totalAdmins, overview.previousAdmins),
-        changeType: getChangeType(calculateChange(overview.totalAdmins, overview.previousAdmins)),
-        icon: Shield,
-        variant: 'danger',
-        description: 'System administrators'
+        variant: 'primary'
       },
       {
         title: 'Managers',
         value: overview.totalManagers?.toString() || '0',
-        change: calculateChange(overview.totalManagers, overview.previousManagers),
-        changeType: getChangeType(calculateChange(overview.totalManagers, overview.previousManagers)),
-        icon: UserCheck,
-        variant: 'secondary',
-        description: 'Team managers'
+        change: '+8%',
+        changeType: 'positive',
+        icon: Shield,
+        variant: 'secondary'
       },
       {
         title: 'Employees',
         value: overview.totalEmployees?.toString() || '0',
-        change: calculateChange(overview.totalEmployees, overview.previousEmployees),
-        changeType: getChangeType(calculateChange(overview.totalEmployees, overview.previousEmployees)),
-        icon: Users,
-        variant: 'success',
-        description: 'Active employees'
+        change: '+15%',
+        changeType: 'positive',
+        icon: UserCheck,
+        variant: 'success'
       },
       {
         title: 'Courses',
         value: overview.totalCourses?.toString() || '0',
-        change: calculateChange(overview.totalCourses, overview.previousCourses),
-        changeType: getChangeType(calculateChange(overview.totalCourses, overview.previousCourses)),
+        change: '+5%',
+        changeType: 'positive',
         icon: BookOpen,
-        variant: 'warning',
-        description: 'Available courses'
+        variant: 'warning'
       },
       {
         title: 'Job Posts',
         value: overview.totalJobPosts?.toString() || '0',
-        change: calculateChange(overview.totalJobPosts, overview.previousJobPosts),
-        changeType: getChangeType(calculateChange(overview.totalJobPosts, overview.previousJobPosts)),
+        change: '+3%',
+        changeType: 'positive',
         icon: FileText,
-        variant: 'info',
-        description: 'Active job postings'
+        variant: 'info'
       },
       {
         title: 'Active Projects',
         value: overview.activeProjects?.toString() || '0',
-        change: calculateChange(overview.activeProjects, overview.previousActiveProjects),
-        changeType: getChangeType(calculateChange(overview.activeProjects, overview.previousActiveProjects)),
+        change: '+7%',
+        changeType: 'positive',
         icon: Briefcase,
-        variant: 'primary',
-        description: 'Ongoing projects'
-      },
-      {
-        title: 'Notifications',
-        value: overview.unreadNotifications?.toString() || '0',
-        change: overview.unreadNotifications > 0 ? 'New' : 'None',
-        changeType: overview.unreadNotifications > 0 ? 'positive' : 'neutral',
-        icon: Bell,
-        variant: overview.unreadNotifications > 0 ? 'danger' : 'secondary',
-        description: 'Unread notifications'
+        variant: 'primary'
       }
     ]
 
-    // Prepare dynamic chart data from backend
-    const userGrowthData = analytics.userGrowth && analytics.userGrowth.length > 0 ? analytics.userGrowth : 
-      generateUserGrowthData(users)
+    // Prepare chart data with fallbacks
+    const userGrowthData = analytics.userGrowth && analytics.userGrowth.length > 0 ? analytics.userGrowth : [
+      { name: 'Jan', value: 5 },
+      { name: 'Feb', value: 8 },
+      { name: 'Mar', value: 12 },
+      { name: 'Apr', value: 15 },
+      { name: 'May', value: 18 },
+      { name: 'Jun', value: 22 }
+    ]
     
-    const projectStatusData = analytics.projectStatusDistribution && analytics.projectStatusDistribution.length > 0 ? analytics.projectStatusDistribution : 
-      generateProjectStatusData(projects)
+    const projectStatusData = analytics.projectStatusDistribution && analytics.projectStatusDistribution.length > 0 ? analytics.projectStatusDistribution : [
+      { name: 'Active', value: 5 },
+      { name: 'Completed', value: 3 },
+      { name: 'Draft', value: 2 },
+      { name: 'On-Hold', value: 1 }
+    ]
     
     const departmentData = Object.entries(analytics.departmentDistribution || {}).length > 0 ? 
       Object.entries(analytics.departmentDistribution || {}).map(([name, value]) => ({
         name,
         value: typeof value === 'object' ? value.total || 0 : value
-      })) : 
-      generateDepartmentData(users)
+      })) : [
+        { name: 'IT', value: 8 },
+        { name: 'HR', value: 5 },
+        { name: 'Finance', value: 3 },
+        { name: 'Marketing', value: 4 }
+      ]
     
-    const topSkillsData = analytics.topSkills && analytics.topSkills.length > 0 ? analytics.topSkills : 
-      generateTopSkillsData(courses)
+    const topSkillsData = analytics.topSkills && analytics.topSkills.length > 0 ? analytics.topSkills : [
+      { name: 'JavaScript', value: 12 },
+      { name: 'React', value: 10 },
+      { name: 'Node.js', value: 8 },
+      { name: 'Python', value: 6 },
+      { name: 'SQL', value: 5 }
+    ]
 
     console.log('Chart data prepared:')
     console.log('User Growth:', userGrowthData)
@@ -669,179 +494,183 @@ function AdminDashboard() {
     console.log('Top Skills:', topSkillsData)
 
   return (
-      <div className="admin-page-container">
-        {/* Welcome Section */}
-        <div className="admin-welcome-section">
-          <div className="admin-welcome-content">
-            <div>
-              <h1>Welcome back, {user?.firstName || 'Admin'}!</h1>
-              <p>Here's what's happening with your system today.</p>
-            </div>
-            <div className="admin-header-actions">
-              <button 
-                className={`admin-refresh-btn ${refreshing ? 'refreshing' : ''}`}
-                onClick={handleRefresh}
-                disabled={refreshing}
-              >
-                <Activity size={20} />
-                {refreshing ? 'Refreshing...' : 'Refresh Data'}
-              </button>
-            </div>
+      <div className="page-container fade-in">
+        {/* Dashboard Header with Refresh */}
+        <div className="dashboard-header-controls">
+          <div className="dashboard-title">
+      <h1>Admin Dashboard</h1>
+            {lastUpdated && (
+              <p className="last-updated">
+                Last updated: {lastUpdated.toLocaleTimeString()}
+              </p>
+            )}
           </div>
+          <button 
+            className={`refresh-btn ${refreshing ? 'refreshing' : ''}`}
+            onClick={handleRefresh}
+            disabled={refreshing}
+          >
+            <Activity size={20} />
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </button>
         </div>
 
         {/* System Health Alert */}
         {systemHealth && systemHealth.healthScore < 70 && (
-          <div className="admin-health-alert">
+          <div className="health-alert">
             <AlertCircle size={20} />
             <span>System Health: {systemHealth.healthScore}% - Attention Required</span>
           </div>
         )}
 
         {/* Stats Grid */}
-        <div className="admin-dashboard-grid">
-          {loading ? (
-            // Loading skeleton
-            Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="admin-stat-card loading">
-                <div className="admin-stat-header">
-                  <div className="admin-stat-icon loading-skeleton"></div>
-                </div>
-                <div className="admin-stat-content">
-                  <div className="admin-stat-value loading-skeleton"></div>
-                  <div className="admin-stat-label loading-skeleton"></div>
-                  <div className="admin-stat-change loading-skeleton"></div>
+        <div className="dashboard-grid">
+          {stats.map((stat, index) => (
+            <div key={index} className={`stat-card ${stat.variant}`}>
+              <div className="stat-header">
+                <div className={`stat-icon ${stat.variant}`}>
+                  <stat.icon size={24} />
                 </div>
               </div>
-            ))
-          ) : (
-            stats.map((stat, index) => (
-              <div key={index} className={`admin-stat-card ${stat.variant}`}>
-                <div className="admin-stat-header">
-                  <div className={`admin-stat-icon ${stat.variant}`}>
-                    <stat.icon size={28} />
-                  </div>
-                  {stat.variant === 'danger' && stat.value !== '0' && (
-                    <div className="admin-stat-badge">
-                      !
-                    </div>
-                  )}
-                </div>
-                <div className="admin-stat-content">
-                  <div className="admin-stat-value">{stat.value}</div>
-                  <div className="admin-stat-label">{stat.title}</div>
-                  <div className={`admin-stat-change ${stat.changeType}`}>
-                    <TrendingUp size={16} />
-                    <span>{stat.change} from last month</span>
-                  </div>
-                </div>
+              <div className="stat-value">{stat.value}</div>
+              <div className="stat-label">{stat.title}</div>
+              <div className={`stat-change ${stat.changeType}`}>
+                <TrendingUp size={16} />
+                <span>{stat.change} from last month</span>
               </div>
-            ))
-          )}
+            </div>
+          ))}
         </div>
 
-        {/* Quick Actions */}
-        <div className="admin-quick-actions">
-          <h2>Quick Actions</h2>
-          <div className="quick-actions-grid">
-            <button 
-              className="quick-action-btn"
-              onClick={handleUserCreate}
-            >
-              <Users size={24} />
-              <span>Add New User</span>
-            </button>
-            
-            <button 
-              className="quick-action-btn"
-              onClick={handleCourseCreate}
-            >
-              <BookOpen size={24} />
-              <span>Create Course</span>
-            </button>
-            
-            <button 
-              className="quick-action-btn"
-              onClick={() => setActiveTab('all-user')}
-            >
-              <UserCheck size={24} />
-              <span>Manage Users</span>
-            </button>
-            
-            <button 
-              className="quick-action-btn"
-              onClick={() => setActiveTab('courses')}
-            >
-              <FileText size={24} />
-              <span>Manage Courses</span>
-            </button>
-            
-            <button 
-              className="quick-action-btn"
-              onClick={() => setActiveTab('analytics')}
-            >
-              <BarChart3 size={24} />
-              <span>View Analytics</span>
-            </button>
-            
-            <button 
-              className="quick-action-btn"
-              onClick={() => setActiveTab('notifications')}
-            >
-              <Bell size={24} />
-              <span>Notifications</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Analytics Overview */}
-        <h2>Analytics Overview</h2>
-        <div className="charts-grid">
-          {/* User Growth Chart */}
-          <div className="chart-container">
-            <h3>User Growth Over Time</h3>
+        {/* Charts Section */}
+        <div className="charts-section">
+          <div className="chart-row">
             <AdminChart
               type="line"
               data={userGrowthData}
-              title="User Growth"
+              title="User Growth Over Time"
               height={300}
             />
-          </div>
-
-          {/* Project Status Pie Chart */}
-          <div className="chart-container">
-            <h3>Project Status Distribution</h3>
             <AdminChart
               type="pie"
               data={projectStatusData}
-              title="Project Status"
+              title="Project Status Distribution"
               height={300}
             />
           </div>
-
-          {/* Department Distribution Bar Chart */}
-          <div className="chart-container">
-            <h3>Department Distribution</h3>
+          
+          <div className="chart-row">
             <AdminChart
               type="bar"
-              data={departmentData}
-              title="Departments"
+              data={departmentData.slice(0, 8)}
+              title="Department Distribution"
               height={300}
             />
-          </div>
-
-          {/* Top Skills Bar Chart */}
-          <div className="chart-container">
-            <h3>Top Skills in Courses</h3>
             <AdminChart
               type="bar"
-              data={topSkillsData}
-              title="Skills"
+              data={topSkillsData.slice(0, 8)}
+              title="Top Skills in Courses"
               height={300}
             />
           </div>
         </div>
 
+        {/* Recent Activity */}
+        <div className="activity-section">
+          <div className="activity-card">
+            <div className="chart-header">
+              <h3 className="chart-title">Recent Users</h3>
+              <button 
+                className="refresh-small-btn"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                title="Refresh recent users"
+              >
+                <Activity size={16} />
+              </button>
+            </div>
+            <div className="recent-users">
+              {(() => {
+                const recentUsers = recentActivity.users || []
+                console.log('Recent users data:', recentUsers)
+                
+                if (recentUsers.length > 0) {
+                  return recentUsers.map((user, index) => (
+                    <div key={user._id || index} className="recent-item">
+                      <div className="recent-avatar">
+                        {user.firstName?.charAt(0) || 'U'}{user.lastName?.charAt(0) || ''}
+                      </div>
+                      <div className="recent-info">
+                        <div className="recent-name">
+                          {user.firstName || 'Unknown'} {user.lastName || 'User'}
+                        </div>
+                        <div className="recent-role">{user.role || 'Employee'}</div>
+                        <div className="recent-date">
+                          {new Date(user.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                } else {
+                  // Show all users if no recent users (fallback to all users)
+                  const allUsers = users.slice(0, 5)
+                  console.log('Using all users as fallback:', allUsers)
+                  
+                  if (allUsers.length > 0) {
+                    return allUsers.map((user, index) => (
+                      <div key={user._id || index} className="recent-item">
+                        <div className="recent-avatar">
+                          {user.firstName?.charAt(0) || 'U'}{user.lastName?.charAt(0) || ''}
+                        </div>
+                        <div className="recent-info">
+                          <div className="recent-name">
+                            {user.firstName || 'Unknown'} {user.lastName || 'User'}
+                          </div>
+                          <div className="recent-role">{user.role || 'Employee'}</div>
+                          <div className="recent-date">
+                            {new Date(user.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  } else {
+                    return (
+                      <div className="no-recent-users">
+                        <div className="no-data-icon">👥</div>
+                        <p>No users found</p>
+                        <small>Users will appear here once they are created</small>
+                      </div>
+                    )
+                  }
+                }
+              })()}
+            </div>
+          </div>
+
+          <div className="activity-card">
+            <div className="chart-header">
+              <h3 className="chart-title">System Overview</h3>
+            </div>
+            <div className="system-stats">
+              <div className="system-stat">
+                <span className="stat-label">Active Projects</span>
+                <span className="stat-value">{overview.activeProjects || 0}</span>
+              </div>
+              <div className="system-stat">
+                <span className="stat-label">Total Courses</span>
+                <span className="stat-value">{overview.totalCourses || 0}</span>
+              </div>
+              <div className="system-stat">
+                <span className="stat-label">Job Posts</span>
+                <span className="stat-value">{overview.totalJobPosts || 0}</span>
+              </div>
+              <div className="system-stat">
+                <span className="stat-label">Unread Notifications</span>
+                <span className="stat-value">{overview.unreadNotifications || 0}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     )
   }
@@ -954,6 +783,7 @@ function AdminDashboard() {
       case 'dashboard':
         return renderDashboard()
       case 'all-user':
+      case 'employees':
         return <UserManagement 
           onUserEdit={handleUserEdit}
           onUserDelete={handleUserDelete}
@@ -963,33 +793,61 @@ function AdminDashboard() {
         />
       case 'courses':
         return renderCourses()
-      case 'skills-learning':
+      case 'job-posts':
         return (
           <div className="dashboard-content">
             <div className="dashboard-header">
               <div className="header-left">
-                <h1>Skills & Learning</h1>
-                <p>Manage skills, learning paths, and educational content.</p>
+                <h1>Job Posts</h1>
+                <p>Manage job postings and applications.</p>
               </div>
             </div>
             <div className="empty-state">
-              <GraduationCap size={48} />
-              <h3>Skills & Learning Management</h3>
-              <p>Skills and learning management functionality will be implemented here.</p>
+              <FileText size={48} />
+              <h3>Job Posts Management</h3>
+              <p>Job post management functionality will be implemented here.</p>
             </div>
           </div>
         )
-      case 'projects-overview':
-        return <ProjectsOverview />
-      case 'insights-reports':
-        return <InsightsReports />
+      case 'projects':
+        return (
+          <div className="dashboard-content">
+            <div className="dashboard-header">
+              <div className="header-left">
+                <h1>Projects</h1>
+                <p>Manage all projects in the system.</p>
+              </div>
+            </div>
+            <div className="empty-state">
+              <Briefcase size={48} />
+              <h3>Project Management</h3>
+              <p>Project management functionality will be implemented here.</p>
+            </div>
+          </div>
+        )
+      case 'analytics':
+        return (
+          <div className="dashboard-content">
+            <div className="dashboard-header">
+              <div className="header-left">
+                <h1>Analytics & Reports</h1>
+                <p>View system analytics and generate reports.</p>
+              </div>
+            </div>
+            <div className="empty-state">
+              <BarChart3 size={48} />
+              <h3>Analytics Dashboard</h3>
+              <p>Analytics and reporting functionality will be implemented here.</p>
+            </div>
+          </div>
+        )
       case 'notifications':
         return (
           <div className="dashboard-content">
             <div className="dashboard-header">
               <div className="header-left">
                 <h1>Notifications</h1>
-                <p>Manage system notifications and alerts.</p>
+                <p>Manage system notifications.</p>
               </div>
             </div>
             <div className="empty-state">
@@ -999,19 +857,35 @@ function AdminDashboard() {
             </div>
           </div>
         )
-      case 'system-settings':
+      case 'messages':
         return (
           <div className="dashboard-content">
             <div className="dashboard-header">
               <div className="header-left">
-                <h1>System Settings</h1>
-                <p>Configure system-wide settings and preferences.</p>
+                <h1>Messages</h1>
+                <p>Manage system messages and communications.</p>
               </div>
             </div>
             <div className="empty-state">
-              <Cog size={48} />
+              <MessageCircle size={48} />
+              <h3>Message Center</h3>
+              <p>Message management functionality will be implemented here.</p>
+            </div>
+          </div>
+        )
+      case 'settings':
+        return (
+          <div className="dashboard-content">
+            <div className="dashboard-header">
+              <div className="header-left">
+                <h1>Settings</h1>
+                <p>Configure system settings and preferences.</p>
+              </div>
+            </div>
+            <div className="empty-state">
+              <Settings size={48} />
               <h3>System Settings</h3>
-              <p>System configuration and settings management will be implemented here.</p>
+              <p>Settings management functionality will be implemented here.</p>
             </div>
           </div>
         )
@@ -1047,7 +921,7 @@ function AdminDashboard() {
           user={user}
           onLogout={handleLogout}
           onClose={() => setSidebarOpen(false)}
-          onProfileClick={() => setShowProfileModal(true)}
+          onProfileClick={() => console.log('Profile clicked')}
         />
       </div>
 
@@ -1105,31 +979,6 @@ function AdminDashboard() {
             }}
             onEdit={handleEditFromCourseView}
           />
-
-          {/* Profile Modal */}
-          {showProfileModal && (
-            <div className="modal-overlay">
-              <div className="modal-container profile-modal">
-                <div className="modal-header">
-                  <h2>Edit Profile</h2>
-                  <button 
-                    className="close-btn" 
-                    onClick={() => setShowProfileModal(false)}
-                  >
-                    <X size={24} />
-                  </button>
-                </div>
-                <div className="modal-content">
-                  <AdminProfile 
-                    user={user}
-                    onUpdate={handleProfileUpdate}
-                    onClose={() => setShowProfileModal(false)}
-                    isModal={true}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
     </div>
   )
 }

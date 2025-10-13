@@ -12,14 +12,9 @@ import EmployeeChat from '../components/Employee/EmployeeChat.jsx'
 import InterestSelection from '../components/Employee/InterestSelection.jsx'
 import MyMatches from '../components/Employee/MyMatches.jsx'
 import LearningDashboard from '../components/Employee/LearningDashboard.jsx'
-
-import HelpAndSupport from '../components/Employee/HelpAndSupport.jsx'
-import Chatbot from '../components/Employee/chatbot.jsx'
-
 import EmployeeNotificationService from '../services/EmployeeNotificationService.js'
 import { useCallback } from 'react'
 import EmployeeNotifications from '../components/Employee/EmployeeNotifications.jsx'
-
 import './EmployeeDashboard.css'
 
 // Icons (using Lucide React for modern icons)
@@ -71,7 +66,9 @@ function EmployeeDashboard() {
     const currentUser = AuthService.getCurrentUser()
     setUser(currentUser)
     loadEmployeeProfile()
+    loadDashboardData()
     loadMatchesData()
+    loadNotificationStats(currentUser)
     setLoading(false)
   }, [])
 
@@ -84,7 +81,6 @@ function EmployeeDashboard() {
       // update dashboard counts as well
       const total = Array.isArray(list) ? list.length : 0
       const unread = Array.isArray(list) ? list.filter(n => !n.read).length : 0
-      console.log('Notification counts:', { total, unread, list })
       setDashboardData(prev => ({ ...prev, totalNotifications: total, unreadNotifications: unread }))
     } catch (e) {
       console.error('Error loading notifications:', e)
@@ -98,13 +94,6 @@ function EmployeeDashboard() {
       refreshNotifications()
     }
   }, [activeTab, refreshNotifications])
-
-  // Refresh notification count when user changes
-  useEffect(() => {
-    if (user?._id) {
-      refreshNotifications()
-    }
-  }, [user?._id, refreshNotifications])
 
   const loadEmployeeProfile = async () => {
     try {
@@ -137,13 +126,6 @@ function EmployeeDashboard() {
     }
   }
 
-  // Load dashboard data when user is available
-  useEffect(() => {
-    if (user?._id) {
-      loadDashboardData()
-    }
-  }, [user?._id])
-
   const loadMatchesData = async () => {
     try {
       const [projects, applications] = await Promise.all([
@@ -160,6 +142,20 @@ function EmployeeDashboard() {
       }))
     } catch (error) {
       console.error('Error loading matches data:', error)
+    }
+  }
+
+  const loadNotificationStats = async (currentUserParam) => {
+    try {
+      const current = currentUserParam || AuthService.getCurrentUser()
+      const userId = current?._id || current?.id
+      if (!userId) return
+      const list = await EmployeeNotificationService.listForUser(userId)
+      const total = Array.isArray(list) ? list.length : 0
+      const unread = Array.isArray(list) ? list.filter(n => !n.read).length : 0
+      setDashboardData(prev => ({ ...prev, totalNotifications: total, unreadNotifications: unread }))
+    } catch {
+      // leave existing values on error
     }
   }
 
@@ -418,7 +414,7 @@ function EmployeeDashboard() {
       },
       {
         title: 'Notifications',
-        value: dashboardLoading ? '...' : (dashboardData.unreadNotifications || 0).toString(),
+        value: dashboardLoading ? '...' : (dashboardData.totalNotifications || 0).toString(),
         change: dashboardLoading ? 'Loading...' : 
                 (dashboardData.unreadNotifications || 0) > 0 ? `${dashboardData.unreadNotifications} unread` : 'All read',
         changeType: (dashboardData.unreadNotifications || 0) > 0 ? 'positive' : 'neutral',
@@ -541,9 +537,6 @@ function EmployeeDashboard() {
             </div>
           </div>
         </div>
-        <div className="employee-chatbot-section">
-          <Chatbot /> 
-        </div>
           </div>
     )
   }
@@ -603,7 +596,17 @@ function EmployeeDashboard() {
 
   const renderHelp = () => (
     <div className="employee-page-container">
-      <HelpAndSupport />
+      <div className="employee-dashboard-header">
+        <div className="employee-header-left">
+          <h1>Help & Support</h1>
+          <p>Get help and support for using the platform.</p>
+        </div>
+      </div>
+      <div className="employee-content-placeholder">
+        <HelpCircle size={48} />
+        <h3>Help & Support</h3>
+        <p>Help and support features will be implemented here.</p>
+      </div>
     </div>
   )
 

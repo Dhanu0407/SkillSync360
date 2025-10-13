@@ -62,40 +62,13 @@
   width: 100%;
   max-width: 1200px;
   max-height: 90vh;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   animation: modalSlideIn 0.3s ease-out;
   position: relative;
   border: 1px solid var(--border-color);
-}
-
-/* Custom scrollbar for entire modal - matching dashboard theme */
-.course-modal::-webkit-scrollbar {
-  width: 8px;
-}
-
-.course-modal::-webkit-scrollbar-track {
-  background: #f8fafc;
-  border-radius: 4px;
-}
-
-.course-modal::-webkit-scrollbar-thumb {
-  background: #14b8a6;
-  border-radius: 4px;
-  transition: background 0.3s ease;
-}
-
-.course-modal::-webkit-scrollbar-thumb:hover {
-  background: #0d9488;
-}
-
-/* Firefox scrollbar styling */
-.course-modal {
-  scrollbar-width: thin;
-  scrollbar-color: #14b8a6 #f8fafc;
 }
 
 @keyframes modalSlideIn {
@@ -361,6 +334,7 @@
 /* Course Content */
 .course-content {
   padding: 2rem;
+  overflow-y: auto;
   flex: 1;
   background: var(--bg-card);
 }

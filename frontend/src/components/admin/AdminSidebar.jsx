@@ -11,11 +11,8 @@ import {
   User,
   Shield,
   FileText,
-  Bell,
-  GraduationCap,
-  FolderOpen,
-  TrendingUp,
-  Cog
+  MessageCircle,
+  Bell
 } from 'lucide-react'
 import AuthService from '../../services/AuthService'
 import './AdminSidebar.css'
@@ -39,10 +36,16 @@ const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, on
       section: 'User Management',
       items: [
         { 
-          name: 'All Users', 
+          name: 'All User', 
           icon: Users, 
           id: 'all-user',
           active: currentPage === 'all-user'
+        },
+        { 
+          name: 'Employees', 
+          icon: User, 
+          id: 'employees',
+          active: currentPage === 'employees'
         }
       ]
     },
@@ -56,21 +59,16 @@ const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, on
           active: currentPage === 'courses'
         },
         { 
-          name: 'Skills & Learning', 
-          icon: GraduationCap, 
-          id: 'skills-learning',
-          active: currentPage === 'skills-learning'
-        }
-      ]
-    },
-    {
-      section: 'Project Management',
-      items: [
+          name: 'Job Posts', 
+          icon: FileText, 
+          id: 'job-posts',
+          active: currentPage === 'job-posts'
+        },
         { 
-          name: 'Projects Overview', 
-          icon: FolderOpen, 
-          id: 'projects-overview',
-          active: currentPage === 'projects-overview'
+          name: 'Projects', 
+          icon: Briefcase, 
+          id: 'projects',
+          active: currentPage === 'projects'
         }
       ]
     },
@@ -78,32 +76,33 @@ const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, on
       section: 'Analytics & Reports',
       items: [
         { 
-          name: 'Insights & Reports', 
-          icon: TrendingUp, 
-          id: 'insights-reports',
-          active: currentPage === 'insights-reports'
-        }
-      ]
-    },
-    {
-      section: 'Communication',
-      items: [
+          name: 'Analytics', 
+          icon: BarChart3, 
+          id: 'analytics',
+          active: currentPage === 'analytics'
+        },
         { 
           name: 'Notifications', 
           icon: Bell, 
           id: 'notifications',
           active: currentPage === 'notifications'
+        },
+        { 
+          name: 'Messages', 
+          icon: MessageCircle, 
+          id: 'messages',
+          active: currentPage === 'messages'
         }
       ]
     },
     {
-      section: 'System',
+      section: 'Settings',
       items: [
         { 
-          name: 'System Settings', 
-          icon: Cog, 
-          id: 'system-settings',
-          active: currentPage === 'system-settings'
+          name: 'Settings', 
+          icon: Settings, 
+          id: 'settings',
+          active: currentPage === 'settings'
         }
       ]
     }
