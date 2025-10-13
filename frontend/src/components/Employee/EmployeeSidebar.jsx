@@ -25,7 +25,6 @@ const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout,
       const currentUser = user || AuthService.getCurrentUser()
       const userId = currentUser?._id || currentUser?.id
       if (!userId) return setNotificationCount(0)
-      
       const notifications = await EmployeeNotificationService.listForUser(userId)
       const unread = Array.isArray(notifications) ? notifications.filter(n => !n.read).length : 0
       setNotificationCount(unread)
@@ -37,10 +36,8 @@ const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout,
 
   useEffect(() => {
     loadNotificationCount()
-    // Set up interval to refresh notification count every 30 seconds
-    const interval = setInterval(loadNotificationCount, 30000)
-    return () => clearInterval(interval)
-  }, [user])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Refresh notification count when notifications tab is clicked
   const handleNotificationClick = () => {

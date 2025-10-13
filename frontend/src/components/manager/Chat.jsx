@@ -16,8 +16,7 @@ import {
   File,
   X,
   Play,
-  Download,
-  Trash2
+  Download
 } from 'lucide-react'
 import ManagerMessageService from '../../services/ManagerMessageService'
 import AuthService from '../../services/AuthService'
@@ -44,7 +43,6 @@ const Chat = () => {
   const [toast, setToast] = useState({ visible: false, text: '', senderId: null })
   const selectedChatIdRef = useRef(null)
   const [audioDurations, setAudioDurations] = useState({}) // messageId -> mm:ss
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(null) // messageId to delete
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -207,17 +205,6 @@ const Chat = () => {
                   ? { ...msg, status: 'read' }
                   : msg
               )
-            })
-            return updated
-          })
-        })
-
-        // Listen for message deletion
-        socketService.onMessageDeleted((data) => {
-          setMessages(prev => {
-            const updated = { ...prev }
-            Object.keys(updated).forEach(chatId => {
-              updated[chatId] = updated[chatId].filter(msg => msg._id !== data.messageId)
             })
             return updated
           })
@@ -751,25 +738,6 @@ const Chat = () => {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
-  const handleDeleteMessage = async (messageId) => {
-    try {
-      await ManagerMessageService.deleteMessage(messageId)
-      setShowDeleteConfirm(null)
-      
-      // Update local state to remove the message
-      setMessages(prev => {
-        const updated = { ...prev }
-        Object.keys(updated).forEach(chatId => {
-          updated[chatId] = updated[chatId].filter(msg => msg._id !== messageId)
-        })
-        return updated
-      })
-    } catch (error) {
-      console.error('Error deleting message:', error)
-      setError('Failed to delete message. Please try again.')
-    }
-  }
-
   if (loading) {
     return (
       <div className="chat-container">
@@ -1056,17 +1024,8 @@ const Chat = () => {
                             {formatTime(message.createdAt)}
                           </span>
                           {isMyMessage(message) && (
-                            <div className="message-actions">
-                              <div className="message-status">
-                                {getStatusIcon(message.status)}
-                              </div>
-                              <button
-                                className="delete-message-btn"
-                                onClick={() => setShowDeleteConfirm(message._id)}
-                                title="Delete message"
-                              >
-                                <Trash2 size={14} />
-                              </button>
+                            <div className="message-status">
+                              {getStatusIcon(message.status)}
                             </div>
                           )}
                         </div>
@@ -1109,30 +1068,6 @@ const Chat = () => {
                     </button>
                   </div>
                 ))}
-              </div>
-            )}
-
-            {/* Delete Confirmation Modal */}
-            {showDeleteConfirm && (
-              <div className="delete-confirm-modal">
-                <div className="delete-confirm-content">
-                  <h3>Delete Message</h3>
-                  <p>Are you sure you want to delete this message? This action cannot be undone.</p>
-                  <div className="delete-confirm-actions">
-                    <button 
-                      className="cancel-btn"
-                      onClick={() => setShowDeleteConfirm(null)}
-                    >
-                      Cancel
-                    </button>
-                    <button 
-                      className="delete-btn"
-                      onClick={() => handleDeleteMessage(showDeleteConfirm)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
               </div>
             )}
 

@@ -50,14 +50,6 @@ const isProjectActive = (project) => {
   return status === 'active'
 }
 
-// Utility function to limit text to specified number of words
-const limitWords = (text, wordLimit) => {
-  if (!text) return 'No description available'
-  const words = text.trim().split(/\s+/)
-  if (words.length <= wordLimit) return text
-  return words.slice(0, wordLimit).join(' ') + '...'
-}
-
 // Icons (using Lucide React for modern icons)
 import {
   LayoutDashboard,
@@ -173,6 +165,7 @@ function ManagerDashboard() {
       const employees = Array.isArray(employeesData) ? employeesData : []
       const notifications = Array.isArray(notificationsData) ? notificationsData : []
       const projects = Array.isArray(projectsData) ? projectsData : []
+
 
 
       setEmployees(employees)
@@ -388,13 +381,9 @@ function ManagerDashboard() {
     const matchesSearch = employee.firstName?.toLowerCase().includes(employeeSearchTerm.toLowerCase()) ||
       employee.lastName?.toLowerCase().includes(employeeSearchTerm.toLowerCase()) ||
       employee.email?.toLowerCase().includes(employeeSearchTerm.toLowerCase())
-    const matchesFilter = employeeFilterStatus === 'all' || 
-      (employee.status || 'Active') === employeeFilterStatus
-
-
+    const matchesFilter = employeeFilterStatus === 'all' || employee.status === employeeFilterStatus
     return matchesSearch && matchesFilter
   })
-
 
   const filteredNotifications = (Array.isArray(notifications) ? notifications : []).filter(notification => {
     const matchesSearch = notification.title?.toLowerCase().includes(notificationSearchTerm.toLowerCase()) ||
@@ -559,7 +548,7 @@ function ManagerDashboard() {
 
             <button 
               className="quick-action-btn danger"
-              onClick={() => setActiveTab('talent-discovery')}
+              onClick={() => setActiveTab('talent')}
             >
               <div className="quick-action-icon">
                 <UserCheck size={24} />
@@ -616,7 +605,7 @@ function ManagerDashboard() {
                   </div>
                 </div>
 
-                <p className="project-description">{limitWords(project.description, 25)}</p>
+                <p className="project-description">{project.description || 'No description available'}</p>
 
                 {/* Project quick details */}
                 <div className="card-details" style={{
@@ -718,8 +707,8 @@ function ManagerDashboard() {
               onChange={(e) => setEmployeeFilterStatus(e.target.value)}
             >
               <option value="all">All Status</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
             </select>
           </div>
         </div>

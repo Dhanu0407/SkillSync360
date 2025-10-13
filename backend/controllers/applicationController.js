@@ -30,30 +30,25 @@ const createApplication = async (req, res) => {
     console.log('✅ Using jobPostId:', jobPostId);
 
     // Find or create employee record
-    // let employee = await Employee.findOne({ userId: req.user._id });
-    // if (!employee) {
-    //   console.log('📝 Creating new employee record for user:', req.user._id);
-    //   // Create a basic employee record if it doesn't exist
-    //   employee = new Employee({
-    //     userId: req.user._id,
-    //     name: req.user.firstName + ' ' + req.user.lastName,
-    //     email: req.user.email,
-    //     phone: req.user.phone || '',
-    //     currentRole: 'Employee',
-    //     department: req.user.department || 'General',
-    //     skills: req.user.skills || [],
-    //     workExperience: workExperience || '',
-    //     qualifications: [],
-    //     resume: null,
-    //     certifications: []
-    //   });
-    //   await employee.save();
-    //   console.log('✅ Employee record created:', employee._id);
-    // }
-
-     const employee = await Employee.findOne({ userId: req.user._id });
+    let employee = await Employee.findOne({ userId: req.user._id });
     if (!employee) {
-      return res.status(404).json({ message: "Employee profile not found" });
+      console.log('📝 Creating new employee record for user:', req.user._id);
+      // Create a basic employee record if it doesn't exist
+      employee = new Employee({
+        userId: req.user._id,
+        name: req.user.firstName + ' ' + req.user.lastName,
+        email: req.user.email,
+        phone: req.user.phone || '',
+        currentRole: 'Employee',
+        department: req.user.department || 'General',
+        skills: req.user.skills || [],
+        workExperience: workExperience || '',
+        qualifications: [],
+        resume: null,
+        certifications: []
+      });
+      await employee.save();
+      console.log('✅ Employee record created:', employee._id);
     }
 
     // Handle achievements (string / array)
@@ -134,14 +129,9 @@ const getMyApplications = async (req, res) => {
   try {
     console.log('🔍 Fetching applications for user:', req.user._id);
     console.log('👤 User role:', req.user.role);
-       const employee = await Employee.findOne({ userId: req.user._id });
-    if (!employee) {
-      return res.status(404).json({ message: "Employee profile not found" });
-    }
-
     
     // Find applications by userId directly
-    const applications = await Application.find({employeeId: employee._id })
+    const applications = await Application.find({ userId: req.user._id })
       .populate("jobPostId", "title description department position workType location experienceRequired skills salaryRange")
       .populate("userId", "firstName lastName email phone skills department")
       .populate("employeeId", "currentRole workExperience gitHub linkedIn qualifications skills resume certifications")
@@ -175,12 +165,8 @@ const getAllApplications = async (req, res) => {
     }
 
     const apps = await Application.find()
-      // .populate("jobPostId", "title description department")
-      // .populate("employeeId", "name email role")
-      // .populate("managerFeedback");
-       .populate("jobPostId", "title description department position workType location experienceRequired skills salaryRange")
-      .populate("userId", "firstName lastName email phone")
-      .populate("employeeId", "currentRole workExperience gitHub linkedIn qualifications skills resume certifications")
+      .populate("jobPostId", "title description department")
+      .populate("employeeId", "name email role")
       .populate("managerFeedback");
 
     res.json(apps);

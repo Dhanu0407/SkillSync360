@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react'
-import Swal from 'sweetalert2'
 import { 
   Users, 
   Search, 
@@ -25,7 +24,7 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
   const [searchTerm, setSearchTerm] = useState('')
   const [filterRole, setFilterRole] = useState('all')
   const [filterStatus, setFilterStatus] = useState('all')
-  const [sortBy, setSortBy] = useState('firstName')
+  const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState('desc')
   const [selectedUsers, setSelectedUsers] = useState([])
   const [showBulkActions, setShowBulkActions] = useState(false)
@@ -45,20 +44,9 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
       const data = await AdminService.getAllUsers()
       console.log('Users loaded:', data)
       setUsers(data)
-      
-      // Trigger insights data refresh if available
-      if (window.refreshInsightsData) {
-        window.refreshInsightsData()
-      }
     } catch (error) {
       console.error('Error loading users:', error)
-      
-      await Swal.fire({
-        title: 'Error!',
-        text: 'Failed to load users. Please refresh the page.',
-        icon: 'error',
-        confirmButtonColor: '#ef4444'
-      })
+      alert('Error loading users. Please check console for details.')
     } finally {
       setLoading(false)
     }
@@ -115,19 +103,6 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
   const executeBulkAction = async (actionData) => {
     try {
       setLoading(true)
-      
-      // Show loading alert
-      const loadingAlert = Swal.fire({
-        title: 'Processing...',
-        text: `Updating ${selectedUsers.length} user(s)`,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        didOpen: () => {
-          Swal.showLoading()
-        }
-      })
-      
       const promises = selectedUsers.map(async (userId) => {
         if (bulkAction === 'role') {
           // Get the current user data to preserve existing fields
@@ -170,25 +145,6 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
       
       await Promise.all(promises)
       await loadUsers()
-      
-      // Close loading alert
-      await Swal.close()
-      
-      // Show success message
-      await Swal.fire({
-        title: 'Success!',
-        text: `${selectedUsers.length} user(s) have been ${bulkAction === 'delete' ? 'deleted' : 'updated'} successfully.`,
-        icon: 'success',
-        confirmButtonColor: '#14b8a6',
-        timer: 2000,
-        showConfirmButton: false
-      })
-      
-      // Trigger insights data refresh if available
-      if (window.refreshInsightsData) {
-        window.refreshInsightsData()
-      }
-      
       setSelectedUsers([])
       setShowBulkActions(false)
       setShowRoleModal(false)
@@ -197,9 +153,6 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
       setBulkAction('')
     } catch (error) {
       console.error('Error executing bulk action:', error)
-      
-      // Close loading alert
-      await Swal.close()
       
       // Extract more specific error message
       let errorMessage = error.message
@@ -213,12 +166,7 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
         errorMessage = 'Server error. Please try again later.'
       }
       
-      await Swal.fire({
-        title: 'Error!',
-        text: errorMessage,
-        icon: 'error',
-        confirmButtonColor: '#ef4444'
-      })
+      alert(`Error executing bulk action: ${errorMessage}`)
     } finally {
       setLoading(false)
     }
@@ -415,6 +363,14 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
                   </span>
                 )}
               </th>
+              <th onClick={() => handleSort('createdAt')} className="sortable">
+                Created
+                {sortBy === 'createdAt' && (
+                  <span className="sort-indicator">
+                    {sortOrder === 'asc' ? '↑' : '↓'}
+                  </span>
+                )}
+              </th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -446,6 +402,9 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
                 <td>{user.email}</td>
                 <td>{getRoleBadge(user.role)}</td>
                 <td>{getStatusBadge(user.status)}</td>
+                <td>
+                  {new Date(user.createdAt).toLocaleDateString()}
+                </td>
                 <td>
                   <div className="action-buttons">
                     <button

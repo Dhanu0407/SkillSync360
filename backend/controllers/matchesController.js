@@ -30,15 +30,7 @@ const calculateMatchScore = (employee, projectRoles, project) => {
   ).filter(skill => skill.length > 0);
   
   const employeeSkills = (employee.skills || [])
-    .map(s => {
-      // Handle both old string format and new object format
-      if (typeof s === 'string') {
-        return s.toLowerCase().trim();
-      } else if (s && typeof s === 'object' && s.name) {
-        return s.name.toLowerCase().trim();
-      }
-      return '';
-    })
+    .map(s => s.toLowerCase().trim())
     .filter(skill => skill.length > 0);
   
   const employeeSkillSet = new Set(employeeSkills);
@@ -368,19 +360,11 @@ exports.applyProject = async (req, res) => {
     const employee = await Employee.findOne({ userId }).populate(
       "userId",
       "firstName lastName email"
-    ).populate('currentProject', 'title');
+    );
     console.log('Employee found:', employee);
     
     if (!employee) {
       return res.status(404).json({ message: "Employee profile not found" });
-    }
-
-    // Check if employee is already assigned to a project
-    if (employee.currentProject) {
-      return res.status(400).json({ 
-        message: `You are already assigned to "${employee.currentProject.title}". Please complete your current project before applying to new ones.`,
-        currentProject: employee.currentProject.title
-      });
     }
 
     const project = await Project.findById(projectId);

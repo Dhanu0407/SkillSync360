@@ -10,6 +10,7 @@ import {
   Briefcase,
   Phone,
   MapPin,
+  Calendar,
   Edit,
   CheckCircle,
   XCircle
@@ -57,6 +58,10 @@ const UserViewModal = ({
         <div className="user-view-modal-header">
           <h2>User Details</h2>
           <div className="header-actions">
+            <button className="btn-secondary" onClick={() => onEdit && onEdit(user)}>
+              <Edit size={16} />
+              Edit User
+            </button>
             <button className="close-btn" onClick={onClose}>
               <X size={24} />
             </button>
@@ -146,6 +151,33 @@ const UserViewModal = ({
               </div>
             </div>
 
+            <div className="detail-section">
+              <h4>System Information</h4>
+              <div className="detail-items">
+                <div className="detail-item">
+                  <Calendar size={16} />
+                  <span className="detail-label">Created:</span>
+                  <span className="detail-value">
+                    {new Date(user.createdAt).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </span>
+                </div>
+                <div className="detail-item">
+                  <Calendar size={16} />
+                  <span className="detail-label">Last Updated:</span>
+                  <span className="detail-value">
+                    {new Date(user.updatedAt || user.createdAt).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </span>
+                </div>
+              </div>
+            </div>
 
             {user.bio && (
               <div className="detail-section full-width">

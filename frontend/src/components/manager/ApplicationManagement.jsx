@@ -453,14 +453,9 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                   <div className="skills-section">
                     <h4>Skills</h4>
                     <div className="skills-list">
-                      {application.applicant.skills && Array.isArray(application.applicant.skills) ? 
-                        application.applicant.skills.map((skill, index) => (
-                          <span key={index} className="skill-tag">
-                            {typeof skill === 'string' ? skill : skill.name}
-                          </span>
-                        )) : 
-                        <span className="no-skills">No skills listed</span>
-                      }
+                      {application.applicant.skills.map((skill, index) => (
+                        <span key={index} className="skill-tag">{skill}</span>
+                      ))}
                     </div>
                   </div>
 

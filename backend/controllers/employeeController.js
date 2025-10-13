@@ -31,8 +31,6 @@ const getMyProfile = async (req, res) => {
   // ✅ Optional: return only the project title to frontend
     const employeeObj = employee.toObject();
     employeeObj.currentProject = employeeObj.currentProject?.title || null;
-    
-    
     res.json(employeeObj);
   } catch (error) {
     console.error("❌ Error fetching employee profile:", error);
@@ -86,38 +84,15 @@ const updateMyProfile = async (req, res) => {
     if (linkedIn !== undefined) employee.linkedIn = linkedIn;
     if (gitHub !== undefined) employee.gitHub = gitHub;
 
-    // ✅ Skills with levels (accepts array of skill objects)
+    // ✅ Fix: Skills (accepts both array & comma-separated string)
     if (skills !== undefined) {
-      let skillsArray = skills;
-      
-      // Handle JSON string format from FormData
-      if (typeof skills === 'string') {
-        try {
-          skillsArray = JSON.parse(skills);
-        } catch (error) {
-          console.error('Error parsing skills JSON:', error);
-          skillsArray = [];
-        }
-      }
-      
-      if (Array.isArray(skillsArray)) {
-        // Validate and format skills
-        employee.skills = skillsArray.map(skill => {
-          if (typeof skill === 'string') {
-            // Handle legacy string format - convert to object with default level
-            return {
-              name: skill.trim(),
-              level: 'beginner'
-            };
-          } else if (typeof skill === 'object' && skill.name) {
-            // Handle new object format
-            return {
-              name: skill.name.trim(),
-              level: skill.level || 'beginner'
-            };
-          }
-          return null;
-        }).filter(skill => skill !== null);
+      if (Array.isArray(skills)) {
+        employee.skills = skills;
+      } else if (typeof skills === "string") {
+        employee.skills = skills
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
       }
       employee.markModified("skills");
     }
