@@ -130,7 +130,9 @@ const UserModal = ({
     const { name, value } = e.target
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: value,
+      // Clear subrole when role is Manager or Admin
+      ...(name === 'role' && (value === 'Manager' || value === 'Admin') ? { subrole: '' } : {})
     }))
     
     // Clear error when user starts typing
@@ -445,13 +447,17 @@ const UserModal = ({
               <label htmlFor="subrole" className="form-label">
                 <Briefcase size={16} />
                 Subrole
+                {(formData.role === 'Manager' || formData.role === 'Admin') && (
+                  <span className="field-note">(Not applicable for {formData.role}s)</span>
+                )}
               </label>
               <select
                 id="subrole"
                 name="subrole"
                 value={formData.subrole}
                 onChange={handleInputChange}
-                className="form-select"
+                className={`form-select ${(formData.role === 'Manager' || formData.role === 'Admin') ? 'disabled' : ''}`}
+                disabled={formData.role === 'Manager' || formData.role === 'Admin'}
               >
                 <option value="">Select subrole</option>
                 {subroles.map(role => (

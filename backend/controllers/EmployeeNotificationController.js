@@ -94,6 +94,18 @@ const notifyJobApplicationStatus = async (employeeId, jobTitle, oldStatus, newSt
   );
 };
 
+// Project application status update
+const notifyProjectApplicationStatus = async (employeeId, projectTitle, oldStatus, newStatus, applicationId) => {
+  return await createNotificationForEvent(
+    employeeId,
+    "project_application_status",
+    "Project Application Status Updated",
+    `Your application for project "${projectTitle}" changed from ${oldStatus} to ${newStatus}.`,
+    `/project-applications/${applicationId}`,
+    "medium"
+  );
+};
+
 // General announcements
 const notifyGeneralAnnouncement = async (employeeId, title, message, link = null) => {
   return await createNotificationForEvent(
@@ -189,5 +201,6 @@ module.exports = {
   notifyCourseAssignment,
   notifyNewChatMessage,
   notifyJobApplicationStatus,
+  notifyProjectApplicationStatus,
   notifyGeneralAnnouncement,
 };

@@ -61,10 +61,6 @@ const CourseViewModal = ({
         <div className="course-view-modal-header">
           <h2>Course Details</h2>
           <div className="header-actions">
-            <button className="btn-secondary" onClick={() => onEdit && onEdit(course)}>
-              <Edit size={16} />
-              Edit Course
-            </button>
             <button className="close-btn" onClick={onClose}>
               <X size={24} />
             </button>

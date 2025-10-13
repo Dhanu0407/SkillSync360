@@ -235,6 +235,36 @@ const AdminService = {
     }
   },
 
+  getAllProjectsAdmin: async () => {
+    try {
+      const response = await api.get('/projects/admin/all')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching all projects for admin:', error)
+      throw error
+    }
+  },
+
+  getProjectsOverview: async () => {
+    try {
+      const response = await api.get('/projects/admin/overview')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching projects overview:', error)
+      throw error
+    }
+  },
+
+  getBenchUtilization: async () => {
+    try {
+      const response = await api.get('/projects/admin/bench-utilization')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching bench utilization:', error)
+      throw error
+    }
+  },
+
   createProject: async (projectData) => {
     try {
       const response = await api.post('/projects/create', projectData)
@@ -251,6 +281,36 @@ const AdminService = {
       return response.data
     } catch (error) {
       console.error('Error updating project:', error)
+      throw error
+    }
+  },
+
+  updateProjectProgress: async (projectId, progressData) => {
+    try {
+      const response = await api.put(`/projects/${projectId}/progress`, progressData)
+      return response.data
+    } catch (error) {
+      console.error('Error updating project progress:', error)
+      throw error
+    }
+  },
+
+  assignEmployeeToProject: async (projectId, employeeId) => {
+    try {
+      const response = await api.post(`/projects/${projectId}/assign/${employeeId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error assigning employee to project:', error)
+      throw error
+    }
+  },
+
+  removeEmployeeFromProject: async (projectId, employeeId) => {
+    try {
+      const response = await api.delete(`/projects/${projectId}/remove/${employeeId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error removing employee from project:', error)
       throw error
     }
   },
@@ -336,6 +396,76 @@ const AdminService = {
       return response.data
     } catch (error) {
       console.error('Error fetching messages:', error)
+      throw error
+    }
+  },
+
+  // Project Overview - Admin specific endpoints - REMOVED
+
+  // Insights & Reports
+  getTrainingEffectiveness: async () => {
+    try {
+      const response = await api.get('/admin/training-effectiveness')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching training effectiveness:', error)
+      throw error
+    }
+  },
+
+  getSkillDistribution: async () => {
+    try {
+      const response = await api.get('/admin/skill-distribution')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching skill distribution:', error)
+      throw error
+    }
+  },
+
+  getDepartmentalView: async (department = 'all') => {
+    try {
+      const response = await api.get(`/admin/departmental-view?department=${department}`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching departmental view:', error)
+      throw error
+    }
+  },
+
+  exportReports: async (type, format) => {
+    try {
+      const response = await api.post('/admin/export-reports', {
+        type,
+        format
+      }, {
+        responseType: format === 'excel' ? 'blob' : 'json'
+      })
+      
+      if (format === 'excel') {
+        // Create a blob URL and trigger download
+        const blob = new Blob([response.data], { 
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+        })
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        
+        // Generate filename based on type and timestamp
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-')
+        link.download = `${type}-report-${timestamp}.xlsx`
+        
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+        
+        return { success: true, message: 'Excel file downloaded successfully' }
+      } else {
+        return response.data
+      }
+    } catch (error) {
+      console.error('Error exporting reports:', error)
       throw error
     }
   },

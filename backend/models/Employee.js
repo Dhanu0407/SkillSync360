@@ -20,15 +20,18 @@ const employeeSchema = new mongoose.Schema(
       required: true, // links employee profile to user login
     },
 
-    skills: {
-      type: [String],
-      validate: {
-        validator: function (arr) {
-          return !arr || arr.length <= 50;
-        },
-        message: "You can specify up to 50 skills only",
+    skills: [{
+      name: {
+        type: String,
+        required: true,
+        trim: true
       },
-    },
+      level: {
+        type: String,
+        enum: ['beginner', 'intermediate', 'advanced'],
+        default: 'beginner'
+      }
+    }],
      interests: {
       type: [String],
       default: [],
