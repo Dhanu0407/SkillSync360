@@ -13,6 +13,10 @@ const {
   approveApplication,
   rejectApplication,
   submitApplicationFeedback,
+  scheduleInterview,
+  rescheduleInterview,
+  cancelInterview,
+  getInterviewDetails,
   debugAllApplications,
 } = require("../controllers/jobPostController");
 
@@ -42,6 +46,12 @@ router.get("/:id/applications", protect, getJobApplications);
 router.put("/:id/applications/:applicationId/approve", protect, authorizeRoles("Admin", "Manager"), approveApplication);
 router.put("/:id/applications/:applicationId/reject", protect, authorizeRoles("Admin", "Manager"), rejectApplication);
 router.post("/:id/applications/:applicationId/feedback", protect, authorizeRoles("Admin", "Manager"), submitApplicationFeedback);
+
+// Interview scheduling routes
+router.post("/:id/applications/:applicationId/schedule-interview", protect, authorizeRoles("Admin", "Manager"), scheduleInterview);
+router.put("/:id/applications/:applicationId/reschedule-interview", protect, authorizeRoles("Admin", "Manager"), rescheduleInterview);
+router.put("/:id/applications/:applicationId/cancel-interview", protect, authorizeRoles("Admin", "Manager"), cancelInterview);
+router.get("/:id/applications/:applicationId/interview-details", protect, authorizeRoles("Admin", "Manager"), getInterviewDetails);
 
 // Debug route
 router.get("/debug/applications", protect, debugAllApplications);

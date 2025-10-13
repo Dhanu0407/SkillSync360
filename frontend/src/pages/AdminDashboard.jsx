@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 import AuthService from '../services/AuthService.js'
 import AdminService from '../services/AdminService.js'
@@ -14,6 +15,7 @@ import CourseViewModal from '../components/admin/CourseViewModal.jsx'
 import AdminProfile from '../components/admin/AdminProfile.jsx'
 import InsightsReports from '../components/admin/InsightsReports.jsx'
 import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
+import PricingCards from '../components/admin/PricingCards.jsx'
 import { 
   Users, 
   BookOpen, 
@@ -39,9 +41,20 @@ import {
 import './AdminDashboardLayout.css'
 
 function AdminDashboard() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [user, setUser] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('dashboard')
+  
+  // Get current tab from URL path
+  const getCurrentTab = () => {
+    const path = location.pathname
+    if (path === '/admin' || path === '/admin/') return 'dashboard'
+    const tab = path.split('/admin/')[1]
+    return tab || 'dashboard'
+  }
+  
+  const [activeTab, setActiveTab] = useState(getCurrentTab())
   const [dashboardData, setDashboardData] = useState({
     overview: {
       totalUsers: 0,
@@ -94,6 +107,22 @@ function AdminDashboard() {
 
     return () => clearInterval(refreshInterval)
   }, [])
+
+  // Sync activeTab with URL changes
+  useEffect(() => {
+    const newTab = getCurrentTab()
+    setActiveTab(newTab)
+  }, [location.pathname])
+
+  // Function to handle tab changes with navigation
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    if (tab === 'dashboard') {
+      navigate('/admin')
+    } else {
+      navigate(`/admin/${tab}`)
+    }
+  }
 
   // Close sidebar on mobile when clicking outside
   useEffect(() => {
@@ -762,7 +791,7 @@ function AdminDashboard() {
             
             <button 
               className="quick-action-btn"
-              onClick={() => setActiveTab('all-user')}
+              onClick={() => handleTabChange('all-user')}
             >
               <UserCheck size={24} />
               <span>Manage Users</span>
@@ -770,7 +799,7 @@ function AdminDashboard() {
             
             <button 
               className="quick-action-btn"
-              onClick={() => setActiveTab('courses')}
+              onClick={() => handleTabChange('courses')}
             >
               <FileText size={24} />
               <span>Manage Courses</span>
@@ -778,7 +807,7 @@ function AdminDashboard() {
             
             <button 
               className="quick-action-btn"
-              onClick={() => setActiveTab('analytics')}
+              onClick={() => handleTabChange('analytics')}
             >
               <BarChart3 size={24} />
               <span>View Analytics</span>
@@ -786,7 +815,7 @@ function AdminDashboard() {
             
             <button 
               className="quick-action-btn"
-              onClick={() => setActiveTab('notifications')}
+              onClick={() => handleTabChange('notifications')}
             >
               <Bell size={24} />
               <span>Notifications</span>
@@ -949,76 +978,6 @@ function AdminDashboard() {
     </div>
   )
 
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return renderDashboard()
-      case 'all-user':
-        return <UserManagement 
-          onUserEdit={handleUserEdit}
-          onUserDelete={handleUserDelete}
-          onUserView={handleUserView}
-          onUserCreate={handleUserCreate}
-          activeTab={activeTab}
-        />
-      case 'courses':
-        return renderCourses()
-      case 'skills-learning':
-        return (
-          <div className="dashboard-content">
-            <div className="dashboard-header">
-              <div className="header-left">
-                <h1>Skills & Learning</h1>
-                <p>Manage skills, learning paths, and educational content.</p>
-              </div>
-            </div>
-            <div className="empty-state">
-              <GraduationCap size={48} />
-              <h3>Skills & Learning Management</h3>
-              <p>Skills and learning management functionality will be implemented here.</p>
-            </div>
-          </div>
-        )
-      case 'projects-overview':
-        return <ProjectsOverview />
-      case 'insights-reports':
-        return <InsightsReports />
-      case 'notifications':
-        return (
-          <div className="dashboard-content">
-            <div className="dashboard-header">
-              <div className="header-left">
-                <h1>Notifications</h1>
-                <p>Manage system notifications and alerts.</p>
-              </div>
-            </div>
-            <div className="empty-state">
-              <Bell size={48} />
-              <h3>Notification Center</h3>
-              <p>Notification management functionality will be implemented here.</p>
-            </div>
-          </div>
-        )
-      case 'system-settings':
-        return (
-          <div className="dashboard-content">
-            <div className="dashboard-header">
-              <div className="header-left">
-                <h1>System Settings</h1>
-                <p>Configure system-wide settings and preferences.</p>
-              </div>
-            </div>
-            <div className="empty-state">
-              <Cog size={48} />
-              <h3>System Settings</h3>
-              <p>System configuration and settings management will be implemented here.</p>
-            </div>
-          </div>
-        )
-      default:
-        return renderDashboard()
-    }
-  }
 
   if (loading) {
     return (
@@ -1043,7 +1002,7 @@ function AdminDashboard() {
       <div className={`admin-sidebar-container ${sidebarOpen ? 'open' : ''}`}>
         <AdminSidebar
           currentPage={activeTab}
-          setCurrentPage={setActiveTab}
+          setCurrentPage={handleTabChange}
           user={user}
           onLogout={handleLogout}
           onClose={() => setSidebarOpen(false)}
@@ -1054,7 +1013,82 @@ function AdminDashboard() {
       {/* Main Content */}
       <main className="main-content">
         <div className="content">
-          {renderContent()}
+          <Routes>
+            <Route path="/" element={renderDashboard()} />
+            <Route path="/dashboard" element={renderDashboard()} />
+            <Route path="/all-user" element={<UserManagement 
+              onUserEdit={handleUserEdit}
+              onUserDelete={handleUserDelete}
+              onUserView={handleUserView}
+              onUserCreate={handleUserCreate}
+              activeTab={activeTab}
+            />} />
+            <Route path="/courses" element={renderCourses()} />
+            <Route path="/skills-learning" element={
+              <div className="dashboard-content">
+                <div className="dashboard-header">
+                  <div className="header-left">
+                    <h1>Skills & Learning</h1>
+                    <p>Manage skills, learning paths, and educational content.</p>
+                  </div>
+                </div>
+                <div className="empty-state">
+                  <GraduationCap size={48} />
+                  <h3>Skills & Learning Management</h3>
+                  <p>Skills and learning management functionality will be implemented here.</p>
+                </div>
+              </div>
+            } />
+            <Route path="/projects-overview" element={<ProjectsOverview />} />
+            <Route path="/insights-reports" element={<InsightsReports />} />
+            <Route path="/notifications" element={
+              <div className="dashboard-content">
+                <div className="dashboard-header">
+                  <div className="header-left">
+                    <h1>Notifications</h1>
+                    <p>Manage system notifications and alerts.</p>
+                  </div>
+                </div>
+                <div className="empty-state">
+                  <Bell size={48} />
+                  <h3>Notification Center</h3>
+                  <p>Notification management functionality will be implemented here.</p>
+                </div>
+              </div>
+            } />
+            <Route path="/system-settings" element={
+              <div className="dashboard-content">
+                <div className="dashboard-header">
+                  <div className="header-left">
+                    <h1>System Settings</h1>
+                    <p>Configure system-wide settings and preferences.</p>
+                  </div>
+                </div>
+                
+                {/* Pricing Plans Section */}
+                <div className="settings-section">
+                  <div className="section-header">
+                    <h2>Pricing Plans</h2>
+                    <p>Manage subscription plans and pricing tiers for your organization</p>
+                  </div>
+                  <PricingCards />
+                </div>
+
+                {/* Other Settings Placeholder */}
+                <div className="settings-section">
+                  <div className="section-header">
+                    <h2>General Settings</h2>
+                    <p>Configure general system settings and preferences</p>
+                  </div>
+                  <div className="empty-state">
+                    <Cog size={48} />
+                    <h3>General Settings</h3>
+                    <p>System configuration and settings management will be implemented here.</p>
+                  </div>
+                </div>
+              </div>
+            } />
+          </Routes>
         </div>
       </main>
 

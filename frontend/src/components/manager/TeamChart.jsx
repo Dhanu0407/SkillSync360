@@ -1,41 +1,40 @@
 import React, { useState, useEffect } from 'react'
 
 const TeamChart = ({ employees = [], projects = [] }) => {
-  const [hoveredSegment, setHoveredSegment] = useState(null)
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (employees.length > 0 || projects.length > 0) {
+    if (employees.length > 0) {
       generateTeamData()
     } else {
       setLoading(false)
     }
-  }, [employees, projects])
+  }, [employees])
 
   const generateTeamData = () => {
-    // Count employees by department/role
+    // Count employees by department/role - ONLY from assigned employees
     const departmentCount = {}
     const roleCount = {}
     
-    // Count from employees
+    // Count from assigned employees only (not from project roles)
     employees.forEach(emp => {
       const dept = emp.department || 'Other'
-      const role = emp.role || 'Employee'
+      const role = emp.subrole || emp.role || 'Employee'
       
       departmentCount[dept] = (departmentCount[dept] || 0) + 1
       roleCount[role] = (roleCount[role] || 0) + 1
     })
 
-    // Count from project roles required
-    projects.forEach(project => {
-      if (project.rolesRequired) {
-        project.rolesRequired.forEach(role => {
-          const roleName = role.role || 'Other'
-          roleCount[roleName] = (roleCount[roleName] || 0) + (role.count || 0)
-        })
-      }
-    })
+    // Remove project roles counting - we only want assigned employees
+    // projects.forEach(project => {
+    //   if (project.rolesRequired) {
+    //     project.rolesRequired.forEach(role => {
+    //       const roleName = role.role || 'Other'
+    //       roleCount[roleName] = (roleCount[roleName] || 0) + (role.count || 0)
+    //     })
+    //   }
+    // })
 
     // Create chart data from role distribution with professional color scheme
     const colors = [
@@ -91,8 +90,6 @@ const TeamChart = ({ employees = [], projects = [] }) => {
                   transform: `rotate(${rotation}deg)`,
                   animationDelay: `${index * 0.2}s`
                 }}
-                onMouseEnter={() => setHoveredSegment(item)}
-                onMouseLeave={() => setHoveredSegment(null)}
               ></div>
             )
           })}
@@ -120,16 +117,6 @@ const TeamChart = ({ employees = [], projects = [] }) => {
         ))}
       </div>
 
-      {hoveredSegment && (
-        <div className="hovered-segment-info">
-          <div className="segment-color" style={{ backgroundColor: hoveredSegment.color }}></div>
-          <div className="segment-details">
-            <span className="segment-name">{hoveredSegment.name}</span>
-            <span className="segment-value">{hoveredSegment.value} members</span>
-            <span className="segment-percentage">{((hoveredSegment.value / total) * 100).toFixed(1)}%</span>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

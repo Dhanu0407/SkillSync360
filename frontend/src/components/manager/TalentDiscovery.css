@@ -59,6 +59,50 @@
   font-weight: 500;
 }
 
+/* Header Actions */
+.talent-discovery .header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Transfer Requests Button Specific Styling */
+.talent-discovery .transfer-requests-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.talent-discovery .transfer-requests-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.talent-discovery .notification-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ef4444;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Section Header */
 .talent-discovery .section-header {
   margin-bottom: 2rem;
@@ -107,6 +151,7 @@
   background: #ffffff;
   color: #374151;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  position: relative;
 }
 
 .talent-discovery .tab:hover {
@@ -129,6 +174,16 @@
   background: var(--gradient-primary);
   box-shadow: 0 6px 16px rgba(20, 184, 166, 0.4);
   transform: translateY(-2px);
+}
+
+.talent-discovery .tab-badge {
+  background: #ef4444;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 4px;
 }
 
 /* Error Message */
@@ -1139,6 +1194,141 @@
   margin-bottom: 0.2rem;
 }
 
+/* Transfer Requests Section */
+.talent-discovery .transfers-section {
+  margin-top: 20px;
+}
+
+.talent-discovery .transfer-requests-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.talent-discovery .transfer-request-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s;
+}
+
+.talent-discovery .transfer-request-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.talent-discovery .request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.talent-discovery .employee-info h3 {
+  margin: 0 0 4px 0;
+  color: #111827;
+  font-size: 18px;
+}
+
+.talent-discovery .employee-info p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.talent-discovery .request-details {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.talent-discovery .detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.talent-discovery .detail-row .label {
+  font-weight: 500;
+  color: #374151;
+}
+
+.talent-discovery .request-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.talent-discovery .btn-outline {
+  background: white;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.talent-discovery .btn-outline:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.talent-discovery .btn-primary {
+  background: #3b82f6;
+  color: white;
+  border: 1px solid #3b82f6;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.talent-discovery .btn-primary:hover {
+  background: #2563eb;
+}
+
+/* Status badges for transfer requests */
+.talent-discovery .status-pending {
+  background: #fef3c7;
+  color: #d97706;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.talent-discovery .status-approved {
+  background: #d1fae5;
+  color: #059669;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.talent-discovery .status-rejected {
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.talent-discovery .status-completed {
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Loading & Empty States */
 .talent-discovery .loading-state,
 .talent-discovery .empty-state {
@@ -1226,6 +1416,21 @@
     margin: 1rem;
     max-height: calc(100vh - 2rem);
   }
+
+  .talent-discovery .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .talent-discovery .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .talent-discovery .tabs {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1240,5 +1445,18 @@
   
   .talent-discovery .card-actions-inline {
     flex-wrap: wrap;
+  }
+
+  .talent-discovery .transfer-request-card {
+    padding: 16px;
+  }
+
+  .talent-discovery .request-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .talent-discovery .request-actions {
+    flex-direction: column;
   }
 }

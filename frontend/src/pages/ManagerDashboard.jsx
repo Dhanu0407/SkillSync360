@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 import AuthService from '../services/AuthService.js'
 import ManagerService from '../services/ManagerService.js'
@@ -89,9 +90,20 @@ import {
 } from 'lucide-react'
 
 function ManagerDashboard() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [user, setUser] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('dashboard')
+  
+  // Get current tab from URL path
+  const getCurrentTab = () => {
+    const path = location.pathname
+    if (path === '/manager' || path === '/manager/') return 'dashboard'
+    const tab = path.split('/manager/')[1]
+    return tab || 'dashboard'
+  }
+  
+  const [activeTab, setActiveTab] = useState(getCurrentTab())
   const [dashboardData, setDashboardData] = useState({
     totalEmployees: 0,
     activeProjects: 0,
@@ -128,6 +140,22 @@ function ManagerDashboard() {
     setUser(currentUser)
     loadDashboardData()
   }, [])
+
+  // Sync activeTab with URL changes
+  useEffect(() => {
+    const newTab = getCurrentTab()
+    setActiveTab(newTab)
+  }, [location.pathname])
+
+  // Function to handle tab changes with navigation
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    if (tab === 'dashboard') {
+      navigate('/manager')
+    } else {
+      navigate(`/manager/${tab}`)
+    }
+  }
 
   // Close user menu when clicking outside
   useEffect(() => {
@@ -504,7 +532,7 @@ function ManagerDashboard() {
 
             <button 
               className="quick-action-btn secondary"
-              onClick={() => setActiveTab('employees')}
+              onClick={() => handleTabChange('employees')}
             >
               <div className="quick-action-icon">
                 <Users size={24} />
@@ -517,7 +545,7 @@ function ManagerDashboard() {
 
             <button 
               className="quick-action-btn success"
-              onClick={() => setActiveTab('analytics')}
+              onClick={() => handleTabChange('analytics')}
             >
               <div className="quick-action-icon">
                 <BarChart3 size={24} />
@@ -530,7 +558,7 @@ function ManagerDashboard() {
 
             <button 
               className="quick-action-btn warning"
-              onClick={() => setActiveTab('notifications')}
+              onClick={() => handleTabChange('notifications')}
             >
               <div className="quick-action-icon">
                 <Bell size={20} />
@@ -546,7 +574,7 @@ function ManagerDashboard() {
 
             <button 
               className="quick-action-btn info"
-              onClick={() => setActiveTab('messages')}
+              onClick={() => handleTabChange('messages')}
             >
               <div className="quick-action-icon">
                 <MessageCircle size={24} />
@@ -559,7 +587,7 @@ function ManagerDashboard() {
 
             <button 
               className="quick-action-btn danger"
-              onClick={() => setActiveTab('talent-discovery')}
+              onClick={() => handleTabChange('talent-discovery')}
             >
               <div className="quick-action-icon">
                 <UserCheck size={24} />
@@ -851,32 +879,6 @@ function ManagerDashboard() {
     </div>
   )
 
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return renderDashboard()
-      case 'employees':
-        return renderEmployees()
-      case 'projects':
-        return renderProjects()
-      case 'analytics':
-        return renderAnalytics()
-      case 'applications':
-        return renderApplications()
-      case 'talent-discovery':
-        return renderTalentDiscovery()
-      case 'internal-gig-board':
-        return renderInternalGigBoard()
-      case 'notifications':
-        return renderNotifications()
-      case 'messages':
-        return <Chat />
-      case 'settings':
-        return renderSettings()
-      default:
-        return renderDashboard()
-    }
-  }
 
   if (loading) {
     return (
@@ -901,7 +903,7 @@ function ManagerDashboard() {
       <div className={`manager-sidebar-container ${sidebarOpen ? 'open' : ''}`}>
         <Sidebar
           currentPage={activeTab}
-          setCurrentPage={setActiveTab}
+          setCurrentPage={handleTabChange}
           user={user}
           onLogout={handleLogout}
           onClose={() => setSidebarOpen(false)}
@@ -912,7 +914,28 @@ function ManagerDashboard() {
       {/* Main Content */}
       <main className="manager-main-content">
         <div className="manager-content">
-          {renderContent()}
+          <Routes>
+            <Route path="/" element={renderDashboard()} />
+            <Route path="/dashboard" element={renderDashboard()} />
+            <Route path="/employees" element={renderEmployees()} />
+            <Route path="/projects" element={renderProjects()} />
+            <Route path="/analytics" element={<AnalyticsReports />} />
+            <Route path="/applications" element={<InternalGigBoard />} />
+            <Route path="/talent-discovery" element={<TalentDiscovery />} />
+            <Route path="/internal-gig-board" element={<InternalGigBoard />} />
+            <Route path="/notifications" element={<NotificationPage />} />
+            <Route path="/messages" element={<Chat />} />
+            <Route path="/settings" element={
+              <div className="manager-page-container">
+                <ProfileManager
+                  user={user}
+                  onUpdate={(updatedProfile) => {
+                    setUser(prev => ({ ...prev, ...updatedProfile }))
+                  }}
+                />
+              </div>
+            } />
+          </Routes>
         </div>
       </main>
 

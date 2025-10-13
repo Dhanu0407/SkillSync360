@@ -118,6 +118,52 @@ class JobService {
       throw error
     }
   }
+
+  // Schedule interview
+  static async scheduleInterview(jobId, applicationId, interviewData) {
+    try {
+      const response = await api.post(`/jobposts/${jobId}/applications/${applicationId}/schedule-interview`, interviewData)
+      return response.data
+    } catch (error) {
+      console.error('Error scheduling interview:', error)
+      throw error
+    }
+  }
+
+  // Reschedule interview
+  static async rescheduleInterview(jobId, applicationId, interviewData) {
+    try {
+      const response = await api.put(`/jobposts/${jobId}/applications/${applicationId}/reschedule-interview`, interviewData)
+      return response.data
+    } catch (error) {
+      console.error('Error rescheduling interview:', error)
+      throw error
+    }
+  }
+
+  // Cancel interview
+  static async cancelInterview(jobId, applicationId, reason = '') {
+    try {
+      const response = await api.put(`/jobposts/${jobId}/applications/${applicationId}/cancel-interview`, {
+        reason
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error cancelling interview:', error)
+      throw error
+    }
+  }
+
+  // Get interview details
+  static async getInterviewDetails(jobId, applicationId) {
+    try {
+      const response = await api.get(`/jobposts/${jobId}/applications/${applicationId}/interview-details`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching interview details:', error)
+      throw error
+    }
+  }
 }
 
 export default JobService
