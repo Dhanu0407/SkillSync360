@@ -690,11 +690,95 @@ const updateProjectProgress = async (req, res) => {
 };
 
 // Assign employee to project
+// const assignEmployeeToProject = async (req, res) => {
+//   try {
+//     const { projectId, employeeId } = req.params;
+    
+//     console.log('🔍 Assign employee to project:', { projectId, employeeId, userRole: req.user?.role, userId: req.user?._id });
+
+//     // Check if project exists
+//     const project = await Project.findById(projectId);
+//     if (!project) {
+//       console.log('❌ Project not found:', projectId);
+//       return res.status(404).json({ message: 'Project not found' });
+//     }
+    
+//     console.log('✅ Project found:', project.title);
+
+//     // Check if user has permission to manage this project
+//     // Admin can assign to any project, Manager can only assign to their own projects
+//     console.log('🔐 Checking permissions:', { 
+//       userRole: req.user.role, 
+//       projectCreatedBy: project.createdBy.toString(), 
+//       projectTeamLead: project.teamLead?.toString(),
+//       userId: req.user._id.toString()
+//     });
+    
+//     if (req.user.role !== 'Admin') {
+//       const hasPermission = project.createdBy.toString() === req.user._id.toString() || 
+//                            project.teamLead?.toString() === req.user._id.toString();
+//       console.log('🔐 Permission check result:', hasPermission);
+//       if (!hasPermission) {
+//         console.log('❌ Permission denied');
+//         return res.status(403).json({ message: 'You do not have permission to manage this project' });
+//       }
+//     } else {
+//       console.log('✅ Admin user - permission granted');
+//     }
+
+//     const employee = await Employee.findById(employeeId).populate('userId');
+//     if (!employee) {
+//       console.log('❌ Employee not found:', employeeId);
+//       return res.status(404).json({ message: 'Employee not found' });
+//     }
+    
+//     console.log('✅ Employee found:', employee.userId?.firstName, employee.userId?.lastName);
+
+//     // Check if employee is already assigned
+//     if (project.assignedEmployees.includes(employee.userId._id)) {
+//       return res.status(400).json({ message: 'Employee is already assigned to this project' });
+//     }
+
+//     // Check team size limit
+//     if (project.assignedEmployees.length >= project.maxTeamSize) {
+//       return res.status(400).json({ message: 'Project team size limit reached' });
+//     }
+
+//     // Add employee to project
+//     project.assignedEmployees.push(employee.userId._id);
+//     project.teamSize = project.assignedEmployees.length;
+//     await project.save();
+
+//     // Update employee's current project
+//     employee.currentProject = projectId;
+//     await employee.save();
+
+//     // Create notification for project assignment
+//     try {
+//       const { notifyProjectAssignment } = require('./EmployeeNotificationController');
+//       await notifyProjectAssignment(employee.userId._id, project.title, project._id);
+//     } catch (notificationError) {
+//       console.error('Error creating project assignment notification:', notificationError);
+//     }
+
+//     // Populate the updated project
+//     const updatedProject = await Project.findById(projectId)
+//       .populate('createdBy', 'firstName lastName email role')
+//       .populate('assignedEmployees', 'firstName lastName email role')
+//       .populate('teamLead', 'firstName lastName email role');
+
+//     res.json({ message: 'Employee assigned to project successfully', project: updatedProject });
+//   } catch (error) {
+//     console.error('Error assigning employee to project:', error);
+//     res.status(500).json({ message: 'Error assigning employee to project', error: error.message });
+//   }
+// };
+
 const assignEmployeeToProject = async (req, res) => {
   try {
-    const { projectId, employeeId } = req.params;
-    
-    console.log('🔍 Assign employee to project:', { projectId, employeeId, userRole: req.user?.role, userId: req.user?._id });
+    const { projectId, userId } = req.params; // <-- changed employeeId to userId
+
+    console.log('🔍 Assign employee to project:', { projectId, userId, userRole: req.user?.role, userId: req.user?._id });
 
     // Check if project exists
     const project = await Project.findById(projectId);
@@ -706,14 +790,6 @@ const assignEmployeeToProject = async (req, res) => {
     console.log('✅ Project found:', project.title);
 
     // Check if user has permission to manage this project
-    // Admin can assign to any project, Manager can only assign to their own projects
-    console.log('🔐 Checking permissions:', { 
-      userRole: req.user.role, 
-      projectCreatedBy: project.createdBy.toString(), 
-      projectTeamLead: project.teamLead?.toString(),
-      userId: req.user._id.toString()
-    });
-    
     if (req.user.role !== 'Admin') {
       const hasPermission = project.createdBy.toString() === req.user._id.toString() || 
                            project.teamLead?.toString() === req.user._id.toString();
@@ -726,9 +802,10 @@ const assignEmployeeToProject = async (req, res) => {
       console.log('✅ Admin user - permission granted');
     }
 
-    const employee = await Employee.findById(employeeId).populate('userId');
+    // Find employee by userId instead of Employee._id
+    const employee = await Employee.findOne({ userId }).populate('userId');
     if (!employee) {
-      console.log('❌ Employee not found:', employeeId);
+      console.log('❌ Employee not found:', userId);
       return res.status(404).json({ message: 'Employee not found' });
     }
     
@@ -773,6 +850,7 @@ const assignEmployeeToProject = async (req, res) => {
     res.status(500).json({ message: 'Error assigning employee to project', error: error.message });
   }
 };
+
 
 // Remove employee from project
 const removeEmployeeFromProject = async (req, res) => {
@@ -825,6 +903,8 @@ const removeEmployeeFromProject = async (req, res) => {
     res.status(500).json({ message: 'Error removing employee from project', error: error.message });
   }
 };
+
+
 
 module.exports = { 
   createProject, 
