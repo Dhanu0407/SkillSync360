@@ -142,6 +142,16 @@ const TalentDiscovery = () => {
 
       const mergedTalents = (data.talents || []).map((app) => {
         const employee = app.employeeId || {};
+        
+        // Ensure skills and interests are arrays
+        const employeeSkills = Array.isArray(employee.skills) 
+          ? employee.skills.map(skill => typeof skill === 'string' ? skill : String(skill))
+          : [];
+          
+        const employeeInterests = Array.isArray(employee.interests)
+          ? employee.interests.map(interest => typeof interest === 'string' ? interest : String(interest))
+          : [];
+
         return {
           ...app,
           employee: {
@@ -150,7 +160,7 @@ const TalentDiscovery = () => {
             lastName: app.lastName || employee.lastName || "",
             email: app.email || employee.email || "",
             matchScore: app.matchScore || 0,
-            skills: employee.skills || [],
+            skills: employeeSkills, // Use the sanitized array
             location: employee.location || app.location || "",
             availability: employee.availability || app.availability || "",
             subrole: employee.subrole || "",
@@ -168,7 +178,7 @@ const TalentDiscovery = () => {
             gender: employee.gender || "",
             phone: employee.phone || "",
             address: employee.address || "",
-            interests: employee.interests || [],
+            interests: employeeInterests, // Use the sanitized array
             experienceDetails: employee.experienceDetails || {},
           },
           status: app.status || "Applied",
@@ -895,16 +905,18 @@ const TalentDiscovery = () => {
                           )}
                         </div>
 
-                        {/* Skills Section */}
+                        {/* Skills Section - FIXED: Safe array handling */}
                         <div className="skills-section">
                           <h4>Skills</h4>
                           <div className="skills-list">
-                            {emp.skills?.slice(0, 4).map((skill, i) => (
-                              <span key={i} className="skill-tag">
-                                {skill}
-                              </span>
-                            ))}
-                            {emp.skills?.length > 4 && (
+                            {Array.isArray(emp.skills) 
+                              ? emp.skills.slice(0, 4).map((skill, i) => (
+                                  <span key={i} className="skill-tag">
+                                    {typeof skill === 'string' ? skill : JSON.stringify(skill)}
+                                  </span>
+                                ))
+                              : null}
+                            {Array.isArray(emp.skills) && emp.skills.length > 4 && (
                               <span className="skill-tag more">
                                 +{emp.skills.length - 4} more
                               </span>
@@ -956,35 +968,35 @@ const TalentDiscovery = () => {
                               </div>
                             )}
 
-                            {/* All Skills */}
-                            {emp.skills?.length > 3 && (
+                            {/* All Skills - FIXED: Safe array handling */}
+                            {Array.isArray(emp.skills) && emp.skills.length > 3 && (
                               <div className="talent-skills">
                                 <h4>All Skills</h4>
                                 <div className="skills-list">
-                                  {emp.skills?.map((skill, i) => (
+                                  {emp.skills.map((skill, i) => (
                                     <span key={i} className="skill-tag">
-                                      {skill}
+                                      {typeof skill === 'string' ? skill : JSON.stringify(skill)}
                                     </span>
                                   ))}
                                 </div>
                               </div>
                             )}
 
-                            {/* Interests */}
-                            {emp.interests && emp.interests.length > 0 && (
+                            {/* Interests - FIXED: Safe array handling */}
+                            {Array.isArray(emp.interests) && emp.interests.length > 0 && (
                               <div className="talent-interests">
                                 <h4>Interests</h4>
                                 <div className="interests-list">
                                   {emp.interests.map((interest, i) => (
                                     <span key={i} className="interest-tag">
-                                      {interest}
+                                      {typeof interest === 'string' ? interest : JSON.stringify(interest)}
                                     </span>
                                   ))}
                                 </div>
                               </div>
                             )}
 
-                            {/* Resume & Certifications */}
+                            {/* Resume & Certifications - FIXED: Safe array handling */}
                             <div className="talent-documents">
                               {emp.resume?.url && (
                                 <a
@@ -996,7 +1008,7 @@ const TalentDiscovery = () => {
                                   View Resume
                                 </a>
                               )}
-                              {emp.certifications?.length > 0 && (
+                              {Array.isArray(emp.certifications) && emp.certifications.length > 0 && (
                                 <div className="certifications-list">
                                   {emp.certifications.slice(0, 2).map((cert, i) => (
                                     <a
@@ -1006,7 +1018,7 @@ const TalentDiscovery = () => {
                                       rel="noopener noreferrer"
                                       className="document-link"
                                     >
-                                      {cert.originalName}
+                                      {typeof cert.originalName === 'string' ? cert.originalName : 'Certificate'}
                                     </a>
                                   ))}
                                   {emp.certifications.length > 2 && (

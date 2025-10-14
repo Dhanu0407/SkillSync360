@@ -31,6 +31,9 @@ const MATCH_WEIGHTS = {
 // -----------------------------
 // Helper: Calculate Match Score
 // -----------------------------
+// -----------------------------
+// Helper: Calculate Match Score - FIXED VERSION
+// -----------------------------
 const calculateMatchScore = (employee, projectRoles, project) => {
   if (!employee || !projectRoles || !Array.isArray(projectRoles)) {
     return 0;
@@ -40,11 +43,31 @@ const calculateMatchScore = (employee, projectRoles, project) => {
 
   // --- Skills Matching (50% weight) ---
   const projectSkills = projectRoles.flatMap(r => 
-    (r.skills || []).map(s => s.toLowerCase().trim())
-  ).filter(skill => skill.length > 0);
+    (r.skills || [])
+      .map(s => {
+        // Handle non-string skills
+        if (typeof s === 'string') {
+          return s.toLowerCase().trim();
+        } else if (s && typeof s === 'object') {
+          return String(s).toLowerCase().trim();
+        } else {
+          return String(s || '').toLowerCase().trim();
+        }
+      })
+      .filter(skill => skill.length > 0)
+  );
   
   const employeeSkills = (employee.skills || [])
-    .map(s => s.toLowerCase().trim())
+    .map(s => {
+      // Handle non-string skills for employee as well
+      if (typeof s === 'string') {
+        return s.toLowerCase().trim();
+      } else if (s && typeof s === 'object') {
+        return String(s).toLowerCase().trim();
+      } else {
+        return String(s || '').toLowerCase().trim();
+      }
+    })
     .filter(skill => skill.length > 0);
   
   const employeeSkillSet = new Set(employeeSkills);
@@ -62,8 +85,8 @@ const calculateMatchScore = (employee, projectRoles, project) => {
   // --- Location Matching (15% weight) ---
   let locationScore = 0;
   if (employee.location && project && project.location) {
-    const employeeLocation = employee.location.toLowerCase().trim();
-    const projectLocation = project.location.toLowerCase().trim();
+    const employeeLocation = String(employee.location).toLowerCase().trim();
+    const projectLocation = String(project.location).toLowerCase().trim();
     
     // Direct match
     if (employeeLocation === projectLocation) {
@@ -83,7 +106,7 @@ const calculateMatchScore = (employee, projectRoles, project) => {
   // --- Availability Matching (15% weight) ---
   let availabilityScore = 0;
   if (project && project.availability) {
-    const projectAvailability = project.availability.toLowerCase();
+    const projectAvailability = String(project.availability).toLowerCase();
     if (projectAvailability.includes('flexible') || projectAvailability.includes('remote')) {
       availabilityScore = 0.8; // High score for flexible work
     } else if (projectAvailability.includes('hybrid')) {
@@ -113,14 +136,30 @@ const calculateMatchScore = (employee, projectRoles, project) => {
   // --- Certifications Matching (10% weight) ---
   const projectCertifications = projectRoles.flatMap(r =>
     (r.certifications || [])
-      .filter(c => c && typeof c === "string")
-      .map(c => c.toLowerCase().trim())
+      .filter(c => c && (typeof c === "string" || typeof c === "object"))
+      .map(c => {
+        if (typeof c === 'string') {
+          return c.toLowerCase().trim();
+        } else if (c && typeof c === 'object' && c.originalName) {
+          return String(c.originalName).toLowerCase().trim();
+        } else {
+          return String(c).toLowerCase().trim();
+        }
+      })
   );
 
   const employeeCertSet = new Set(
     (employee.certifications || [])
-      .filter(c => c && typeof c === "object" && c.originalName)
-      .map(c => c.originalName.toLowerCase().trim())
+      .filter(c => c && (typeof c === "object" || typeof c === "string"))
+      .map(c => {
+        if (typeof c === 'object' && c.originalName) {
+          return String(c.originalName).toLowerCase().trim();
+        } else if (typeof c === 'string') {
+          return c.toLowerCase().trim();
+        } else {
+          return String(c).toLowerCase().trim();
+        }
+      })
   );
 
   let certMatches = 0;
