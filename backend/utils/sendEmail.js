@@ -504,150 +504,232 @@ const sendInterviewCancellationEmail = async (employeeEmail, employeeFirstName, 
   }
 };
 
-// Send application approval email to employee
+// Send application approval email to employee - ENHANCED VERSION
 const sendApplicationApprovalEmail = async (employeeEmail, employeeFirstName, employeeLastName, jobTitle, jobPosition, managerFirstName, managerLastName, managerEmail, feedback = '') => {
   try {
+    console.log('📧 Starting application approval email process...');
+    
+    // Validate required parameters
+    if (!employeeEmail) {
+      throw new Error('Employee email is required');
+    }
+
     const transporter = createTransporter();
 
     const mailOptions = {
       from: `"${emailConfig.fromName}" <${emailConfig.user}>`,
       to: employeeEmail,
-      subject: `🎉 Application Approved - ${jobTitle} - ${jobPosition}`,
+      subject: `🎉 Congratulations! Your Application Has Been Approved - ${jobTitle}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
             <h1 style="margin: 0; font-size: 28px;">✅ Application Approved!</h1>
-            <p style="margin: 10px 0 0 0; font-size: 16px;">Congratulations on your application approval</p>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">Congratulations on your selection</p>
           </div>
           
           <div style="padding: 30px; background: #f8f9fa; border-radius: 0 0 10px 10px;">
-            <h2 style="color: #333; margin-bottom: 20px;">Hello ${employeeFirstName} ${employeeLastName}!</h2>
+            <h2 style="color: #333; margin-bottom: 20px;">Dear ${employeeFirstName} ${employeeLastName},</h2>
             
-            <p style="color: #555; line-height: 1.6;">
-              Great news! Your application for <strong>${jobTitle} - ${jobPosition}</strong> has been approved by your manager.
+            <p style="color: #555; line-height: 1.6; font-size: 16px;">
+              We are thrilled to inform you that your application for the position of 
+              <strong> ${jobTitle} - ${jobPosition}</strong> has been <strong style="color: #4CAF50;">APPROVED</strong>!
             </p>
             
-            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4CAF50;">
-              <h3 style="color: #333; margin-top: 0;">📋 Application Details</h3>
-              <p><strong>Job Position:</strong> ${jobTitle} - ${jobPosition}</p>
-              <p><strong>Status:</strong> <span style="color: #4CAF50; font-weight: bold;">Approved</span></p>
-              <p><strong>Approved By:</strong> ${managerFirstName} ${managerLastName}</p>
-              ${feedback ? `<p><strong>Manager Feedback:</strong> ${feedback}</p>` : ''}
-            </div>
-            
-            <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; border-left: 4px solid #4CAF50;">
-              <p style="margin: 0; color: #155724;">
-                <strong>🎯 Next Steps:</strong> Your manager will contact you shortly to discuss the next steps in the process. This may include further discussions, onboarding, or project assignments.
+            <div style="background: white; padding: 25px; border-radius: 10px; margin: 25px 0; border: 2px solid #4CAF50; text-align: center;">
+              <h3 style="color: #333; margin-top: 0; font-size: 22px;">🎊 Congratulations! 🎊</h3>
+              <p style="color: #555; font-size: 16px; margin: 15px 0;">
+                Your skills and experience have impressed our team, and we believe you will be a valuable addition to our organization.
               </p>
             </div>
             
+            <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4CAF50;">
+              <h3 style="color: #2e7d32; margin-top: 0;">📋 Application Details</h3>
+              <p><strong>Position:</strong> ${jobTitle} - ${jobPosition}</p>
+              <p><strong>Status:</strong> <span style="color: #4CAF50; font-weight: bold; font-size: 16px;">APPROVED</span></p>
+              <p><strong>Approved By:</strong> ${managerFirstName} ${managerLastName}</p>
+              ${feedback ? `<p><strong>Feedback:</strong> "${feedback}"</p>` : ''}
+            </div>
+
             <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2196f3;">
-              <h3 style="color: #1976d2; margin-top: 0;">👥 Contact Information</h3>
-              <p style="color: #1976d2; margin: 5px 0;"><strong>Manager:</strong> ${managerFirstName} ${managerLastName}</p>
-              <p style="color: #1976d2; margin: 5px 0;"><strong>Email:</strong> ${managerEmail}</p>
+              <h3 style="color: #1976d2; margin-top: 0;">👥 Next Steps & Contact Information</h3>
+              <p style="color: #1976d2; margin: 8px 0;"><strong>Reporting Manager:</strong> ${managerFirstName} ${managerLastName}</p>
+              <p style="color: #1976d2; margin: 8px 0;"><strong>Manager Email:</strong> ${managerEmail}</p>
+              <p style="color: #555; margin: 15px 0 0 0; font-size: 14px;">
+                Your manager will contact you shortly to discuss the onboarding process, start date, and other formalities.
+              </p>
             </div>
             
-            <p style="color: #555; line-height: 1.6; margin-top: 20px;">
-              Congratulations on this achievement! We look forward to seeing you excel in this new role.
+            <div style="background: #fff8e1; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffa000;">
+              <h3 style="color: #ff6f00; margin-top: 0;">📅 What Happens Next?</h3>
+              <ul style="color: #555; margin: 10px 0; padding-left: 20px;">
+                <li>You will receive a formal offer letter within 2-3 business days</li>
+                <li>Your manager will schedule an onboarding session</li>
+                <li>You'll be introduced to your team and work environment</li>
+                <li>Access to necessary tools and resources will be provided</li>
+              </ul>
+            </div>
+            
+            <div style="background: #f3e5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #9c27b0; margin-top: 20px;">
+              <p style="margin: 0; color: #7b1fa2; text-align: center;">
+                <strong>✨ Welcome to the Team! ✨</strong><br>
+                We are excited to have you onboard and look forward to achieving great things together.
+              </p>
+            </div>
+            
+            <p style="color: #555; line-height: 1.6; margin-top: 25px; text-align: center;">
+              Once again, congratulations on this achievement! We can't wait to see the incredible contributions you'll make to our team.
             </p>
             
             <div style="text-align: center; margin-top: 30px;">
-              <a href="http://localhost:3000/login" style="background: #4CAF50; color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                🚀 Access SkillSync Dashboard
+              <a href="http://localhost:3000/login" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 14px 35px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);">
+                🚀 Access Your SkillSync Dashboard
               </a>
             </div>
           </div>
           
-          <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
+          <div style="text-align: center; padding: 20px; color: #666; font-size: 12px; border-top: 1px solid #e0e0e0;">
             <p>This is an automated message from SkillSync. Please do not reply to this email.</p>
-            <p>If you have any questions, please contact your manager.</p>
+            <p>If you have any questions, please contact your manager at ${managerEmail}.</p>
           </div>
         </div>
       `
     };
 
-    await transporter.sendMail(mailOptions);
+    console.log('📧 Sending application approval email to:', employeeEmail);
+    const result = await transporter.sendMail(mailOptions);
+    console.log('✅ Application approval email sent successfully to:', employeeEmail);
     
     return true;
   } catch (error) {
     console.error('❌ Error sending application approval email:', error.message);
+    console.error('❌ Email details:', {
+      to: employeeEmail,
+      subject: `Application Approved - ${jobTitle}`,
+      error: error.message
+    });
     return false;
   }
 };
 
-// Send application rejection email to employee
+// Send application rejection email to employee - ENHANCED VERSION
 const sendApplicationRejectionEmail = async (employeeEmail, employeeFirstName, employeeLastName, jobTitle, jobPosition, managerFirstName, managerLastName, managerEmail, feedback = '') => {
   try {
+    console.log('📧 Starting application rejection email process...');
+    
+    // Validate required parameters
+    if (!employeeEmail) {
+      throw new Error('Employee email is required');
+    }
+
     const transporter = createTransporter();
 
     const mailOptions = {
       from: `"${emailConfig.fromName}" <${emailConfig.user}>`,
       to: employeeEmail,
-      subject: `Application Update - ${jobTitle} - ${jobPosition}`,
+      subject: `Update on Your Application - ${jobTitle} - ${jobPosition}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
+          <div style="background: linear-gradient(135deg, #757575 0%, #424242 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
             <h1 style="margin: 0; font-size: 28px;">📝 Application Update</h1>
-            <p style="margin: 10px 0 0 0; font-size: 16px;">Update regarding your job application</p>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">Regarding your application status</p>
           </div>
           
           <div style="padding: 30px; background: #f8f9fa; border-radius: 0 0 10px 10px;">
-            <h2 style="color: #333; margin-bottom: 20px;">Hello ${employeeFirstName} ${employeeLastName}!</h2>
+            <h2 style="color: #333; margin-bottom: 20px;">Dear ${employeeFirstName} ${employeeLastName},</h2>
             
-            <p style="color: #555; line-height: 1.6;">
-              Thank you for your interest in the <strong>${jobTitle} - ${jobPosition}</strong> position. We appreciate the time and effort you put into your application.
+            <p style="color: #555; line-height: 1.6; font-size: 16px;">
+              Thank you for the time and effort you invested in your application for the 
+              <strong>${jobTitle} - ${jobPosition}</strong> position.
             </p>
             
-            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f44336;">
-              <h3 style="color: #333; margin-top: 0;">📋 Application Status</h3>
-              <p><strong>Job Position:</strong> ${jobTitle} - ${jobPosition}</p>
+            <div style="background: white; padding: 25px; border-radius: 10px; margin: 25px 0; border: 2px solid #757575; text-align: center;">
+              <h3 style="color: #333; margin-top: 0; font-size: 22px;">Application Status Update</h3>
+              <p style="color: #f44336; font-size: 18px; margin: 15px 0; font-weight: bold;">
+                Not Selected for This Position
+              </p>
+            </div>
+            
+            <div style="background: #ffebee; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f44336;">
+              <h3 style="color: #c62828; margin-top: 0;">📋 Application Review Details</h3>
+              <p><strong>Position Applied:</strong> ${jobTitle} - ${jobPosition}</p>
               <p><strong>Status:</strong> <span style="color: #f44336; font-weight: bold;">Not Selected</span></p>
               <p><strong>Reviewed By:</strong> ${managerFirstName} ${managerLastName}</p>
-              ${feedback ? `<p><strong>Manager Feedback:</strong> ${feedback}</p>` : ''}
+              ${feedback ? `<p><strong>Feedback:</strong> "${feedback}"</p>` : ''}
             </div>
-            
-            <div style="background: #ffebee; padding: 15px; border-radius: 8px; border-left: 4px solid #f44336;">
-              <p style="margin: 0; color: #c62828;">
-                <strong>💡 Constructive Feedback:</strong> ${feedback || 'While your skills and experience are appreciated, we have decided to move forward with other candidates whose qualifications more closely match our current requirements.'}
+
+            ${!feedback ? `
+            <div style="background: #fff3e0; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ff9800;">
+              <h3 style="color: #e65100; margin-top: 0;">💡 General Feedback</h3>
+              <p style="color: #555; margin: 10px 0;">
+                While your qualifications are appreciated, we have decided to move forward with candidates whose 
+                experience and skills more closely align with the specific requirements of this position.
               </p>
             </div>
-            
-            <div style="background: #fff3e0; padding: 15px; border-radius: 8px; border-left: 4px solid #ff9800; margin-top: 15px;">
-              <p style="margin: 0; color: #e65100;">
-                <strong>🔮 Future Opportunities:</strong> We encourage you to apply for future positions that match your skills and experience. Your application will remain in our system for consideration.
+            ` : ''}
+
+            <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2196f3;">
+              <h3 style="color: #1976d2; margin-top: 0;">🔮 Keep in Touch</h3>
+              <p style="color: #555; margin: 10px 0;">
+                We were impressed with your background and would like to:
               </p>
+              <ul style="color: #555; margin: 10px 0; padding-left: 20px;">
+                <li>Keep your application in our active database for 12 months</li>
+                <li>Consider you for future opportunities that match your profile</li>
+                <li>Encourage you to apply for other open positions</li>
+              </ul>
             </div>
             
+            <div style="background: #f1f8e9; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #7cb342;">
+              <h3 style="color: #558b2f; margin-top: 0;">🌟 Words of Encouragement</h3>
+              <p style="color: #555; margin: 10px 0; font-style: italic;">
+                "Every 'no' brings you closer to the right 'yes'. This decision is not a reflection of your worth or potential, 
+                but rather a matter of finding the perfect fit for both the candidate and the organization."
+              </p>
+            </div>
+
             <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2196f3;">
               <h3 style="color: #1976d2; margin-top: 0;">👥 Contact Information</h3>
-              <p style="color: #1976d2; margin: 5px 0;"><strong>Manager:</strong> ${managerFirstName} ${managerLastName}</p>
-              <p style="color: #1976d2; margin: 5px 0;"><strong>Email:</strong> ${managerEmail}</p>
+              <p style="color: #1976d2; margin: 8px 0;"><strong>Manager:</strong> ${managerFirstName} ${managerLastName}</p>
+              <p style="color: #1976d2; margin: 8px 0;"><strong>Email:</strong> ${managerEmail}</p>
             </div>
             
-            <p style="color: #555; line-height: 1.6; margin-top: 20px;">
-              Thank you again for your interest in joining our team. We wish you the best in your job search and future career endeavors.
+            <p style="color: #555; line-height: 1.6; margin-top: 25px; text-align: center;">
+              We appreciate your interest in joining our team and wish you the very best in your job search and future career endeavors.
             </p>
             
             <div style="text-align: center; margin-top: 30px;">
-              <a href="http://localhost:3000/login" style="background: #f44336; color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                🚀 Access SkillSync Dashboard
+              <a href="http://localhost:3000/careers" style="background: linear-gradient(135deg, #757575 0%, #424242 100%); color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold; font-size: 14px;">
+                👀 View Other Open Positions
+              </a>
+            </div>
+
+            <div style="text-align: center; margin-top: 15px;">
+              <a href="http://localhost:3000/login" style="background: transparent; color: #667eea; padding: 10px 25px; text-decoration: none; border: 2px solid #667eea; border-radius: 25px; display: inline-block; font-weight: bold; font-size: 14px;">
+                📊 Access SkillSync Dashboard
               </a>
             </div>
           </div>
           
-          <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
+          <div style="text-align: center; padding: 20px; color: #666; font-size: 12px; border-top: 1px solid #e0e0e0;">
             <p>This is an automated message from SkillSync. Please do not reply to this email.</p>
-            <p>If you have any questions, please contact your manager.</p>
+            <p>If you have any questions, please contact the SkillSync team.</p>
           </div>
         </div>
       `
     };
 
-    await transporter.sendMail(mailOptions);
+    console.log('📧 Sending application rejection email to:', employeeEmail);
+    const result = await transporter.sendMail(mailOptions);
+    console.log('✅ Application rejection email sent successfully to:', employeeEmail);
     
     return true;
   } catch (error) {
     console.error('❌ Error sending application rejection email:', error.message);
+    console.error('❌ Email details:', {
+      to: employeeEmail,
+      subject: `Application Update - ${jobTitle}`,
+      error: error.message
+    });
     return false;
   }
 };

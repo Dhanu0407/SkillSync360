@@ -5,7 +5,7 @@ const Employee = require("../models/Employee");
 const EmpApplicationReview = require("../models/EmpApplicationReview");
 const InterviewSchedule = require("../models/InterviewSchedule");
 const { notifyNewJobPost } = require('./managerNotificationController');
-const { sendInterviewScheduleEmail, sendInterviewRescheduleEmail, sendInterviewCancellationEmail } = require("../utils/sendEmail");
+const { sendInterviewScheduleEmail, sendInterviewRescheduleEmail, sendInterviewCancellationEmail, sendApplicationApprovalEmail, sendApplicationRejectionEmail } = require("../utils/sendEmail");
 
 const validateJobPost = (data) => {
   const errors = [];
@@ -421,15 +421,26 @@ const approveApplication = async (req, res) => {
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department currentRole skills workExperience qualifications');
 
-    // Notify employee about application approval
+    // Notify employee about application approval via email
     try {
-      const { notifyJobApplicationStatus } = require('./EmployeeNotificationController');
       const jobTitle = jobPost.title || 'Job Application';
-      const oldStatus = application.status || 'Applied';
-      const newStatus = 'Approved';
-      await notifyJobApplicationStatus(updatedApplication.userId, jobTitle, oldStatus, newStatus, updatedApplication._id);
-    } catch (e) {
-      console.error('Error notifying application approval:', e.message);
+      const jobPosition = jobPost.position || 'Position';
+      
+      await sendApplicationApprovalEmail(
+        updatedApplication.userId.email,
+        updatedApplication.userId.firstName,
+        updatedApplication.userId.lastName,
+        jobTitle,
+        jobPosition,
+        req.user.firstName,
+        req.user.lastName,
+        req.user.email,
+        feedback || 'Your application has been approved by the manager'
+      );
+      console.log('✅ Application approval email sent successfully');
+    } catch (emailError) {
+      console.error('❌ Error sending application approval email:', emailError.message);
+      // Don't fail the whole request if email fails
     }
 
     res.json({ 
@@ -503,15 +514,26 @@ const rejectApplication = async (req, res) => {
     ).populate('userId', 'firstName lastName email phone')
      .populate('employeeId', 'department currentRole skills workExperience qualifications');
 
-    // Notify employee about application rejection
+    // Notify employee about application rejection via email
     try {
-      const { notifyJobApplicationStatus } = require('./EmployeeNotificationController');
       const jobTitle = jobPost.title || 'Job Application';
-      const oldStatus = application.status || 'Applied';
-      const newStatus = 'Rejected';
-      await notifyJobApplicationStatus(updatedApplication.userId, jobTitle, oldStatus, newStatus, updatedApplication._id);
-    } catch (e) {
-      console.error('Error notifying application rejection:', e.message);
+      const jobPosition = jobPost.position || 'Position';
+      
+      await sendApplicationRejectionEmail(
+        updatedApplication.userId.email,
+        updatedApplication.userId.firstName,
+        updatedApplication.userId.lastName,
+        jobTitle,
+        jobPosition,
+        req.user.firstName,
+        req.user.lastName,
+        req.user.email,
+        feedback || 'Your application has been reviewed and unfortunately not selected for this position'
+      );
+      console.log('✅ Application rejection email sent successfully');
+    } catch (emailError) {
+      console.error('❌ Error sending application rejection email:', emailError.message);
+      // Don't fail the whole request if email fails
     }
 
     res.json({ 
