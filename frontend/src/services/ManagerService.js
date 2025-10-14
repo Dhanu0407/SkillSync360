@@ -36,6 +36,11 @@ const ManagerService = {
     }
   },
 
+  // Get current user (alias for getMyProfile)
+  async getCurrentUser() {
+    return await this.getMyProfile()
+  },
+
   // Manager Profile
   async getMyProfile() {
     try {
@@ -297,32 +302,15 @@ const ManagerService = {
     }
   },
 
-  // ManagerService.js
-
-// Add this inside your ManagerService object
-// async assignEmployeeToProject(projectId, employeeId) {
-//   try {
-//     // Make a POST request to assign employee to a project
-//     const response = await api.post(`/projects/${projectId}/assign`, {
-//       employeeId
-//     });
-//     return response.data;
-//   } catch (error) {
-//     console.error('Error assigning employee to project:', error);
-//     throw error; // Important: re-throw so AnalyticsReports can catch
-//   }
-// },
-// ManagerService.js
-async assignEmployeeToProject(projectId, employeeId) {
-  try {
-    const response = await api.post(`/projects/${projectId}/assign/${employeeId}`)
-    return response.data
-  } catch (error) {
-    console.error('Error assigning employee to project:', error)
-    throw error
-  }
-},
-
+  async assignEmployeeToProject(projectId, employeeId) {
+    try {
+      const response = await api.post(`/projects/${projectId}/assign/${employeeId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error assigning employee to project:', error)
+      throw error
+    }
+  },
 
   // Courses (placeholder for future implementation)
   async getCourses() {
@@ -345,7 +333,6 @@ async assignEmployeeToProject(projectId, employeeId) {
     }
   }
 }
-
 
 
 export default ManagerService
