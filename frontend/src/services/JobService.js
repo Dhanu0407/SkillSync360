@@ -13,6 +13,15 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Add response interceptor for better error handling
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error('API Error:', error.response?.data || error.message)
+    return Promise.reject(error)
+  }
+)
+
 class JobService {
   // Get all job posts
   static async getAllJobPosts() {
@@ -119,38 +128,63 @@ class JobService {
     }
   }
 
-  // Schedule interview
+  // Schedule interview with better error handling
   static async scheduleInterview(jobId, applicationId, interviewData) {
     try {
+      console.log('Scheduling interview with data:', interviewData)
+      
+      // Validate required fields
+      if (!interviewData.interviewDate || !interviewData.interviewTime || !interviewData.interviewType) {
+        throw new Error('Missing required interview fields')
+      }
+
       const response = await api.post(`/jobposts/${jobId}/applications/${applicationId}/schedule-interview`, interviewData)
+      
+      console.log('Interview scheduled successfully:', response.data)
       return response.data
     } catch (error) {
       console.error('Error scheduling interview:', error)
-      throw error
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to schedule interview'
+      throw new Error(errorMessage)
     }
   }
 
-  // Reschedule interview
+  // Reschedule interview with better error handling
   static async rescheduleInterview(jobId, applicationId, interviewData) {
     try {
+      console.log('Rescheduling interview with data:', interviewData)
+      
+      // Validate required fields
+      if (!interviewData.interviewDate || !interviewData.interviewTime || !interviewData.interviewType) {
+        throw new Error('Missing required interview fields')
+      }
+
       const response = await api.put(`/jobposts/${jobId}/applications/${applicationId}/reschedule-interview`, interviewData)
+      
+      console.log('Interview rescheduled successfully:', response.data)
       return response.data
     } catch (error) {
       console.error('Error rescheduling interview:', error)
-      throw error
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to reschedule interview'
+      throw new Error(errorMessage)
     }
   }
 
-  // Cancel interview
+  // Cancel interview with better error handling
   static async cancelInterview(jobId, applicationId, reason = '') {
     try {
+      console.log('Cancelling interview with reason:', reason)
+      
       const response = await api.put(`/jobposts/${jobId}/applications/${applicationId}/cancel-interview`, {
         reason
       })
+      
+      console.log('Interview cancelled successfully:', response.data)
       return response.data
     } catch (error) {
       console.error('Error cancelling interview:', error)
-      throw error
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to cancel interview'
+      throw new Error(errorMessage)
     }
   }
 

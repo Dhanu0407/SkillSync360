@@ -5,6 +5,7 @@ const Employee = require("../models/Employee");
 const EmpApplicationReview = require("../models/EmpApplicationReview");
 const InterviewSchedule = require("../models/InterviewSchedule");
 const { notifyNewJobPost } = require('./managerNotificationController');
+const { sendInterviewScheduleEmail, sendInterviewRescheduleEmail, sendInterviewCancellationEmail } = require("../utils/sendEmail");
 
 const validateJobPost = (data) => {
   const errors = [];
@@ -269,12 +270,13 @@ const updateJobPost = async (req, res) => {
   }
 };
 
-// Get applications for a job post
+// Get applications for a job post - FIXED VERSION
 const getJobApplications = async (req, res) => {
   try {
     const { id } = req.params;
     
     console.log('🔍 Fetching applications for job post ID:', id);
+    console.log('👤 Current user ID:', req.user._id);
     
     // Find the job post and ensure it belongs to the current manager
     const jobPost = await JobPost.findOne({ _id: id, postedBy: req.user._id });
@@ -285,72 +287,64 @@ const getJobApplications = async (req, res) => {
     
     console.log('✅ Job post found:', jobPost.title);
 
-    // Debug: Check all applications in database first
-    const allApplications = await Application.find({});
-    console.log('📊 Total applications in database:', allApplications.length);
-    
-    // Debug: Check applications for this specific job
-    const applicationsForJob = await Application.find({ jobPostId: id });
-    console.log('📋 Applications for this job:', applicationsForJob.length);
-    
-    if (applicationsForJob.length > 0) {
-      console.log('📄 Sample application for this job:', applicationsForJob[0]);
-    }
-
     // Find applications for this job post with populated user and employee data
     const applications = await Application.find({ jobPostId: id })
       .populate('userId', 'firstName lastName email phone')
-      .populate('employeeId', 'department position skills experience rating location')
-      .populate('managerFeedback', 'feedback reviewedBy reviewedAt')
+      .populate('employeeId', 'department currentRole skills workExperience qualifications')
+      .populate({
+        path: 'managerFeedback',
+        populate: {
+          path: 'reviewedBy',
+          select: 'firstName lastName email'
+        }
+      })
+      .populate('interviewSchedule')
       .sort({ createdAt: -1 });
 
     console.log('✅ Populated applications found:', applications.length);
 
-    // Debug: Log file data for first application
-    if (applications.length > 0) {
-      console.log('📄 Sample application file data:', {
-        hasResume: !!applications[0].resume,
-        resumeUrl: applications[0].resume?.url,
-        resumeName: applications[0].resume?.originalName,
-        hasCertifications: applications[0].certifications?.length > 0,
-        certifications: applications[0].certifications?.map(c => ({ name: c.originalName, url: c.url }))
-      });
-    }
+    // Safe transformation of data to match frontend expectations
+    const transformedApplications = applications.map(app => {
+      // Safe data extraction with fallbacks
+      const userId = app.userId || {};
+      const employeeId = app.employeeId || {};
+      const managerFeedback = app.managerFeedback || {};
 
-    // Transform the data to match frontend expectations
-    let transformedApplications = applications.map(app => ({
-      _id: app._id,
-      jobId: id,
-      applicant: {
-        _id: app.userId._id,
-        firstName: app.userId.firstName,
-        lastName: app.userId.lastName,
-        email: app.userId.email,
-        phone: app.userId.phone || 'N/A',
-        location: app.employeeId.location || 'N/A',
-        skills: app.employeeId.skills || [],
-        experience: app.employeeId.experience || 0,
-        rating: app.employeeId.rating || 0,
-        department: app.employeeId.department || 'N/A',
-        position: app.employeeId.position || 'N/A'
-      },
-      status: app.status.toLowerCase(),
-      appliedAt: app.createdAt,
-      coverLetter: app.whyEligible || app.reasonForPromotion || 'No cover letter provided',
-      resume: app.resume ? {
-        originalName: app.resume.originalName,
-        url: app.resume.url,
-        mimeType: app.resume.mimeType,
-        size: app.resume.size
-      } : null,
-      certifications: app.certifications || [],
-      feedback: app.managerFeedback?.feedback || null,
-      reviewedBy: app.managerFeedback?.reviewedBy || null,
-      reviewedAt: app.managerFeedback?.reviewedAt || null,
-      desiredRole: app.desiredRole,
-      achievements: app.achievements || [],
-      prevExperience: app.prevExperience
-    }));
+      return {
+        _id: app._id,
+        jobId: id,
+        applicant: {
+          _id: userId._id || app.userId,
+          firstName: userId.firstName || 'Unknown',
+          lastName: userId.lastName || 'User',
+          email: userId.email || 'No email',
+          phone: userId.phone || 'N/A',
+          location: employeeId.location || 'N/A',
+          skills: employeeId.skills || [],
+          experience: employeeId.experience || 0,
+          rating: employeeId.rating || 0,
+          department: employeeId.department || 'N/A',
+          position: employeeId.currentRole || 'N/A'
+        },
+        status: (app.status || 'pending').toLowerCase(),
+        appliedAt: app.createdAt,
+        coverLetter: app.whyEligible || app.reasonForPromotion || 'No cover letter provided',
+        resume: app.resume ? {
+          originalName: app.resume.originalName,
+          url: app.resume.url,
+          mimeType: app.resume.mimeType,
+          size: app.resume.size
+        } : null,
+        certifications: app.certifications || [],
+        feedback: managerFeedback.feedback || null,
+        reviewedBy: managerFeedback.reviewedBy || null,
+        reviewedAt: managerFeedback.reviewedAt || null,
+        desiredRole: app.desiredRole,
+        achievements: app.achievements || [],
+        prevExperience: app.prevExperience,
+        interviewSchedule: app.interviewSchedule || null
+      };
+    });
 
     // Return empty array if no applications found (no dummy data)
     if (transformedApplications.length === 0) {
@@ -359,7 +353,12 @@ const getJobApplications = async (req, res) => {
 
     res.json(transformedApplications);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching job applications", error: error.message });
+    console.error('❌ Error fetching job applications:', error);
+    res.status(500).json({ 
+      message: "Error fetching job applications", 
+      error: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
   }
 };
 
@@ -420,7 +419,7 @@ const approveApplication = async (req, res) => {
       },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
-     .populate('employeeId', 'department position skills experience rating location');
+     .populate('employeeId', 'department currentRole skills workExperience qualifications');
 
     // Notify employee about application approval
     try {
@@ -502,7 +501,7 @@ const rejectApplication = async (req, res) => {
       },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
-     .populate('employeeId', 'department position skills experience rating location');
+     .populate('employeeId', 'department currentRole skills workExperience qualifications');
 
     // Notify employee about application rejection
     try {
@@ -586,7 +585,7 @@ const submitApplicationFeedback = async (req, res) => {
       },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
-     .populate('employeeId', 'department position skills experience rating location');
+     .populate('employeeId', 'department currentRole skills workExperience qualifications');
 
     res.json({ 
       message: isUpdate ? "Feedback updated successfully" : "Feedback submitted successfully", 
@@ -600,37 +599,7 @@ const submitApplicationFeedback = async (req, res) => {
   }
 };
 
-
-// Debug function to check all applications
-const debugAllApplications = async (req, res) => {
-  try {
-    const applications = await Application.find({})
-      .populate('userId', 'firstName lastName email')
-      .populate('employeeId', 'department position')
-      .populate('jobPostId', 'title position')
-      .sort({ createdAt: -1 });
-    
-    console.log('🔍 Debug - All applications in database:', applications.length);
-    
-    res.json({
-      message: "Debug: All applications",
-      count: applications.length,
-      applications: applications.map(app => ({
-        _id: app._id,
-        userId: app.userId,
-        employeeId: app.employeeId,
-        jobPostId: app.jobPostId,
-        status: app.status,
-        createdAt: app.createdAt
-      }))
-    });
-  } catch (error) {
-    console.error('Error in debug function:', error);
-    res.status(500).json({ message: "Error fetching applications", error: error.message });
-  }
-};
-
-// Schedule interview for an application
+// Schedule interview for an application - UPDATED WITH BETTER EMAIL HANDLING
 const scheduleInterview = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
@@ -661,7 +630,7 @@ const scheduleInterview = async (req, res) => {
     // Check if application exists
     const application = await Application.findById(applicationId)
       .populate('userId', 'firstName lastName email')
-      .populate('employeeId', 'department position skills experience rating location');
+      .populate('employeeId', 'department currentRole skills workExperience qualifications');
     
     if (!application) {
       return res.status(404).json({ message: "Application not found" });
@@ -687,6 +656,7 @@ const scheduleInterview = async (req, res) => {
       location: interviewType === 'in-person' ? location : undefined,
       meetingLink: interviewType === 'video' ? meetingLink : undefined,
       notes,
+      status: 'scheduled',
       createdBy: req.user._id
     });
 
@@ -698,13 +668,18 @@ const scheduleInterview = async (req, res) => {
       { interviewSchedule: interviewSchedule._id },
       { new: true }
     ).populate('userId', 'firstName lastName email phone')
-     .populate('employeeId', 'department position skills experience rating location')
+     .populate('employeeId', 'department currentRole skills workExperience qualifications')
      .populate('interviewSchedule');
 
-    // Send email notification to employee
+    // Send email notification to employee - WITH PROPER ERROR HANDLING
+    let emailSent = false;
     try {
-      const { sendInterviewScheduleEmail } = require('../utils/sendEmail');
-      await sendInterviewScheduleEmail(
+      console.log('📧 Attempting to send interview schedule email...');
+      console.log('📧 To:', application.userId.email);
+      console.log('📧 Job:', jobPost.title, jobPost.position);
+      console.log('📧 Interview Date:', interviewDate, interviewTime);
+      
+      emailSent = await sendInterviewScheduleEmail(
         application.userId.email,
         application.userId.firstName,
         application.userId.lastName,
@@ -720,14 +695,22 @@ const scheduleInterview = async (req, res) => {
         req.user.lastName,
         req.user.email
       );
+      
+      if (emailSent) {
+        console.log('✅ Interview schedule email sent successfully');
+      } else {
+        console.log('❌ Failed to send interview schedule email');
+      }
     } catch (emailError) {
-      console.error('Error sending interview schedule email:', emailError.message);
+      console.error('❌ Error sending interview schedule email:', emailError.message);
+      // Don't fail the whole request if email fails
     }
 
     res.json({
-      message: "Interview scheduled successfully",
+      message: "Interview scheduled successfully" + (emailSent ? " and email notification sent" : " (email notification failed)"),
       interviewSchedule,
-      application: updatedApplication
+      application: updatedApplication,
+      emailSent
     });
   } catch (error) {
     console.error('Error scheduling interview:', error);
@@ -738,7 +721,7 @@ const scheduleInterview = async (req, res) => {
   }
 };
 
-// Reschedule interview
+// Reschedule interview - UPDATED WITH BETTER EMAIL HANDLING
 const rescheduleInterview = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
@@ -769,7 +752,7 @@ const rescheduleInterview = async (req, res) => {
     // Check if application exists
     const application = await Application.findById(applicationId)
       .populate('userId', 'firstName lastName email')
-      .populate('employeeId', 'department position skills experience rating location')
+      .populate('employeeId', 'department currentRole skills workExperience qualifications')
       .populate('interviewSchedule');
     
     if (!application) {
@@ -798,10 +781,12 @@ const rescheduleInterview = async (req, res) => {
       { new: true }
     );
 
-    // Send email notification to employee about reschedule
+    // Send email notification to employee about reschedule - WITH PROPER ERROR HANDLING
+    let emailSent = false;
     try {
-      const { sendInterviewRescheduleEmail } = require('../utils/sendEmail');
-      await sendInterviewRescheduleEmail(
+      console.log('📧 Attempting to send interview reschedule email...');
+      
+      emailSent = await sendInterviewRescheduleEmail(
         application.userId.email,
         application.userId.firstName,
         application.userId.lastName,
@@ -817,13 +802,21 @@ const rescheduleInterview = async (req, res) => {
         req.user.lastName,
         req.user.email
       );
+      
+      if (emailSent) {
+        console.log('✅ Interview reschedule email sent successfully');
+      } else {
+        console.log('❌ Failed to send interview reschedule email');
+      }
     } catch (emailError) {
-      console.error('Error sending interview reschedule email:', emailError.message);
+      console.error('❌ Error sending interview reschedule email:', emailError.message);
+      // Don't fail the whole request if email fails
     }
 
     res.json({
-      message: "Interview rescheduled successfully",
-      interviewSchedule: updatedInterview
+      message: "Interview rescheduled successfully" + (emailSent ? " and email notification sent" : " (email notification failed)"),
+      interviewSchedule: updatedInterview,
+      emailSent
     });
   } catch (error) {
     console.error('Error rescheduling interview:', error);
@@ -834,7 +827,7 @@ const rescheduleInterview = async (req, res) => {
   }
 };
 
-// Cancel interview
+// Cancel interview - UPDATED WITH BETTER EMAIL HANDLING
 const cancelInterview = async (req, res) => {
   try {
     const { id, applicationId } = req.params;
@@ -851,7 +844,7 @@ const cancelInterview = async (req, res) => {
     // Check if application exists
     const application = await Application.findById(applicationId)
       .populate('userId', 'firstName lastName email')
-      .populate('employeeId', 'department position skills experience rating location')
+      .populate('employeeId', 'department currentRole skills workExperience qualifications')
       .populate('interviewSchedule');
     
     if (!application) {
@@ -875,10 +868,12 @@ const cancelInterview = async (req, res) => {
       { new: true }
     );
 
-    // Send email notification to employee about cancellation
+    // Send email notification to employee about cancellation - WITH PROPER ERROR HANDLING
+    let emailSent = false;
     try {
-      const { sendInterviewCancellationEmail } = require('../utils/sendEmail');
-      await sendInterviewCancellationEmail(
+      console.log('📧 Attempting to send interview cancellation email...');
+      
+      emailSent = await sendInterviewCancellationEmail(
         application.userId.email,
         application.userId.firstName,
         application.userId.lastName,
@@ -889,13 +884,21 @@ const cancelInterview = async (req, res) => {
         req.user.lastName,
         req.user.email
       );
+      
+      if (emailSent) {
+        console.log('✅ Interview cancellation email sent successfully');
+      } else {
+        console.log('❌ Failed to send interview cancellation email');
+      }
     } catch (emailError) {
-      console.error('Error sending interview cancellation email:', emailError.message);
+      console.error('❌ Error sending interview cancellation email:', emailError.message);
+      // Don't fail the whole request if email fails
     }
 
     res.json({
-      message: "Interview cancelled successfully",
-      interviewSchedule: updatedInterview
+      message: "Interview cancelled successfully" + (emailSent ? " and email notification sent" : " (email notification failed)"),
+      interviewSchedule: updatedInterview,
+      emailSent
     });
   } catch (error) {
     console.error('Error cancelling interview:', error);
@@ -923,7 +926,7 @@ const getInterviewDetails = async (req, res) => {
     const application = await Application.findById(applicationId)
       .populate('interviewSchedule')
       .populate('userId', 'firstName lastName email')
-      .populate('employeeId', 'department position skills experience rating location');
+      .populate('employeeId', 'department currentRole skills workExperience qualifications');
     
     if (!application) {
       return res.status(404).json({ message: "Application not found" });
@@ -948,6 +951,35 @@ const getInterviewDetails = async (req, res) => {
       message: "Error getting interview details", 
       error: error.message 
     });
+  }
+};
+
+// Debug function to check all applications
+const debugAllApplications = async (req, res) => {
+  try {
+    const applications = await Application.find({})
+      .populate('userId', 'firstName lastName email')
+      .populate('employeeId', 'department currentRole')
+      .populate('jobPostId', 'title position')
+      .sort({ createdAt: -1 });
+    
+    console.log('🔍 Debug - All applications in database:', applications.length);
+    
+    res.json({
+      message: "Debug: All applications",
+      count: applications.length,
+      applications: applications.map(app => ({
+        _id: app._id,
+        userId: app.userId,
+        employeeId: app.employeeId,
+        jobPostId: app.jobPostId,
+        status: app.status,
+        createdAt: app.createdAt
+      }))
+    });
+  } catch (error) {
+    console.error('Error in debug function:', error);
+    res.status(500).json({ message: "Error fetching applications", error: error.message });
   }
 };
 

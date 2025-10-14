@@ -26,8 +26,13 @@ const InterviewScheduleModal = ({
   useEffect(() => {
     if (isOpen) {
       if (mode === 'reschedule' && existingInterview) {
+        // Properly format the date for the input field (YYYY-MM-DD)
+        const interviewDate = existingInterview.interviewDate 
+          ? new Date(existingInterview.interviewDate).toISOString().split('T')[0]
+          : ''
+        
         setFormData({
-          interviewDate: existingInterview.interviewDate ? new Date(existingInterview.interviewDate).toISOString().split('T')[0] : '',
+          interviewDate: interviewDate,
           interviewTime: existingInterview.interviewTime || '',
           interviewType: existingInterview.interviewType || 'video',
           location: existingInterview.location || '',
@@ -91,6 +96,14 @@ const InterviewScheduleModal = ({
       if (formData.interviewType === 'video' && !formData.meetingLink.trim()) {
         newErrors.meetingLink = 'Meeting link is required for video interviews'
       }
+
+      // Validate meeting link format if provided
+      if (formData.meetingLink && formData.meetingLink.trim()) {
+        const urlPattern = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/
+        if (!urlPattern.test(formData.meetingLink)) {
+          newErrors.meetingLink = 'Please enter a valid URL'
+        }
+      }
     } else {
       if (!formData.reason.trim()) {
         newErrors.reason = 'Cancellation reason is required'
@@ -110,7 +123,14 @@ const InterviewScheduleModal = ({
 
     setIsSubmitting(true)
     try {
-      await onSubmit(formData)
+      // Prepare data for submission
+      const submitData = {
+        ...formData,
+        // Ensure interviewDate is properly formatted for backend
+        interviewDate: formData.interviewDate ? new Date(formData.interviewDate).toISOString() : null
+      }
+      
+      await onSubmit(submitData)
       onClose()
     } catch (error) {
       console.error('Error submitting interview form:', error)
@@ -177,12 +197,12 @@ const InterviewScheduleModal = ({
           {application && (
             <div className="applicant-info">
               <div className="applicant-avatar">
-                {application.applicant.firstName.charAt(0)}{application.applicant.lastName.charAt(0)}
+                {application.applicant?.firstName?.charAt(0) || 'U'}{application.applicant?.lastName?.charAt(0) || 'A'}
               </div>
               <div className="applicant-details">
-                <h3>{application.applicant.firstName} {application.applicant.lastName}</h3>
-                <p>{application.applicant.email}</p>
-                <p>{jobPost?.title} - {jobPost?.position}</p>
+                <h3>{application.applicant?.firstName || 'Unknown'} {application.applicant?.lastName || 'Applicant'}</h3>
+                <p>{application.applicant?.email || 'No email provided'}</p>
+                <p>{jobPost?.title || 'Unknown Job'} - {jobPost?.position || 'Unknown Position'}</p>
               </div>
             </div>
           )}
@@ -219,6 +239,7 @@ const InterviewScheduleModal = ({
                       name="interviewDate"
                       value={formData.interviewDate}
                       onChange={handleInputChange}
+                      min={new Date().toISOString().split('T')[0]} // Prevent past dates
                       className={errors.interviewDate ? 'error' : ''}
                     />
                     {errors.interviewDate && <span className="error-message">{errors.interviewDate}</span>}
@@ -272,7 +293,7 @@ const InterviewScheduleModal = ({
                       name="location"
                       value={formData.location}
                       onChange={handleInputChange}
-                      placeholder="Enter interview location..."
+                      placeholder="Enter interview location (e.g., Office Building, Floor 5, Conference Room A)..."
                       className={errors.location ? 'error' : ''}
                     />
                     {errors.location && <span className="error-message">{errors.location}</span>}
@@ -291,10 +312,13 @@ const InterviewScheduleModal = ({
                       name="meetingLink"
                       value={formData.meetingLink}
                       onChange={handleInputChange}
-                      placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                      placeholder="https://meet.google.com/xxx-xxxx-xxx or https://teams.microsoft.com/l/meetup-join/..."
                       className={errors.meetingLink ? 'error' : ''}
                     />
                     {errors.meetingLink && <span className="error-message">{errors.meetingLink}</span>}
+                    <small className="help-text">
+                      Provide a valid video conference link (Google Meet, Microsoft Teams, Zoom, etc.)
+                    </small>
                   </div>
                 )}
 
@@ -308,11 +332,13 @@ const InterviewScheduleModal = ({
                       type="tel"
                       id="phoneNumber"
                       name="phoneNumber"
-                      value={application?.applicant.phone || ''}
+                      value={application?.applicant?.phone || ''}
                       disabled
                       placeholder="Phone number from application"
                     />
-                    <small>Phone number will be taken from the applicant's profile</small>
+                    <small className="help-text">
+                      Phone number will be taken from the applicant's profile. Ensure it's correct.
+                    </small>
                   </div>
                 )}
 
@@ -326,7 +352,7 @@ const InterviewScheduleModal = ({
                     name="notes"
                     value={formData.notes}
                     onChange={handleInputChange}
-                    placeholder="Add any additional notes or instructions for the interview..."
+                    placeholder="Add any additional notes or instructions for the interview (e.g., what to prepare, who will be attending, dress code, etc.)..."
                     rows={3}
                   />
                 </div>
