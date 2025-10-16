@@ -16,6 +16,7 @@ import AdminProfile from '../components/admin/AdminProfile.jsx'
 import InsightsReports from '../components/admin/InsightsReports.jsx'
 import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import PricingCards from '../components/admin/PricingCards.jsx'
+import ExternalLearningPlatforms from '../components/admin/ExternalLearningPlatforms.jsx'
 import { 
   Users, 
   BookOpen, 
@@ -1024,21 +1025,7 @@ function AdminDashboard() {
               activeTab={activeTab}
             />} />
             <Route path="/courses" element={renderCourses()} />
-            <Route path="/skills-learning" element={
-              <div className="dashboard-content">
-                <div className="dashboard-header">
-                  <div className="header-left">
-                    <h1>Skills & Learning</h1>
-                    <p>Manage skills, learning paths, and educational content.</p>
-                  </div>
-                </div>
-                <div className="empty-state">
-                  <GraduationCap size={48} />
-                  <h3>Skills & Learning Management</h3>
-                  <p>Skills and learning management functionality will be implemented here.</p>
-                </div>
-              </div>
-            } />
+            <Route path="/skills-learning" element={<ExternalLearningPlatforms />} />
             <Route path="/projects-overview" element={<ProjectsOverview />} />
             <Route path="/insights-reports" element={<InsightsReports />} />
             <Route path="/notifications" element={
