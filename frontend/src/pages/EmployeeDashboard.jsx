@@ -690,6 +690,7 @@ function EmployeeDashboard() {
             <Route path="/learning" element={renderLearning()} />
             <Route path="/messages" element={renderMessages()} />
             <Route path="/notifications" element={renderNotifications()} />
+          
             <Route path="/help" element={renderHelp()} />
           </Routes>
         </div>

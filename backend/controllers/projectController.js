@@ -4,7 +4,9 @@ const Employee = require('../models/Employee');
 const configureCloudinary = require('../config/cloudinary');
 const cloudinary = configureCloudinary();
 const { notifyNewProjectAssignment, notifyProjectStatusChange } = require('./managerNotificationController');
-
+const { notifyGeneralAnnouncement } = require('./EmployeeNotificationController');
+const EmployeeNotification = require('../models/employeeNotification');
+//const User = require('../models/User');
 // Create new project
 const createProject = async (req, res) => {
   try {
@@ -96,6 +98,26 @@ const createProject = async (req, res) => {
     });
 
     const savedProject = await project.save();
+
+    // Get all employees except the project creator
+try {
+  // Exclude creator
+  const employees = await User.find({ _id: { $ne: req.user._id }, role: 'Employee' }).select('_id');
+  const recipientIds = employees.map(emp => emp._id);
+
+  if (recipientIds.length > 0) {
+    await EmployeeNotification.create({
+      title: "New Project Created",
+      message: `A new project "${savedProject.title}" has been created. Click to view details.`,
+      type: "project",
+      link: `/projects/${savedProject._id}`,
+      priority: "high",
+      recipients: recipientIds,
+    });
+  }
+} catch (notificationError) {
+  console.error('Error creating project notification for employees:', notificationError);
+}
     
     // Create notification for project assignment
     try {
