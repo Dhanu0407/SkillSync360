@@ -2,6 +2,7 @@
 // controllers/employeeNotificationController.js
 const EmployeeNotification = require("../models/employeeNotification");
 const User = require("../models/User");
+const mongoose = require("mongoose");
 
 // Create an employee notification
 const createEmployeeNotification = async (req, res) => {
@@ -122,17 +123,29 @@ const notifyGeneralAnnouncement = async (employeeId, title, message, link = null
 const getEmployeeNotifications = async (req, res) => {
   try {
     const { userId } = req.params;
+    console.log("📩 [getEmployeeNotifications] Fetching notifications for user:", userId);
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      console.log("❌ Invalid userId format:", userId);
+      return res.status(400).json({ success: false, message: "Invalid userId" });
+    }
+
+    const objectId = new mongoose.Types.ObjectId(userId);
+
     const notifications = await EmployeeNotification.find({
       $or: [
-        { userId: userId },
-        { recipients: userId }
-      ]
+        { userId: objectId },
+        { recipients: objectId },
+      ],
     })
-      .populate("userId", "firstName lastName email role")
-      .populate("recipients", "firstName lastName email role")
+      .populate({ path: "userId", select: "firstName lastName email role", strictPopulate: false })
+      .populate({ path: "recipients", select: "firstName lastName email role", strictPopulate: false })
       .sort({ createdAt: -1 });
+
+    console.log(`✅ Found ${notifications.length} notifications`);
     res.json({ success: true, notifications });
   } catch (err) {
+    console.error("🔥 Error in getEmployeeNotifications:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };

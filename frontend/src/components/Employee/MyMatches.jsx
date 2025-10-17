@@ -22,6 +22,32 @@ const MyMatches = () => {
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' or 'applications'
   const [employeeProfile, setEmployeeProfile] = useState(null);
 
+// This allows other components (notifications) to open project modal
+useEffect(() => {
+  window.openProjectModal = async (projectId) => {
+    try {
+      const projectDetails = await MatchesService.getProjectDetails(projectId);
+      setSelectedProject(projectDetails);
+      setShowApplicationModal(true);
+      setActiveTab('projects'); // switch tab if necessary
+    } catch (err) {
+      console.error('Error opening project from notification:', err);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to load project details',
+        confirmButtonColor: '#14b8a6'
+      });
+    }
+  };
+
+  return () => {
+    delete window.openProjectModal;
+  };
+}, []);
+
+
+
   useEffect(() => {
     loadData();
     loadEmployeeProfile();
@@ -35,6 +61,8 @@ const MyMatches = () => {
       console.error("Error fetching employee profile:", error);
     }
   };
+
+
 
   const loadData = async () => {
     try {
