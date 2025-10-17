@@ -83,7 +83,7 @@ app.use("/api/manager-notifications", require("./routes/managerNotificationRoute
 
 app.use('/api/reports' ,require('./routes/managerReportRoutes'));
 
-
+app.use("/api/announcements", require("./routes/announcementRoutes"));
 // Manager employee management routes
 app.use("/api/manager", require("./routes/managerEmployeeRoutes"));
 
