@@ -8,6 +8,7 @@ const TransferRequest = require("../models/TransferRequest");
 const User = require("../models/User");
 const ExcelJS = require("exceljs");
 const { notifyProjectAssignment, notifyJobApplicationStatus } = require("./EmployeeNotificationController");
+
 const { 
   notifyNewProjectApplication, 
   createNotificationForEvent,
@@ -681,6 +682,19 @@ exports.updateApplicationStatus = async (req, res) => {
       application.status = newStatus;
       await application.save();
     }
+
+    try {
+  await notifyProjectApplicationStatus(
+    userId,                   // employee's userId
+    project.title,            // project title
+    application.history[application.history.length - 1]?.from, // old status
+    newStatus,                // new status
+    application._id           // applicationId
+  );
+} catch (e) {
+  console.error("Error notifying project application status:", e.message);
+}
+
 
     // Handle project assignment/unassignment
     if (action === "assign") {
