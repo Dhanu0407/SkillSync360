@@ -646,6 +646,8 @@ const EmployeeNotifications = () => {
     }
   }
 
+  
+
 const handleNotificationClick = (notification) => {
   console.log('Notification clicked, link inside handler:', notification.link);
 
@@ -655,9 +657,26 @@ const handleNotificationClick = (notification) => {
   if (notification.link.includes('/projects/')) {
    navigate('/employee/matches');
   }
-  // Redirect job post notifications to /gig-board
+
+  // Project application status update
+  else if (notification.link.includes('/project-applications/')) {
+    // Redirect to the Applications tab in My Matches
+    navigate('/employee/matches?tab=applications');
+  }
+  // Job post notifications
   else if (notification.link.includes('/job-posts/') || notification.link.includes('/gigs/')) {
-     navigate('/employee/gig-board');
+    // Check if this is a job application status update
+    if (notification.type === 'job_application_status') {
+      // Redirect to Gig Board Applications tab
+      navigate('/employee/gig-board?tab=applications');
+    } else {
+      // Normal job post
+      navigate('/employee/gig-board');
+    }
+  }
+  // ✅ Redirect course assignment notifications
+  else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
+    navigate('/employee/learning');
   }
   // Fallback: other links (if any)
   else {

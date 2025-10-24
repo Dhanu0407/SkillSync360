@@ -62,6 +62,15 @@ useEffect(() => {
     }
   };
 
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  const tab = params.get('tab');
+  if (tab === 'applications') {
+    setActiveTab('applications');
+  } else {
+    setActiveTab('projects');
+  }
+}, []);
 
 
   const loadData = async () => {
