@@ -28,6 +28,8 @@ const createEmployeeNotification = async (req, res) => {
 // Helper function to create notification for specific events
 const createNotificationForEvent = async (employeeId, type, title, message, link = null, priority = "medium") => {
   try {
+
+       console.log('🟢 Creating notification for:', { employeeId, type, title, message, link, priority }); // 👈 ADD THIS
     const notification = new EmployeeNotification({
       userId: employeeId,
       recipients: [employeeId],
@@ -38,6 +40,8 @@ const createNotificationForEvent = async (employeeId, type, title, message, link
       link,
     });
     await notification.save();
+
+     console.log('✅ Notification saved successfully:', notification._id); // 👈 ADD THIS
     return notification;
   } catch (err) {
     console.error("Error creating employee notification:", err);
@@ -60,16 +64,18 @@ const notifyProjectAssignment = async (employeeId, projectName, projectId) => {
 };
 
 // Employee assigned a new course
+// Employee assigned a new course
 const notifyCourseAssignment = async (employeeId, courseName, courseId) => {
   return await createNotificationForEvent(
     employeeId,
     "course_assigned",
     "New Course Assigned",
-    `You have been assigned a new course: "${courseName}".`,
-    `/courses/${courseId}`,
+    `You have been assigned a new course: "${courseName}". Click to view it in your Learning tab.`,
+    "/employee/learning", // ✅ Redirect to Learning Page
     "medium"
   );
 };
+
 
 // New chat message from manager/HR
 const notifyNewChatMessage = async (employeeId, senderName, messagePreview, conversationId) => {
@@ -91,6 +97,7 @@ const notifyJobApplicationStatus = async (employeeId, jobTitle, oldStatus, newSt
     "Job Application Status Updated",
     `Your application for "${jobTitle}" changed from ${oldStatus} to ${newStatus}.`,
     `/applications/${applicationId}`,
+    //  `/gig-board#applications`, // 👈 Redirect to Gig Board and Application Status tab
     "medium"
   );
 };
@@ -103,6 +110,7 @@ const notifyProjectApplicationStatus = async (employeeId, projectTitle, oldStatu
     "Project Application Status Updated",
     `Your application for project "${projectTitle}" changed from ${oldStatus} to ${newStatus}.`,
     `/project-applications/${applicationId}`,
+     '/employee/applications',  // 👈 Redirect here when employee clicks notification
     "medium"
   );
 };
