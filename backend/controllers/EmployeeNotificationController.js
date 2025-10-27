@@ -97,7 +97,7 @@ const notifyJobApplicationStatus = async (employeeId, jobTitle, oldStatus, newSt
     "Job Application Status Updated",
     `Your application for "${jobTitle}" changed from ${oldStatus} to ${newStatus}.`,
     `/applications/${applicationId}`,
-    //  `/gig-board#applications`, // 👈 Redirect to Gig Board and Application Status tab
+    
     "medium"
   );
 };

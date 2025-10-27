@@ -24,7 +24,7 @@ import {
 import Swal from 'sweetalert2'
 import GigBoardService from '../../services/GigBoardService'
 import './GigBoard.css'
-
+import { useLocation } from 'react-router-dom';
 const GigBoard = () => {
   // State for different sections
   const [activeTab, setActiveTab] = useState('browse')
@@ -390,6 +390,30 @@ const GigBoard = () => {
     }
   }
 
+  useEffect(() => {
+  window.openJobApplicationModal = async (applicationId) => {
+    try {
+      const applicationDetails = await JobService.getApplicationDetails(applicationId);
+      setSelectedApplication(applicationDetails);
+      setShowApplicationModal(true);
+      setActiveTab('applications'); // ensure applications tab is active
+    } catch (err) {
+      console.error('Error opening job application from notification:', err);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to load application details',
+        confirmButtonColor: '#14b8a6'
+      });
+    }
+  };
+
+  return () => {
+    delete window.openJobApplicationModal;
+  };
+}, []);
+
+
   const handleDeleteApplication = async (application) => {
     const result = await Swal.fire({
       title: 'Delete Application',
@@ -467,6 +491,20 @@ const GigBoard = () => {
     return filtered
   }
 
+const location = useLocation();
+
+useEffect(() => {
+  const tab = new URLSearchParams(location.search).get('tab');
+  if (tab) setActiveTab(tab);
+
+  if (location.state?.applicationId) {
+    // open modal for this application
+    const appId = location.state.applicationId;
+    const app = applications.find(a => a._id === appId);
+    if (app) setSelectedApplication(app);
+    setShowApplicationModal(true);
+  }
+}, [location.state, location.search, applications]);
   const getFilteredApplications = () => {
     console.log('getFilteredApplications called with:', {
       applications: applications,
