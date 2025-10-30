@@ -277,7 +277,7 @@ if (bloodGroup !== undefined) {
           url: file.secure_url || file.path,
           uploadedBy: req.user.firstName + " " + req.user.lastName
         }));
-        employee.certifications = [...existingCerts, ...newCerts].slice(0, 5);
+        employee.certifications = [...existingCerts, ...newCerts].slice(0, 6);
       }
     }
 
