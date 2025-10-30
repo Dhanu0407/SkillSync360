@@ -738,35 +738,47 @@ const sendApplicationRejectionEmail = async (employeeEmail, employeeFirstName, e
 const sendPasswordResetEmail = async (email, firstName, resetLink) => {
   try {
     const transporter = createTransporter();
-
     const mailOptions = {
       from: `"${emailConfig.fromName}" <${emailConfig.user}>`,
       to: email,
       subject: 'Password Reset Request',
       html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.5;">
-          <h2>Hello ${firstName || ''},</h2>
-          <p>We received a request to reset your password.</p>
-          <p>Click the link below to reset your password:</p>
-          <p>
-            <a href="${resetLink}" style="
-              display: inline-block;
-              padding: 10px 20px;
-              background-color: #007bff;
-              color: white;
-              text-decoration: none;
-              border-radius: 5px;">
-              Reset Password
-            </a>
-          </p>
-          <p>This link will expire in 10 minutes.</p>
-          <p>If you didn’t request this, you can safely ignore this email.</p>
-          <br/>
-          <p>Best regards,<br/>SkillSync Team</p>
+        <div style="font-family:'Inter',Arial,sans-serif; background:#f8fafc; padding:0; margin:0; border-radius:14px; box-shadow: 0 4px 32px rgba(20,184,166,0.09); max-width:520px; margin:auto; overflow:hidden;">
+          <!-- Gradient Header with Logo -->
+          <div style="background:linear-gradient(90deg, #14b8a6 0%, #0d9488 100%);padding:24px 30px 18px 30px; text-align:center;">
+            <img src="https://ui-avatars.com/api/?name=SkillSync&color=fff&background=14b8a6" style="width:52px;height:52px;vertical-align:middle;border-radius:50%;box-shadow:0 2px 10px rgba(13,148,136,0.22);background:#fff;margin-bottom:8px;" alt="SkillSync Logo"/>
+            <h1 style="margin:8px 0 0 0;font-size:1.4rem;letter-spacing:0.01em;font-weight:bold;color:#fff;">Password Reset Steps</h1>
+          </div>
+
+          <!-- Main Content Box -->
+          <div style="padding:32px 30px 10px 30px; background:#fff;">
+            <p style="font-size:17px;color:#222;margin-bottom:22px;margin-top:0;line-height:1.7;font-weight:500;">Hi ${firstName || ''},<br><span style="color:#0d9488">We received a request to reset your SkillSync password.</span></p>
+
+            <!-- Steps Box -->
+            <div style="background:#f0fdfa;border-radius:12px;padding:20px 22px;margin-bottom:28px;border-left:6px solid #14b8a6;box-shadow:0 2px 8px rgba(20,184,166,0.07);">
+              <div style="font-weight: 600; color:#0d9488; font-size:1.1em;margin-bottom:8px;">How to reset your password:</div>
+              <ol style="margin:0;padding-left:1.2em;color:#14532d;font-size:15.5px;">
+                <li style="margin-bottom:2px;">Click the reset button below.</li>
+                <li style="margin-bottom:2px;">Enter your new password on the page that opens.</li>
+                <li style="margin-bottom:2px;">Submit the form to update your password.</li>
+                <li>Login with your new password!</li>
+              </ol>
+            </div>
+
+            <!-- CTA Button -->
+            <div style="text-align:center;margin-bottom:24px;">
+              <a href="${resetLink}" style="background:linear-gradient(90deg,#14b8a6, #0d9488);color:white;padding:16px 45px 16px 45px;font-size:18px;letter-spacing:.01em;border-radius:40px;text-decoration:none;display:inline-block;font-weight:600;box-shadow:0 4px 16px rgba(20,184,166,0.11);transition:background .2s;">Reset Password</a>
+            </div>
+            <div style="border-top:1px solid #eee; margin:26px 0 16px 0;"></div>
+
+            <div style="color:#64748b; font-size:14px; margin-bottom:7px;">This link is valid for <strong>10 minutes</strong> for security. If you didn’t request this, you can safely ignore this email.</div>
+
+            <div style="border-top:1.5px dashed #e0e7ef; margin:24px 0 16px 0;"></div>
+            <div style="font-size:13px; color:#9ca3af;text-align:center;">Sent by SkillSync &bull; Secure HR Management | <a href="https://your-company-website.com" style="color:#0d9488;text-decoration:none;">Visit our website</a></div>
+          </div>
         </div>
       `,
     };
-
     await transporter.sendMail(mailOptions);
     console.log(`📧 Password reset email sent to ${email}`);
     return true;
