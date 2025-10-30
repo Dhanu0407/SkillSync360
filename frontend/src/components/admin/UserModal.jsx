@@ -310,7 +310,9 @@ const UserModal = ({
             {errors.email && <span className="error-text">{errors.email}</span>}
           </div>
 
+ {!isEditMode && (
           <div className="form-row">
+               
             <div className="form-group">
               <label htmlFor="password" className="form-label">
                 <Key size={16} />
@@ -352,7 +354,8 @@ const UserModal = ({
               )}
               {errors.password && <span className="error-text">{errors.password}</span>}
             </div>
-
+            
+            
             {!isEditMode && (
               <div className="form-group">
                 <label htmlFor="confirmPassword" className="form-label">
@@ -381,7 +384,7 @@ const UserModal = ({
               </div>
             )}
           </div>
-
+ )}
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="role" className="form-label">

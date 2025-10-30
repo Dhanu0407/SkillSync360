@@ -9,6 +9,10 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['Admin', 'Manager', 'Employee'], default: 'Employee' },
     subrole: { type: String, default: '' }, // For employees only
     employeeId: { type: String, unique: true }, // Auto-generated ID like EMP001, MGR001
+   
+   resetToken: { type: String },
+resetTokenExpiry: { type: Date },
+
     assignedManager: { 
         type: mongoose.Schema.Types.ObjectId, 
         ref: 'User',
@@ -17,6 +21,7 @@ const userSchema = new mongoose.Schema({
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
     password: { type: String, required: true }
 });
+
 
 // Hash password before saving
 userSchema.pre('save', async function (next) {
