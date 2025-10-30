@@ -100,13 +100,6 @@ function AdminDashboard() {
     const currentUser = AuthService.getCurrentUser()
     setUser(currentUser)
     loadDashboardData()
-
-    // Set up auto-refresh every 5 minutes
-    const refreshInterval = setInterval(() => {
-      loadDashboardData()
-    }, 5 * 60 * 1000) // 5 minutes
-
-    return () => clearInterval(refreshInterval)
   }, [])
 
   // Sync activeTab with URL changes
