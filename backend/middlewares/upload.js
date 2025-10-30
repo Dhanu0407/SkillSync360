@@ -16,11 +16,10 @@ const storage = new CloudinaryStorage({
   params: async (req, file) => {
     // Allowed file types (images, videos, audio, docs, archives)
     const allowedFormats = [
-      "jpg", "jpeg", "png", "gif", "webp",
-      "mp4", "mov", "avi", "mkv", "webm",
-      "mp3", "wav", "ogg", "aac", "opus",
-      "pdf", "doc", "docx", "txt",
-      "zip", "rar", "7z"
+      "jpg", "jpeg", 
+
+      "pdf"
+      
     ];
     // Extract file extension more safely
     let ext = '';
