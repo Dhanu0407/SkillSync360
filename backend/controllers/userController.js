@@ -331,6 +331,18 @@ const createUser = async (req, res) => {
     } catch (emailError) {
       console.log('⚠️ User created but email failed to send:', emailError.message);
     }
+    //Manager notification when a new employee is created and assigned
+    if (role === 'Employee' && managerDetails && assignedManager) {
+      try {
+        await notifyNewEmployeeCreated(
+        assignedManager,
+        `${firstName} ${lastName}`,
+        savedUser._id
+      );
+      } catch (mgrNotifErr) {
+        console.log('⚠️ Error creating manager notification for new employee:', mgrNotifErr.message);
+      }     
+    }
     
     // Send notification email to manager if employee is assigned
     if (role === 'Employee' && managerDetails && managerDetails.firstName && managerDetails.lastName) {
