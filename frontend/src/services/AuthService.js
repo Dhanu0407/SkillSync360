@@ -26,6 +26,16 @@ const AuthService = {
     return user
   },
 
+   async forgotPassword(email) {
+    const { data } = await api.post('/auth/forgot-password', { email })
+    return data  // e.g., { message: 'Password reset email sent' }
+  },
+
+  
+async resetPassword(token, password) {
+  return await api.post(`/auth/reset-password/${token}`, { password });
+},
+
   logout() {
     try {
       // Clear all auth-related data

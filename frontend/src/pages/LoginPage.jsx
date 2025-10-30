@@ -146,10 +146,13 @@ function LoginPage() {
             <button className="login-btn" type="submit" disabled={loading}>
               {loading ? "Logging in..." : "Login"}
             </button>
-            {/* <div className="form-footer">
-              <span onClick={() => navigate('/register')} className="link">Create Account</span>
-              <span className="link">Forgot Password?</span>
-            </div> */}
+            <div className="form-footer">
+              {/* <span onClick={() => navigate('/register')} className="link">Create Account</span> */}
+         <span className="link" onClick={() => navigate("/forgot-password")} style={{ cursor: "pointer" }}>
+  Forgot Password?
+</span>
+
+            </div>
           </form>
         </div>
       </div>

@@ -734,6 +734,49 @@ const sendApplicationRejectionEmail = async (employeeEmail, employeeFirstName, e
   }
 };
 
+// Send password reset email
+const sendPasswordResetEmail = async (email, firstName, resetLink) => {
+  try {
+    const transporter = createTransporter();
+
+    const mailOptions = {
+      from: `"${emailConfig.fromName}" <${emailConfig.user}>`,
+      to: email,
+      subject: 'Password Reset Request',
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+          <h2>Hello ${firstName || ''},</h2>
+          <p>We received a request to reset your password.</p>
+          <p>Click the link below to reset your password:</p>
+          <p>
+            <a href="${resetLink}" style="
+              display: inline-block;
+              padding: 10px 20px;
+              background-color: #007bff;
+              color: white;
+              text-decoration: none;
+              border-radius: 5px;">
+              Reset Password
+            </a>
+          </p>
+          <p>This link will expire in 10 minutes.</p>
+          <p>If you didn’t request this, you can safely ignore this email.</p>
+          <br/>
+          <p>Best regards,<br/>SkillSync Team</p>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log(`📧 Password reset email sent to ${email}`);
+    return true;
+  } catch (error) {
+    console.error('❌ Error sending password reset email:', error.message);
+    return false;
+  }
+};
+
+
 module.exports = { 
   testEmailConfig,
   sendWelcomeEmail, 
@@ -742,5 +785,6 @@ module.exports = {
   sendInterviewRescheduleEmail,
   sendInterviewCancellationEmail,
   sendApplicationApprovalEmail,
-  sendApplicationRejectionEmail
+  sendApplicationRejectionEmail,
+   sendPasswordResetEmail, // ✅ new export
 };
