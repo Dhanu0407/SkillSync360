@@ -54,6 +54,8 @@ const InsightsReports = () => {
   const [skillData, setSkillData] = useState(null)
   const [departmentData, setDepartmentData] = useState(null)
   const [selectedDepartment, setSelectedDepartment] = useState('all')
+  const [allDepartmentData, setAllDepartmentData] = useState(null);
+  const [filteredDepartments, setFilteredDepartments] = useState([]);
 
   useEffect(() => {
     loadData()
@@ -157,6 +159,35 @@ const InsightsReports = () => {
       delete window.refreshInsightsData
     }
   }, [])
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        setError(null);
+        const results = await AdminService.getDepartmentalView("all");
+        setAllDepartmentData(results.data);
+        setFilteredDepartments(results.data.departments);
+        setDepartmentData(results.data); // keep departmentData for summary, etc.
+        setLastUpdated(new Date());
+      } catch (error) {
+        setError('Failed to load insights data');
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  function handleDepartmentSelect(e) {
+    const value = e.target.value;
+    setSelectedDepartment(value);
+    if (value === "all") {
+      setFilteredDepartments(allDepartmentData.departments);
+    } else {
+      setFilteredDepartments(allDepartmentData.departments.filter(dep => dep.name === value));
+    }
+  }
 
   const handleExport = async (type) => {
     try {
@@ -585,13 +616,13 @@ const InsightsReports = () => {
                 {/* Department Filter */}
                 <div className="department-filter">
                   <label>Filter by Department:</label>
-                  <select 
-                    value={selectedDepartment} 
-                    onChange={(e) => setSelectedDepartment(e.target.value)}
+                  <select
+                    value={selectedDepartment}
+                    onChange={handleDepartmentSelect}
                     className="department-select"
                   >
                     <option value="all">All Departments</option>
-                    {departmentData.departments.map(dept => (
+                    {allDepartmentData && allDepartmentData.departments.map(dept => (
                       <option key={dept.name} value={dept.name}>
                         {dept.name} ({dept.totalEmployees} employees)
                       </option>
@@ -641,7 +672,7 @@ const InsightsReports = () => {
 
                 {/* Department Cards */}
                 <div className="department-cards">
-                  {departmentData.departments.map((dept, index) => (
+                  {filteredDepartments.map((dept, index) => (
                     <div key={index} className="department-card">
                       <div className="dept-header">
                         <h3>{dept.name}</h3>
