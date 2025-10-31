@@ -1,0 +1,393 @@
+/* AiAssistant.css
+   Full, self-contained stylesheet for the AiAssistant section.
+   - Polished visuals: gradient background, glow, floating robot, particles
+   - Responsive layout
+   - Accessible, tactile buttons with hover/active/focus/disabled
+   - Respect prefers-reduced-motion
+*/
+
+/* -------------------------
+   Theme variables (fallbacks included)
+   ------------------------- */
+:root {
+  --primary: #14b8a6;           /* main teal */
+  --primary-dark: #0ea78f;      /* darker teal */
+  --accent-light: #9ef0e8;
+  --bg-secondary: #f3f9f8;
+  --primary-contrast: #0f172a;
+}
+
+/* -------------------------
+   Section base
+   ------------------------- */
+.ai-assistant {
+  padding: 6rem 0;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  position: relative;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* subtle overlay textures */
+.ai-assistant::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.08), transparent 60%),
+    radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* -------------------------
+   Container & grid
+   ------------------------- */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1; /* sit above overlay */
+}
+
+.ai-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+/* -------------------------
+   Visual column (robot, glow, particles)
+   ------------------------- */
+.ai-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* robot container floats gently */
+.ai-robot-container {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  display: inline-block;
+  animation: robotFloat 6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* robot image (circular, drop shadow) */
+.ai-robot {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  border-radius: 999px;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,0.25));
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+/* soft glowing halo behind robot */
+.ai-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(255,255,255,0.04) 35%, transparent 60%);
+  filter: blur(36px);
+  z-index: -1;
+  animation: glowPulse 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* particles (decorative) */
+.ai-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.ai-particles .particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: rgba(255,255,255,0.75);
+  border-radius: 50%;
+  transform-origin: center;
+  animation: aiParticleFloat 5.5s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(255,255,255,0.06);
+  opacity: 0.7;
+}
+
+/* staggered particle positions & delays for organic motion */
+.ai-particles .particle:nth-child(1) { top: 12%; left: 10%; animation-delay: 0s; transform: scale(0.9); }
+.ai-particles .particle:nth-child(2) { top: 26%; right: 12%; animation-delay: 0.6s; transform: scale(1.1); }
+.ai-particles .particle:nth-child(3) { bottom: 28%; left: 28%; animation-delay: 1.2s; transform: scale(0.8); }
+.ai-particles .particle:nth-child(4) { top: 44%; left: 62%; animation-delay: 2s; transform: scale(1.05); }
+.ai-particles .particle:nth-child(5) { bottom: 10%; right: 18%; animation-delay: 2.6s; transform: scale(0.95); }
+
+/* -------------------------
+   Animations
+   ------------------------- */
+@keyframes glowPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.38; }
+  50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.72; }
+}
+
+@keyframes aiParticleFloat {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.45; }
+  50% { transform: translateY(-26px) scale(1.3); opacity: 1; }
+}
+
+@keyframes robotFloat {
+  0%, 100% { transform: translateY(0px) rotate(0.00deg); }
+  25% { transform: translateY(-6px) rotate(-0.25deg); }
+  50% { transform: translateY(-12px) rotate(0.25deg); }
+  75% { transform: translateY(-6px) rotate(-0.15deg); }
+}
+
+/* -------------------------
+   Text column
+   ------------------------- */
+.ai-text {
+  display: block;
+}
+
+.ai-text .section-title {
+  font-size: 2.4rem;
+  line-height: 1.05;
+  margin: 0 0 0.75rem 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  /* gradient text */
+  background: linear-gradient(90deg, #ffffff, rgba(209,241,240,0.9));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ai-text .section-description {
+  color: rgba(255,255,255,0.92);
+  margin: 0 0 1.5rem 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 58ch;
+}
+
+/* features list */
+.ai-features {
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ai-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 1.02rem;
+  color: rgba(255,255,255,0.95);
+}
+
+/* icon circle */
+.ai-feature .feature-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  color: var(--accent-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* -------------------------
+   Buttons — full improved block
+   ------------------------- */
+
+/* Container for actions */
+.ai-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
+}
+
+/* Base button */
+.ai-assistant .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1.6rem;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, color 160ms ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  min-height: 44px;
+  min-width: 140px;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Primary button — solid / emphasis */
+.ai-assistant .btn-primary {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 10px 28px rgba(20,184,166,0.12), inset 0 -2px 0 rgba(0,0,0,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms;
+}
+
+/* Primary hover / active */
+.ai-assistant .btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 48px rgba(20,184,166,0.16);
+  color: white
+}
+.ai-assistant .btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 18px rgba(20,184,166,0.10) inset;
+}
+
+/* Secondary button — glass / subtle */
+.ai-assistant .btn-secondary {
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.95);
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.16);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), background-color 180ms, border-color 180ms;
+}
+
+/* Secondary hover / active */
+.ai-assistant .btn-secondary:hover {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.28);
+}
+.ai-assistant .btn-secondary:active {
+  transform: translateY(0);
+  background: rgba(255,255,255,0.12);
+}
+
+/* Focus states (accessible) */
+.ai-assistant .btn:focus-visible {
+  outline: 3px solid rgba(255,255,255,0.12);
+  box-shadow: 0 0 0 6px rgba(20,184,166,0.10);
+  transform: translateY(-1px);
+}
+
+/* Disabled state */
+.ai-assistant .btn[disabled],
+.ai-assistant .btn.disabled {
+  opacity: 0.52;
+  pointer-events: none;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Icon helper inside button */
+.ai-assistant .btn .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+  line-height: 0;
+}
+
+/* Very small screens - stack & shrink buttons */
+@media (max-width: 420px) {
+  .ai-actions { gap: 0.75rem; justify-content: center; }
+  .ai-assistant .btn { min-width: 120px; padding: 0.68rem 1rem; }
+}
+
+/* -------------------------
+   Additional helpers
+   ------------------------- */
+
+/* small subtle divider if needed */
+.ai-divider {
+  width: 48px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+  border-radius: 2px;
+  margin: 1rem 0;
+}
+
+/* make sure text column doesn't overflow on narrow screens */
+.ai-text, .ai-visual {
+  box-sizing: border-box;
+}
+
+/* -------------------------
+   Responsive adjustments
+   ------------------------- */
+@media (max-width: 980px) {
+  .ai-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    text-align: center;
+  }
+  .ai-visual {
+    order: 0;
+  }
+  .ai-text {
+    order: 1;
+  }
+  .ai-text .section-title {
+    font-size: 2rem;
+  }
+  .ai-glow { width: 320px; height: 320px; filter: blur(30px); }
+  .ai-robot-container { max-width: 300px; margin: 0 auto; }
+}
+
+/* -------------------------
+   Respect reduced motion (accessibility)
+   ------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ai-robot-container,
+  .ai-glow,
+  .ai-particles .particle,
+  .ai-assistant .btn,
+  .ai-assistant .btn-primary,
+  .ai-assistant .btn-secondary {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ai-assistant .btn:hover,
+  .ai-assistant .btn:active,
+  .ai-assistant .btn:focus-visible {
+    transform: none !important;
+  }
+}
+
+/* -------------------------
+   Utility: ensure images don't exceed their containers
+   ------------------------- */
+img.ai-robot, .ai-robot {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}

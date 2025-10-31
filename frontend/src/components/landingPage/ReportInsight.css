@@ -1,0 +1,60 @@
+.report-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin: 2rem auto;
+  max-width: 1400px;
+}
+
+.report-left h2 {
+  color: #0D9488;
+  font-size: 2.3rem;
+  margin-bottom: 1rem;
+}
+
+.report-left p {
+  color: #374151;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.explore-btn {
+  background-color: #0D9488;
+  color: white;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.explore-btn:hover {
+  background-color: #0f766e;
+}
+
+.report-right img {
+  width: 300px;
+  height: auto;
+  animation: floatImage 5s ease-in-out infinite;
+}
+
+@keyframes floatImage {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (max-width: 900px) {
+  .report-preview {
+    flex-direction: column;
+    text-align: center;
+  }
+  .report-right img {
+    width: 220px;
+  }
+}
