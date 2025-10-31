@@ -2117,12 +2117,14 @@ html {
 
 .pie-chart {
   position: relative;
-  width: 180px;
-  height: 180px;
+  width: 220px;            /* you can adjust sizes */
+  height: 220px;
   border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  border: 3px solid rgba(255, 255, 255, 0.2);
+  /* background is set inline from React (gradient) */
+  display: block;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  border: 6px solid rgba(255,255,255,0.8); /* outer ring */
+  /* keep overflow visible so center cutout sits above it */
 }
 
 .pie-segment {
@@ -2148,16 +2150,15 @@ html {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 110px;
-  height: 110px;
-  background: var(--gradient-modal);
+  width: 120px;     /* adjust to control donut thickness */
+  height: 120px;
   border-radius: 50%;
+  background: var(--gradient-modal);
+  z-index: 2;
+  border: 4px solid rgba(255,255,255,0.9);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .pie-center-content {
