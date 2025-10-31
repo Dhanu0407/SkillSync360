@@ -1,9 +1,4 @@
-/* =========================================================
-   PricingSection.css — Final Polished Version
-   • Non-overlapping, responsive, smooth hover
-   • Badges aligned neatly inside cards
-   • Border highlight + subtle glow on hover
-   ========================================================= */
+/* PricingSection.css — Final Polished Version (updated) */
 
 /* ---------- Variables ---------- */
 :root {
@@ -29,6 +24,18 @@
   min-height: 72vh;
 }
 
+/* decorative canvas must not intercept pointer events */
+.pricing-bg-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* <-- prevents blocking clicks */
+  /* keep any background visuals you use here (svg, gradient, animation, etc.) */
+  background: radial-gradient(circle at 10% 10%, rgba(46,212,195,0.06), transparent 8%),
+              radial-gradient(circle at 90% 80%, rgba(7,142,134,0.035), transparent 12%);
+}
+
+/* ensure inner content is above background */
 .pricing-inner {
   position: relative;
   z-index: 2;
@@ -100,7 +107,6 @@
   z-index: 6;
 }
 
-/* subtle glowing border on hover */
 .plan-card:hover::after {
   content: "";
   position: absolute;
@@ -213,6 +219,7 @@
   cursor: pointer;
   border: none;
   transition: transform 180ms var(--ease-smooth), box-shadow 220ms var(--ease-smooth);
+  text-decoration: none; /* for Link */
 }
 
 .btn-gradient {
@@ -224,6 +231,19 @@
 .btn-gradient:hover {
   transform: translateY(-3px);
   box-shadow: 0 12px 36px rgba(10,150,140,0.22);
+}
+
+.btn-secondary {
+  background: white;
+  border: 1.5px solid rgba(7,76,72,0.06);
+  padding: 10px 14px;
+  color: #074c48;
+  box-shadow: 0 6px 18px rgba(7,76,72,0.06);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(7,76,72,0.10);
 }
 
 /* ---------- Note ---------- */
@@ -271,3 +291,11 @@
   }
   .plan-title { margin-top: 40px; }
 }
+/* make sure decorative layer doesn't intercept clicks */
+.pricing-bg-canvas { pointer-events: none; z-index: 0; }
+
+/* ensure interactive content is higher */
+.pricing-inner { position: relative; z-index: 3; }
+
+/* ensure buttons are clickable above card pseudo-elements */
+.plan-card .btn { position: relative; z-index: 6; }

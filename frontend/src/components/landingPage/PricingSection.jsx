@@ -1,5 +1,5 @@
 // PricingSection.jsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "./PricingSection.css";
 
@@ -30,14 +30,12 @@ export default function PricingSection({ id = "pricing-section" }) {
     };
   }, []);
 
-  // plan definitions (used for query params)
   const plans = {
     free: { id: "free", title: "Free Demo", priceText: "₹0 — 1 month", amount: 0 },
     pro: { id: "pro", title: "Professional", priceText: "₹499 / month", amount: 499 },
     enterprise: { id: "enterprise", title: "Enterprise", priceText: "₹999 / month", amount: 999 },
   };
 
-  // open separate checkout page with plan details in query string
   const goToCheckout = (plan) => {
     const params = new URLSearchParams({
       plan: plan.id,
@@ -47,22 +45,35 @@ export default function PricingSection({ id = "pricing-section" }) {
     navigate(`/checkout?${params}`);
   };
 
+  // debug-safe navigation helper
+  const handleGoToLogin = (e) => {
+    // In case it's an <a> previously, prevent native full reload
+    if (e && e.preventDefault) e.preventDefault();
+    console.log("[PricingSection] Free demo clicked — attempting navigate to /login");
+    // give an indicator to devs if Router isn't available
+    try {
+      navigate("/login");
+      console.log("[PricingSection] navigate('/login') called");
+    } catch (err) {
+      console.error("[PricingSection] navigate failed — Router context missing?", err);
+      // fallback to hard redirect so user still reaches login
+      window.location.href = "/login";
+    }
+  };
+
   return (
     <section id={id} className="pricing-section" ref={wrapperRef}>
       <div className="pricing-bg-canvas" aria-hidden="true" />
       <div className="pricing-inner container">
         <div className="back-button-wrapper">
-          <button className="back-home-btn" onClick={() => navigate("/")}>
+          <button type="button" className="back-home-btn" onClick={() => navigate("/")}>
             ⬅ Back to Home
           </button>
         </div>
 
         <header className="pricing-header">
           <h2>Choose Your Plan</h2>
-          <p>
-            Select the perfect plan for your needs. The first plan includes a 1-month free demo.
-            No credit card required.
-          </p>
+          <p>Select the perfect plan for your needs. The first plan includes a 1-month free demo. No credit card required.</p>
         </header>
 
         <div className="plans-row">
@@ -73,7 +84,15 @@ export default function PricingSection({ id = "pricing-section" }) {
             badge="1 Month Free"
           >
             <div className="card-actions">
-              <button className="btn btn-secondary" onClick={() => navigate("/login")}>Get a free demo</button>
+              {/* explicit button with debug handler */}
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleGoToLogin}
+                aria-label="Get a free demo"
+              >
+                Get a free demo
+              </button>
             </div>
           </PlanCard>
 
@@ -85,7 +104,7 @@ export default function PricingSection({ id = "pricing-section" }) {
             highlighted
           >
             <div className="card-actions">
-              <button className="btn btn-gradient" onClick={() => goToCheckout(plans.pro)}>Select</button>
+              <button type="button" className="btn btn-gradient" onClick={() => goToCheckout(plans.pro)}>Select</button>
             </div>
           </PlanCard>
 
@@ -95,7 +114,7 @@ export default function PricingSection({ id = "pricing-section" }) {
             features={["Everything in Pro", "Dedicated account manager", "Custom SLA", "Unlimited storage", "Advanced security"]}
           >
             <div className="card-actions">
-              <button className="btn btn-outline" onClick={() => goToCheckout(plans.enterprise)}>Select Pay as you go</button>
+              <button type="button" className="btn btn-outline" onClick={() => goToCheckout(plans.enterprise)}>Select Pay as you go</button>
             </div>
           </PlanCard>
         </div>
