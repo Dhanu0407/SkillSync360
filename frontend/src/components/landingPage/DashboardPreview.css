@@ -1,0 +1,254 @@
+ /* DashboardPreview_cleaned.css
+   Cleaned, organized, and lightly optimized version of the original CSS.
+   Changes are marked with comments:  where appropriate. */
+
+:root{
+  --teal: #14b8a6;
+  --primary: var(--teal); /* CHANGED: reuse variable for consistency */
+  --border: rgba(15,23,42,0.06);
+  --radius-lg: 12px;
+  --radius-2xl: 24px;
+  --text-secondary: #0f172a;
+  --muted: #475569; /* CHANGED: named color for descriptions */
+  --transition: all 0.25s ease;
+}
+
+/* ---------- Section base ---------- */
+.dashboard-preview {
+  padding: 2rem 0;
+  background:
+    linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%),
+    radial-gradient(circle at 30% 30%, rgba(20,184,166,0.05) 0%, transparent 60%);
+  position: relative;
+  overflow: hidden;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.dashboard-showcase {
+  margin-top: 2.5rem;
+}
+
+/* ---------- Title ---------- */
+.dashboard-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center; /* CHANGED: ensure title centered */
+  text-align: center; /* CHANGED: consistent alignment */
+}
+.dashboard-title .section-title1 {
+  font-size: 50px;
+  font-weight: 700;
+  color: var(--teal);
+  margin: 0; /* CHANGED: remove auto margin which could interfere */
+}
+.section-description {
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+/* ---------- Tabs ---------- */
+.dashboard-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 0.65rem 1.6rem;
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  outline: none;
+}
+.tab-btn:focus {
+  box-shadow: 0 0 0 4px rgba(20,184,166,0.12); /* CHANGED: accessible focus ring */
+}
+.tab-btn.active,
+.tab-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(20,184,166,0.18);
+}
+
+/* ---------- Mockup container ---------- */
+.dashboard-container {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.dashboard-mockup {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.12), 0 10px 20px rgba(20,184,166,0.06);
+  border: 1px solid rgba(20,184,166,0.08);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.dashboard-mockup:focus-within {
+  transform: translateY(-4px); /* CHANGED: subtle lift for keyboard users */
+}
+.dashboard-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.45s ease;
+}
+.dashboard-mockup:hover .dashboard-image {
+  transform: scale(1.02);
+}
+
+/* ---------- Features overlay ---------- */
+.dashboard-features {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 50%, transparent 100%);
+  padding: 2.5rem 2rem;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  gap: 2rem;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none; /* CHANGED: prevent accidental interaction when hidden */
+}
+
+/* Make overlay visible on hover or touch-toggle */
+.dashboard-mockup:hover .dashboard-features,
+.dashboard-mockup.features-visible .dashboard-features {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ---------- Feature cards ---------- */
+.feature-highlight {
+  text-align: center;
+  color: #fff;
+  flex: 1;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  animation: featureSlideUp 0.55s ease-out;
+  min-height: 215px;
+}
+.highlight-icon {
+  width: 4rem;
+  height: 4rem;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255,255,255,0.3);
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+.highlight-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+.dashboard-mockup:hover .highlight-icon,
+.dashboard-mockup.features-visible .highlight-icon {
+  transform: scale(1.08);
+  background: rgba(255,255,255,0.18);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+}
+.highlight-content h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+.highlight-content p {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  opacity: 0.95;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  margin: 0;
+}
+
+/* ---------- Animation ---------- */
+@keyframes featureSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-mockup,
+  .dashboard-image,
+  .highlight-icon,
+  .feature-highlight {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------------- Responsive ---------------- */
+@supports (height: 100dvh) {
+  .dashboard-features { max-height: 60dvh; }
+}
+@supports not (height: 100dvh) {
+  .dashboard-features { max-height: calc(var(--vh, 1vh) * 60); }
+}
+
+@media (max-width: 900px) {
+  .dashboard-features {
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-self: self-end;
+  }
+  .dashboard-features::-webkit-scrollbar { display: none; }
+
+  .feature-highlight {
+    max-width: 360px;
+    width: 90%;
+    margin: 0.6rem auto;
+  }
+  .dashboard-title .section-title1 { font-size: 26px; }
+}
+
+@media (max-width: 768px) {
+  .dashboard-features {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem 1rem 1.5rem;
+  }
+  .feature-highlight { max-width: none; }
+}
+
+@media (max-width: 600px) {
+  .dashboard-features { max-height: 45dvh; }
+}
+
+@media (max-width: 480px) {
+  .dashboard-features { max-height: 36dvh; }
+  .tab-btn { padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+  .highlight-icon { width: 3rem; height: 3rem; }
+  .highlight-icon .icon { width: 18px; height: 18px; }
+}
+
+/* End of file */

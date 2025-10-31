@@ -1575,7 +1575,6 @@ body {
 }
 
 .image-item:hover {
-  transform: translateY(-12px) scale(1.02);
   z-index: 10;
   box-shadow: 
     0 25px 50px rgba(20, 184, 166, 0.15),
@@ -1596,32 +1595,6 @@ body {
   filter: brightness(1.05) saturate(1.2);
 }
 
-.image-1 {
-  animation: cardSlideIn 0.6s ease-out 0.1s both;
-}
-
-.image-2 {
-  animation: cardSlideIn 0.6s ease-out 0.2s both;
-}
-
-.image-3 {
-  animation: cardSlideIn 0.6s ease-out 0.3s both;
-}
-
-.image-4 {
-  animation: cardSlideIn 0.6s ease-out 0.4s both;
-}
-
-@keyframes cardSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 
 .image-overlay {
   position: absolute;
@@ -1667,7 +1640,7 @@ body {
 }
 
 .image-item:hover .overlay-icon {
-  transform: scale(1.1) rotate(5deg);
+  transform: rotate(5deg);
   background: rgba(255, 255, 255, 0.3);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
@@ -1698,46 +1671,8 @@ body {
   margin: 0;
 }
 
-/* Card-specific hover animations */
-.image-1:hover {
-  animation: cardHover1 0.6s ease-out;
-}
 
-.image-2:hover {
-  animation: cardHover2 0.6s ease-out;
-}
 
-.image-3:hover {
-  animation: cardHover3 0.6s ease-out;
-}
-
-.image-4:hover {
-  animation: cardHover4 0.6s ease-out;
-}
-
-@keyframes cardHover1 {
-  0% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-  50% { transform: translateY(-15px) scale(1.03) rotate(1deg); }
-  100% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-}
-
-@keyframes cardHover2 {
-  0% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-  50% { transform: translateY(-15px) scale(1.03) rotate(-1deg); }
-  100% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-}
-
-@keyframes cardHover3 {
-  0% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-  50% { transform: translateY(-15px) scale(1.03) rotate(0.5deg); }
-  100% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-}
-
-@keyframes cardHover4 {
-  0% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-  50% { transform: translateY(-15px) scale(1.03) rotate(-0.5deg); }
-  100% { transform: translateY(-12px) scale(1.02) rotate(0deg); }
-}
 
 @keyframes fadeInLeft {
   from {
@@ -1776,6 +1711,7 @@ body {
 .section-header {
   text-align: center;
   margin-bottom: 4rem;
+  margin: 0 auto
 }
 
 .section-title {
@@ -1937,51 +1873,11 @@ body {
   z-index: 1;
 }
 
-.stat-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
-  border-radius: 24px;
-  padding: 2.5rem 2rem;
-  text-align: center;
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent-light), white, var(--accent-light));
-  transform: scaleX(0);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.stat-card:hover::before {
-  transform: scaleX(1);
-}
-
-.stat-card:hover {
-  transform: translateY(-12px) scale(1.02);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.1));
-  box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.2),
-    0 0 0 1px rgba(255, 255, 255, 0.3);
-  border-color: rgba(255, 255, 255, 0.4);
-}
 
 .stat-icon {
   width: 5rem;
   height: 5rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.1));
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   border-radius: 20px;
   display: flex;
   align-items: center;
@@ -1992,26 +1888,22 @@ body {
   z-index: 1;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.stat-card:hover .stat-icon {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.2));
-  transform: scale(1.1) rotate(5deg);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
   border-color: rgba(255, 255, 255, 0.4);
 }
+
+
 
 .stat-icon .icon {
   width: 2.5rem;
   height: 2.5rem;
-  color: white;
+  color: var(--primary-dark);
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .stat-number {
   font-size: 3.5rem;
   font-weight: 800;
-  color: white;
+  color: var(--primary-dark);
   margin-bottom: 0.75rem;
   line-height: 1;
   text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
@@ -2020,10 +1912,6 @@ body {
   z-index: 1;
 }
 
-.stat-card:hover .stat-number {
-  transform: scale(1.05);
-  text-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
-}
 
 .stat-label {
   font-size: 1.25rem;
@@ -2034,11 +1922,6 @@ body {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   z-index: 1;
-}
-
-.stat-card:hover .stat-label {
-  color: white;
-  transform: translateY(-2px);
 }
 
 .stat-description {
@@ -2054,25 +1937,6 @@ body {
 .stat-card:hover .stat-description {
   color: rgba(255, 255, 255, 0.95);
   transform: translateY(-2px);
-}
-
-.stat-card-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: -1;
-}
-
-.stat-card:hover .stat-card-glow {
-  width: 200px;
-  height: 200px;
-  animation: statGlowPulse 2s ease-in-out infinite;
 }
 
 @keyframes statGlowPulse {
@@ -2938,16 +2802,6 @@ body {
   
   .tab-btn {
     width: 200px;
-  }
-  
-  .dashboard-features {
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: 2rem 1rem 1.5rem;
-  }
-  
-  .feature-highlight {
-    max-width: none;
   }
   
   .ai-robot {

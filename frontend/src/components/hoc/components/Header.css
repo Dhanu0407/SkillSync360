@@ -1,0 +1,312 @@
+/* Header — cleaned & organized
+   Features:
+   - solid gradient at top
+   - glassy transparent on scroll (text -> teal)
+   - shrink on scroll
+   - logo fade-in
+   - responsive mobile menu + backdrop
+*/
+
+/* ---------------- variables ---------------- */
+:root{
+  /* Increased header sizes */
+  --header-height: 96px;            /* default (larger) */
+  --header-height-shrunk: 72px;     /* shrunk-on-scroll */
+
+  --header-bg-solid: linear-gradient(135deg,#14b8a6 0%,#0ea89a 100%);
+  --header-bg-glass: rgba(255,255,255,0.28);
+
+  --solid-blur: 8px;
+  --glass-blur: 16px;
+
+  --teal: #0D9488;
+  --white: #ffffff;
+  --cta-orange: #ff7f50;
+
+  --nav-width: 320px;
+  --header-transition: 300ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* ---------------- base / reset ---------------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html,body { height: 100%; }
+body {
+  font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------------- header (fixed) ---------------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 9.7%;
+  width: 100%;
+  display: flex; align-items: center;
+  z-index: 1200;
+
+  background: var(--header-bg-solid);
+  color: var(--white);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  -webkit-backdrop-filter: blur(var(--solid-blur));
+  backdrop-filter: blur(var(--solid-blur));
+
+  transition:
+    height var(--header-transition),
+    background var(--header-transition),
+    color var(--header-transition),
+    box-shadow var(--header-transition),
+    backdrop-filter var(--header-transition),
+    padding var(--header-transition);
+
+  will-change: height, background, color;
+  animation: fadeInDown .5s ease-out;
+}
+
+/* glassy transparent on scroll */
+.header.is-transparent {
+  background: var(--header-bg-glass);
+  color: var(--teal);                 /* icons & text switch to teal */
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* shrink on scroll */
+.header.is-shrunk { height: var(--header-height-shrunk); box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
+.header.is-transparent.is-shrunk { box-shadow: 0 1px 10px rgba(0,0,0,0.04); }
+
+/* ---------------- inner layout ---------------- */
+.header-inner {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  /* more vertical padding to match the taller header */
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Ensure header content vertically centers when header is larger */
+.header, .header-inner { align-items: center; }
+
+/* ---------------- logo (fade-in + shrink) ---------------- */
+.logo {
+  display: flex; align-items: center; gap: 0.6rem;
+  text-decoration: none; color: inherit; cursor: pointer;
+
+  opacity: 0; transform: translateY(-6px);
+  animation: logoFadeIn 600ms ease forwards 180ms;
+  transition: transform 220ms ease;
+}
+.logo .logo-icon svg,
+.logo .logo-icon svg * { fill: currentColor; transition: transform 220ms ease; }
+
+/* increased logo text for bigger header */
+.logo .logo-text {
+  font-weight: 700;
+  font-size: 1.9rem;
+  color: inherit;
+  transition: transform 220ms ease, font-size 220ms ease;
+}
+
+/* slight logo scale when shrunk */
+.header.is-shrunk .logo { transform: scale(0.99); }
+.header.is-shrunk .logo .logo-text { transform: scale(0.92); font-size: 1.5rem; }
+
+/* Ensure visible on solid header (override animations if needed) */
+.header.is-solid,
+.header.is-solid .logo,
+.header.is-solid .logo .logo-text {
+  color: var(--white) !important;
+  -webkit-text-fill-color: var(--white) !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.header.is-solid .logo .logo-icon svg,
+.header.is-solid .logo .logo-icon svg * { fill: currentColor; opacity: 1; }
+.logo { animation-fill-mode: forwards; }
+
+/* ---------------- nav (desktop) ---------------- */
+.nav { flex: 1 1 auto; display:flex; justify-content:center; }
+.nav-list { display:flex; gap:30px; list-style:none; align-items:center; margin:0; padding:0; }
+
+.nav-list a {
+  color: inherit; text-decoration:none; font-size:18.5px; font-weight:700;
+  padding: 10px 6px; position:relative; white-space:nowrap;
+  opacity: 0; transform: translateY(8px); animation: fadeInUp .45s forwards ease-out;
+  transition: color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+/* staggered entrance */
+.nav-list li:nth-child(1) a { animation-delay:.18s; }
+.nav-list li:nth-child(2) a { animation-delay:.32s; }
+.nav-list li:nth-child(3) a { animation-delay:.46s; }
+.nav-list li:nth-child(4) a { animation-delay:.60s; }
+.nav-list li:nth-child(5) a { animation-delay:.74s; }
+
+/* underline indicator */
+.nav-list a::after {
+  content:""; position:absolute; left:0; bottom:-8px; width:0; height:3px;
+  background: currentColor; opacity:.75; transition: width .25s ease, background .25s ease;
+}
+.nav-list a:hover::after { width:100%; opacity:1; }
+
+/* pointer & event fixes */
+.nav-list a { cursor: pointer; z-index: 5; pointer-events: auto; }
+.header.is-transparent .nav-list a { color: var(--teal); }
+
+/* ---------------- right area / CTA ---------------- */
+.right-area { flex:0 0 auto; display:flex; gap:14px; align-items:center; }
+
+/* increased CTA button size to fit taller header */
+.login-btn {
+  min-width:140px; height:46px; display:flex; align-items:center; justify-content:center;
+  background: var(--cta-orange); color: var(--white); border:none; border-radius:28px;
+  font-weight:700; cursor:pointer; box-shadow: 0 8px 22px rgba(255,127,80,0.14);
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+  opacity:0; transform: translateY(8px); animation: fadeInUp .45s forwards ease-out; animation-delay:.98s;
+}
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255,127,80,0.2); }
+
+/* ---------------- hamburger (mobile) ---------------- */
+.hamburger {
+  display: none; background:transparent; border:none; padding:8px; cursor:pointer;
+  width:48px; height:48px; align-items:center; justify-content:center; border-radius:10px; color:inherit;
+}
+.hamburger svg rect { fill: currentColor; transition: transform 220ms ease, opacity 220ms ease; transform-origin:center; }
+.hamburger.is-open svg rect:nth-child(1){ transform: translateY(6px) rotate(45deg); }
+.hamburger.is-open svg rect:nth-child(2){ opacity:0; transform: translateX(-10px); }
+.hamburger.is-open svg rect:nth-child(3){ transform: translateY(-6px) rotate(-45deg); }
+
+/* ---------------- mobile off-canvas menu ---------------- */
+.mobile-menu {
+  position: fixed; top:0; left:0; height:100vh; width:var(--nav-width,320px); max-width:85%;
+  background: linear-gradient(180deg,#0f172a 0%,#0d9488 100%);
+  transform: translateX(-110%); transition: transform 320ms cubic-bezier(.2,.9,.2,1);
+  z-index:1300; display:flex; flex-direction:column; padding:24px; gap:12px; overflow-y:auto;
+  box-shadow: 8px 0 30px rgba(0,0,0,0.3); border-right:1px solid rgba(255,255,255,0.08);
+}
+.mobile-menu.open { transform: translateX(0); }
+
+.mobile-menu .menu-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.mobile-menu .logo .logo-text { font-weight:700; font-size:1.15rem; color:#fff; }
+
+.mobile-menu .menu-close {
+  background: rgba(255,255,255,0.08); border:none; padding:8px; border-radius:10px; cursor:pointer;
+  transition: background .25s ease, transform .2s ease;
+}
+.mobile-menu .menu-close:hover { background: rgba(255,255,255,0.18); transform: rotate(90deg); }
+
+.mobile-menu ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
+.mobile-menu a {
+  display:block; padding:14px 16px; border-radius:10px; font-weight:700; font-size:1rem;
+  color:#ecfdf5; text-decoration:none; transition: background .25s ease, transform .2s ease;
+}
+.mobile-menu a:hover { background: rgba(20,184,166,0.22); color:#fff; transform: translateX(6px); }
+
+.mobile-login {
+  margin-top:auto; padding:14px; border-radius:28px; background:#14b8a6; color:#fff; font-weight:800; border:none; cursor:pointer;
+  box-shadow: 0 10px 26px rgba(20,184,166,0.35); transition: transform .25s ease, box-shadow .25s ease;
+}
+.mobile-login:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(20,184,166,0.5); }
+
+/* ---------------- backdrop overlay ---------------- */
+.backdrop { position: fixed; inset:0; background: rgba(0,0,0,0.35); opacity:0; pointer-events:none; transition: opacity 220ms ease; z-index:1250; }
+.backdrop.open { opacity:1; pointer-events:auto; }
+
+/* ---------------- responsive ---------------- */
+@media (max-width:1024px){
+  /* slightly reduce header vertical padding on smaller screens */
+  .header-inner { padding: 12px 20px; max-width: 1100px; }
+}
+
+@media (max-width:760px){
+  .nav { display:none; }
+  .hamburger { display:inline-flex; }
+  .login-btn { display:none; }
+  .logo .logo-text { font-size:1.35rem; }
+  .logo img { height:40px; }
+
+  /* make header a bit more compact on mobile but still taller than before */
+  .header { height: calc(var(--header-height) - 14px); }
+  .header.is-shrunk { height: calc(var(--header-height-shrunk) - 8px); }
+
+  .nav-list a { opacity:1; transform:none; animation:none; }
+}
+
+/* ---------------- utilities & animations ---------------- */
+body.no-scroll { overflow: hidden; }
+
+@keyframes fadeInDown { from{ opacity:0; transform: translateY(-12px);} to{ opacity:1; transform: translateY(0);} }
+@keyframes fadeInUp   { from{ opacity:0; transform: translateY(8px);}   to{ opacity:1; transform: translateY(0);} }
+@keyframes logoFadeIn { from{ opacity:0; transform: translateY(-6px);}  to{ opacity:1; transform: translateY(0);} }
+
+/* ---------- iOS header visibility fix (paste at end of global CSS) ---------- */
+
+/* 1) Make header absolutely authoritative (always on top) */
+/* Portrait + landscape safe-area header fixes */
+.header, header {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 99999999 !important;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  /* visible background to avoid blending with page content */
+  background-color: rgba(255,255,255,0.94);
+  /* fallback box-shadow */
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+/* Use safe-area inset as the top offset — preferred on iOS */
+.header {
+  /* for modern browsers */
+  padding-top: env(safe-area-inset-top, 0);
+  /* older iOS Safari fallback */
+  padding-top: constant(safe-area-inset-top, 0);
+}
+
+/* Also set top to safe-area inset so header isn't hidden behind notch/address bar */
+.header {
+  top: env(safe-area-inset-top, 0);
+  top: constant(safe-area-inset-top, 0);
+}
+
+/* Ensure header-inner respects safe area too */
+.header-inner {
+  padding-top: calc(env(safe-area-inset-top, 0) + 8px) !important;
+}
+
+/* Keep html/body visible for fixed positioning on mobile */
+@media (max-width: 1024px) {
+  html, body {
+    overflow: visible !important;
+    height: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  body.no-scroll {
+    position: fixed !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+}
+
+/* Small visual tweak for very small heights (e.g. landscape phone toolbars) */
+@media (max-height: 420px) {
+  .header { padding-top: env(safe-area-inset-top, 0); height: 72px; }
+  .header-inner .logo-text { font-size: 1rem; }
+}
+
+/* 3) Backdrop & mobile menu stacking */
+.backdrop { z-index: 2147483645 !important; }
+.mobile-menu { z-index: 2147483646 !important; }
+
+/* 4) safe-area spacing */
+.header-inner {
+  padding-top: calc(env(safe-area-inset-top, 0) + 8px) !important;
+}
