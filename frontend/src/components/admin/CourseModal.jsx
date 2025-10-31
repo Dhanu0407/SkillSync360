@@ -15,6 +15,7 @@ import {
   Target
 } from 'lucide-react'
 import AdminService from '../../services/AdminService'
+import Swal from 'sweetalert2'
 import './CourseModal.css'
 
 const CourseModal = ({ 
@@ -110,7 +111,13 @@ const CourseModal = ({
   }
 
   const addSkill = () => {
-    if (newSkill.trim() && !formData.skillsCovered.includes(newSkill.trim())) {
+    const alphaWithSpaces = /^[A-Za-z\s]+$/
+    if (!newSkill.trim()) return
+    if (!alphaWithSpaces.test(newSkill.trim())) {
+      setErrors(prev => ({ ...prev, skillsCovered: 'Skills must be letters and spaces only' }))
+      return
+    }
+    if (!formData.skillsCovered.includes(newSkill.trim())) {
       setFormData(prev => ({
         ...prev,
         skillsCovered: [...prev.skillsCovered, newSkill.trim()]
@@ -127,7 +134,13 @@ const CourseModal = ({
   }
 
   const addPrerequisite = () => {
-    if (newPrerequisite.trim() && !formData.prerequisites.includes(newPrerequisite.trim())) {
+    const alphaWithSpaces = /^[A-Za-z\s]+$/
+    if (!newPrerequisite.trim()) return
+    if (!alphaWithSpaces.test(newPrerequisite.trim())) {
+      setErrors(prev => ({ ...prev, prerequisites: 'Prerequisites must be letters and spaces only' }))
+      return
+    }
+    if (!formData.prerequisites.includes(newPrerequisite.trim())) {
       setFormData(prev => ({
         ...prev,
         prerequisites: [...prev.prerequisites, newPrerequisite.trim()]
@@ -144,7 +157,13 @@ const CourseModal = ({
   }
 
   const addObjective = () => {
-    if (newObjective.trim() && !formData.objectives.includes(newObjective.trim())) {
+    const alphaWithSpaces = /^[A-Za-z\s]+$/
+    if (!newObjective.trim()) return
+    if (!alphaWithSpaces.test(newObjective.trim())) {
+      setErrors(prev => ({ ...prev, objectives: 'Objectives must be letters and spaces only' }))
+      return
+    }
+    if (!formData.objectives.includes(newObjective.trim())) {
       setFormData(prev => ({
         ...prev,
         objectives: [...prev.objectives, newObjective.trim()]
@@ -162,17 +181,28 @@ const CourseModal = ({
 
   const validateForm = () => {
     const newErrors = {}
+    const alphaWithSpaces = /^[A-Za-z\s]+$/
+    const digitsOnly = /^\d+$/
+    const inRangeYear = (d) => {
+      if (!d) return true
+      const y = new Date(d).getFullYear()
+      return y >= 2001 && y <= 2099
+    }
 
     if (!formData.title.trim()) {
       newErrors.title = 'Course title is required'
     } else if (formData.title.trim().length < 3) {
       newErrors.title = 'Course title must be at least 3 characters'
+    } else if (!alphaWithSpaces.test(formData.title.trim())) {
+      newErrors.title = 'Title must contain letters and spaces only'
     }
 
     if (!formData.description.trim()) {
       newErrors.description = 'Course description is required'
     } else if (formData.description.trim().length < 10) {
       newErrors.description = 'Course description must be at least 10 characters'
+    } else if (!alphaWithSpaces.test(formData.description.trim())) {
+      newErrors.description = 'Description must contain letters and spaces only'
     }
 
     if (!formData.category) {
@@ -181,10 +211,24 @@ const CourseModal = ({
 
     if (!formData.duration.trim()) {
       newErrors.duration = 'Course duration is required'
+    } else if (!digitsOnly.test(formData.duration.trim())) {
+      newErrors.duration = 'Duration must be numeric only (hours)'
     }
 
     if (!formData.instructor.trim()) {
       newErrors.instructor = 'Instructor name is required'
+    }
+
+    if (!inRangeYear(formData.startDate)) {
+      newErrors.startDate = 'Start date year must be between 2001 and 2099'
+    }
+    if (!inRangeYear(formData.endDate)) {
+      newErrors.endDate = 'End date year must be between 2001 and 2099'
+    }
+    if (formData.startDate && formData.endDate) {
+      const s = new Date(formData.startDate)
+      const e = new Date(formData.endDate)
+      if (s > e) newErrors.dateRange = 'Start date cannot be after end date'
     }
 
     if (formData.skillsCovered.length === 0) {
@@ -200,7 +244,7 @@ const CourseModal = ({
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    return newErrors
   }
 
   const handleSubmit = (e) => {
@@ -208,11 +252,19 @@ const CourseModal = ({
 
     console.log('CourseModal: Form submitted with data:', formData)
 
-    if (validateForm()) {
+    const validationErrors = validateForm()
+    if (Object.keys(validationErrors).length === 0) {
       console.log('CourseModal: Sending course data:', formData)
       onSave(formData)
     } else {
       console.log('CourseModal: Form validation failed')
+      const missing = Object.values(validationErrors)
+      Swal.fire({
+        icon: 'error',
+        title: 'Please fix the following',
+        html: `<ul style="text-align:left; margin:0; padding-left:18px;">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`,
+        confirmButtonColor: '#14b8a6'
+      })
     }
   }
 
@@ -451,11 +503,8 @@ const CourseModal = ({
               </div>
               <div className="array-items">
                 {formData.skillsCovered.map((skill, index) => (
-                  <span key={index} className="array-item">
+                  <span key={index} className="array-item" style={{paddingRight: '8px'}}>
                     {skill}
-                    <button type="button" onClick={() => removeSkill(skill)}>
-                      <X size={14} />
-                    </button>
                   </span>
                 ))}
               </div>

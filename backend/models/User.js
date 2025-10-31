@@ -19,8 +19,32 @@ resetTokenExpiry: { type: Date },
         required: function() { return this.role === 'Employee'; } // Required only for employees
     },
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
-    password: { type: String, required: true }
-});
+    password: { type: String, required: true },
+
+    // Optional profile fields (primarily for Admin self profile)
+    address: { type: String, trim: true },
+    phone: { type: String, trim: true },
+    location: { type: String, trim: true },
+    linkedIn: { type: String, trim: true, match: [/^https?:\/\/(www\.)?linkedin\.com\/.*$/, 'Please enter a valid LinkedIn profile URL'] },
+    gitHub: { type: String, trim: true, match: [/^https?:\/\/(www\.)?github\.com\/.*$/, 'Please enter a valid GitHub profile URL'] },
+    birthDate: { type: Date },
+    gender: { type: String, enum: ['Male', 'Female', 'Other', null], default: null },
+
+    // Additional profile fields to support Admin profile
+    maritalStatus: { type: String, enum: ['Single', 'Married', 'Divorced', 'Widowed', 'Other', ''], default: '' },
+    nationality: { type: String, trim: true },
+    bloodGroup: { type: String, enum: ['A+','A-','B+','B-','AB+','AB-','O+','O-','Other',''], default: '' },
+    nationalId: { type: String, trim: true },
+    joiningDate: { type: Date },
+    currentProject: { type: String, trim: true },
+    completedProjects: { type: Number, min: 0, default: 0 },
+    workExperience: {
+      years: { type: Number, default: 0, min: 0 },
+      months: { type: Number, default: 0, min: 0, max: 11 },
+      days: { type: Number, default: 0, min: 0, max: 31 }
+    },
+    skills: { type: [String], default: [] }
+}, { timestamps: true });
 
 
 // Hash password before saving

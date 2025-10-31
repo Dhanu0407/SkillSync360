@@ -113,16 +113,7 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
     }
   }, [jobPost])
 
-  // Auto-refresh applications every 30 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (jobPost) {
-        loadApplications()
-      }
-    }, 30000) // 30 seconds
-
-    return () => clearInterval(interval)
-  }, [jobPost])
+  // Removed auto-refresh to prevent unexpected data refreshes
 
   const loadApplications = async () => {
     try {

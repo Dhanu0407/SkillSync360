@@ -801,10 +801,10 @@ function AdminDashboard() {
             
             <button 
               className="quick-action-btn"
-              onClick={() => handleTabChange('analytics')}
+              onClick={() => handleTabChange('insights-reports')}
             >
               <BarChart3 size={24} />
-              <span>View Analytics</span>
+              <span>Insights & Reports</span>
             </button>
             
             <button 

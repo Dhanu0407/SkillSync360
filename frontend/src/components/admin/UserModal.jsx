@@ -17,6 +17,7 @@ import {
   Key
 } from 'lucide-react'
 import AdminService from '../../services/AdminService'
+import Swal from 'sweetalert2'
 import './UserModal.css'
 
 const UserModal = ({ 
@@ -146,24 +147,33 @@ const UserModal = ({
 
   const validateForm = () => {
     const newErrors = {}
+    const alphaOnly = /^[A-Za-z]+$/
+    const allowedDomains = new Set(['gmail.com', 'yahoo.com'])
 
     // Required fields
     if (!formData.firstName.trim()) {
       newErrors.firstName = 'First name is required'
     } else if (formData.firstName.trim().length < 2) {
       newErrors.firstName = 'First name must be at least 2 characters'
+    } else if (!alphaOnly.test(formData.firstName.trim())) {
+      newErrors.firstName = 'First name must contain letters only'
     }
 
     if (!formData.lastName.trim()) {
       newErrors.lastName = 'Last name is required'
     } else if (formData.lastName.trim().length < 2) {
       newErrors.lastName = 'Last name must be at least 2 characters'
+    } else if (!alphaOnly.test(formData.lastName.trim())) {
+      newErrors.lastName = 'Last name must contain letters only'
     }
 
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address'
+    } else {
+      const domain = formData.email.split('@')[1]
+      if (!domain || !allowedDomains.has(domain.toLowerCase())) {
+        newErrors.email = 'Please use gmail.com or yahoo.com email'
+      }
     }
 
     if (!isEditMode) {
@@ -195,7 +205,7 @@ const UserModal = ({
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    return newErrors
   }
 
   const handleSubmit = (e) => {
@@ -203,7 +213,8 @@ const UserModal = ({
 
     console.log('UserModal: Form submitted with data:', formData)
 
-    if (validateForm()) {
+    const validationErrors = validateForm()
+    if (Object.keys(validationErrors).length === 0) {
       const userData = { ...formData }
 
       // Don't send empty password for edit mode
@@ -216,6 +227,13 @@ const UserModal = ({
       onSave(userData)
     } else {
       console.log('UserModal: Form validation failed')
+      const missing = Object.values(validationErrors)
+      Swal.fire({
+        icon: 'error',
+        title: 'Please fix the following',
+        html: `<ul style="text-align:left; margin:0; padding-left:18px;">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`,
+        confirmButtonColor: '#14b8a6'
+      })
     }
   }
 
@@ -333,7 +351,7 @@ const UserModal = ({
                   className="password-toggle"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
               </div>
               {formData.password && (
@@ -377,7 +395,7 @@ const UserModal = ({
                     className="password-toggle"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   >
-                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    {showConfirmPassword ? <Eye size={16} /> : <EyeOff size={16} />}
                   </button>
                 </div>
                 {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
