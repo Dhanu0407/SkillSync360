@@ -170,9 +170,15 @@ const UserModal = ({
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required'
     } else {
-      const domain = formData.email.split('@')[1]
-      if (!domain || !allowedDomains.has(domain.toLowerCase())) {
-        newErrors.email = 'Please use gmail.com or yahoo.com email'
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(formData.email.trim())) {
+        newErrors.email = 'Please enter a valid email address'
+      } else {
+        const domain = formData.email.split('@')[1]
+        if (!domain || !allowedDomains.has(domain.toLowerCase())) {
+          newErrors.email = 'Please use gmail.com or yahoo.com email'
+        }
       }
     }
 

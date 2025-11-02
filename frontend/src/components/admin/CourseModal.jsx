@@ -96,13 +96,29 @@ const CourseModal = ({
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }))
+    setFormData(prev => {
+      const newData = { ...prev, [name]: value }
+      
+      // Validate end date is after start date
+      if (name === 'startDate' || name === 'endDate') {
+        if (name === 'startDate' && newData.endDate && new Date(value) > new Date(newData.endDate)) {
+          setErrors(prev => ({ ...prev, dateRange: 'End date must be after start date' }))
+        } else if (name === 'endDate' && newData.startDate && new Date(value) < new Date(newData.startDate)) {
+          setErrors(prev => ({ ...prev, dateRange: 'End date must be after start date' }))
+        } else {
+          setErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.dateRange
+            return newErrors
+          })
+        }
+      }
+      
+      return newData
+    })
     
     // Clear error when user starts typing
-    if (errors[name]) {
+    if (errors[name] && name !== 'dateRange') {
       setErrors(prev => ({
         ...prev,
         [name]: ''
@@ -157,11 +173,20 @@ const CourseModal = ({
   }
 
   const addObjective = () => {
-    const alphaWithSpaces = /^[A-Za-z\s]+$/
+    const alphaWithSpaces = /^[A-Za-z\s.,!?-]+$/
     if (!newObjective.trim()) return
+    // Allow letters, spaces, and common punctuation (periods, commas, exclamation, question, hyphens)
     if (!alphaWithSpaces.test(newObjective.trim())) {
-      setErrors(prev => ({ ...prev, objectives: 'Objectives must be letters and spaces only' }))
+      setErrors(prev => ({ ...prev, objectives: 'Learning objectives must contain only letters, spaces, and basic punctuation (. , ! ? -)' }))
       return
+    }
+    // Clear error if valid
+    if (errors.objectives) {
+      setErrors(prev => {
+        const newErrors = { ...prev }
+        delete newErrors.objectives
+        return newErrors
+      })
     }
     if (!formData.objectives.includes(newObjective.trim())) {
       setFormData(prev => ({
@@ -347,9 +372,9 @@ const CourseModal = ({
                 type="text"
                 id="duration"
                 name="duration"
-                value={formData.duration}
+                value={formData.duration || ''}
                 onChange={handleInputChange}
-                placeholder="e.g., 4 weeks, 40 hours"
+                placeholder={isEditMode && !formData.duration ? "DURATION" : "e.g., 4 weeks, 40 hours"}
                 className={`form-input ${errors.duration ? 'error' : ''}`}
               />
               {errors.duration && <span className="error-text">{errors.duration}</span>}
@@ -384,9 +409,9 @@ const CourseModal = ({
                 type="text"
                 id="instructor"
                 name="instructor"
-                value={formData.instructor}
+                value={formData.instructor || ''}
                 onChange={handleInputChange}
-                placeholder="Enter instructor name"
+                placeholder={isEditMode && !formData.instructor ? "INSTRUCTOR" : "Enter instructor name"}
                 className={`form-input ${errors.instructor ? 'error' : ''}`}
               />
               {errors.instructor && <span className="error-text">{errors.instructor}</span>}
@@ -401,9 +426,9 @@ const CourseModal = ({
                 type="number"
                 id="price"
                 name="price"
-                value={formData.price}
+                value={formData.price || ''}
                 onChange={handleInputChange}
-                placeholder="0"
+                placeholder={isEditMode && !formData.price ? "PRICE" : "0"}
                 min="0"
                 className={`form-input ${errors.price ? 'error' : ''}`}
               />
@@ -421,9 +446,9 @@ const CourseModal = ({
                 type="number"
                 id="maxStudents"
                 name="maxStudents"
-                value={formData.maxStudents}
+                value={formData.maxStudents || ''}
                 onChange={handleInputChange}
-                placeholder="0"
+                placeholder={isEditMode && !formData.maxStudents ? "MAX STUDENT" : "0"}
                 min="1"
                 className={`form-input ${errors.maxStudents ? 'error' : ''}`}
               />
@@ -459,8 +484,9 @@ const CourseModal = ({
                 type="date"
                 id="startDate"
                 name="startDate"
-                value={formData.startDate}
+                value={formData.startDate || ''}
                 onChange={handleInputChange}
+                placeholder={isEditMode && !formData.startDate ? "START DATE & END DATE" : ''}
                 className="form-input"
               />
             </div>
@@ -476,8 +502,10 @@ const CourseModal = ({
                 name="endDate"
                 value={formData.endDate}
                 onChange={handleInputChange}
-                className="form-input"
+                min={formData.startDate || ''}
+                className={`form-input ${errors.dateRange ? 'error' : ''}`}
               />
+              {errors.dateRange && <span className="error-text">{errors.dateRange}</span>}
             </div>
           </div>
 
