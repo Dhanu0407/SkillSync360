@@ -58,6 +58,8 @@ const updateMyProfile = async (req, res) => {
       location,
       birthDate,
       gender,
+      firstName,
+      lastName,
 
       // 🔹 New fields
       nationalId,
@@ -71,6 +73,67 @@ const updateMyProfile = async (req, res) => {
     const employee = await Employee.findOne({ userId: req.user._id });
     if (!employee) {
       return res.status(404).json({ message: "Employee profile not found" });
+    }
+    
+    // ---------------- VALIDATE REQUIRED FIELDS ----------------
+    const errors = [];
+    
+    // Validate First Name
+    if (firstName !== undefined) {
+      if (!firstName || firstName.trim() === '') {
+        errors.push('First Name is required');
+      } else if (firstName.trim().length < 2) {
+        errors.push('First Name must be at least 2 characters long');
+      }
+    }
+    
+    // Validate Last Name
+    if (lastName !== undefined) {
+      if (!lastName || lastName.trim() === '') {
+        errors.push('Last Name is required');
+      } else if (lastName.trim().length < 2) {
+        errors.push('Last Name must be at least 2 characters long');
+      }
+    }
+    
+    // Validate Phone
+    if (phone !== undefined) {
+      if (!phone || phone.trim() === '') {
+        errors.push('Phone is required');
+      } else {
+        // Phone validation - only allow digits
+        const phoneRegex = /^\d+$/;
+        if (!phoneRegex.test(phone)) {
+          errors.push('Phone number must contain only numbers');
+        } else if (phone.length < 10) {
+          errors.push('Phone number must be at least 10 digits');
+        }
+      }
+    }
+    
+    // Validate Location
+    if (location !== undefined) {
+      if (!location || location.trim() === '') {
+        errors.push('Location is required');
+      } else if (location.trim().length < 2) {
+        errors.push('Location must be at least 2 characters long');
+      }
+    }
+    
+    if (errors.length > 0) {
+      return res.status(400).json({ 
+        message: 'Validation errors',
+        errors 
+      });
+    }
+    
+    // ---------------- UPDATE USER FIELDS ----------------
+    // Update firstName and lastName on the User model
+    if (firstName !== undefined || lastName !== undefined) {
+      const userUpdate = {};
+      if (firstName !== undefined) userUpdate.firstName = firstName.trim();
+      if (lastName !== undefined) userUpdate.lastName = lastName.trim();
+      await User.findByIdAndUpdate(req.user._id, userUpdate, { new: true });
     }
 
     // ---------------- TEXT FIELDS ----------------
