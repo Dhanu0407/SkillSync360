@@ -1145,6 +1145,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
+                 max={new Date().toISOString().split('T')[0]} // ✅ prevents selecting future dates
               />
             </div>
             <div className="employee-form-group">
@@ -1178,17 +1179,25 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <option value="Other">Other</option>
               </select>
             </div>
-            <div className="employee-form-group">
-              <label>Nationality</label>
-              <input
-                type="text"
-                name="nationality"
-                value={getFieldValue('nationality', formData.nationality, profile?.nationality)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
+           <div className="employee-form-group">
+                  <label>Nationality <span style={{ color: 'red' }}>*</span> </label>
+                  <input
+                    type="text"
+                    name="nationality"
+                    value={getFieldValue('nationality', formData.nationality, profile?.nationality)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    placeholder="Enter nationality"
+                    inputMode="text"
+                    pattern="[A-Za-z\s]+"
+                    title="Please enter letters only"
+                    required
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+                    }}
+                  />
+                </div>
             <div className="employee-form-group">
               <label>Blood Group</label>
               <select
@@ -1211,16 +1220,24 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               </select>
             </div>
             <div className="employee-form-group">
-              <label>National ID</label>
-              <input
-                type="text"
-                name="nationalId"
-                value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
+                <label>National ID <span style={{ color: 'red' }}>*</span> </label>
+                <input
+                  type="text"
+                  name="nationalId"
+                  value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
+                  onChange={handleInputChange}
+                  disabled={!editing}
+                  className={editing ? 'editable' : ''}
+                  placeholder="Enter National ID"
+                  inputMode="text"
+                  pattern="[A-Za-z0-9]+"
+                  title="Please enter only letters and numbers"
+                  required
+                  onInput={(e) => {
+                    e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                  }}
+                />
+              </div>
           </div>
         </div>
 
