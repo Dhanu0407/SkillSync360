@@ -3,6 +3,8 @@ import EmployeeProfileService from "../../services/EmployeeProfileService";
 import MatchesService from '../../services/MatchesService.js';
 import Swal from 'sweetalert2';
 import './MyMatches.css';
+import ProjectModel from './ProjectModel.jsx';
+
 import {
   Target, MapPin, Clock, Users, Star, CheckCircle, XCircle, Eye,
   Send, Filter, Search, TrendingUp, Calendar, Award, Building, Edit, Trash2, FileText
@@ -21,6 +23,11 @@ const MyMatches = () => {
   const [sortBy, setSortBy] = useState('matchScore');
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' or 'applications'
   const [employeeProfile, setEmployeeProfile] = useState(null);
+  const [showProjectModal, setShowProjectModal] = useState(false);
+
+const [showDetailsModal, setShowDetailsModal] = useState(false);
+const [showApplyModal, setShowApplyModal] = useState(false);
+
 
 // This allows other components (notifications) to open project modal
 useEffect(() => {
@@ -96,7 +103,7 @@ useEffect(() => {
     }
   };
 
-  const handleViewProject = async (projectId) => {
+  const handleApplyProject = async (projectId) => {
     try {
       const projectDetails = await MatchesService.getProjectDetails(projectId);
       setSelectedProject(projectDetails);
@@ -111,6 +118,23 @@ useEffect(() => {
       });
     }
   };
+
+  const handleViewDetails = async (projectId) => {
+  try {
+    const projectDetails = await MatchesService.getProjectDetails(projectId);
+    setSelectedProject(projectDetails);
+    setShowDetailsModal(true);
+  } catch (error) {
+    console.error('Error fetching project details:', error);
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: 'Failed to load project details',
+      confirmButtonColor: '#14b8a6'
+    });
+  }
+};
+
 
   const handleApplyToProject = async (applicationData) => {
     try {
@@ -377,7 +401,7 @@ useEffect(() => {
                   <div className="matches-actions">
                     <button
                       className="matches-btn-secondary"
-                      onClick={() => handleViewProject(project._id)}
+                      onClick={() => handleViewDetails(project._id)}
                     >
                       <Eye size={16} />
                       View Details
@@ -390,7 +414,7 @@ useEffect(() => {
                     ) : (
                       <button
                         className="matches-btn-primary"
-                        onClick={() => handleViewProject(project._id)}
+                        onClick={() => handleApplyProject(project._id)}
                       >
                         <Send size={16} />
                         Apply Now
@@ -481,6 +505,17 @@ useEffect(() => {
       )}
 
       {/* Modals */}
+
+      {/* Project Details Modal */}
+{showDetailsModal && selectedProject && (
+  <ProjectModel
+    project={selectedProject}
+    onClose={() => {
+      setShowDetailsModal(false);
+      setSelectedProject(null);
+    }}
+  />
+)}
       {showApplicationModal && selectedProject && employeeProfile && (
         <ProjectApplicationModal
           project={selectedProject}
