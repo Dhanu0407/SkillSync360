@@ -9,6 +9,8 @@ const cors = require("cors");
 // 🔔 dhananjay , added: http server + socket.io
 const http = require("http");
 const { Server } = require("socket.io");
+const mime = require("mime-types");
+
 // --
 
 dotenv.config();
@@ -63,7 +65,16 @@ app.use(
   require("./routes/ManagerProfileRoutes")
 );
 app.use("/api/notifications", require("./routes/notificationRoutes"));
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"), {
+    setHeaders: (res, filePath) => {
+      const mimeType = mime.lookup(filePath) || "application/octet-stream";
+      res.setHeader("Content-Type", mimeType);
+    },
+  })
+);
+
 
 app.use("/api/employees", require("./routes/employeeRoutes"));
 app.use("/api/talent", require("./routes/talentRoutes"));
@@ -115,6 +126,21 @@ app.set("io", io);
 
 // Socket.IO connection handling
 io.on("connection", (socket) => {
+
+  socket.on("callUser", (data) => {
+    const { to, signalData, from, name, callType } = data;
+    io.to(`user:${to}`).emit("callIncoming", { signal: signalData, from, name, callType });
+  });
+
+  socket.on("answerCall", (data) => {
+    io.to(`user:${data.to}`).emit("callAccepted", data.signal);
+  });
+
+  socket.on("endCall", (data) => {
+    const { to } = data;
+    io.to(`user:${to}`).emit("callEnded");
+  });
+
 
   // Join employee room for notifications
   socket.on("join", (employeeId) => {
