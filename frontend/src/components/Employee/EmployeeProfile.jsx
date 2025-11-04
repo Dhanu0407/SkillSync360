@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { 
   User, 
   Mail, 
@@ -25,9 +25,18 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const [formData, setFormData] = useState({})
   const [saving, setSaving] = useState(false)
   const [activeTab, setActiveTab] = useState('profile')
+  const [fieldErrors, setFieldErrors] = useState({})
+  const validationTimers = useRef({})
 
   useEffect(() => {
     loadProfile()
+  }, [])
+  
+  // Cleanup validation timers on unmount
+  useEffect(() => {
+    return () => {
+      Object.values(validationTimers.current).forEach(timer => clearTimeout(timer))
+    }
   }, [])
 
   const loadProfile = async () => {
@@ -139,10 +148,115 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }))
+
+    // Clear existing timer for this field
+    if (validationTimers.current[name]) {
+      clearTimeout(validationTimers.current[name])
+    }
+
+    // For birthDate field, prevent future dates
+    if (name === 'birthDate') {
+      const todayStr = new Date().toISOString().split('T')[0]
+      if (value && value > todayStr) {
+        // Prevent future dates by setting to today
+        setFormData(prev => ({
+          ...prev,
+          [name]: todayStr
+        }))
+        return // Don't proceed with further processing
+      }
+    }
+
+    // For phone field, only allow numbers
+    if (name === 'phone') {
+      // Only allow digits and cap to 10
+      const numericValue = value.replace(/\D/g, '').slice(0, 10)
+      setFormData(prev => ({
+        ...prev,
+        [name]: numericValue
+      }))
+
+      // Real-time validation for phone
+      validationTimers.current[name] = setTimeout(() => {
+        if (numericValue && numericValue.length !== 10) {
+          setFieldErrors(prev => ({
+            ...prev,
+            phone: 'Phone number must be exactly 10 digits'
+          }))
+        } else {
+          setFieldErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.phone
+            return newErrors
+          })
+        }
+      }, 300)
+    } else if (name === 'email') {
+      const nextValue = value
+      setFormData(prev => ({
+        ...prev,
+        [name]: nextValue
+      }))
+      
+      // Real-time validation for email
+      validationTimers.current[name] = setTimeout(() => {
+        const trimmed = nextValue.trim()
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i
+        if (!trimmed) {
+          setFieldErrors(prev => ({
+            ...prev,
+            email: 'Email is required'
+          }))
+        } else if (!emailRegex.test(trimmed)) {
+          setFieldErrors(prev => ({
+            ...prev,
+            email: 'Please enter a valid email address (e.g., name@example.com)'
+          }))
+        } else {
+          setFieldErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.email
+            return newErrors
+          })
+        }
+      }, 300)
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: value
+      }))
+      
+      // Real-time validation for other fields
+      validationTimers.current[name] = setTimeout(() => {
+        const trimmedValue = value.trim()
+        let errorMsg = null
+        
+        if (name === 'firstName') {
+          if (trimmedValue && trimmedValue.length < 2) {
+            errorMsg = 'First Name must be at least 2 characters long'
+          }
+        } else if (name === 'lastName') {
+          if (trimmedValue && trimmedValue.length < 2) {
+            errorMsg = 'Last Name must be at least 2 characters long'
+          }
+        } else if (name === 'location') {
+          if (trimmedValue && trimmedValue.length < 2) {
+            errorMsg = 'Location must be at least 2 characters long'
+          }
+        }
+        
+        // Update errors
+        setFieldErrors(prev => {
+          const newErrors = { ...prev }
+          if (errorMsg) {
+            newErrors[name] = errorMsg
+          } else {
+            delete newErrors[name]
+          }
+          return newErrors
+        })
+      }, 300)
+    }
   }
 
   const handleSkillsChange = (e) => {
@@ -211,11 +325,18 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   }
 
   const handleWorkExperienceChange = (field, value) => {
+    let parsedValue = parseInt(value) || 0
+
+    // Cap years at 100
+    if (field === 'years' && parsedValue > 100) {
+      parsedValue = 100
+    }
+
     setFormData(prev => ({
       ...prev,
       workExperience: {
         ...prev.workExperience,
-        [field]: parseInt(value) || 0
+        [field]: parsedValue
       }
     }))
   }
@@ -463,6 +584,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       
       // Prepare employee profile data (exclude user fields and interests)
       const employeeData = {
+        firstName: formData.firstName || '',
+        lastName: formData.lastName || '',
         phone: formData.phone || '',
         address: formData.address || '',
         location: formData.location || '',
@@ -484,12 +607,91 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         certifications: formData.certifications
       }
       
-      // Handle empty strings - convert to null for backend
+      // Handle empty strings - convert to null for backend (except for required fields)
       Object.keys(employeeData).forEach(key => {
-        if (employeeData[key] === '') {
+        // Keep firstName and lastName as empty strings for validation
+        if (key !== 'firstName' && key !== 'lastName' && employeeData[key] === '') {
           employeeData[key] = null
         }
       })
+      
+      // Frontend validation for required fields with inline error display
+      const errors = {}
+      let hasErrors = false
+      
+      // Validate Email (required and must be valid format)
+      if (!formData.email || formData.email.trim() === '') {
+        errors.email = 'Email is required'
+        hasErrors = true
+      } else {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i
+        if (!emailRegex.test(formData.email.trim())) {
+          errors.email = 'Please enter a valid email address'
+          hasErrors = true
+        }
+      }
+      
+      // Validate First Name
+      if (!employeeData.firstName || employeeData.firstName.trim() === '') {
+        errors.firstName = 'First Name is required'
+        hasErrors = true
+      } else if (employeeData.firstName.trim().length < 2) {
+        errors.firstName = 'First Name must be at least 2 characters long'
+        hasErrors = true
+      }
+      
+      // Validate Last Name
+      if (!employeeData.lastName || employeeData.lastName.trim() === '') {
+        errors.lastName = 'Last Name is required'
+        hasErrors = true
+      } else if (employeeData.lastName.trim().length < 2) {
+        errors.lastName = 'Last Name must be at least 2 characters long'
+        hasErrors = true
+      }
+      
+      // Validate Phone (exactly 10 digits)
+      if (!employeeData.phone || String(employeeData.phone).trim() === '') {
+        errors.phone = 'Phone is required'
+        hasErrors = true
+      } else if (String(employeeData.phone).length !== 10) {
+        errors.phone = 'Phone number must be exactly 10 digits'
+        hasErrors = true
+      }
+      
+      // Validate Location
+      if (!employeeData.location || employeeData.location.trim() === '') {
+        errors.location = 'Location is required'
+        hasErrors = true
+      } else if (employeeData.location.trim().length < 2) {
+        errors.location = 'Location must be at least 2 characters long'
+        hasErrors = true
+      }
+      
+      if (hasErrors) {
+        setFieldErrors(errors)
+        setSaving(false)
+        
+        // Scroll to the first error field after a short delay to allow state to update
+        setTimeout(() => {
+          const firstErrorField = Object.keys(errors)[0]
+          if (firstErrorField) {
+            const errorElement = document.querySelector(`input[name="${firstErrorField}"], textarea[name="${firstErrorField}"]`)
+            if (errorElement) {
+              errorElement.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center',
+                inline: 'nearest'
+              })
+              // Focus on the field for better user experience
+              errorElement.focus()
+            }
+          }
+        }, 100)
+        return
+      }
+      
+      // Clear any existing errors if validation passes
+      setFieldErrors({})
       
       // Handle date fields - ensure they're in correct format
       if (employeeData.birthDate && typeof employeeData.birthDate === 'string') {
@@ -519,38 +721,38 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         }
       }
       
-      // Validate required fields
-      const errors = []
+      // Validate other optional fields
+      const otherErrors = []
       
       // Validate gender if provided
       if (employeeData.gender && !['Male', 'Female', 'Other'].includes(employeeData.gender)) {
-        errors.push('Gender must be Male, Female, or Other')
+        otherErrors.push('Gender must be Male, Female, or Other')
       }
       
       // Validate marital status if provided
       if (employeeData.maritalStatus && !['Single', 'Married', 'Divorced', 'Widowed', 'Other'].includes(employeeData.maritalStatus)) {
-        errors.push('Marital status must be Single, Married, Divorced, Widowed, or Other')
+        otherErrors.push('Marital status must be Single, Married, Divorced, Widowed, or Other')
       }
       
       // Validate blood group if provided
       if (employeeData.bloodGroup && !['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Other'].includes(employeeData.bloodGroup)) {
-        errors.push('Blood group must be A+, A-, B+, B-, AB+, AB-, O+, O-, or Other')
+        otherErrors.push('Blood group must be A+, A-, B+, B-, AB+, AB-, O+, O-, or Other')
       }
       
       // Validate dates
       if (employeeData.birthDate && isNaN(new Date(employeeData.birthDate).getTime())) {
-        errors.push('Invalid birth date format')
+        otherErrors.push('Invalid birth date format')
       }
       
       if (employeeData.joiningDate && isNaN(new Date(employeeData.joiningDate).getTime())) {
-        errors.push('Invalid joining date format')
+        otherErrors.push('Invalid joining date format')
       }
       
       // Validate LinkedIn URL format
       if (employeeData.linkedIn && employeeData.linkedIn.trim() !== '') {
         const linkedInRegex = /^https?:\/\/(www\.)?linkedin\.com\/.*$/
         if (!linkedInRegex.test(employeeData.linkedIn)) {
-          errors.push('LinkedIn URL must be a valid LinkedIn profile URL (e.g., https://linkedin.com/in/yourusername)')
+          otherErrors.push('LinkedIn URL must be a valid LinkedIn profile URL (e.g., https://linkedin.com/in/yourusername)')
         }
       }
       
@@ -558,17 +760,18 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       if (employeeData.gitHub && employeeData.gitHub.trim() !== '') {
         const gitHubRegex = /^https?:\/\/(www\.)?github\.com\/.*$/
         if (!gitHubRegex.test(employeeData.gitHub)) {
-          errors.push('GitHub URL must be a valid GitHub profile URL (e.g., https://github.com/yourusername)')
+          otherErrors.push('GitHub URL must be a valid GitHub profile URL (e.g., https://github.com/yourusername)')
         }
       }
       
-      if (errors.length > 0) {
+      if (otherErrors.length > 0) {
         Swal.fire({
           icon: 'error',
           title: 'Validation Errors',
-          html: 'Please fix the following errors:<br><br>' + errors.join('<br>'),
+          html: 'Please fix the following errors:<br><br>' + otherErrors.join('<br>'),
           confirmButtonColor: '#ef4444'
         })
+        setSaving(false)
         return
       }
       
@@ -603,8 +806,54 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       
       let errorMessage = 'Error saving profile. Please try again.'
       
-      if (error.response?.data?.error) {
-        // Handle validation errors from backend
+      // Handle backend validation errors with array of messages - convert to inline errors
+      if (error.response?.data?.errors && Array.isArray(error.response.data.errors)) {
+        // Map backend errors to field errors object
+        const backendErrors = {}
+        error.response.data.errors.forEach(errorMsg => {
+          if (errorMsg.includes('First Name')) {
+            backendErrors.firstName = errorMsg
+          } else if (errorMsg.includes('Last Name')) {
+            backendErrors.lastName = errorMsg
+          } else if (errorMsg.includes('Phone')) {
+            backendErrors.phone = errorMsg
+          } else if (errorMsg.includes('Location')) {
+            backendErrors.location = errorMsg
+          }
+        })
+        
+        if (Object.keys(backendErrors).length > 0) {
+          setFieldErrors(backendErrors)
+          
+          // Scroll to the first error field after a short delay to allow state to update
+          setTimeout(() => {
+            const firstErrorField = Object.keys(backendErrors)[0]
+            if (firstErrorField) {
+              const errorElement = document.querySelector(`input[name="${firstErrorField}"], textarea[name="${firstErrorField}"]`)
+              if (errorElement) {
+                errorElement.scrollIntoView({ 
+                  behavior: 'smooth', 
+                  block: 'center',
+                  inline: 'nearest'
+                })
+                // Focus on the field for better user experience
+                errorElement.focus()
+              }
+            }
+          }, 100)
+        } else {
+          // If we can't map to fields, show popup with all errors
+          Swal.fire({
+            icon: 'error',
+            title: 'Validation Errors',
+            html: 'Please fix the following errors:<br><br>' + error.response.data.errors.join('<br>'),
+            confirmButtonColor: '#ef4444'
+          })
+        }
+        setSaving(false)
+        return
+      } else if (error.response?.data?.error) {
+        // Handle single validation error from backend
         if (error.response.data.error.includes('validation failed')) {
           const validationError = error.response.data.error.split(': ')[1]
           errorMessage = `Validation Error: ${validationError}`
@@ -632,6 +881,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
 
   const handleCancel = () => {
     setEditing(false)
+    setFieldErrors({})
     loadProfile()
   }
 
@@ -787,37 +1037,43 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           <h3>Basic Information</h3>
           <div className="employee-profile-grid">
             <div className="employee-form-group">
-              <label>First Name</label>
+              <label>First Name <span className="required-asterisk">*</span></label>
               <input
                 type="text"
                 name="firstName"
                 value={getFieldValue('firstName', formData.firstName, profile?.userId?.firstName, user?.firstName)}
                 onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
+                disabled={true}
+                className="read-only"
+                required
               />
+              {fieldErrors.firstName && <span className="field-error">{fieldErrors.firstName}</span>}
             </div>
             <div className="employee-form-group">
-              <label>Last Name</label>
+              <label>Last Name <span className="required-asterisk">*</span></label>
               <input
                 type="text"
                 name="lastName"
                 value={getFieldValue('lastName', formData.lastName, profile?.userId?.lastName, user?.lastName)}
                 onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
+                disabled={true}
+                className="read-only"
+                required
               />
+              {fieldErrors.lastName && <span className="field-error">{fieldErrors.lastName}</span>}
             </div>
             <div className="employee-form-group">
-              <label>Email</label>
+              <label>Email <span className="required-asterisk">*</span></label>
               <input
                 type="email"
                 name="email"
                 value={getFieldValue('email', formData.email, profile?.userId?.email, user?.email)}
                 onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
+                disabled={true}
+                className="read-only"
+                required
               />
+              {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
             </div>
             <div className="employee-form-group">
               <label>Employee ID</label>
@@ -831,15 +1087,19 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               />
             </div>
             <div className="employee-form-group">
-              <label>Phone</label>
+              <label>Phone <span className="required-asterisk">*</span></label>
               <input
                 type="tel"
                 name="phone"
                 value={getFieldValue('phone', formData.phone, profile?.phone)}
                 onChange={handleInputChange}
                 disabled={!editing}
-                className={editing ? 'editable' : ''}
+                className={editing ? (fieldErrors.phone ? 'editable error' : 'editable') : ''}
+                maxLength="10"
+                pattern="\\d{10}"
+                required
               />
+              {fieldErrors.phone && <span className="field-error">{fieldErrors.phone}</span>}
             </div>
             <div className="employee-form-group">
               <label>Address</label>
@@ -853,15 +1113,17 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               />
             </div>
             <div className="employee-form-group">
-              <label>Location</label>
+              <label>Location <span className="required-asterisk">*</span></label>
               <input
                 type="text"
                 name="location"
                 value={getFieldValue('location', formData.location, profile?.location)}
                 onChange={handleInputChange}
                 disabled={!editing}
-                className={editing ? 'editable' : ''}
+                className={editing ? (fieldErrors.location ? 'editable error' : 'editable') : ''}
+                required
               />
+              {fieldErrors.location && <span className="field-error">{fieldErrors.location}</span>}
             </div>
             <div className="employee-form-group">
               <label>Assigned Manager</label>
@@ -895,15 +1157,23 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           <h3>Personal Details</h3>
           <div className="employee-profile-grid">
             <div className="employee-form-group">
-              <label>Birth Date</label>
-              <input
-                type="date"
-                name="birthDate"
-                value={getFieldValue('birthDate', formData.birthDate, profile?.birthDate)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
+               <label>Birth Date</label>
+                  <input
+                    type="date"
+                    name="birthDate"
+                    value={
+                      getFieldValue('birthDate', formData.birthDate, profile?.birthDate)
+                        ? new Date(getFieldValue('birthDate', formData.birthDate, profile?.birthDate))
+                          .toISOString()
+                          .split('T')[0]
+                        : ''
+                    }
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
+
             </div>
             <div className="employee-form-group">
               <label>Gender</label>
@@ -936,17 +1206,25 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <option value="Other">Other</option>
               </select>
             </div>
-            <div className="employee-form-group">
-              <label>Nationality</label>
-              <input
-                type="text"
-                name="nationality"
-                value={getFieldValue('nationality', formData.nationality, profile?.nationality)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
+           <div className="employee-form-group">
+                  <label>Nationality <span style={{ color: 'red' }}>*</span> </label>
+                  <input
+                    type="text"
+                    name="nationality"
+                    value={getFieldValue('nationality', formData.nationality, profile?.nationality)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    placeholder="Enter nationality"
+                    inputMode="text"
+                    pattern="[A-Za-z\s]+"
+                    title="Please enter letters only"
+                    required
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+                    }}
+                  />
+                </div>
             <div className="employee-form-group">
               <label>Blood Group</label>
               <select
@@ -969,16 +1247,24 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               </select>
             </div>
             <div className="employee-form-group">
-              <label>National ID</label>
-              <input
-                type="text"
-                name="nationalId"
-                value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
+                <label>National ID <span style={{ color: 'red' }}>*</span> </label>
+                <input
+                  type="text"
+                  name="nationalId"
+                  value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
+                  onChange={handleInputChange}
+                  disabled={!editing}
+                  className={editing ? 'editable' : ''}
+                  placeholder="Enter National ID"
+                  inputMode="text"
+                  pattern="[A-Za-z0-9]+"
+                  title="Please enter only letters and numbers"
+                  required
+                  onInput={(e) => {
+                    e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                  }}
+                />
+              </div>
           </div>
         </div>
 
@@ -1014,7 +1300,13 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="date"
                 name="joiningDate"
-                value={getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)}
+                value={
+                  getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
+                    ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
+                      .toISOString()
+                      .split('T')[0]
+                    : ''
+                }
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
