@@ -1137,16 +1137,23 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           <h3>Personal Details</h3>
           <div className="employee-profile-grid">
             <div className="employee-form-group">
-              <label>Birth Date</label>
-              <input
-                type="date"
-                name="birthDate"
-                value={getFieldValue('birthDate', formData.birthDate, profile?.birthDate)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-                 max={new Date().toISOString().split('T')[0]} // ✅ prevents selecting future dates
-              />
+               <label>Birth Date</label>
+                  <input
+                    type="date"
+                    name="birthDate"
+                    value={
+                      getFieldValue('birthDate', formData.birthDate, profile?.birthDate)
+                        ? new Date(getFieldValue('birthDate', formData.birthDate, profile?.birthDate))
+                          .toISOString()
+                          .split('T')[0]
+                        : ''
+                    }
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
+
             </div>
             <div className="employee-form-group">
               <label>Gender</label>
