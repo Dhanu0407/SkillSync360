@@ -7,17 +7,32 @@ const COLORS = ['#14b8a6', '#0d9488', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6'
 const AdminChart = ({ type, data, title, height = 300 }) => {
   console.log(`Rendering ${type} chart with data:`, data)
   
+  const formatCategoryTick = (value) => {
+    if (!value) return ''
+    const str = String(value)
+    return str.length > 14 ? `${str.slice(0, 12)}…` : str
+  }
+  
   const renderChart = () => {
     switch (type) {
       case 'bar':
         return (
           <ResponsiveContainer width="100%" height={height}>
-            <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <BarChart data={data} margin={{ top: 20, right: 20, left: 20, bottom: 60 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <XAxis 
+                dataKey="name" 
+                interval={0}
+                tickMargin={10}
+                height={50}
+                angle={-30}
+                textAnchor="end"
+                minTickGap={8}
+                tickFormatter={formatCategoryTick}
+              />
+              <YAxis allowDecimals={false} domain={[0, 'dataMax + 1']} />
               <Tooltip />
-              <Bar dataKey="value" fill="#14b8a6" />
+              <Bar dataKey="value" fill="#14b8a6" maxBarSize={64} />
             </BarChart>
           </ResponsiveContainer>
         )
@@ -48,10 +63,19 @@ const AdminChart = ({ type, data, title, height = 300 }) => {
       case 'line':
         return (
           <ResponsiveContainer width="100%" height={height}>
-            <LineChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <LineChart data={data} margin={{ top: 20, right: 20, left: 20, bottom: 60 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+              <XAxis 
+                dataKey="name" 
+                interval={0}
+                tickMargin={10}
+                height={50}
+                angle={-30}
+                textAnchor="end"
+                minTickGap={8}
+                tickFormatter={formatCategoryTick}
+              />
+              <YAxis allowDecimals={false} domain={[0, 'dataMax + 1']} />
               <Tooltip />
               <Line type="monotone" dataKey="value" stroke="#14b8a6" strokeWidth={2} />
             </LineChart>

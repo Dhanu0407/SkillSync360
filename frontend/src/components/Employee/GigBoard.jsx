@@ -79,17 +79,7 @@ const GigBoard = () => {
     loadInitialData()
   }, [])
 
-  // Auto-refresh applications every 30 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (activeTab === 'applications') {
-        loadApplications()
-        setLastRefresh(new Date())
-      }
-    }, 30000) // 30 seconds
-
-    return () => clearInterval(interval)
-  }, [activeTab])
+  // Removed auto-refresh to prevent unexpected page/data updates
 
   const loadInitialData = async () => {
     setLoading(true)

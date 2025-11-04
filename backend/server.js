@@ -95,6 +95,7 @@ app.use("/api/employee-notifications", require("./routes/EmployeeNotification"))
 
 // Admin dashboard routes
 app.use("/api/admin", require("./routes/adminDashboardRoutes"));
+app.use("/api/admin", require("./routes/adminProfileRoutes"));
 
 // External learning platform routes
 app.use("/api/external-learning", require("./routes/externalLearningRoutes"));

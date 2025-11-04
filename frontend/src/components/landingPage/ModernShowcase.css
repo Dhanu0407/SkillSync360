@@ -1,0 +1,289 @@
+/* =================== ModernShowcase.css =================== */
+/* Clean, optimized — centered title, seamless video, visible divider, black right+bottom border, responsive */
+
+/* ----------------- Theme Variables ----------------- */
+:root {
+  --primary: #14b8a6;
+  --text-primary: #0f172a;
+  --bg-light: #f8fafc;
+  --radius-xl: 20px;
+  --transition: 0.3s ease;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+
+  /* Title control variables */
+  --title-offset-x: 300px;
+  --title-offset-y: -330px;
+  --title-scale: 1.5;
+  --title-rotate: 0deg;
+}
+
+/* ----------------- Section Wrapper ----------------- */
+.modern-showcase {
+  padding: 5rem 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  font-family: "Inter", sans-serif;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.modern-showcase .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+}
+
+/* ----------------- Layout / Divider ----------------- */
+.showcase-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+/* Visible, subtle divider between left (video) and right (images) */
+.showcase-content::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 148, 136, 0) 0%,
+    rgba(13, 148, 136, 0.45) 20%,
+    rgba(13, 148, 136, 0.45) 80%,
+    rgba(13, 148, 136, 0) 100%
+  );
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+@media (max-width: 880px) {
+  .showcase-content::after {
+    display: none;
+  }
+}
+
+/* ----------------- Left Side: text + video ----------------- */
+.showcase-text {
+  position: relative;
+  flex: 1 1 45%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+  min-height: 450px;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+/* Title: one-line gradient text, positioned by CSS variables */
+.section-title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%)
+    translate(var(--title-offset-x), var(--title-offset-y))
+    scale(var(--title-scale))
+    rotate(var(--title-rotate));
+  transform-origin: center;
+  white-space: nowrap;
+  font-size: clamp(1.8rem, 2.5vw + 1rem, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  background: linear-gradient(90deg, #0d9488, var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+  pointer-events: none;
+  z-index: 3;
+  transition: transform 0.4s ease-in-out, font-size 0.25s ease-in-out;
+  animation: fadeInTitle 0.7s ease-out both;
+}
+
+@keyframes fadeInTitle {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px))
+      translate(var(--title-offset-x), var(--title-offset-y))
+      scale(var(--title-scale)) rotate(var(--title-rotate));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%)
+      translate(var(--title-offset-x), var(--title-offset-y))
+      scale(var(--title-scale)) rotate(var(--title-rotate));
+  }
+}
+
+/* ----------------- Video Section ----------------- */
+.showcase-video {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 2rem 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f0fdfa 100%);
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+/* Transparent video with black right + bottom border */
+.feature-video {
+  width: 100%;
+  max-width: 700px;
+  height: 520px;
+  object-fit: cover;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  mix-blend-mode: normal;
+  filter: brightness(1.02) contrast(1.05);
+  transition: none; /* 🧹 no hover animation */
+  z-index: 3;
+  position: relative;
+  display: block;
+}
+
+/* Black right + bottom border */
+.feature-video::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  border-right: 2px solid rgba(0, 0, 0, 0.9);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 4;
+  box-sizing: border-box;
+}
+
+/* ----------------- Right Side: image grid ----------------- */
+.showcase-visual {
+  flex: 1 1 45%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+}
+
+.image-item {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.image-item:hover {
+  transform: scale(1.03);
+  box-shadow: 0 12px 25px rgba(20, 184, 166, 0.25);
+}
+
+.image-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.image-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.8rem 1rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent 40%);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.image-item:hover .image-overlay {
+  opacity: 1;
+}
+
+.image-overlay span {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ----------------- Responsiveness ----------------- */
+@media (max-width: 1024px) {
+  :root {
+    --title-offset-x: 150px;
+    --title-offset-y: -100px;
+    --title-scale: 1.2;
+  }
+
+  .feature-video {
+    max-width: 500px;
+    height: 360px;
+  }
+
+  .image-grid {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .showcase-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .section-title {
+    position: relative;
+    transform: none;
+    font-size: 2rem;
+    white-space: normal;
+    margin-bottom: 1.25rem;
+    animation: none;
+  }
+
+  .feature-video {
+    max-width: 90%;
+    height: auto;
+  }
+
+  .image-grid {
+    grid-template-columns: 1fr 1fr;
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .section-title {
+    font-size: 1.6rem;
+    letter-spacing: -0.015em;
+  }
+
+  .feature-video {
+    max-width: 100%;
+  }
+
+  .image-grid {
+    grid-template-columns: 1fr;
+  }
+}

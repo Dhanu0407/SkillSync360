@@ -43,34 +43,25 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const loadProfile = async () => {
     try {
       setLoading(true)
-      // For admin, we'll use the current user data
-      if (user) {
-        setProfile(user)
-        setFormData({
-          firstName: user.firstName || '',
-          lastName: user.lastName || '',
-          email: user.email || '',
-          phone: user.phone || '',
-          address: user.address || '',
-          location: user.location || '',
-          linkedIn: user.linkedIn || '',
-          gitHub: user.gitHub || '',
-          skills: user.skills || [],
-          workExperience: user.workExperience || { years: 0, months: 0, days: 0 },
-          currentProject: user.currentProject || '',
-          completedProjects: user.completedProjects || 0,
-          birthDate: user.birthDate || '',
-          gender: user.gender || '',
-          nationalId: user.nationalId || '',
-          maritalStatus: user.maritalStatus || 'Single',
-          nationality: user.nationality || '',
-          bloodGroup: user.bloodGroup || '',
-          joiningDate: user.joiningDate || '',
-          photo: null,
-          resume: null,
-          certifications: []
-        })
-      }
+      const u = await AdminService.getMyProfile()
+      setProfile(u)
+      setFormData({
+        firstName: u.firstName || '',
+        lastName: u.lastName || '',
+        email: u.email || '',
+        phone: u.phone || '',
+        address: u.address || '',
+        location: u.location || '',
+        birthDate: u.birthDate ? String(u.birthDate).slice(0,10) : '',
+        gender: u.gender || '',
+        maritalStatus: u.maritalStatus || 'Single',
+        nationality: u.nationality || '',
+        bloodGroup: u.bloodGroup || '',
+        nationalId: u.nationalId || '',
+        photo: null,
+        resume: null,
+        certifications: []
+      })
     } catch (error) {
       console.error('Error loading profile:', error)
     } finally {
@@ -86,23 +77,7 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     }))
   }
 
-  const handleSkillsChange = (e) => {
-    const skills = e.target.value.split(',').map(s => s.trim()).filter(s => s.length > 0)
-    setFormData(prev => ({
-      ...prev,
-      skills
-    }))
-  }
-
-  const handleWorkExperienceChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      workExperience: {
-        ...prev.workExperience,
-        [field]: parseInt(value) || 0
-      }
-    }))
-  }
+  // Removed skills and work experience handlers per requirements
 
   const handleFileChange = (field, file) => {
     console.log('File change:', field, file)
@@ -126,30 +101,34 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         }
       })
       
-      // Auto-format LinkedIn URL if it's just a username
-      if (cleanedFormData.linkedIn && cleanedFormData.linkedIn.trim() !== '') {
-        const linkedInValue = cleanedFormData.linkedIn.trim()
-        if (!linkedInValue.startsWith('http')) {
-          cleanedFormData.linkedIn = `https://linkedin.com/in/${linkedInValue}`
-        }
-      }
+      // Removed LinkedIn auto-format
       
-      // Auto-format GitHub URL if it's just a username
-      if (cleanedFormData.gitHub && cleanedFormData.gitHub.trim() !== '') {
-        const gitHubValue = cleanedFormData.gitHub.trim()
-        if (!gitHubValue.startsWith('http')) {
-          cleanedFormData.gitHub = `https://github.com/${gitHubValue}`
-        }
-      }
+      // Removed GitHub handling per requirements
       
-      // Convert completedProjects to number
-      if (cleanedFormData.completedProjects) {
-        cleanedFormData.completedProjects = parseInt(cleanedFormData.completedProjects) || 0
-      }
+      // Removed normalization for professional fields
       
       // Validate required fields
       const errors = []
       
+      // Phone: exactly 10 digits
+      if (cleanedFormData.phone) {
+        const digits = cleanedFormData.phone.replace(/\D/g, '')
+        if (digits.length !== 10) errors.push('Phone must be exactly 10 digits')
+        cleanedFormData.phone = digits
+      }
+
+      // Disallow special characters in address/location/nationality
+      const noSpecials = /^[A-Za-z0-9 ]*$/
+      if (cleanedFormData.address && !noSpecials.test(cleanedFormData.address)) {
+        errors.push('Address cannot contain special characters')
+      }
+      if (cleanedFormData.location && !noSpecials.test(cleanedFormData.location)) {
+        errors.push('Location cannot contain special characters')
+      }
+      if (cleanedFormData.nationality && !/^[A-Za-z ]+$/.test(cleanedFormData.nationality)) {
+        errors.push('Nationality may contain letters and spaces only')
+      }
+
       // Validate gender if provided
       if (cleanedFormData.gender && !['Male', 'Female', 'Other'].includes(cleanedFormData.gender)) {
         errors.push('Gender must be Male, Female, or Other')
@@ -170,25 +149,23 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errors.push('Invalid birth date format')
       }
       
-      if (cleanedFormData.joiningDate && isNaN(new Date(cleanedFormData.joiningDate).getTime())) {
-        errors.push('Invalid joining date format')
-      }
+      // Removed joining date validation
       
-      // Validate LinkedIn URL format
-      if (cleanedFormData.linkedIn && cleanedFormData.linkedIn.trim() !== '') {
-        const linkedInRegex = /^https?:\/\/(www\.)?linkedin\.com\/.*$/
-        if (!linkedInRegex.test(cleanedFormData.linkedIn)) {
-          errors.push('LinkedIn URL must be a valid LinkedIn profile URL (e.g., https://linkedin.com/in/yourusername)')
+      // Removed LinkedIn validation
+      
+      // Removed GitHub validation per requirements
+
+      // National ID alphanumeric 3-30
+      if (cleanedFormData.nationalId) {
+        if (!/^[A-Za-z0-9]+$/.test(cleanedFormData.nationalId)) {
+          errors.push('National ID must be alphanumeric')
+        }
+        if (cleanedFormData.nationalId.length < 3 || cleanedFormData.nationalId.length > 30) {
+          errors.push('National ID must be 3-30 characters')
         }
       }
-      
-      // Validate GitHub URL format
-      if (cleanedFormData.gitHub && cleanedFormData.gitHub.trim() !== '') {
-        const gitHubRegex = /^https?:\/\/(www\.)?github\.com\/.*$/
-        if (!gitHubRegex.test(cleanedFormData.gitHub)) {
-          errors.push('GitHub URL must be a valid GitHub profile URL (e.g., https://github.com/yourusername)')
-        }
-      }
+
+      // Removed professional fields validation
       
       if (errors.length > 0) {
         Swal.fire({
@@ -200,16 +177,46 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         return
       }
       
-      // For now, we'll just update the local state since we don't have a backend endpoint
-      // In a real application, you would call AdminService.updateProfile(cleanedFormData)
-      setProfile({ ...profile, ...cleanedFormData })
+      const resp = await AdminService.updateMyProfile({
+        firstName: cleanedFormData.firstName,
+        lastName: cleanedFormData.lastName,
+        email: cleanedFormData.email,
+        phone: cleanedFormData.phone,
+        address: cleanedFormData.address,
+        location: cleanedFormData.location,
+        birthDate: cleanedFormData.birthDate,
+        gender: cleanedFormData.gender,
+        maritalStatus: cleanedFormData.maritalStatus,
+        nationality: cleanedFormData.nationality,
+        bloodGroup: cleanedFormData.bloodGroup,
+        nationalId: cleanedFormData.nationalId
+      })
+      const updatedUser = resp.user || resp
+      setProfile(updatedUser)
+      setFormData({
+        firstName: updatedUser.firstName || '',
+        lastName: updatedUser.lastName || '',
+        email: updatedUser.email || '',
+        phone: updatedUser.phone || '',
+        address: updatedUser.address || '',
+        location: updatedUser.location || '',
+        birthDate: updatedUser.birthDate ? String(updatedUser.birthDate).slice(0,10) : '',
+        gender: updatedUser.gender || '',
+        maritalStatus: updatedUser.maritalStatus || 'Single',
+        nationality: updatedUser.nationality || '',
+        bloodGroup: updatedUser.bloodGroup || '',
+        nationalId: updatedUser.nationalId || '',
+        photo: null,
+        resume: null,
+        certifications: []
+      })
       setEditing(false)
-      if (onUpdate) onUpdate({ ...profile, ...cleanedFormData })
+      if (onUpdate) onUpdate(updatedUser)
       
       Swal.fire({
         icon: 'success',
         title: 'Profile Updated',
-        text: 'Your profile has been updated successfully!',
+        text: resp.message || 'Your profile has been updated successfully!',
         confirmButtonColor: '#10b981',
         timer: 2000,
         showConfirmButton: false
@@ -535,136 +542,7 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           </div>
         </div>
 
-        {/* Professional Information */}
-        <div className="profile-section">
-          <h3>Professional Information</h3>
-          <div className="profile-grid">
-            <div className="form-group">
-              <label>Current Project</label>
-              <input
-                type="text"
-                name="currentProject"
-                value={formData.currentProject || ''}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
-            <div className="form-group">
-              <label>Completed Projects</label>
-              <input
-                type="number"
-                name="completedProjects"
-                value={formData.completedProjects || 0}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-                min="0"
-              />
-            </div>
-            <div className="form-group">
-              <label>Joining Date</label>
-              <input
-                type="date"
-                name="joiningDate"
-                value={formData.joiningDate || ''}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
-          </div>
-
-          {/* Work Experience */}
-          <div className="work-experience">
-            <h4>Work Experience</h4>
-            <div className="experience-grid">
-              <div className="form-group">
-                <label>Years</label>
-                <input
-                  type="number"
-                  value={formData.workExperience?.years || 0}
-                  onChange={(e) => handleWorkExperienceChange('years', e.target.value)}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  min="0"
-                />
-              </div>
-              <div className="form-group">
-                <label>Months</label>
-                <input
-                  type="number"
-                  value={formData.workExperience?.months || 0}
-                  onChange={(e) => handleWorkExperienceChange('months', e.target.value)}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  min="0"
-                  max="11"
-                />
-              </div>
-              <div className="form-group">
-                <label>Days</label>
-                <input
-                  type="number"
-                  value={formData.workExperience?.days || 0}
-                  onChange={(e) => handleWorkExperienceChange('days', e.target.value)}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  min="0"
-                  max="30"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Skills */}
-          <div className="skills-section">
-            <h4>Skills</h4>
-            <div className="form-group">
-              <label>Skills (comma-separated)</label>
-              <textarea
-                name="skills"
-                value={formData.skills?.join(', ') || ''}
-                onChange={handleSkillsChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-                rows="3"
-                placeholder="e.g., JavaScript, React, Node.js, Project Management"
-              />
-            </div>
-          </div>
-
-          {/* Social Links */}
-          <div className="social-links">
-            <h4>Social Links</h4>
-            <div className="profile-grid">
-              <div className="form-group">
-                <label>LinkedIn</label>
-                <input
-                  type="url"
-                  name="linkedIn"
-                  value={formData.linkedIn || ''}
-                  onChange={handleInputChange}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  placeholder="https://linkedin.com/in/yourusername or just 'yourusername'"
-                />
-              </div>
-              <div className="form-group">
-                <label>GitHub</label>
-                <input
-                  type="url"
-                  name="gitHub"
-                  value={formData.gitHub || ''}
-                  onChange={handleInputChange}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  placeholder="https://github.com/yourusername or just 'yourusername'"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Professional and social sections removed */}
 
         {/* Files Section */}
         {editing && (

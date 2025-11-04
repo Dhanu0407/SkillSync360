@@ -37,7 +37,37 @@ const uploadResources = upload.array('resources');
 const createCourse = async (req, res) => {
   try {
     // files uploaded by multer to cloudinary are available at req.files
-    const { title, description, name, category, level, durationHours } = req.body;
+    const {
+      title,
+      description,
+      name,
+      category,
+      level,
+      duration, // string from frontend
+      durationHours, // numeric compatible
+      difficulty,
+      instructor,
+      price,
+      status,
+      startDate,
+      endDate,
+      maxStudents
+    } = req.body;
+
+    // Validations
+    const alphaWithSpaces = /^[A-Za-z\s]+$/;
+    if (!title || !alphaWithSpaces.test(String(title).trim())) {
+      return res.status(400).json({ message: 'Title must contain letters and spaces only' });
+    }
+    if (!description || !alphaWithSpaces.test(String(description).trim())) {
+      return res.status(400).json({ message: 'Description must contain letters and spaces only' });
+    }
+    if (duration && !/^\d+$/.test(String(duration))) {
+      return res.status(400).json({ message: 'Duration must be numeric only (hours)' });
+    }
+    if (typeof durationHours !== 'undefined' && String(durationHours) && Number.isNaN(Number(durationHours))) {
+      return res.status(400).json({ message: 'durationHours must be numeric' });
+    }
 
     let skillsCovered = [];
     if (typeof req.body.skillsCovered === 'string') {
@@ -80,6 +110,35 @@ const createCourse = async (req, res) => {
       } else if (Array.isArray(req.body.tags)) {
         tags = req.body.tags;
       }
+    }
+
+    // Validate arrays alpha-only where required
+    if (skillsCovered.some(s => !alphaWithSpaces.test(String(s)))) {
+      return res.status(400).json({ message: 'Skills covered must contain letters and spaces only' });
+    }
+    if (prerequisites.some(p => !alphaWithSpaces.test(String(p)))) {
+      return res.status(400).json({ message: 'Prerequisites must contain letters and spaces only' });
+    }
+
+    // Validate date ranges
+    const parseYear = (d) => {
+      if (!d) return null
+      const dt = new Date(d)
+      if (Number.isNaN(dt.getTime())) return null
+      return dt.getFullYear()
+    }
+    const startY = parseYear(startDate)
+    const endY = parseYear(endDate)
+    if (startY !== null && (startY < 2001 || startY > 2099)) {
+      return res.status(400).json({ message: 'Start date year must be between 2001 and 2099' })
+    }
+    if (endY !== null && (endY < 2001 || endY > 2099)) {
+      return res.status(400).json({ message: 'End date year must be between 2001 and 2099' })
+    }
+    if (startDate && endDate) {
+      const s = new Date(startDate)
+      const e = new Date(endDate)
+      if (s > e) return res.status(400).json({ message: 'Start date cannot be after end date' })
     }
 
     // Build resources from req.files (uploads) and req.body.links/req.body.resources (optional)
@@ -158,12 +217,20 @@ const createCourse = async (req, res) => {
     }
 
     const course = await Course.create({
-      title,
-      name,
-      description,
-      category,
+      title: String(title).trim(),
+      name: name ? String(name).trim() : undefined,
+      description: String(description).trim(),
+      category: category ? String(category).trim() : undefined,
       level,
-      durationHours: typeof durationHours !== 'undefined' ? Number(durationHours) : undefined,
+      duration: duration ? String(duration).trim() : (typeof durationHours !== 'undefined' ? String(Number(durationHours)) : undefined),
+      durationHours: typeof durationHours !== 'undefined' ? Number(durationHours) : (duration ? Number(duration) : undefined),
+      difficulty: difficulty || 'Beginner',
+      instructor: instructor ? String(instructor).trim() : undefined,
+      price: typeof price !== 'undefined' ? Number(price) : undefined,
+      status: status || 'Active',
+      startDate: startDate ? new Date(startDate) : undefined,
+      endDate: endDate ? new Date(endDate) : undefined,
+      maxStudents: typeof maxStudents !== 'undefined' ? Number(maxStudents) : undefined,
       prerequisites,
       tags,
       skillsCovered,
@@ -222,14 +289,74 @@ const updateCourse = async (req, res) => {
     const course = await Course.findById(req.params.id);
     if (!course) return res.status(404).json({ message: 'Course not found' });
 
-    const { title, description, name, category, level, durationHours } = req.body;
-    if (typeof title === 'string' && title.trim()) course.title = title.trim();
-    if (typeof description === 'string' && description.trim()) course.description = description.trim();
+    const { title, description, name, category, level, duration, durationHours, difficulty, instructor, price, status, startDate, endDate, maxStudents } = req.body;
+
+    const alphaWithSpacesUpdate = /^[A-Za-z\s]+$/;
+    if (typeof title === 'string') {
+      if (!title.trim() || !alphaWithSpacesUpdate.test(title.trim())) {
+        return res.status(400).json({ message: 'Title must contain letters and spaces only' });
+      }
+      course.title = title.trim();
+    }
+    if (typeof description === 'string') {
+      if (!description.trim() || !alphaWithSpacesUpdate.test(description.trim())) {
+        return res.status(400).json({ message: 'Description must contain letters and spaces only' });
+      }
+      course.description = description.trim();
+    }
     if (typeof name === 'string' && name.trim()) course.name = name.trim();
     if (typeof category === 'string' && category.trim()) course.category = category.trim();
     if (typeof level === 'string' && level.trim()) course.level = level.trim();
-    if (typeof durationHours !== 'undefined' && durationHours !== null && !Number.isNaN(Number(durationHours))) {
+    if (typeof duration !== 'undefined') {
+      if (duration !== null && String(duration) && !/^\d+$/.test(String(duration))) {
+        return res.status(400).json({ message: 'Duration must be numeric only (hours)' });
+      }
+      course.duration = String(duration);
+      course.durationHours = Number(duration);
+    } else if (typeof durationHours !== 'undefined') {
+      if (durationHours !== null && Number.isNaN(Number(durationHours))) {
+        return res.status(400).json({ message: 'durationHours must be numeric' });
+      }
       course.durationHours = Number(durationHours);
+      course.duration = String(Number(durationHours));
+    }
+    if (typeof difficulty === 'string' && difficulty.trim()) course.difficulty = difficulty;
+    if (typeof instructor === 'string' && instructor.trim()) course.instructor = instructor.trim();
+    if (typeof price !== 'undefined' && price !== null) course.price = Number(price);
+    if (typeof status === 'string' && status.trim()) course.status = status;
+    if (typeof startDate === 'string' && startDate) course.startDate = new Date(startDate);
+    if (typeof endDate === 'string' && endDate) course.endDate = new Date(endDate);
+    if (typeof maxStudents !== 'undefined' && maxStudents !== null) course.maxStudents = Number(maxStudents);
+
+    // Validate arrays alpha-only where required on update
+    if (Object.prototype.hasOwnProperty.call(req.body, 'skillsCovered')) {
+      const arr = Array.isArray(req.body.skillsCovered) ? req.body.skillsCovered : []
+      if (arr.some(s => !alphaWithSpacesUpdate.test(String(s)))) {
+        return res.status(400).json({ message: 'Skills covered must contain letters and spaces only' })
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'prerequisites')) {
+      const arr = Array.isArray(req.body.prerequisites) ? req.body.prerequisites : []
+      if (arr.some(p => !alphaWithSpacesUpdate.test(String(p)))) {
+        return res.status(400).json({ message: 'Prerequisites must contain letters and spaces only' })
+      }
+    }
+
+    // Validate dates range on update
+    if (startDate || endDate) {
+      const sy = startDate ? new Date(startDate).getFullYear() : null
+      const ey = endDate ? new Date(endDate).getFullYear() : null
+      if (sy !== null && (sy < 2001 || sy > 2099)) {
+        return res.status(400).json({ message: 'Start date year must be between 2001 and 2099' })
+      }
+      if (ey !== null && (ey < 2001 || ey > 2099)) {
+        return res.status(400).json({ message: 'End date year must be between 2001 and 2099' })
+      }
+      if (startDate && endDate) {
+        if (new Date(startDate) > new Date(endDate)) {
+          return res.status(400).json({ message: 'Start date cannot be after end date' })
+        }
+      }
     }
 
     // skillsCovered update is optional

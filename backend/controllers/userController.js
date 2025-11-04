@@ -236,6 +236,22 @@ const createUser = async (req, res) => {
   try {
     const { firstName, lastName, email, department, role, subrole, assignedManager, status, password } = req.body;
 
+    // Basic validations
+    const alphaOnly = /^[A-Za-z]+$/;
+    if (!alphaOnly.test(firstName || '')) {
+      return res.status(400).json({ message: 'First name must contain letters only' });
+    }
+    if (!alphaOnly.test(lastName || '')) {
+      return res.status(400).json({ message: 'Last name must contain letters only' });
+    }
+
+    // Restrict email domains to prevent fake domains
+    const allowedDomains = new Set(['gmail.com', 'yahoo.com']);
+    const emailDomain = (email || '').split('@')[1];
+    if (!emailDomain || !allowedDomains.has(emailDomain.toLowerCase())) {
+      return res.status(400).json({ message: 'Please use a valid email (gmail.com or yahoo.com)' });
+    }
+
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -325,11 +341,23 @@ const createUser = async (req, res) => {
       }
     }
     
-    // Send welcome email with credentials
+    // Send welcome email with credentials (only after successful creation)
     try {
       await sendWelcomeEmail(email, firstName, lastName, role, password, subrole, managerDetails);
     } catch (emailError) {
       console.log('⚠️ User created but email failed to send:', emailError.message);
+    }
+    //Manager notification when a new employee is created and assigned
+    if (role === 'Employee' && managerDetails && assignedManager) {
+      try {
+        await notifyNewEmployeeCreated(
+        assignedManager,
+        `${firstName} ${lastName}`,
+        savedUser._id
+      );
+      } catch (mgrNotifErr) {
+        console.log('⚠️ Error creating manager notification for new employee:', mgrNotifErr.message);
+      }     
     }
     
     // Send notification email to manager if employee is assigned
@@ -373,8 +401,7 @@ const createUser = async (req, res) => {
 
     res.status(201).json({
       message: 'User created successfully',
-      user: userResponse,
-      emailSent: true
+      user: userResponse
     });
   } catch (error) {
     res.status(500).json({ message: 'Error creating user', error: error.message });
@@ -415,8 +442,23 @@ const updateUser = async (req, res) => {
       role: existingUser.role
     });
 
+    // Validate names if provided
+    const alphaOnly = /^[A-Za-z]+$/;
+    if (firstName !== undefined && !alphaOnly.test(firstName)) {
+      return res.status(400).json({ message: 'First name must contain letters only' });
+    }
+    if (lastName !== undefined && !alphaOnly.test(lastName)) {
+      return res.status(400).json({ message: 'Last name must contain letters only' });
+    }
+
     // Check if email is being changed and if it already exists
     if (email && email !== existingUser.email) {
+      // Restrict email domains
+      const allowedDomains = new Set(['gmail.com', 'yahoo.com']);
+      const emailDomain = (email || '').split('@')[1];
+      if (!emailDomain || !allowedDomains.has(emailDomain.toLowerCase())) {
+        return res.status(400).json({ message: 'Please use a valid email (gmail.com or yahoo.com)' });
+      }
       const emailExists = await User.findOne({ email, _id: { $ne: existingUser._id } });
       if (emailExists) {
         return res.status(400).json({ message: 'Email already exists' });

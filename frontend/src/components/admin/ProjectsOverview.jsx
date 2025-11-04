@@ -790,44 +790,6 @@ const ProjectsOverview = () => {
                     )}
                   </div>
 
-                  <div className="employee-assignment">
-                    <div className="project-selector">
-                      <select
-                        value={employee.selectedProject || ''}
-                        onChange={(e) => {
-                          const newSelectedProjects = { ...selectedProjectForAssignment }
-                          newSelectedProjects[employee._id] = e.target.value
-                          setSelectedProjectForAssignment(newSelectedProjects)
-                        }}
-                        className="project-dropdown"
-                      >
-                        <option value="">Select project...</option>
-                        {projects.map((project) => (
-                          <option key={project._id} value={project._id}>
-                            {project.title} ({project.status})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    
-                    <button 
-                      className="btn-primary"
-                      onClick={() => handleQuickAssign(employee._id)}
-                      disabled={!selectedProjectForAssignment[employee._id] || assignmentLoading[employee._id]}
-                    >
-                      {assignmentLoading[employee._id] ? (
-                        <>
-                          <div className="loading-spinner"></div>
-                          Assigning...
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus size={16} />
-                          Assign
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </div>
               ))}
             </div>

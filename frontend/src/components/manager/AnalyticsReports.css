@@ -69,6 +69,7 @@
 .analytics-reports .manager-welcome-section p {
   font-size: 1.125rem;
   margin: 0;
+  align-self: center;
   position: relative;
   z-index: 1;
   color: #0f766e !important;
@@ -118,7 +119,6 @@
   gap: 10px;
 }
 .analytics-reports .bench-actions {
-  width: 100%;
   justify-content: space-between;
 }
 

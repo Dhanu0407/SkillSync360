@@ -82,7 +82,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       ...prev,
       [name]: value
     }))
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => ({
@@ -153,7 +153,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    
+
     if (!validateForm()) {
       return
     }
@@ -188,9 +188,9 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       <div className="project-modal-content">
         <div className="project-modal-header">
           <h2>
-            {mode === 'create' ? 'Create New Project' : 
-             mode === 'edit' ? 'Edit Project' : 
-             'View Project'}
+            {mode === 'create' ? 'Create New Project' :
+              mode === 'edit' ? 'Edit Project' :
+                'View Project'}
           </h2>
           <button className="project-modal-close" onClick={onClose}>
             <X size={24} />
@@ -323,7 +323,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
               <div className="form-group">
                 <label htmlFor="startDate">Start Date *</label>
                 <div className="date-input">
-                  <Calendar size={16} />
+
                   <input
                     type="date"
                     id="startDate"
@@ -340,7 +340,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
               <div className="form-group">
                 <label htmlFor="endDate">End Date *</label>
                 <div className="date-input">
-                  <Calendar size={16} />
+
                   <input
                     type="date"
                     id="endDate"
@@ -403,9 +403,9 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
                   </button>
                 )}
               </div>
-              
+
               {errors.roles && <span className="field-error">{errors.roles}</span>}
-              
+
               {roles.map((role, index) => (
                 <div key={index} className="role-item">
                   <div className="role-inputs">
@@ -419,7 +419,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
                         readOnly={mode === 'view'}
                       />
                     </div>
-                    
+
                     <div className="form-group">
                       <label>Skills (comma-separated)</label>
                       <input
@@ -430,20 +430,25 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
                         readOnly={mode === 'view'}
                       />
                     </div>
-                    
+
                     <div className="form-group">
                       <label>Count</label>
                       <input
                         type="number"
-                        value={role.count}
-                        onChange={(e) => handleRoleChange(index, 'count', parseInt(e.target.value) || 1)}
-                        min="1"
+                        value={role.count ?? ''}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          if (/^\d*$/.test(val)) {
+                            handleRoleChange(index, 'count', val)
+                          }
+                        }}
+                        min="0"
                         max="10"
                         readOnly={mode === 'view'}
                       />
                     </div>
                   </div>
-                  
+
                   {roles.length > 1 && mode !== 'view' && (
                     <button
                       type="button"

@@ -26,7 +26,16 @@ const courseSchema = new mongoose.Schema(
     // Common course-related metadata
     category: { type: String, default: 'General' },
     level: { type: String, enum: ['beginner', 'intermediate', 'advanced'], default: 'beginner' },
+    // Store both numeric hours and a display duration string for compatibility
+    duration: { type: String },
     durationHours: { type: Number },
+    difficulty: { type: String, enum: ['Beginner', 'Intermediate', 'Advanced', 'Expert'], default: 'Beginner' },
+    instructor: { type: String },
+    price: { type: Number, default: 0 },
+    status: { type: String, enum: ['Active', 'Inactive', 'Draft'], default: 'Active' },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    maxStudents: { type: Number, default: 0 },
     prerequisites: { type: [String], default: [] },
     tags: { type: [String], default: [] },
     skillsCovered: { type: [String], default: [] },

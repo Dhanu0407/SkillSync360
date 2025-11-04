@@ -1,6 +1,15 @@
 import api from './api'
 
 const AdminService = {
+  // Admin Profile
+  getMyProfile: async () => {
+    const response = await api.get('/admin/profile')
+    return response.data
+  },
+  updateMyProfile: async (data) => {
+    const response = await api.put('/admin/profile', data)
+    return response.data
+  },
   // User Management
   getAllUsers: async () => {
     try {

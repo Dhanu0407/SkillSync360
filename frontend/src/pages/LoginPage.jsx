@@ -114,7 +114,7 @@ function LoginPage() {
                 tabIndex={0}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                {showPassword ? <FaEye /> : <FaEyeSlash />}
               </span>
             </div>
             {/* Role Select */}

@@ -257,6 +257,7 @@
   border-radius: 12px;
   border: 1px solid var(--border-color, #e2e8f0);
   transition: all 0.2s ease;
+  justify-content: center; /* Center horizontally within card */
 }
 
 .summary-card:hover {
@@ -278,6 +279,10 @@
 
 .card-content {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Center vertically */
+  align-items: center;    /* Center horizontally */
 }
 
 .card-value {
@@ -286,6 +291,7 @@
   color: var(--text-primary, #1e293b);
   line-height: 1;
   margin-bottom: 0.25rem;
+  text-align: center; /* Ensure numbers are centered */
 }
 
 .card-label {
