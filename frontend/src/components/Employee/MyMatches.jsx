@@ -136,10 +136,43 @@ useEffect(() => {
 };
 
 
+  // const handleApplyToProject = async (applicationData) => {
+  //   try {
+  //     await MatchesService.applyToProject(applicationData);
+  //     Swal.fire({
+  //       icon: 'success',
+  //       title: 'Application Submitted!',
+  //       text: 'Your application has been submitted successfully.',
+  //       confirmButtonColor: '#14b8a6'
+  //     });
+  //     setShowApplicationModal(false);
+  //     setSelectedProject(null);
+  //     await loadData();
+  //   } catch (error) {
+  //     console.error('Error applying to project:', error);
+  //     const errorMessage = error.response?.data?.message || error.message || 'Failed to submit application';
+  //     Swal.fire({
+  //       icon: 'error',
+  //       title: 'Application Failed',
+  //       text: errorMessage,
+  //       confirmButtonColor: '#14b8a6'
+  //     });
+  //   }
+  // };
+
+  
   const handleApplyToProject = async (applicationData) => {
     try {
       await MatchesService.applyToProject(applicationData);
-      Swal.fire({
+      
+    // ✅ Trigger dashboard refresh
+    localStorage.setItem('dashboardRefresh', Date.now());
+      try {
+      window.dispatchEvent(new Event('dashboardRefresh'));
+    } catch (e) {
+      console.warn('Could not dispatch dashboardRefresh event:', e);
+    }
+    Swal.fire({
         icon: 'success',
         title: 'Application Submitted!',
         text: 'Your application has been submitted successfully.',
