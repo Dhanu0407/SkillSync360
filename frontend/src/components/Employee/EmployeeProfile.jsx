@@ -148,12 +148,25 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    
+
     // Clear existing timer for this field
     if (validationTimers.current[name]) {
       clearTimeout(validationTimers.current[name])
     }
-    
+
+    // For birthDate field, prevent future dates
+    if (name === 'birthDate') {
+      const todayStr = new Date().toISOString().split('T')[0]
+      if (value && value > todayStr) {
+        // Prevent future dates by setting to today
+        setFormData(prev => ({
+          ...prev,
+          [name]: todayStr
+        }))
+        return // Don't proceed with further processing
+      }
+    }
+
     // For phone field, only allow numbers
     if (name === 'phone') {
       // Only allow digits and cap to 10
@@ -162,7 +175,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         ...prev,
         [name]: numericValue
       }))
-      
+
       // Real-time validation for phone
       validationTimers.current[name] = setTimeout(() => {
         if (numericValue && numericValue.length !== 10) {
@@ -312,11 +325,18 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   }
 
   const handleWorkExperienceChange = (field, value) => {
+    let parsedValue = parseInt(value) || 0
+
+    // Cap years at 100
+    if (field === 'years' && parsedValue > 100) {
+      parsedValue = 100
+    }
+
     setFormData(prev => ({
       ...prev,
       workExperience: {
         ...prev.workExperience,
-        [field]: parseInt(value) || 0
+        [field]: parsedValue
       }
     }))
   }
@@ -1280,7 +1300,13 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               <input
                 type="date"
                 name="joiningDate"
-                value={getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)}
+                value={
+                  getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
+                    ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
+                      .toISOString()
+                      .split('T')[0]
+                    : ''
+                }
                 onChange={handleInputChange}
                 disabled={!editing}
                 className={editing ? 'editable' : ''}
