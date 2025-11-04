@@ -1,141 +1,145 @@
-import React, { useState } from 'react'
-import { X, Plus, Trash2, MapPin, Users, Clock, Briefcase } from 'lucide-react'
-import JobService from '../../services/JobService'
-import './JobPostForm.css'
-import { FaRupeeSign } from 'react-icons/fa'
+import React, { useState } from "react";
+import { X, Plus, Trash2, MapPin, Users, Clock, Briefcase } from "lucide-react";
+import JobService from "../../services/JobService";
+import "./JobPostForm.css";
+import { FaRupeeSign } from "react-icons/fa";
 
 const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
   const [formData, setFormData] = useState({
-    title: editingJob?.title || '',
-    position: editingJob?.position || '',
-    description: editingJob?.description || '',
+    title: editingJob?.title || "",
+    position: editingJob?.position || "",
+    description: editingJob?.description || "",
     experienceRequired: editingJob?.experienceRequired || 0,
-    workType: editingJob?.workType || 'Remote',
+    workType: editingJob?.workType || "Remote",
     skills: editingJob?.skills || [],
-    location: editingJob?.location || '',
-    salaryRange: editingJob?.salaryRange || { min: 0, max: 0 }
-  })
+    location: editingJob?.location || "",
+    salaryRange: editingJob?.salaryRange || { min: 0, max: 0 },
+  });
 
-  const [newSkill, setNewSkill] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState({})
+  const [newSkill, setNewSkill] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
 
-  const workTypes = ['Remote', 'Onsite', 'Hybrid']
+  const workTypes = ["Remote", "Onsite", "Hybrid"];
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({
+    const { name, value } = e.target;
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
-    }))
-    
+      [name]: value,
+    }));
+
     // Clear error when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: ''
-      }))
+        [name]: "",
+      }));
     }
-  }
+  };
 
   const handleSalaryChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({
+    const { name, value } = e.target;
+    setFormData((prev) => ({
       ...prev,
       salaryRange: {
         ...prev.salaryRange,
-        [name]: parseInt(value) || 0
-      }
-    }))
-  }
+        [name]: parseInt(value),
+      },
+    }));
+  };
 
   const addSkill = () => {
     if (newSkill.trim() && !formData.skills.includes(newSkill.trim())) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        skills: [...prev.skills, newSkill.trim()]
-      }))
-      setNewSkill('')
+        skills: [...prev.skills, newSkill.trim()],
+      }));
+      setNewSkill("");
     }
-  }
+  };
 
   const removeSkill = (skillToRemove) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      skills: prev.skills.filter(skill => skill !== skillToRemove)
-    }))
-  }
+      skills: prev.skills.filter((skill) => skill !== skillToRemove),
+    }));
+  };
 
   const validateForm = () => {
-    const newErrors = {}
+    const newErrors = {};
 
     if (!formData.title.trim()) {
-      newErrors.title = 'Title is required'
+      newErrors.title = "Title is required";
     } else if (formData.title.trim().length < 3) {
-      newErrors.title = 'Title must be at least 3 characters'
+      newErrors.title = "Title must be at least 3 characters";
     }
 
     if (!formData.position.trim()) {
-      newErrors.position = 'Position is required'
+      newErrors.position = "Position is required";
     } else if (formData.position.trim().length < 2) {
-      newErrors.position = 'Position must be at least 2 characters'
+      newErrors.position = "Position must be at least 2 characters";
     }
 
     if (!formData.description.trim()) {
-      newErrors.description = 'Description is required'
+      newErrors.description = "Description is required";
     } else if (formData.description.trim().length < 10) {
-      newErrors.description = 'Description must be at least 10 characters'
+      newErrors.description = "Description must be at least 10 characters";
     }
 
     if (formData.experienceRequired < 0) {
-      newErrors.experienceRequired = 'Experience must be a non-negative number'
+      newErrors.experienceRequired = "Experience must be a non-negative number";
     }
 
     if (!formData.location.trim()) {
-      newErrors.location = 'Location is required'
+      newErrors.location = "Location is required";
     }
 
     if (formData.skills.length === 0) {
-      newErrors.skills = 'At least one skill is required'
+      newErrors.skills = "At least one skill is required";
     }
 
-    if (formData.salaryRange.min < 0 || formData.salaryRange.max < formData.salaryRange.min) {
-      newErrors.salaryRange = 'Invalid salary range'
+    if (
+      !formData.salaryRange.min ||
+      formData.salaryRange.min < 0 ||
+      formData.salaryRange.max < formData.salaryRange.min
+    ) {
+      newErrors.salaryRange = "Invalid salary range";
     }
 
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     if (!validateForm()) {
-      return
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
     try {
       if (editingJob) {
-        await JobService.updateJobPost(editingJob._id, formData)
+        await JobService.updateJobPost(editingJob._id, formData);
       } else {
-        await JobService.createJobPost(formData)
+        await JobService.createJobPost(formData);
       }
-      onSuccess()
-      onClose()
+      onSuccess();
+      onClose();
     } catch (error) {
-      console.error('Error saving job post:', error)
-      setErrors({ submit: error.message || 'Failed to save job post' })
+      console.error("Error saving job post:", error);
+      setErrors({ submit: error.message || "Failed to save job post" });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="job-post-form-overlay">
       <div className="job-post-form-container">
         <div className="job-post-form-header">
-          <h2>{editingJob ? 'Edit Job Post' : 'Create New Job Post'}</h2>
+          <h2>{editingJob ? "Edit Job Post" : "Create New Job Post"}</h2>
           <button className="close-btn" onClick={onClose}>
             <X size={24} />
           </button>
@@ -144,7 +148,9 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
         <form onSubmit={handleSubmit} className="job-post-form">
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="title" className="form-label">Job Title *</label>
+              <label htmlFor="title" className="form-label">
+                Job Title *
+              </label>
               <input
                 type="text"
                 id="title"
@@ -152,13 +158,17 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 value={formData.title}
                 onChange={handleInputChange}
                 placeholder="e.g., Senior React Developer"
-                className={`form-input ${errors.title ? 'error' : ''}`}
+                className={`form-input ${errors.title ? "error" : ""}`}
               />
-              {errors.title && <span className="error-text">{errors.title}</span>}
+              {errors.title && (
+                <span className="error-text">{errors.title}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label htmlFor="position" className="form-label">Position *</label>
+              <label htmlFor="position" className="form-label">
+                Position *
+              </label>
               <input
                 type="text"
                 id="position"
@@ -166,14 +176,18 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 value={formData.position}
                 onChange={handleInputChange}
                 placeholder="e.g., Frontend Developer"
-                className={`form-input ${errors.position ? 'error' : ''}`}
+                className={`form-input ${errors.position ? "error" : ""}`}
               />
-              {errors.position && <span className="error-text">{errors.position}</span>}
+              {errors.position && (
+                <span className="error-text">{errors.position}</span>
+              )}
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="description" className="form-label">Job Description *</label>
+            <label htmlFor="description" className="form-label">
+              Job Description *
+            </label>
             <textarea
               id="description"
               name="description"
@@ -181,14 +195,18 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
               onChange={handleInputChange}
               placeholder="Describe the role, responsibilities, and requirements..."
               rows={4}
-              className={`form-textarea ${errors.description ? 'error' : ''}`}
+              className={`form-textarea ${errors.description ? "error" : ""}`}
             />
-            {errors.description && <span className="error-text">{errors.description}</span>}
+            {errors.description && (
+              <span className="error-text">{errors.description}</span>
+            )}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="experienceRequired" className="form-label">Experience Required (years)</label>
+              <label htmlFor="experienceRequired" className="form-label">
+                Experience Required (years)
+              </label>
               <input
                 type="number"
                 id="experienceRequired"
@@ -196,13 +214,19 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 value={formData.experienceRequired}
                 onChange={handleInputChange}
                 min="0"
-                className={`form-input ${errors.experienceRequired ? 'error' : ''}`}
+                className={`form-input ${
+                  errors.experienceRequired ? "error" : ""
+                }`}
               />
-              {errors.experienceRequired && <span className="error-text">{errors.experienceRequired}</span>}
+              {errors.experienceRequired && (
+                <span className="error-text">{errors.experienceRequired}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label htmlFor="workType" className="form-label">Work Type *</label>
+              <label htmlFor="workType" className="form-label">
+                Work Type *
+              </label>
               <select
                 id="workType"
                 name="workType"
@@ -210,8 +234,10 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 onChange={handleInputChange}
                 className="form-select"
               >
-                {workTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
+                {workTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
                 ))}
               </select>
             </div>
@@ -219,7 +245,9 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="location" className="form-label">Location *</label>
+              <label htmlFor="location" className="form-label">
+                Location *
+              </label>
               <div className="input-with-icon">
                 <MapPin size={20} />
                 <input
@@ -229,10 +257,12 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                   value={formData.location}
                   onChange={handleInputChange}
                   placeholder="e.g., New York, NY"
-                  className={`form-input ${errors.location ? 'error' : ''}`}
+                  className={`form-input ${errors.location ? "error" : ""}`}
                 />
               </div>
-              {errors.location && <span className="error-text">{errors.location}</span>}
+              {errors.location && (
+                <span className="error-text">{errors.location}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -243,7 +273,7 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                   <input
                     type="number"
                     name="min"
-                    value={formData.salaryRange.min}
+                    value={formData.salaryRange.min ?? 0}
                     onChange={handleSalaryChange}
                     placeholder="Min (₹)"
                     min="0"
@@ -264,7 +294,9 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                   />
                 </div>
               </div>
-              {errors.salaryRange && <span className="error-text">{errors.salaryRange}</span>}
+              {errors.salaryRange && (
+                <span className="error-text">{errors.salaryRange}</span>
+              )}
             </div>
           </div>
 
@@ -277,10 +309,16 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
                   placeholder="Add a skill..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                  onKeyPress={(e) =>
+                    e.key === "Enter" && (e.preventDefault(), addSkill())
+                  }
                   className="form-input"
                 />
-                <button type="button" onClick={addSkill} className="add-skill-btn">
+                <button
+                  type="button"
+                  onClick={addSkill}
+                  className="add-skill-btn"
+                >
                   <Plus size={20} />
                 </button>
               </div>
@@ -299,13 +337,13 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
                 ))}
               </div>
             </div>
-            {errors.skills && <span className="error-text">{errors.skills}</span>}
+            {errors.skills && (
+              <span className="error-text">{errors.skills}</span>
+            )}
           </div>
 
           {errors.submit && (
-            <div className="error-message">
-              {errors.submit}
-            </div>
+            <div className="error-message">{errors.submit}</div>
           )}
 
           <div className="form-actions">
@@ -313,13 +351,17 @@ const JobPostForm = ({ onClose, onSuccess, editingJob = null }) => {
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? 'Saving...' : (editingJob ? 'Update Job Post' : 'Create Job Post')}
+              {loading
+                ? "Saving..."
+                : editingJob
+                ? "Update Job Post"
+                : "Create Job Post"}
             </button>
           </div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default JobPostForm
+export default JobPostForm;
