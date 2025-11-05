@@ -2,6 +2,7 @@ const User = require('../models/User');
 const { sendWelcomeEmail, sendManagerNotificationEmail } = require('../utils/sendEmail');
 const Employee = require('../models/Employee');
 const { notifyNewEmployeeCreated } = require('./managerNotificationController');
+const { createAdminNotificationForEvent } = require("./adminNotificationController");
 
 // Helper function to find user by either MongoDB _id or employeeId
 const findUserByIdOrEmployeeId = async (id) => {
@@ -233,6 +234,9 @@ const generateEmployeeId = async (role) => {
 
 // Create new user (Admin only)
 const createUser = async (req, res) => {
+  // inside createUser, as the first statement:
+console.log("➡️ [createUser] called — payload:", JSON.stringify(req.body).slice(0, 1000));
+
   try {
     const { firstName, lastName, email, department, role, subrole, assignedManager, status, password } = req.body;
 
@@ -394,6 +398,41 @@ const createUser = async (req, res) => {
         console.error('Error creating employee manager assignment notification:', notificationError);
       }
     }
+    console.log("🟢 Checking for admin notification trigger...");
+
+    // 🔔 Notify Admin that a new user has been created
+try {
+   console.log("🔔 Searching for admin user...");
+  // Get admin user (assuming there's at least one admin in your DB)
+  const admin = await User.findOne({ role: "Admin" });
+
+  if (admin) {
+      // Build dynamic message
+  let message = `A new ${role} (${firstName} ${lastName}) has been added to the system.`;
+
+  // If employee and has manager details, append manager info
+  if (role === "Employee" && managerDetails) {
+    message = `A new ${role} (${firstName} ${lastName}) has been added to the system under manager ${managerDetails.firstName} ${managerDetails.lastName}.`;
+  }
+    await createAdminNotificationForEvent(
+      admin._id,
+      "new_user",
+      "New User Created",
+      //`A new ${role} (${firstName} ${lastName}) has been added to the system.`,
+      message,
+      [], // no recipients, admin view only
+      null,
+      "high"
+    );
+    
+    console.log("✅ Admin notification created successfully!");
+  } else {
+    console.warn("⚠️ No admin found — skipping admin notification.");
+  }
+} catch (notifErr) {
+  console.error("⚠️ Error creating admin notification:", notifErr.message);
+}
+
     
     // Remove password from response
     const userResponse = savedUser.toObject();
