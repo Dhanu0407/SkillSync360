@@ -17,11 +17,34 @@ import {
   TrendingUp,
   Cog
 } from 'lucide-react'
+import Swal from 'sweetalert2'
 import AuthService from '../../services/AuthService'
+import AdminNotificationService from '../../services/AdminNotificationService';
+
 import './AdminSidebar.css'
 
 const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfileClick }) => {
   const [logoutLoading, setLogoutLoading] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+useEffect(() => {
+  const fetchUnreadCount = async () => {
+    try {
+      const currentUser = AuthService.getCurrentUser();
+      if (currentUser?._id) {
+        const count = await AdminNotificationService.getUnreadCount(currentUser._id);
+        console.log('Unread count:', count);
+        setUnreadCount(count);
+      }
+    } catch (err) {
+      console.error('Error fetching unread count:', err);
+    }
+  };
+
+  fetchUnreadCount();
+  const interval = setInterval(fetchUnreadCount, 30000);
+  return () => clearInterval(interval);
+}, []);
 
   const menuItems = [
     {
@@ -139,16 +162,24 @@ const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, on
           <div key={sectionIndex} className="admin-nav-section">
             {section.items.map((item, itemIndex) => (
               <div key={itemIndex} className="admin-nav-item">
-                <button 
-                  className={`admin-nav-link ${item.active ? 'active' : ''}`}
-                  onClick={() => {
-                    setCurrentPage(item.id)
-                    if (onClose) onClose()
-                  }}
-                >
-                  <item.icon className="nav-icon" />
-                  <span>{item.name}</span>
-                </button>
+<button 
+  className={`admin-nav-link ${item.active ? 'active' : ''}`}
+  onClick={() => {
+    setCurrentPage(item.id)
+    if (onClose) onClose()
+  }}
+>
+  <div className="nav-item-content" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <item.icon className="nav-icon" />
+    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      <span>{item.name}</span>
+      {item.name === 'Notifications' && unreadCount > 0 && (
+        <span className="notification-inline-count">{unreadCount}</span>
+      )}
+    </div>
+  </div>
+</button>
+
               </div>
             ))}
           </div>
@@ -160,12 +191,39 @@ const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, on
           className="admin-logout-btn" 
           disabled={logoutLoading}
           onClick={async () => {
-            if (window.confirm('Are you sure you want to logout?')) {
+          //   if (window.confirm('Are you sure you want to logout?')) {
+          //     setLogoutLoading(true)
+          //     try {
+          //       await onLogout()
+          //     } catch (error) {
+          //       console.error('Logout error:', error)
+          //       setLogoutLoading(false)
+          //     }
+          //   }
+          // }}
+                  const result = await Swal.fire({
+              title: 'Logout',
+              text: 'Are you sure you want to logout?',
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonColor: '#ef4444',
+              cancelButtonColor: '#6b7280',
+              confirmButtonText: 'Yes, logout!',
+              cancelButtonText: 'Cancel'
+            })
+
+            if (result.isConfirmed) {
               setLogoutLoading(true)
               try {
                 await onLogout()
               } catch (error) {
                 console.error('Logout error:', error)
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Logout Error',
+                  text: 'An error occurred during logout',
+                  confirmButtonColor: '#ef4444'
+                })
                 setLogoutLoading(false)
               }
             }

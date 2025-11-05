@@ -1,0 +1,299 @@
+/* --- Admin Notifications (Improved UI Match with Employee) --- */
+.admin-notifications {
+  padding: 32px;
+ 
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width:100%;
+}
+
+/* Tabs & Buttons */
+.admin-btn {
+  border: none;
+
+  border-radius: 10px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  transition: all 0.25s ease;
+  
+}
+.admin-btn1 {
+  border: none;
+ background: var(--gradient-primary);
+  border-radius: 10px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  transition: all 0.25s ease;
+  
+}
+
+.admin-btn:hover {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+}
+
+.admin-btn.active {
+  background: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Toolbar */
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  width: 100%;
+  max-width: 950px;
+}
+
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.admin-search input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  background: transparent;
+}
+
+.filter-select {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  color: #374151;
+}
+
+/* Icon Buttons */
+.admin-icon-btn {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-icon-btn:hover {
+  background: #f3f4f6;
+  transform: scale(1.05);
+}
+
+.admin-icon-btn.danger {
+  border-color: #f87171;
+  color: #ef4444;
+}
+
+.admin-icon-btn.danger:hover {
+  background: #fee2e2;
+}
+
+/* Cards Grid */
+.admin-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+  max-width: 950px;
+}
+
+/* Card Styles */
+.admin-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.25s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.admin-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-card h3 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 600;
+  color: #111827;
+}
+
+.admin-card p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.admin-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.badge.high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge.medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.low {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge.important {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+/* Empty State */
+.admin-content-placeholder {
+  text-align: center;
+  color: #6b7280;
+  padding: 60px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-content-placeholder h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.admin-content-placeholder p {
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+/* Loader */
+.admin-loading-spinner {
+  border: 3px solid #e5e7eb;
+  border-top: 3px solid var(--primary-color);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  animation: spin 1s linear infinite;
+  margin: 12px auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Remove side scrollbar and prevent horizontal overflow */
+html, body {
+  overflow-x: hidden;
+    width: 100%;
+}
+
+.admin-notifications {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* Ensure grid and containers don't stretch beyond the screen */
+.admin-cards-grid, 
+.admin-toolbar, 
+.admin-card, 
+.admin-search {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.admin-toolbar,
+.admin-cards-grid,
+.admin-card {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.admin-card {
+  word-break: break-word;
+}/* Ensure all child flex and grid items wrap properly */
+.admin-toolbar,
+.admin-cards-grid {
+  flex-wrap: wrap;
+}
+
+/* Hide scrollbar on WebKit browsers just in case */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+/* Prevent icon buttons or inputs from expanding beyond parent */
+.admin-icon-btn,
+.admin-search input {
+  max-width: 100%;
+}
+.admin-notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  padding: 2rem;
+ background: var(--gradient-primary);
+  color: white;
+  width:1000px;
+}
