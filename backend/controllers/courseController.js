@@ -59,14 +59,65 @@ const createCourse = async (req, res) => {
     if (!title || !alphaWithSpaces.test(String(title).trim())) {
       return res.status(400).json({ message: 'Title must contain letters and spaces only' });
     }
-    if (!description || !alphaWithSpaces.test(String(description).trim())) {
-      return res.status(400).json({ message: 'Description must contain letters and spaces only' });
+    // Description validation - allow all characters, check word count and minimum length
+    if (!description || !String(description).trim()) {
+      return res.status(400).json({ message: 'Description is required' });
     }
-    if (duration && !/^\d+$/.test(String(duration))) {
-      return res.status(400).json({ message: 'Duration must be numeric only (hours)' });
+    const descriptionTrimmed = String(description).trim();
+    if (descriptionTrimmed.length < 10) {
+      return res.status(400).json({ message: 'Description must be at least 10 characters' });
+    }
+    // Count words in description (split by whitespace)
+    const wordCount = descriptionTrimmed.split(/\s+/).filter(word => word.length > 0).length;
+    if (wordCount > 50) {
+      return res.status(400).json({ message: 'Description cannot exceed 50 words' });
+    }
+    // Validate duration - can be a string like "40 hour" or "4 week" or "2 months"
+    // or just a number for backward compatibility
+    if (duration) {
+      const durationStr = String(duration).trim();
+      // Check if it's a simple number (backward compatibility)
+      if (/^\d+$/.test(durationStr)) {
+        const durationNum = parseInt(durationStr, 10);
+        if (durationNum < 1) {
+          return res.status(400).json({ message: 'Duration value must be at least 1' });
+        }
+        if (durationNum > 9999) {
+          return res.status(400).json({ message: 'Duration value cannot exceed 9999' });
+        }
+      } else {
+        // Check if it's in format "number unit" (e.g., "40 hour", "4 week", "2 months")
+        const parts = durationStr.split(/\s+/);
+        if (parts.length === 2) {
+          const durationNum = parseInt(parts[0], 10);
+          const unit = parts[1].toLowerCase();
+          if (isNaN(durationNum) || durationNum < 1) {
+            return res.status(400).json({ message: 'Duration value must be a valid number and at least 1' });
+          }
+          if (durationNum > 9999) {
+            return res.status(400).json({ message: 'Duration value cannot exceed 9999' });
+          }
+          if (!['hour', 'week', 'months'].includes(unit)) {
+            return res.status(400).json({ message: 'Duration unit must be hour, week, or months' });
+          }
+        } else {
+          return res.status(400).json({ message: 'Duration must be in format "number unit" (e.g., "40 hour", "4 week", "2 months")' });
+        }
+      }
     }
     if (typeof durationHours !== 'undefined' && String(durationHours) && Number.isNaN(Number(durationHours))) {
       return res.status(400).json({ message: 'durationHours must be numeric' });
+    }
+    
+    // Validate maxStudents - must be between 1 and 500
+    if (typeof maxStudents !== 'undefined' && maxStudents !== null) {
+      const maxStudentsNum = Number(maxStudents);
+      if (isNaN(maxStudentsNum) || maxStudentsNum < 1) {
+        return res.status(400).json({ message: 'Maximum students must be at least 1' });
+      }
+      if (maxStudentsNum > 500) {
+        return res.status(400).json({ message: 'Maximum students cannot exceed 500' });
+      }
     }
 
     let skillsCovered = [];
@@ -120,25 +171,42 @@ const createCourse = async (req, res) => {
       return res.status(400).json({ message: 'Prerequisites must contain letters and spaces only' });
     }
 
-    // Validate date ranges
-    const parseYear = (d) => {
-      if (!d) return null
-      const dt = new Date(d)
-      if (Number.isNaN(dt.getTime())) return null
-      return dt.getFullYear()
+    // Validate date ranges - must be from November 1, 2025 onwards and up to December 31, 2099
+    const minStartDate = new Date('2025-11-01');
+    const maxEndDate = new Date('2099-12-31');
+    
+    if (startDate) {
+      const startDateObj = new Date(startDate);
+      if (Number.isNaN(startDateObj.getTime())) {
+        return res.status(400).json({ message: 'Invalid start date format' });
+      }
+      if (startDateObj < minStartDate) {
+        return res.status(400).json({ message: 'Start date must be from November 1, 2025 onwards' });
+      }
+      if (startDateObj > maxEndDate) {
+        return res.status(400).json({ message: 'Start date cannot exceed December 31, 2099' });
+      }
     }
-    const startY = parseYear(startDate)
-    const endY = parseYear(endDate)
-    if (startY !== null && (startY < 2001 || startY > 2099)) {
-      return res.status(400).json({ message: 'Start date year must be between 2001 and 2099' })
+    
+    if (endDate) {
+      const endDateObj = new Date(endDate);
+      if (Number.isNaN(endDateObj.getTime())) {
+        return res.status(400).json({ message: 'Invalid end date format' });
+      }
+      if (endDateObj > maxEndDate) {
+        return res.status(400).json({ message: 'End date cannot exceed December 31, 2099' });
+      }
+      if (endDateObj < minStartDate) {
+        return res.status(400).json({ message: 'End date must be from November 1, 2025 onwards' });
+      }
     }
-    if (endY !== null && (endY < 2001 || endY > 2099)) {
-      return res.status(400).json({ message: 'End date year must be between 2001 and 2099' })
-    }
+    
     if (startDate && endDate) {
-      const s = new Date(startDate)
-      const e = new Date(endDate)
-      if (s > e) return res.status(400).json({ message: 'Start date cannot be after end date' })
+      const s = new Date(startDate);
+      const e = new Date(endDate);
+      if (s > e) {
+        return res.status(400).json({ message: 'End date must be after start date' });
+      }
     }
 
     // Build resources from req.files (uploads) and req.body.links/req.body.resources (optional)
@@ -216,14 +284,45 @@ const createCourse = async (req, res) => {
       return res.status(400).json({ message: 'Title and description are required' });
     }
 
+    // Calculate durationHours from duration string if needed
+    let calculatedDurationHours = undefined;
+    if (typeof durationHours !== 'undefined' && durationHours !== null) {
+      calculatedDurationHours = Number(durationHours);
+      if (isNaN(calculatedDurationHours)) {
+        return res.status(400).json({ message: 'durationHours must be numeric' });
+      }
+    } else if (duration) {
+      const durationStr = String(duration).trim();
+      // Check if it's a simple number (backward compatibility)
+      if (/^\d+$/.test(durationStr)) {
+        calculatedDurationHours = parseInt(durationStr, 10);
+      } else {
+        // Parse "number unit" format (e.g., "40 hour", "4 week", "2 months")
+        const parts = durationStr.split(/\s+/);
+        if (parts.length === 2) {
+          const durationNum = parseInt(parts[0], 10);
+          const unit = parts[1].toLowerCase();
+          if (!isNaN(durationNum)) {
+            if (unit === 'hour') {
+              calculatedDurationHours = durationNum;
+            } else if (unit === 'week') {
+              calculatedDurationHours = durationNum * 40; // Approximate: 40 hours per week
+            } else if (unit === 'months') {
+              calculatedDurationHours = durationNum * 160; // Approximate: 160 hours per month
+            }
+          }
+        }
+      }
+    }
+
     const course = await Course.create({
       title: String(title).trim(),
       name: name ? String(name).trim() : undefined,
       description: String(description).trim(),
       category: category ? String(category).trim() : undefined,
       level,
-      duration: duration ? String(duration).trim() : (typeof durationHours !== 'undefined' ? String(Number(durationHours)) : undefined),
-      durationHours: typeof durationHours !== 'undefined' ? Number(durationHours) : (duration ? Number(duration) : undefined),
+      duration: duration ? String(duration).trim() : (calculatedDurationHours ? String(calculatedDurationHours) : undefined),
+      durationHours: calculatedDurationHours,
       difficulty: difficulty || 'Beginner',
       instructor: instructor ? String(instructor).trim() : undefined,
       price: typeof price !== 'undefined' ? Number(price) : undefined,
@@ -299,26 +398,77 @@ const updateCourse = async (req, res) => {
       course.title = title.trim();
     }
     if (typeof description === 'string') {
-      if (!description.trim() || !alphaWithSpacesUpdate.test(description.trim())) {
-        return res.status(400).json({ message: 'Description must contain letters and spaces only' });
+      if (!description.trim()) {
+        return res.status(400).json({ message: 'Description is required' });
       }
-      course.description = description.trim();
+      const descriptionTrimmed = description.trim();
+      if (descriptionTrimmed.length < 10) {
+        return res.status(400).json({ message: 'Description must be at least 10 characters' });
+      }
+      // Count words in description (split by whitespace)
+      const wordCount = descriptionTrimmed.split(/\s+/).filter(word => word.length > 0).length;
+      if (wordCount > 50) {
+        return res.status(400).json({ message: 'Description cannot exceed 50 words' });
+      }
+      course.description = descriptionTrimmed;
     }
     if (typeof name === 'string' && name.trim()) course.name = name.trim();
     if (typeof category === 'string' && category.trim()) course.category = category.trim();
     if (typeof level === 'string' && level.trim()) course.level = level.trim();
-    if (typeof duration !== 'undefined') {
-      if (duration !== null && String(duration) && !/^\d+$/.test(String(duration))) {
-        return res.status(400).json({ message: 'Duration must be numeric only (hours)' });
+    if (typeof duration !== 'undefined' && duration !== null) {
+      const durationStr = String(duration).trim();
+      // Check if it's a simple number (backward compatibility)
+      if (/^\d+$/.test(durationStr)) {
+        const durationNum = parseInt(durationStr, 10);
+        if (durationNum < 1) {
+          return res.status(400).json({ message: 'Duration value must be at least 1' });
+        }
+        if (durationNum > 9999) {
+          return res.status(400).json({ message: 'Duration value cannot exceed 9999' });
+        }
+        course.duration = String(durationNum);
+        course.durationHours = durationNum;
+      } else {
+        // Check if it's in format "number unit" (e.g., "40 hour", "4 week", "2 months")
+        const parts = durationStr.split(/\s+/);
+        if (parts.length === 2) {
+          const durationNum = parseInt(parts[0], 10);
+          const unit = parts[1].toLowerCase();
+          if (isNaN(durationNum) || durationNum < 1) {
+            return res.status(400).json({ message: 'Duration value must be a valid number and at least 1' });
+          }
+          if (durationNum > 9999) {
+            return res.status(400).json({ message: 'Duration value cannot exceed 9999' });
+          }
+          if (!['hour', 'week', 'months'].includes(unit)) {
+            return res.status(400).json({ message: 'Duration unit must be hour, week, or months' });
+          }
+          course.duration = durationStr;
+          // Convert to hours for durationHours field (approximate)
+          if (unit === 'hour') {
+            course.durationHours = durationNum;
+          } else if (unit === 'week') {
+            course.durationHours = durationNum * 40; // Approximate: 40 hours per week
+          } else if (unit === 'months') {
+            course.durationHours = durationNum * 160; // Approximate: 160 hours per month
+          }
+        } else {
+          return res.status(400).json({ message: 'Duration must be in format "number unit" (e.g., "40 hour", "4 week", "2 months")' });
+        }
       }
-      course.duration = String(duration);
-      course.durationHours = Number(duration);
-    } else if (typeof durationHours !== 'undefined') {
-      if (durationHours !== null && Number.isNaN(Number(durationHours))) {
+    } else if (typeof durationHours !== 'undefined' && durationHours !== null) {
+      if (Number.isNaN(Number(durationHours))) {
         return res.status(400).json({ message: 'durationHours must be numeric' });
       }
-      course.durationHours = Number(durationHours);
-      course.duration = String(Number(durationHours));
+      const durationHoursNum = Number(durationHours);
+      if (durationHoursNum < 1) {
+        return res.status(400).json({ message: 'Duration hours must be at least 1' });
+      }
+      if (durationHoursNum > 9999) {
+        return res.status(400).json({ message: 'Duration hours cannot exceed 9999' });
+      }
+      course.durationHours = durationHoursNum;
+      course.duration = String(durationHoursNum);
     }
     if (typeof difficulty === 'string' && difficulty.trim()) course.difficulty = difficulty;
     if (typeof instructor === 'string' && instructor.trim()) course.instructor = instructor.trim();
@@ -326,7 +476,16 @@ const updateCourse = async (req, res) => {
     if (typeof status === 'string' && status.trim()) course.status = status;
     if (typeof startDate === 'string' && startDate) course.startDate = new Date(startDate);
     if (typeof endDate === 'string' && endDate) course.endDate = new Date(endDate);
-    if (typeof maxStudents !== 'undefined' && maxStudents !== null) course.maxStudents = Number(maxStudents);
+    if (typeof maxStudents !== 'undefined' && maxStudents !== null) {
+      const maxStudentsNum = Number(maxStudents);
+      if (isNaN(maxStudentsNum) || maxStudentsNum < 1) {
+        return res.status(400).json({ message: 'Maximum students must be at least 1' });
+      }
+      if (maxStudentsNum > 500) {
+        return res.status(400).json({ message: 'Maximum students cannot exceed 500' });
+      }
+      course.maxStudents = maxStudentsNum;
+    }
 
     // Validate arrays alpha-only where required on update
     if (Object.prototype.hasOwnProperty.call(req.body, 'skillsCovered')) {

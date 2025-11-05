@@ -237,19 +237,46 @@ const createUser = async (req, res) => {
     const { firstName, lastName, email, department, role, subrole, assignedManager, status, password } = req.body;
 
     // Basic validations
+    const firstNameTrimmed = (firstName || '').trim();
+    const lastNameTrimmed = (lastName || '').trim();
+    
+    if (!firstNameTrimmed) {
+      return res.status(400).json({ message: 'First name is required' });
+    }
+    if (firstNameTrimmed.length < 2) {
+      return res.status(400).json({ message: 'First name must be at least 2 characters' });
+    }
+    if (firstNameTrimmed.length > 20) {
+      return res.status(400).json({ message: 'First name cannot exceed 20 characters' });
+    }
+    if (firstNameTrimmed.includes(' ')) {
+      return res.status(400).json({ message: 'First name cannot contain spaces' });
+    }
     const alphaOnly = /^[A-Za-z]+$/;
-    if (!alphaOnly.test(firstName || '')) {
+    if (!alphaOnly.test(firstNameTrimmed)) {
       return res.status(400).json({ message: 'First name must contain letters only' });
     }
-    if (!alphaOnly.test(lastName || '')) {
+    
+    if (!lastNameTrimmed) {
+      return res.status(400).json({ message: 'Last name is required' });
+    }
+    if (lastNameTrimmed.length < 2) {
+      return res.status(400).json({ message: 'Last name must be at least 2 characters' });
+    }
+    if (lastNameTrimmed.length > 20) {
+      return res.status(400).json({ message: 'Last name cannot exceed 20 characters' });
+    }
+    if (lastNameTrimmed.includes(' ')) {
+      return res.status(400).json({ message: 'Last name cannot contain spaces' });
+    }
+    if (!alphaOnly.test(lastNameTrimmed)) {
       return res.status(400).json({ message: 'Last name must contain letters only' });
     }
 
-    // Restrict email domains to prevent fake domains
-    const allowedDomains = new Set(['gmail.com', 'yahoo.com']);
-    const emailDomain = (email || '').split('@')[1];
-    if (!emailDomain || !allowedDomains.has(emailDomain.toLowerCase())) {
-      return res.status(400).json({ message: 'Please use a valid email (gmail.com or yahoo.com)' });
+    // Validate email format - accept all domains
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (email && !emailRegex.test(email)) {
+      return res.status(400).json({ message: 'Please enter a valid email address' });
     }
 
     // Check if user already exists
@@ -294,8 +321,8 @@ const createUser = async (req, res) => {
 
     // Create new user
     const newUser = new User({
-      firstName,
-      lastName,
+      firstName: firstNameTrimmed,
+      lastName: lastNameTrimmed,
       email,
       department,
       role,
@@ -442,28 +469,63 @@ const updateUser = async (req, res) => {
       role: existingUser.role
     });
 
-    // Validate names if provided
+    // Trim and validate names if provided
+    let firstNameTrimmed = null;
+    let lastNameTrimmed = null;
     const alphaOnly = /^[A-Za-z]+$/;
-    if (firstName !== undefined && !alphaOnly.test(firstName)) {
-      return res.status(400).json({ message: 'First name must contain letters only' });
+
+    if (firstName !== undefined) {
+      firstNameTrimmed = (firstName || '').trim();
+      if (!firstNameTrimmed) {
+        return res.status(400).json({ message: 'First name is required' });
+      }
+      if (firstNameTrimmed.length < 2) {
+        return res.status(400).json({ message: 'First name must be at least 2 characters' });
+      }
+      if (firstNameTrimmed.length > 20) {
+        return res.status(400).json({ message: 'First name cannot exceed 20 characters' });
+      }
+      if (firstNameTrimmed.includes(' ')) {
+        return res.status(400).json({ message: 'First name cannot contain spaces' });
+      }
+      if (!alphaOnly.test(firstNameTrimmed)) {
+        return res.status(400).json({ message: 'First name must contain letters only' });
+      }
     }
-    if (lastName !== undefined && !alphaOnly.test(lastName)) {
-      return res.status(400).json({ message: 'Last name must contain letters only' });
+    if (lastName !== undefined) {
+      lastNameTrimmed = (lastName || '').trim();
+      if (!lastNameTrimmed) {
+        return res.status(400).json({ message: 'Last name is required' });
+      }
+      if (lastNameTrimmed.length < 2) {
+        return res.status(400).json({ message: 'Last name must be at least 2 characters' });
+      }
+      if (lastNameTrimmed.length > 20) {
+        return res.status(400).json({ message: 'Last name cannot exceed 20 characters' });
+      }
+      if (lastNameTrimmed.includes(' ')) {
+        return res.status(400).json({ message: 'Last name cannot contain spaces' });
+      }
+      if (!alphaOnly.test(lastNameTrimmed)) {
+        return res.status(400).json({ message: 'Last name must contain letters only' });
+      }
     }
 
     // Check if email is being changed and if it already exists
     if (email && email !== existingUser.email) {
-      // Restrict email domains
-      const allowedDomains = new Set(['gmail.com', 'yahoo.com']);
-      const emailDomain = (email || '').split('@')[1];
-      if (!emailDomain || !allowedDomains.has(emailDomain.toLowerCase())) {
-        return res.status(400).json({ message: 'Please use a valid email (gmail.com or yahoo.com)' });
+      // Validate email format - accept all domains
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ message: 'Please enter a valid email address' });
       }
       const emailExists = await User.findOne({ email, _id: { $ne: existingUser._id } });
       if (emailExists) {
         return res.status(400).json({ message: 'Email already exists' });
       }
     }
+
+    // Determine the effective role (use provided role or existing role)
+    const effectiveRole = role || existingUser.role;
 
     // Validate subrole - only allowed for Employee role
     if (role && role !== 'Employee' && subrole) {
@@ -472,18 +534,24 @@ const updateUser = async (req, res) => {
       });
     }
 
-    // Subrole is required for Employee role
-    if (role && role === 'Employee' && !subrole) {
-      return res.status(400).json({ 
-        message: 'Subrole is required for Employee role' 
-      });
+    // Subrole is required for Employee role (only if role is being changed to Employee)
+    if (role === 'Employee' && !subrole) {
+      // If user already has a subrole, keep it, otherwise require it
+      if (!existingUser.subrole) {
+        return res.status(400).json({ 
+          message: 'Subrole is required for Employee role' 
+        });
+      }
     }
 
-    // Validate assignedManager - required for Employee role
-    if (role && role === 'Employee' && !assignedManager) {
-      return res.status(400).json({ 
-        message: 'Assigned manager is required for Employee role' 
-      });
+    // Validate assignedManager - required for Employee role (only if role is being changed to Employee)
+    if (role === 'Employee' && !assignedManager) {
+      // If user already has an assignedManager, keep it, otherwise require it
+      if (!existingUser.assignedManager) {
+        return res.status(400).json({ 
+          message: 'Assigned manager is required for Employee role' 
+        });
+      }
     }
 
     // Validate that assignedManager is actually a manager
@@ -498,25 +566,39 @@ const updateUser = async (req, res) => {
 
     // Prepare update object
     const updateData = {};
-    if (firstName) updateData.firstName = firstName;
-    if (lastName) updateData.lastName = lastName;
+    if (firstName) updateData.firstName = firstNameTrimmed;
+    if (lastName) updateData.lastName = lastNameTrimmed;
     if (email) updateData.email = email;
     if (department) updateData.department = department;
     if (role) updateData.role = role;
     if (status) updateData.status = status;
     
     // Handle subrole based on role
-    if (role === 'Employee') {
-      updateData.subrole = subrole || '';
-    } else {
-      updateData.subrole = ''; // Clear subrole for non-employees
+    if (role !== undefined) {
+      if (role === 'Employee') {
+        updateData.subrole = subrole !== undefined ? subrole : (existingUser.subrole || '');
+      } else {
+        updateData.subrole = ''; // Clear subrole for non-employees
+      }
+    } else if (subrole !== undefined) {
+      // If role is not being changed but subrole is provided, only update if user is Employee
+      if (existingUser.role === 'Employee') {
+        updateData.subrole = subrole;
+      }
     }
 
     // Handle assignedManager based on role
-    if (role === 'Employee') {
-      updateData.assignedManager = assignedManager;
-    } else {
-      updateData.assignedManager = undefined; // Clear assignedManager for non-employees
+    if (role !== undefined) {
+      if (role === 'Employee') {
+        updateData.assignedManager = assignedManager !== undefined ? assignedManager : existingUser.assignedManager;
+      } else {
+        updateData.assignedManager = undefined; // Clear assignedManager for non-employees
+      }
+    } else if (assignedManager !== undefined) {
+      // If role is not being changed but assignedManager is provided, only update if user is Employee
+      if (existingUser.role === 'Employee') {
+        updateData.assignedManager = assignedManager;
+      }
     }
 
     // Hash password if provided
@@ -625,5 +707,38 @@ const deleteUser = async (req, res) => {
   }
 };
 
-module.exports = { getAllUsers, getUserById, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser };
+// Check if email exists (for live validation)
+const checkEmailExists = async (req, res) => {
+  try {
+    const { email, excludeUserId } = req.query;
+    
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: 'Invalid email format' });
+    }
+
+    // Build query to exclude current user if in edit mode
+    const query = { email: email.trim().toLowerCase() };
+    if (excludeUserId) {
+      query._id = { $ne: excludeUserId };
+    }
+
+    const existingUser = await User.findOne(query);
+    
+    return res.status(200).json({ 
+      exists: !!existingUser,
+      message: existingUser ? 'Email already exists' : 'Email is available'
+    });
+  } catch (error) {
+    console.error('Error checking email:', error);
+    res.status(500).json({ message: 'Error checking email', error: error.message });
+  }
+};
+
+module.exports = { getAllUsers, getUserById, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser, checkEmailExists };
 

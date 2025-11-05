@@ -12,7 +12,6 @@ import UserModal from '../components/admin/UserModal.jsx'
 import UserViewModal from '../components/admin/UserViewModal.jsx'
 import CourseModal from '../components/admin/CourseModal.jsx'
 import CourseViewModal from '../components/admin/CourseViewModal.jsx'
-import AdminProfile from '../components/admin/AdminProfile.jsx'
 import InsightsReports from '../components/admin/InsightsReports.jsx'
 import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import PricingCards from '../components/admin/PricingCards.jsx'
@@ -87,7 +86,6 @@ function AdminDashboard() {
   const [showUserViewModal, setShowUserViewModal] = useState(false)
   const [showCourseModal, setShowCourseModal] = useState(false)
   const [showCourseViewModal, setShowCourseViewModal] = useState(false)
-  const [showProfileModal, setShowProfileModal] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
@@ -97,9 +95,76 @@ function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
-    const currentUser = AuthService.getCurrentUser()
-    setUser(currentUser)
-    loadDashboardData()
+    const loadUser = async () => {
+      const currentUser = AuthService.getCurrentUser()
+      setUser(currentUser)
+      // Also try to refresh user data from backend to get latest info
+      try {
+        const refreshedUser = await AuthService.refreshCurrentUser()
+        if (refreshedUser) {
+          setUser(refreshedUser)
+        }
+      } catch (error) {
+        console.error('Error refreshing user data:', error)
+      }
+      loadDashboardData()
+    }
+    loadUser()
+  }, [])
+
+  // Function to refresh user data (can be called after profile updates)
+  const refreshUserData = async () => {
+    try {
+      const refreshedUser = await AuthService.refreshCurrentUser()
+      if (refreshedUser) {
+        setUser(refreshedUser)
+      } else {
+        // Fallback: get from localStorage if refresh fails
+        const currentUser = AuthService.getCurrentUser()
+        if (currentUser) {
+          setUser(currentUser)
+        }
+      }
+    } catch (error) {
+      console.error('Error refreshing user data:', error)
+      // Fallback: get from localStorage if refresh fails
+      const currentUser = AuthService.getCurrentUser()
+      if (currentUser) {
+        setUser(currentUser)
+      }
+    }
+  }
+
+  // Listen for storage changes (when user data is updated in localStorage)
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'auth_user') {
+        try {
+          const updatedUser = JSON.parse(e.newValue)
+          if (updatedUser) {
+            setUser(updatedUser)
+          }
+        } catch (error) {
+          console.error('Error parsing updated user data:', error)
+        }
+      }
+    }
+
+    window.addEventListener('storage', handleStorageChange)
+    
+    // Also listen for custom events (for same-window updates)
+    const handleUserUpdate = (event) => {
+      if (event.detail && event.detail.user) {
+        setUser(event.detail.user)
+      }
+    }
+    
+    window.addEventListener('userUpdated', handleUserUpdate)
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('userUpdated', handleUserUpdate)
+    }
   }, [])
 
   // Sync activeTab with URL changes
@@ -229,7 +294,10 @@ function AdminDashboard() {
     }
   }
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
+    // Refresh user data first
+    await refreshUserData()
+    // Then refresh dashboard data
     loadDashboardData(true)
   }
 
@@ -344,17 +412,6 @@ function AdminDashboard() {
     }
   }
 
-  const handleProfileUpdate = (updatedProfile) => {
-    setUser(updatedProfile)
-    Swal.fire({
-      icon: 'success',
-      title: 'Profile Updated',
-      text: 'Your profile has been updated successfully!',
-      confirmButtonColor: '#10b981',
-      timer: 2000,
-      showConfirmButton: false
-    })
-  }
 
   const handleLogout = async () => {
     try {
@@ -1000,7 +1057,6 @@ function AdminDashboard() {
           user={user}
           onLogout={handleLogout}
           onClose={() => setSidebarOpen(false)}
-          onProfileClick={() => setShowProfileModal(true)}
         />
       </div>
 
@@ -1120,30 +1176,6 @@ function AdminDashboard() {
             onEdit={handleEditFromCourseView}
           />
 
-          {/* Profile Modal */}
-          {showProfileModal && (
-            <div className="modal-overlay">
-              <div className="modal-container profile-modal">
-                <div className="modal-header">
-                  <h2>Edit Profile</h2>
-                  <button 
-                    className="close-btn" 
-                    onClick={() => setShowProfileModal(false)}
-                  >
-                    <X size={24} />
-                  </button>
-                </div>
-                <div className="modal-content">
-                  <AdminProfile 
-                    user={user}
-                    onUpdate={handleProfileUpdate}
-                    onClose={() => setShowProfileModal(false)}
-                    isModal={true}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
     </div>
   )
 }

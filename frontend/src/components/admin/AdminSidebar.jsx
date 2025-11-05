@@ -20,7 +20,7 @@ import {
 import AuthService from '../../services/AuthService'
 import './AdminSidebar.css'
 
-const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfileClick }) => {
+const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose }) => {
   const [logoutLoading, setLogoutLoading] = useState(false)
 
   const menuItems = [
@@ -112,15 +112,11 @@ const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, on
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar-header">
-        <div className="admin-user-profile-header" onClick={onProfileClick}>
+        <div className="admin-user-profile-header">
           <div className="admin-profile-avatar">
-            {user?.photo ? (
-              <img src={user.photo} alt={user.firstName} />
-            ) : (
-              <div className="admin-avatar-placeholder">
-                {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
-              </div>
-            )}
+            <div className="admin-avatar-placeholder">
+              {user?.firstName?.charAt(0)?.toUpperCase() || ''}{user?.lastName?.charAt(0)?.toUpperCase() || ''}
+            </div>
           </div>
           <div className="admin-profile-info">
             <h3>{user?.firstName} {user?.lastName}</h3>

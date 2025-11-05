@@ -80,6 +80,45 @@ const createProject = async (req, res) => {
       }
     }
 
+    // Validate date ranges - start date from November 2025, end date up to December 31, 2035
+    const minStartDate = new Date('2025-11-01');
+    const maxEndDate = new Date('2035-12-31');
+    
+    if (startDate) {
+      const startDateObj = new Date(startDate);
+      if (Number.isNaN(startDateObj.getTime())) {
+        return res.status(400).json({ message: 'Invalid start date format' });
+      }
+      if (startDateObj < minStartDate) {
+        return res.status(400).json({ message: 'Start date must be from November 1, 2025 onwards' });
+      }
+      if (startDateObj > maxEndDate) {
+        return res.status(400).json({ message: 'Start date cannot exceed December 31, 2035' });
+      }
+    }
+    
+    if (endDate) {
+      const endDateObj = new Date(endDate);
+      if (Number.isNaN(endDateObj.getTime())) {
+        return res.status(400).json({ message: 'Invalid end date format' });
+      }
+      if (endDateObj > maxEndDate) {
+        return res.status(400).json({ message: 'End date cannot exceed December 31, 2035' });
+      }
+      if (endDateObj < minStartDate) {
+        return res.status(400).json({ message: 'End date must be from November 1, 2025 onwards' });
+      }
+    }
+    
+    // Validate that end date is after start date
+    if (startDate && endDate) {
+      const startDateObj = new Date(startDate);
+      const endDateObj = new Date(endDate);
+      if (startDateObj >= endDateObj) {
+        return res.status(400).json({ message: 'End date must be after start date' });
+      }
+    }
+
     const project = new Project({
       title,
       description,
@@ -179,20 +218,67 @@ const getProjectById = async (req, res) => {
 // Update project details
 const updateProject = async (req, res) => {
   try {
-    const project = await Project.findOne({ 
-      _id: req.params.id, 
-      $or: [
-        { createdBy: req.user._id },
-        { teamLead: req.user._id }
-      ]
-    });
-    if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to update this project' });
+    // Check if project exists
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    // Check permissions: Admins can update any project, Managers can only update projects they created or lead
+    const isAdmin = req.user.role === 'Admin';
+    const isCreator = project.createdBy && project.createdBy.toString() === req.user._id.toString();
+    const isTeamLead = project.teamLead && project.teamLead.toString() === req.user._id.toString();
+
+    if (!isAdmin && !isCreator && !isTeamLead) {
+      return res.status(403).json({ message: 'You do not have permission to update this project' });
+    }
 
     const updateData = { ...req.body };
 
+    // Validate date ranges - start date from November 2025, end date up to December 31, 2035
+    const minStartDate = new Date('2025-11-01');
+    const maxEndDate = new Date('2035-12-31');
+    
+    if (updateData.startDate) {
+      const startDateObj = new Date(updateData.startDate);
+      if (Number.isNaN(startDateObj.getTime())) {
+        return res.status(400).json({ message: 'Invalid start date format' });
+      }
+      if (startDateObj < minStartDate) {
+        return res.status(400).json({ message: 'Start date must be from November 1, 2025 onwards' });
+      }
+      if (startDateObj > maxEndDate) {
+        return res.status(400).json({ message: 'Start date cannot exceed December 31, 2035' });
+      }
+    }
+    
+    if (updateData.endDate) {
+      const endDateObj = new Date(updateData.endDate);
+      if (Number.isNaN(endDateObj.getTime())) {
+        return res.status(400).json({ message: 'Invalid end date format' });
+      }
+      if (endDateObj > maxEndDate) {
+        return res.status(400).json({ message: 'End date cannot exceed December 31, 2035' });
+      }
+      if (endDateObj < minStartDate) {
+        return res.status(400).json({ message: 'End date must be from November 1, 2025 onwards' });
+      }
+    }
+    
+    // Validate that end date is after start date
+    const effectiveStartDate = updateData.startDate || project.startDate;
+    const effectiveEndDate = updateData.endDate || project.endDate;
+    if (effectiveStartDate && effectiveEndDate) {
+      const startDateObj = new Date(effectiveStartDate);
+      const endDateObj = new Date(effectiveEndDate);
+      if (startDateObj >= endDateObj) {
+        return res.status(400).json({ message: 'End date must be after start date' });
+      }
+    }
+
     // Normalize location casing to match schema (Location)
     if (Object.prototype.hasOwnProperty.call(updateData, 'location') && !Object.prototype.hasOwnProperty.call(updateData, 'Location')) {
-      updateData.location = updateData.location;
+      updateData.Location = updateData.location;
       delete updateData.location;
     }
 
@@ -335,12 +421,19 @@ const updateProject = async (req, res) => {
     if (Object.keys(updateOps.$set).length === 0) delete updateOps.$set;
     if (Object.keys(updateOps.$unset).length === 0) delete updateOps.$unset;
 
-    
+    // Check if there's anything to update
+    if (Object.keys(updateOps).length === 0) {
+      return res.status(400).json({ message: 'No valid fields to update' });
+    }
 
     const updatedProject = await Project.findByIdAndUpdate(req.params.id, updateOps, {
       new: true,
       runValidators: true
     });
+
+    if (!updatedProject) {
+      return res.status(404).json({ message: 'Project not found after update attempt' });
+    }
 
     // If assignedEmployees were updated, notify newly assigned employees
     try {
@@ -378,14 +471,20 @@ const updateProject = async (req, res) => {
 // Delete project
 const deleteProject = async (req, res) => {
   try {
-    const project = await Project.findOne({ 
-      _id: req.params.id, 
-      $or: [
-        { createdBy: req.user._id },
-        { teamLead: req.user._id }
-      ]
-    });
-    if (!project) return res.status(404).json({ message: 'Project not found or you do not have permission to delete this project' });
+    // Check if project exists
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    // Check permissions: Admins can delete any project, Managers can only delete projects they created or lead
+    const isAdmin = req.user.role === 'Admin';
+    const isCreator = project.createdBy && project.createdBy.toString() === req.user._id.toString();
+    const isTeamLead = project.teamLead && project.teamLead.toString() === req.user._id.toString();
+
+    if (!isAdmin && !isCreator && !isTeamLead) {
+      return res.status(403).json({ message: 'You do not have permission to delete this project' });
+    }
 
     // Cleanup Cloudinary asset if present
     if (project.attachment && project.attachment.publicId) {
@@ -401,6 +500,7 @@ const deleteProject = async (req, res) => {
     await Project.findByIdAndDelete(req.params.id);
     res.json({ message: 'Project deleted successfully' });
   } catch (error) {
+    console.error('Error deleting project:', error);
     res.status(500).json({ message: 'Error deleting project', error: error.message });
   }
 };

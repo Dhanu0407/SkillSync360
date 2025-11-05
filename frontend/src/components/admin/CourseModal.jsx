@@ -30,6 +30,8 @@ const CourseModal = ({
     description: '',
     category: '',
     duration: '',
+    durationValue: '',
+    durationUnit: 'hour',
     difficulty: 'Beginner',
     skillsCovered: [],
     prerequisites: [],
@@ -62,6 +64,8 @@ const CourseModal = ({
         description: course.description || '',
         category: course.category || '',
         duration: course.duration || '',
+        durationValue: course.durationValue || (course.duration ? course.duration.toString().split(/\s+/)[0] : '') || '',
+        durationUnit: course.durationUnit || (course.duration ? (course.duration.toString().split(/\s+/)[1]?.toLowerCase() || 'hour') : 'hour'),
         difficulty: course.difficulty || 'Beginner',
         skillsCovered: course.skillsCovered || [],
         prerequisites: course.prerequisites || [],
@@ -79,6 +83,8 @@ const CourseModal = ({
         description: '',
         category: '',
         duration: '',
+        durationValue: '',
+        durationUnit: 'hour',
         difficulty: 'Beginner',
         skillsCovered: [],
         prerequisites: [],
@@ -99,11 +105,128 @@ const CourseModal = ({
     setFormData(prev => {
       const newData = { ...prev, [name]: value }
       
-      // Validate end date is after start date
+      // Validate description - max 50 words
+      if (name === 'description') {
+        const trimmedValue = value.trim()
+        if (trimmedValue) {
+          const wordCount = trimmedValue.split(/\s+/).filter(word => word.length > 0).length
+          if (wordCount > 50) {
+            setErrors(prev => ({ ...prev, description: 'Description cannot exceed 50 words' }))
+          } else {
+            setErrors(prev => {
+              const newErrors = { ...prev }
+              delete newErrors.description
+              return newErrors
+            })
+          }
+        } else {
+          setErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.description
+            return newErrors
+          })
+        }
+      }
+      
+      // Validate instructor name - letters, spaces, periods, hyphens, apostrophes only, max 50 chars
+      if (name === 'instructor') {
+        const trimmedValue = value.trim()
+        const validInstructorPattern = /^[A-Za-z\s.'-]*$/
+        
+        if (trimmedValue && !validInstructorPattern.test(trimmedValue)) {
+          setErrors(prev => ({ ...prev, instructor: 'Instructor name can only contain letters, spaces, periods, hyphens, and apostrophes' }))
+        } else if (trimmedValue && trimmedValue.length > 50) {
+          setErrors(prev => ({ ...prev, instructor: 'Instructor name cannot exceed 50 characters' }))
+        } else if (trimmedValue && trimmedValue.length < 2 && trimmedValue.length > 0) {
+          setErrors(prev => ({ ...prev, instructor: 'Instructor name must be at least 2 characters' }))
+        } else {
+          setErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.instructor
+            return newErrors
+          })
+        }
+      }
+      
+      // Validate durationValue - max 9999 (allow input but show error)
+      if (name === 'durationValue') {
+        const numValue = parseFloat(value) || 0
+        if (value && value !== '' && numValue > 9999) {
+          setErrors(prev => ({ ...prev, duration: 'Duration value cannot exceed 9999' }))
+        } else if (value && value !== '' && numValue < 1 && numValue !== 0) {
+          setErrors(prev => ({ ...prev, duration: 'Duration value must be at least 1' }))
+        } else {
+          setErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.duration
+            return newErrors
+          })
+        }
+      }
+      
+      // Validate maxStudents - max 500
+      if (name === 'maxStudents') {
+        const numValue = parseFloat(value) || 0
+        if (value && value !== '' && numValue > 500) {
+          setErrors(prev => ({ ...prev, maxStudents: 'Maximum students cannot exceed 500' }))
+          return prev // Don't update if exceeds limit
+        } else if (value && value !== '' && numValue < 1) {
+          setErrors(prev => ({ ...prev, maxStudents: 'Maximum students must be at least 1' }))
+          return prev // Don't update if below minimum
+        } else {
+          setErrors(prev => {
+            const newErrors = { ...prev }
+            delete newErrors.maxStudents
+            return newErrors
+          })
+        }
+      }
+      
+      // Validate price - max 6 digits
+      if (name === 'price') {
+        const numValue = parseFloat(value) || 0
+        // Check if value exceeds 999999 (6 digits)
+        if (value && value !== '' && numValue > 999999) {
+          setErrors(prev => ({ ...prev, price: 'Price cannot exceed 999,999 (6 digits maximum)' }))
+          return prev // Don't update if exceeds limit
+        }
+        // Check if the input string has more than 6 digits (excluding decimal point)
+        if (value && value !== '') {
+          const digitsOnly = value.toString().replace(/[^\d]/g, '')
+          if (digitsOnly.length > 6) {
+            setErrors(prev => ({ ...prev, price: 'Price cannot exceed 6 digits' }))
+            return prev // Don't update if exceeds limit
+          }
+        }
+        // Clear error if valid
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.price
+          return newErrors
+        })
+      }
+      
+      // Validate date constraints
       if (name === 'startDate' || name === 'endDate') {
-        if (name === 'startDate' && newData.endDate && new Date(value) > new Date(newData.endDate)) {
-          setErrors(prev => ({ ...prev, dateRange: 'End date must be after start date' }))
-        } else if (name === 'endDate' && newData.startDate && new Date(value) < new Date(newData.startDate)) {
+        const minStartDate = new Date('2025-11-01')
+        const maxEndDate = new Date('2099-12-31')
+        
+        if (name === 'startDate' && value) {
+          const startDate = new Date(value)
+          if (startDate < minStartDate) {
+            setErrors(prev => ({ ...prev, startDate: 'Start date must be from November 1, 2025 onwards' }))
+          } else if (startDate > maxEndDate) {
+            setErrors(prev => ({ ...prev, startDate: 'Start date cannot exceed December 31, 2099' }))
+          } else {
+            setErrors(prev => {
+              const newErrors = { ...prev }
+              delete newErrors.startDate
+              return newErrors
+            })
+          }
+          
+          // Also check if end date is after new start date
+          if (newData.endDate && startDate > new Date(newData.endDate)) {
           setErrors(prev => ({ ...prev, dateRange: 'End date must be after start date' }))
         } else {
           setErrors(prev => {
@@ -111,6 +234,33 @@ const CourseModal = ({
             delete newErrors.dateRange
             return newErrors
           })
+          }
+        }
+        
+        if (name === 'endDate' && value) {
+          const endDate = new Date(value)
+          if (endDate > maxEndDate) {
+            setErrors(prev => ({ ...prev, endDate: 'End date cannot exceed December 31, 2099' }))
+          } else if (endDate < minStartDate) {
+            setErrors(prev => ({ ...prev, endDate: 'End date must be from November 1, 2025 onwards' }))
+          } else {
+            setErrors(prev => {
+              const newErrors = { ...prev }
+              delete newErrors.endDate
+              return newErrors
+            })
+          }
+          
+          // Also check if end date is after start date
+          if (newData.startDate && endDate < new Date(newData.startDate)) {
+            setErrors(prev => ({ ...prev, dateRange: 'End date must be after start date' }))
+          } else {
+            setErrors(prev => {
+              const newErrors = { ...prev }
+              delete newErrors.dateRange
+              return newErrors
+            })
+          }
         }
       }
       
@@ -150,19 +300,41 @@ const CourseModal = ({
   }
 
   const addPrerequisite = () => {
+    const trimmedPrerequisite = newPrerequisite.trim()
+    
+    if (!trimmedPrerequisite) {
+      setErrors(prev => ({ ...prev, prerequisites: 'Please enter a prerequisite' }))
+      return
+    }
+    
+    if (trimmedPrerequisite.length > 100) {
+      setErrors(prev => ({ ...prev, prerequisites: 'Prerequisite cannot exceed 100 characters' }))
+      return
+    }
+    
     const alphaWithSpaces = /^[A-Za-z\s]+$/
-    if (!newPrerequisite.trim()) return
-    if (!alphaWithSpaces.test(newPrerequisite.trim())) {
+    if (!alphaWithSpaces.test(trimmedPrerequisite)) {
       setErrors(prev => ({ ...prev, prerequisites: 'Prerequisites must be letters and spaces only' }))
       return
     }
-    if (!formData.prerequisites.includes(newPrerequisite.trim())) {
+    
+    if (formData.prerequisites.includes(trimmedPrerequisite)) {
+      setErrors(prev => ({ ...prev, prerequisites: 'This prerequisite has already been added' }))
+      return
+    }
+    
+    // Clear error and add prerequisite
+    setErrors(prev => {
+      const newErrors = { ...prev }
+      delete newErrors.prerequisites
+      return newErrors
+    })
+    
       setFormData(prev => ({
         ...prev,
-        prerequisites: [...prev.prerequisites, newPrerequisite.trim()]
+      prerequisites: [...prev.prerequisites, trimmedPrerequisite]
       }))
       setNewPrerequisite('')
-    }
   }
 
   const removePrerequisite = (prerequisiteToRemove) => {
@@ -173,28 +345,42 @@ const CourseModal = ({
   }
 
   const addObjective = () => {
-    const alphaWithSpaces = /^[A-Za-z\s.,!?-]+$/
-    if (!newObjective.trim()) return
+    const trimmedObjective = newObjective.trim()
+    
+    if (!trimmedObjective) {
+      setErrors(prev => ({ ...prev, objectives: 'Please enter a learning objective' }))
+      return
+    }
+    
+    if (trimmedObjective.length > 200) {
+      setErrors(prev => ({ ...prev, objectives: 'Learning objective cannot exceed 200 characters' }))
+      return
+    }
+    
     // Allow letters, spaces, and common punctuation (periods, commas, exclamation, question, hyphens)
-    if (!alphaWithSpaces.test(newObjective.trim())) {
+    const alphaWithSpaces = /^[A-Za-z\s.,!?-]+$/
+    if (!alphaWithSpaces.test(trimmedObjective)) {
       setErrors(prev => ({ ...prev, objectives: 'Learning objectives must contain only letters, spaces, and basic punctuation (. , ! ? -)' }))
       return
     }
-    // Clear error if valid
-    if (errors.objectives) {
+    
+    if (formData.objectives.includes(trimmedObjective)) {
+      setErrors(prev => ({ ...prev, objectives: 'This learning objective has already been added' }))
+      return
+    }
+    
+    // Clear error and add objective
       setErrors(prev => {
         const newErrors = { ...prev }
         delete newErrors.objectives
         return newErrors
       })
-    }
-    if (!formData.objectives.includes(newObjective.trim())) {
+    
       setFormData(prev => ({
         ...prev,
-        objectives: [...prev.objectives, newObjective.trim()]
+      objectives: [...prev.objectives, trimmedObjective]
       }))
       setNewObjective('')
-    }
   }
 
   const removeObjective = (objectiveToRemove) => {
@@ -208,52 +394,96 @@ const CourseModal = ({
     const newErrors = {}
     const alphaWithSpaces = /^[A-Za-z\s]+$/
     const digitsOnly = /^\d+$/
-    const inRangeYear = (d) => {
-      if (!d) return true
-      const y = new Date(d).getFullYear()
-      return y >= 2001 && y <= 2099
-    }
+    const minStartDate = new Date('2025-11-01')
+    const maxEndDate = new Date('2099-12-31')
 
     if (!formData.title.trim()) {
       newErrors.title = 'Course title is required'
     } else if (formData.title.trim().length < 3) {
       newErrors.title = 'Course title must be at least 3 characters'
+    } else if (formData.title.trim().length > 20) {
+      newErrors.title = 'Course title cannot exceed 20 characters'
     } else if (!alphaWithSpaces.test(formData.title.trim())) {
       newErrors.title = 'Title must contain letters and spaces only'
     }
 
     if (!formData.description.trim()) {
       newErrors.description = 'Course description is required'
+    } else {
+      // Count words in description (split by whitespace)
+      const wordCount = formData.description.trim().split(/\s+/).filter(word => word.length > 0).length
+      if (wordCount > 50) {
+        newErrors.description = 'Description cannot exceed 50 words'
     } else if (formData.description.trim().length < 10) {
       newErrors.description = 'Course description must be at least 10 characters'
-    } else if (!alphaWithSpaces.test(formData.description.trim())) {
-      newErrors.description = 'Description must contain letters and spaces only'
+      }
     }
 
     if (!formData.category) {
       newErrors.category = 'Course category is required'
     }
 
-    if (!formData.duration.trim()) {
-      newErrors.duration = 'Course duration is required'
-    } else if (!digitsOnly.test(formData.duration.trim())) {
-      newErrors.duration = 'Duration must be numeric only (hours)'
+    if (!formData.durationValue || formData.durationValue.toString().trim() === '') {
+      newErrors.duration = 'Course duration value is required'
+    } else if (!digitsOnly.test(formData.durationValue.toString().trim())) {
+      newErrors.duration = 'Duration value must be numeric only'
+    } else {
+      const durationNum = parseInt(formData.durationValue.toString().trim(), 10)
+      if (durationNum < 1) {
+        newErrors.duration = 'Duration value must be at least 1'
+      } else if (durationNum > 9999) {
+        newErrors.duration = 'Duration value cannot exceed 9999'
+      }
+    }
+    
+    if (!formData.durationUnit) {
+      newErrors.durationUnit = 'Duration unit is required'
     }
 
     if (!formData.instructor.trim()) {
       newErrors.instructor = 'Instructor name is required'
+    } else {
+      const instructorTrimmed = formData.instructor.trim()
+      // Check for invalid characters (allow letters, spaces, periods, hyphens, apostrophes)
+      const validInstructorPattern = /^[A-Za-z\s.'-]+$/
+      if (!validInstructorPattern.test(instructorTrimmed)) {
+        newErrors.instructor = 'Instructor name can only contain letters, spaces, periods, hyphens, and apostrophes'
+      } else if (instructorTrimmed.length > 50) {
+        newErrors.instructor = 'Instructor name cannot exceed 50 characters'
+      } else if (instructorTrimmed.length < 2) {
+        newErrors.instructor = 'Instructor name must be at least 2 characters'
+      }
     }
 
-    if (!inRangeYear(formData.startDate)) {
-      newErrors.startDate = 'Start date year must be between 2001 and 2099'
+    // Validate start date - must be from November 1, 2025 onwards
+    if (formData.startDate) {
+      const startDate = new Date(formData.startDate)
+      if (startDate < minStartDate) {
+        newErrors.startDate = 'Start date must be from November 1, 2025 onwards'
+      }
+      if (startDate > maxEndDate) {
+        newErrors.startDate = 'Start date cannot exceed December 31, 2099'
+      }
     }
-    if (!inRangeYear(formData.endDate)) {
-      newErrors.endDate = 'End date year must be between 2001 and 2099'
+    
+    // Validate end date - must be up to December 31, 2099
+    if (formData.endDate) {
+      const endDate = new Date(formData.endDate)
+      if (endDate > maxEndDate) {
+        newErrors.endDate = 'End date cannot exceed December 31, 2099'
+      }
+      if (endDate < minStartDate) {
+        newErrors.endDate = 'End date must be from November 1, 2025 onwards'
+      }
     }
+    
+    // Validate that end date is after start date
     if (formData.startDate && formData.endDate) {
       const s = new Date(formData.startDate)
       const e = new Date(formData.endDate)
-      if (s > e) newErrors.dateRange = 'Start date cannot be after end date'
+      if (s > e) {
+        newErrors.dateRange = 'End date must be after start date'
+      }
     }
 
     if (formData.skillsCovered.length === 0) {
@@ -263,9 +493,14 @@ const CourseModal = ({
     if (formData.price < 0) {
       newErrors.price = 'Price cannot be negative'
     }
+    if (formData.price > 999999) {
+      newErrors.price = 'Price cannot exceed 999,999 (6 digits maximum)'
+    }
 
     if (formData.maxStudents < 1) {
       newErrors.maxStudents = 'Maximum students must be at least 1'
+    } else if (formData.maxStudents > 500) {
+      newErrors.maxStudents = 'Maximum students cannot exceed 500'
     }
 
     setErrors(newErrors)
@@ -279,8 +514,13 @@ const CourseModal = ({
 
     const validationErrors = validateForm()
     if (Object.keys(validationErrors).length === 0) {
-      console.log('CourseModal: Sending course data:', formData)
-      onSave(formData)
+      // Combine durationValue and durationUnit into duration string
+      const submitData = {
+        ...formData,
+        duration: `${formData.durationValue} ${formData.durationUnit}`
+      }
+      console.log('CourseModal: Sending course data:', submitData)
+      onSave(submitData)
     } else {
       console.log('CourseModal: Form validation failed')
       const missing = Object.values(validationErrors)
@@ -319,6 +559,7 @@ const CourseModal = ({
                 value={formData.title}
                 onChange={handleInputChange}
                 placeholder="Enter course title"
+                maxLength={20}
                 className={`form-input ${errors.title ? 'error' : ''}`}
               />
               {errors.title && <span className="error-text">{errors.title}</span>}
@@ -368,16 +609,35 @@ const CourseModal = ({
                 <Clock size={16} />
                 Duration *
               </label>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
               <input
-                type="text"
-                id="duration"
-                name="duration"
-                value={formData.duration || ''}
+                  type="number"
+                  id="durationValue"
+                  name="durationValue"
+                  value={formData.durationValue || ''}
                 onChange={handleInputChange}
-                placeholder={isEditMode && !formData.duration ? "DURATION" : "e.g., 4 weeks, 40 hours"}
+                  placeholder="e.g., 40"
+                  min="1"
+                  max="9999"
                 className={`form-input ${errors.duration ? 'error' : ''}`}
-              />
-              {errors.duration && <span className="error-text">{errors.duration}</span>}
+                  style={{ width: '200px', minWidth: '200px' }}
+                />
+                <select
+                  id="durationUnit"
+                  name="durationUnit"
+                  value={formData.durationUnit || 'hour'}
+                  onChange={handleInputChange}
+                  className={`form-select ${errors.durationUnit ? 'error' : ''}`}
+                  style={{ minWidth: '150px' }}
+                >
+                  <option value="hour">Hour</option>
+                  <option value="week">Week</option>
+                  <option value="months">Months</option>
+                </select>
+              </div>
+              {(errors.duration || errors.durationUnit) && (
+                <span className="error-text">{errors.duration || errors.durationUnit}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -412,6 +672,7 @@ const CourseModal = ({
                 value={formData.instructor || ''}
                 onChange={handleInputChange}
                 placeholder={isEditMode && !formData.instructor ? "INSTRUCTOR" : "Enter instructor name"}
+                maxLength={50}
                 className={`form-input ${errors.instructor ? 'error' : ''}`}
               />
               {errors.instructor && <span className="error-text">{errors.instructor}</span>}
@@ -430,6 +691,8 @@ const CourseModal = ({
                 onChange={handleInputChange}
                 placeholder={isEditMode && !formData.price ? "PRICE" : "0"}
                 min="0"
+                max="999999"
+                step="0.01"
                 className={`form-input ${errors.price ? 'error' : ''}`}
               />
               {errors.price && <span className="error-text">{errors.price}</span>}
@@ -450,6 +713,7 @@ const CourseModal = ({
                 onChange={handleInputChange}
                 placeholder={isEditMode && !formData.maxStudents ? "MAX STUDENT" : "0"}
                 min="1"
+                max="500"
                 className={`form-input ${errors.maxStudents ? 'error' : ''}`}
               />
               {errors.maxStudents && <span className="error-text">{errors.maxStudents}</span>}
@@ -487,8 +751,11 @@ const CourseModal = ({
                 value={formData.startDate || ''}
                 onChange={handleInputChange}
                 placeholder={isEditMode && !formData.startDate ? "START DATE & END DATE" : ''}
-                className="form-input"
+                min="2025-11-01"
+                max="2099-12-31"
+                className={`form-input ${errors.startDate ? 'error' : ''}`}
               />
+              {errors.startDate && <span className="error-text">{errors.startDate}</span>}
             </div>
 
             <div className="form-group">
@@ -502,9 +769,11 @@ const CourseModal = ({
                 name="endDate"
                 value={formData.endDate}
                 onChange={handleInputChange}
-                min={formData.startDate || ''}
-                className={`form-input ${errors.dateRange ? 'error' : ''}`}
+                min={formData.startDate || '2025-11-01'}
+                max="2099-12-31"
+                className={`form-input ${errors.endDate || errors.dateRange ? 'error' : ''}`}
               />
+              {errors.endDate && <span className="error-text">{errors.endDate}</span>}
               {errors.dateRange && <span className="error-text">{errors.dateRange}</span>}
             </div>
           </div>
@@ -551,15 +820,32 @@ const CourseModal = ({
                 <input
                   type="text"
                   value={newPrerequisite}
-                  onChange={(e) => setNewPrerequisite(e.target.value)}
+                  onChange={(e) => {
+                    setNewPrerequisite(e.target.value)
+                    // Clear error when user starts typing
+                    if (errors.prerequisites) {
+                      setErrors(prev => {
+                        const newErrors = { ...prev }
+                        delete newErrors.prerequisites
+                        return newErrors
+                      })
+                    }
+                  }}
                   placeholder="Add a prerequisite"
-                  className="form-input"
+                  maxLength={100}
+                  className={`form-input ${errors.prerequisites ? 'error' : ''}`}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addPrerequisite())}
                 />
                 <button type="button" className="add-btn" onClick={addPrerequisite}>
                   Add
                 </button>
               </div>
+              {errors.prerequisites && (
+                <span className="error-text" style={{ display: 'block', marginTop: '8px', marginBottom: '8px' }}>
+                  <AlertCircle size={14} style={{ display: 'inline-block', marginRight: '4px', verticalAlign: 'middle' }} />
+                  {errors.prerequisites}
+                </span>
+              )}
               <div className="array-items">
                 {formData.prerequisites.map((prerequisite, index) => (
                   <span key={index} className="array-item">
@@ -584,15 +870,32 @@ const CourseModal = ({
                 <input
                   type="text"
                   value={newObjective}
-                  onChange={(e) => setNewObjective(e.target.value)}
+                  onChange={(e) => {
+                    setNewObjective(e.target.value)
+                    // Clear error when user starts typing
+                    if (errors.objectives) {
+                      setErrors(prev => {
+                        const newErrors = { ...prev }
+                        delete newErrors.objectives
+                        return newErrors
+                      })
+                    }
+                  }}
                   placeholder="Add a learning objective"
-                  className="form-input"
+                  maxLength={200}
+                  className={`form-input ${errors.objectives ? 'error' : ''}`}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addObjective())}
                 />
                 <button type="button" className="add-btn" onClick={addObjective}>
                   Add
                 </button>
               </div>
+              {errors.objectives && (
+                <span className="error-text" style={{ display: 'block', marginTop: '8px', marginBottom: '8px' }}>
+                  <AlertCircle size={14} style={{ display: 'inline-block', marginRight: '4px', verticalAlign: 'middle' }} />
+                  {errors.objectives}
+                </span>
+              )}
               <div className="array-items">
                 {formData.objectives.map((objective, index) => (
                   <span key={index} className="array-item">

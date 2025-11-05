@@ -21,7 +21,6 @@ import {
   Activity,
   AlertTriangle,
   CheckSquare,
-  Square,
   PlayCircle,
   PauseCircle,
   UserCheck,
@@ -102,11 +101,11 @@ const ProjectsOverview = () => {
       case 'Completed':
         return <CheckCircle className="status-icon completed" size={16} />
       case 'Draft':
-        return <Square className="status-icon draft" size={16} />
+        return null
       case 'On-Hold':
         return <PauseCircle className="status-icon on-hold" size={16} />
       default:
-        return <Square className="status-icon draft" size={16} />
+        return null
     }
   }
 

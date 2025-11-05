@@ -1,4 +1,5 @@
 import api from './api'
+import AuthService from './AuthService'
 
 const AdminService = {
   // Admin Profile
@@ -8,6 +9,13 @@ const AdminService = {
   },
   updateMyProfile: async (data) => {
     const response = await api.put('/admin/profile', data)
+    const updatedUser = response.data.user || response.data
+    // Update localStorage with the updated user data
+    if (updatedUser) {
+      AuthService.updateCurrentUser(updatedUser)
+      // Dispatch custom event to notify components
+      window.dispatchEvent(new CustomEvent('userUpdated', { detail: { user: updatedUser } }))
+    }
     return response.data
   },
   // User Management
@@ -30,6 +38,20 @@ const AdminService = {
       return response.data
     } catch (error) {
       console.error('Error fetching user by ID:', error)
+      throw error
+    }
+  },
+
+  checkEmailExists: async (email, excludeUserId = null) => {
+    try {
+      let url = `/users/check-email?email=${encodeURIComponent(email)}`
+      if (excludeUserId) {
+        url += `&excludeUserId=${encodeURIComponent(excludeUserId)}`
+      }
+      const response = await api.get(url)
+      return response.data
+    } catch (error) {
+      console.error('Error checking email:', error)
       throw error
     }
   },

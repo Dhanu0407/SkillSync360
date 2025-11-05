@@ -67,6 +67,49 @@ async resetPassword(token, password) {
     try { return raw ? JSON.parse(raw) : null } catch { return null }
   },
 
+  updateCurrentUser(userData) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData))
+      return userData
+    } catch (error) {
+      console.error('Error updating current user:', error)
+      return null
+    }
+  },
+
+  async refreshCurrentUser() {
+    try {
+      // Try to get user profile based on their role
+      const currentUser = this.getCurrentUser()
+      if (!currentUser || !currentUser.role) {
+        return null
+      }
+
+      let endpoint = ''
+      if (currentUser.role === 'Admin') {
+        endpoint = '/admin/profile'
+      } else if (currentUser.role === 'Manager') {
+        endpoint = '/manager/profile'
+      } else if (currentUser.role === 'Employee') {
+        endpoint = '/employees/profile'
+      } else {
+        return null
+      }
+
+      const { data } = await api.get(endpoint)
+      if (data) {
+        // For employee profile, the structure might be different
+        const userData = data.userId || data.user || data
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData))
+        return userData
+      }
+      return null
+    } catch (error) {
+      console.error('Error refreshing current user:', error)
+      return null
+    }
+  },
+
   getToken() {
     return localStorage.getItem(STORAGE_KEYS.TOKEN)
   }

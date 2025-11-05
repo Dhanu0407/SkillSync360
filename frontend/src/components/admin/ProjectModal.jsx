@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { X, Upload, Calendar, Users, Target, AlertCircle } from 'lucide-react'
+import Swal from 'sweetalert2'
 import AdminService from '../../services/AdminService'
 import './ProjectModal.css'
 
@@ -83,8 +84,62 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       [name]: value
     }))
 
+    // Validate dates in real-time
+    if (name === 'startDate' && value) {
+      const startDate = new Date(value)
+      const minStartDate = new Date('2025-11-01')
+      const maxEndDate = new Date('2035-12-31')
+      
+      if (startDate < minStartDate) {
+        setErrors(prev => ({ ...prev, startDate: 'Start date must be from November 1, 2025 onwards' }))
+      } else if (startDate > maxEndDate) {
+        setErrors(prev => ({ ...prev, startDate: 'Start date cannot exceed December 31, 2035' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.startDate
+          return newErrors
+        })
+      }
+    }
+    
+    if (name === 'endDate' && value) {
+      const endDate = new Date(value)
+      const minStartDate = new Date('2025-11-01')
+      const maxEndDate = new Date('2035-12-31')
+      
+      if (endDate > maxEndDate) {
+        setErrors(prev => ({ ...prev, endDate: 'End date cannot exceed December 31, 2035' }))
+      } else if (endDate < minStartDate) {
+        setErrors(prev => ({ ...prev, endDate: 'End date must be from November 1, 2025 onwards' }))
+      } else if (formData.startDate && endDate < new Date(formData.startDate)) {
+        setErrors(prev => ({ ...prev, endDate: 'End date must be after start date' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.endDate
+          return newErrors
+        })
+      }
+    }
+    
+    // Also validate start date against end date when start date changes
+    if (name === 'startDate' && value && formData.endDate) {
+      const startDate = new Date(value)
+      const endDate = new Date(formData.endDate)
+      if (startDate >= endDate) {
+        setErrors(prev => ({ ...prev, endDate: 'End date must be after start date' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.endDate
+          return newErrors
+        })
+      }
+    }
+
     // Clear error when user starts typing
-    if (errors[name]) {
+    if (errors[name] && name !== 'startDate' && name !== 'endDate') {
       setErrors(prev => ({
         ...prev,
         [name]: ''
@@ -129,10 +184,32 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
 
     if (!formData.startDate) {
       newErrors.startDate = 'Start date is required'
+    } else {
+      const startDate = new Date(formData.startDate)
+      const minStartDate = new Date('2025-11-01')
+      const maxEndDate = new Date('2035-12-31')
+      
+      if (startDate < minStartDate) {
+        newErrors.startDate = 'Start date must be from November 1, 2025 onwards'
+      }
+      if (startDate > maxEndDate) {
+        newErrors.startDate = 'Start date cannot exceed December 31, 2035'
+      }
     }
 
     if (!formData.endDate) {
       newErrors.endDate = 'End date is required'
+    } else {
+      const endDate = new Date(formData.endDate)
+      const minStartDate = new Date('2025-11-01')
+      const maxEndDate = new Date('2035-12-31')
+      
+      if (endDate > maxEndDate) {
+        newErrors.endDate = 'End date cannot exceed December 31, 2035'
+      }
+      if (endDate < minStartDate) {
+        newErrors.endDate = 'End date must be from November 1, 2025 onwards'
+      }
     }
 
     if (formData.startDate && formData.endDate && new Date(formData.startDate) >= new Date(formData.endDate)) {
@@ -175,7 +252,15 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       onClose()
     } catch (error) {
       console.error('Error saving project:', error)
-      setErrors({ submit: 'Failed to save project. Please try again.' })
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to save project. Please try again.'
+      setErrors({ submit: errorMessage })
+      
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444'
+      })
     } finally {
       setLoading(false)
     }
@@ -330,6 +415,8 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
                     name="startDate"
                     value={formData.startDate}
                     onChange={handleInputChange}
+                    min="2025-11-01"
+                    max="2035-12-31"
                     className={errors.startDate ? 'error' : ''}
                     readOnly={mode === 'view'}
                   />
@@ -347,6 +434,8 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
                     name="endDate"
                     value={formData.endDate}
                     onChange={handleInputChange}
+                    min={formData.startDate || '2025-11-01'}
+                    max="2035-12-31"
                     className={errors.endDate ? 'error' : ''}
                     readOnly={mode === 'view'}
                   />

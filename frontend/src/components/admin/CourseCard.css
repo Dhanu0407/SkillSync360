@@ -233,6 +233,14 @@
   transform: none !important;
 }
 
+.btn-action svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  flex-shrink: 0;
+}
+
 .btn-action::before {
   content: '';
   position: absolute;
@@ -256,6 +264,10 @@
 .btn-view svg {
   color: white !important;
   stroke-width: 2;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 .btn-view:hover {
@@ -276,6 +288,10 @@
 .btn-edit svg {
   color: white !important;
   stroke-width: 2;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 .btn-edit:hover {
@@ -301,6 +317,10 @@
 .btn-delete svg {
   color: white !important;
   stroke-width: 2;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 .btn-delete:hover {

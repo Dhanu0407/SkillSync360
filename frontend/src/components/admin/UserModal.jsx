@@ -46,6 +46,7 @@ const UserModal = ({
   const [managers, setManagers] = useState([])
   const [departments, setDepartments] = useState([])
   const [subroles, setSubroles] = useState([])
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false)
 
   useEffect(() => {
     if (user) {
@@ -145,40 +146,91 @@ const UserModal = ({
     }
   }
 
+  // Live email validation with debouncing
+  useEffect(() => {
+    const email = formData.email?.trim()
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    
+    // Only check if email is valid format and not empty
+    if (!email || !emailRegex.test(email)) {
+      return
+    }
+
+    // In edit mode, skip check if email hasn't changed
+    if (isEditMode && user && user.email === email) {
+      return
+    }
+
+    // Debounce the email check
+    const timeoutId = setTimeout(async () => {
+      setIsCheckingEmail(true)
+      try {
+        const excludeUserId = isEditMode && user?._id ? user._id : null
+        const result = await AdminService.checkEmailExists(email, excludeUserId)
+        if (result.exists) {
+          setErrors(prev => ({
+            ...prev,
+            email: 'This email is already registered'
+          }))
+        } else {
+          // Clear email error if it was set previously
+          setErrors(prev => {
+            const newErrors = { ...prev }
+            if (newErrors.email === 'This email is already registered') {
+              delete newErrors.email
+            }
+            return newErrors
+          })
+        }
+      } catch (error) {
+        console.error('Error checking email:', error)
+        // Don't show error if it's just a network issue
+      } finally {
+        setIsCheckingEmail(false)
+      }
+    }, 500) // Wait 500ms after user stops typing
+
+    return () => clearTimeout(timeoutId)
+  }, [formData.email, isEditMode, user])
+
   const validateForm = () => {
     const newErrors = {}
     const alphaOnly = /^[A-Za-z]+$/
-    const allowedDomains = new Set(['gmail.com', 'yahoo.com'])
 
     // Required fields
-    if (!formData.firstName.trim()) {
+    const firstNameTrimmed = formData.firstName.trim()
+    if (!firstNameTrimmed) {
       newErrors.firstName = 'First name is required'
-    } else if (formData.firstName.trim().length < 2) {
+    } else if (firstNameTrimmed.includes(' ')) {
+      newErrors.firstName = 'First name cannot contain spaces'
+    } else if (firstNameTrimmed.length < 2) {
       newErrors.firstName = 'First name must be at least 2 characters'
-    } else if (!alphaOnly.test(formData.firstName.trim())) {
+    } else if (firstNameTrimmed.length > 20) {
+      newErrors.firstName = 'First name cannot exceed 20 characters'
+    } else if (!alphaOnly.test(firstNameTrimmed)) {
       newErrors.firstName = 'First name must contain letters only'
     }
 
-    if (!formData.lastName.trim()) {
+    const lastNameTrimmed = formData.lastName.trim()
+    if (!lastNameTrimmed) {
       newErrors.lastName = 'Last name is required'
-    } else if (formData.lastName.trim().length < 2) {
+    } else if (lastNameTrimmed.includes(' ')) {
+      newErrors.lastName = 'Last name cannot contain spaces'
+    } else if (lastNameTrimmed.length < 2) {
       newErrors.lastName = 'Last name must be at least 2 characters'
-    } else if (!alphaOnly.test(formData.lastName.trim())) {
+    } else if (lastNameTrimmed.length > 20) {
+      newErrors.lastName = 'Last name cannot exceed 20 characters'
+    } else if (!alphaOnly.test(lastNameTrimmed)) {
       newErrors.lastName = 'Last name must contain letters only'
     }
 
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required'
     } else {
-      // Validate email format
+      // Validate email format - accept all domains
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
       if (!emailRegex.test(formData.email.trim())) {
         newErrors.email = 'Please enter a valid email address'
-      } else {
-        const domain = formData.email.split('@')[1]
-        if (!domain || !allowedDomains.has(domain.toLowerCase())) {
-          newErrors.email = 'Please use gmail.com or yahoo.com email'
-        }
       }
     }
 
@@ -222,6 +274,14 @@ const UserModal = ({
     const validationErrors = validateForm()
     if (Object.keys(validationErrors).length === 0) {
       const userData = { ...formData }
+
+      // Trim first name and last name to remove any leading/trailing spaces
+      if (userData.firstName) {
+        userData.firstName = userData.firstName.trim()
+      }
+      if (userData.lastName) {
+        userData.lastName = userData.lastName.trim()
+      }
 
       // Don't send empty password for edit mode
       if (isEditMode && !userData.password) {
@@ -294,6 +354,7 @@ const UserModal = ({
                 value={formData.firstName}
                 onChange={handleInputChange}
                 placeholder="Enter first name"
+                maxLength={20}
                 className={`form-input ${errors.firstName ? 'error' : ''}`}
               />
               {errors.firstName && <span className="error-text">{errors.firstName}</span>}
@@ -311,6 +372,7 @@ const UserModal = ({
                 value={formData.lastName}
                 onChange={handleInputChange}
                 placeholder="Enter last name"
+                maxLength={20}
                 className={`form-input ${errors.lastName ? 'error' : ''}`}
               />
               {errors.lastName && <span className="error-text">{errors.lastName}</span>}
@@ -321,6 +383,12 @@ const UserModal = ({
             <label htmlFor="email" className="form-label">
               <Mail size={16} />
               Email Address *
+              {isCheckingEmail && (
+                <span style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>
+                  <Loader2 size={14} className="animate-spin" style={{ display: 'inline-block' }} />
+                  Checking...
+                </span>
+              )}
             </label>
             <input
               type="email"
@@ -331,7 +399,12 @@ const UserModal = ({
               placeholder="Enter email address"
               className={`form-input ${errors.email ? 'error' : ''}`}
             />
-            {errors.email && <span className="error-text">{errors.email}</span>}
+            {errors.email && (
+              <span className="error-text" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <AlertCircle size={14} />
+                {errors.email}
+              </span>
+            )}
           </div>
 
  {!isEditMode && (
