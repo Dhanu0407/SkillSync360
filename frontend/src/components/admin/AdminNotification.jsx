@@ -1,0 +1,563 @@
+// src/components/AdminNotification.jsx
+import React, { useEffect, useMemo, useState } from 'react';
+import { Bell, Clock, Search, CheckCircle, Trash2, RefreshCw, Megaphone, Plus } from 'lucide-react';
+import AdminNotificationService from '../../services/AdminNotificationService'; // create this similarly to Employee version
+import AdminAnnouncementService from '../../services/AdminAnnouncementService';
+import AuthService from '../../services/AuthService';
+//import './Employee/EmployeeNotifications.css'; // reuse same CSS for perfect match
+import './AdminNotifications.css'
+import AnnouncementModal from './AnnouncementModal';
+import { useNavigate } from 'react-router-dom';
+
+// Helper date formatting - same as employee component
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInMinutes < 1) return 'Just now';
+  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  if (diffInHours < 24) return `${diffInHours}h ago`;
+  if (diffInDays < 7) return `${diffInDays}d ago`;
+  return date.toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+
+const AdminNotification = () => {
+  const [activeTab, setActiveTab] = useState('notifications'); // 'notifications' | 'announcements'
+  const [notifications, setNotifications] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterPriority, setFilterPriority] = useState('all');
+  const [selected, setSelected] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const currentUser = AuthService.getCurrentUser();
+  const adminId = currentUser?._id;
+const [filterStatus, setFilterStatus] = useState('all');
+const [filterType, setFilterType] = useState('all');
+
+  const navigate = useNavigate();
+
+  // const fetchNotifications = async () => {
+  //   if (!adminId) return;
+  //   setLoading(true);
+  //   try {
+  //     const data = await AdminNotificationService.listForAdmin();
+  //     setNotifications(data || []);
+  //   } catch (err) {
+  //     console.error('Error fetching admin notifications', err);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  const fetchNotifications = async () => {
+  if (!adminId) return;
+  setLoading(true);
+  try {
+    const data = await AdminNotificationService.listForAdmin();
+    // normalize readBy entries to strings (safest)
+    const normalized = (data || []).map(n => ({
+      ...n,
+      readBy: (n.readBy || []).map(id => id?.toString ? id.toString() : id), // ensure strings
+    }));
+    setNotifications(normalized);
+  } catch (err) {
+    console.error('Error fetching admin notifications', err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  const fetchAnnouncements = async () => {
+    if (!adminId) return;
+    setLoading(true);
+    try {
+      const data = await AdminAnnouncementService.listForAdmin(adminId);
+      setAnnouncements(data || []);
+    } catch (err) {
+      console.error('Error fetching admin announcements', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'notifications') fetchNotifications();
+    else fetchAnnouncements();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+
+  const filteredNotifications = useMemo(() => {
+  const lower = searchTerm.trim().toLowerCase();
+  const currentUser = JSON.parse(localStorage.getItem("user"));
+  const currentUserId = currentUser?._id?.toString();
+
+  return (notifications || []).filter((n) => {
+    // normalize access (if some notification slipped through non-normalized)
+    const readByStrings = (n.readBy || []).map(x => (x && x.toString ? x.toString() : x));
+
+    // 🔍 Search filter
+    const matchesSearch =
+      !lower ||
+      n.title?.toLowerCase().includes(lower) ||
+      n.message?.toLowerCase().includes(lower);
+
+    // ⚙️ Priority filter
+    const matchesPriority =
+      filterPriority === 'all' ||
+      (n.priority || '').toLowerCase() === filterPriority;
+
+    // 📩 Read/unread filter — check using toString-safe comparison
+    const isRead = readByStrings.some(id => id === currentUserId);
+    const matchesStatus =
+      filterStatus === 'all' ||
+      (filterStatus === 'read' && isRead) ||
+      (filterStatus === 'unread' && !isRead);
+
+    // 🏷️ Type filter
+    const matchesType =
+      filterType === 'all' ||
+      (n.type || '').toLowerCase() === filterType.toLowerCase();
+
+    // ✅ Combine all filters
+    return matchesSearch && matchesPriority && matchesStatus && matchesType;
+  });
+}, [notifications, searchTerm, filterPriority, filterStatus, filterType]);
+
+
+// const filteredNotifications = useMemo(() => {
+//   const lower = searchTerm.trim().toLowerCase();
+//   const currentUser = JSON.parse(localStorage.getItem("user"));
+//   const currentUserId = currentUser?._id;
+
+//   return (notifications || []).filter((n) => {
+//     // 🔍 Search filter
+//     const matchesSearch =
+//       !lower ||
+//       n.title?.toLowerCase().includes(lower) ||
+//       n.message?.toLowerCase().includes(lower);
+
+//     // ⚙️ Priority filter
+//     const matchesPriority =
+//       filterPriority === 'all' ||
+//       (n.priority || '').toLowerCase() === filterPriority;
+
+//     // 📩 Read/unread filter — checks if current user is in readBy[]
+//     const isRead = n.readBy?.includes(currentUserId);
+//     const matchesStatus =
+//       filterStatus === 'all' ||
+//       (filterStatus === 'read' && isRead) ||
+//       (filterStatus === 'unread' && !isRead);
+
+//     // 🏷️ Type filter
+//     const matchesType =
+//       filterType === 'all' ||
+//       (n.type || '').toLowerCase() === filterType.toLowerCase();
+
+//     // ✅ Combine all filters
+//     return matchesSearch && matchesPriority && matchesStatus && matchesType;
+//   });
+// }, [notifications, searchTerm, filterPriority, filterStatus, filterType]);
+
+
+  const filteredAnnouncements = useMemo(() => {
+    const lower = searchTerm.trim().toLowerCase();
+    return (announcements || []).filter((a) => {
+      const matchesSearch = !lower || a.title?.toLowerCase().includes(lower) || a.message?.toLowerCase().includes(lower);
+      const matchesPriority = filterPriority === 'all' || (a.priority || '').toLowerCase() === filterPriority;
+      return matchesSearch && matchesPriority;
+    });
+  }, [announcements, searchTerm, filterPriority]);
+
+  const currentList = activeTab === 'notifications' ? filteredNotifications : filteredAnnouncements;
+
+  const selectAll = (list) => {
+    if (selected.length === list.length) setSelected([]);
+    else setSelected(list.map((n) => n._id));
+  };
+
+  const handleMarkRead = async (id) => {
+    try {
+      setBusy(true);
+      await AdminNotificationService.markRead(id);
+      fetchNotifications();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      setBusy(true);
+      if (activeTab === 'notifications') {
+        await AdminNotificationService.delete(id);
+        fetchNotifications();
+      } else {
+        await AdminAnnouncementService.delete(id);
+        fetchAnnouncements();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBulkRead = async () => {
+    try {
+      setBusy(true);
+      await Promise.all(selected.map((id) => AdminNotificationService.markRead(id)));
+      setSelected([]);
+      fetchNotifications();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    try {
+      setBusy(true);
+      if (selected.length === 0) return;
+      if (activeTab === 'notifications') {
+        await Promise.all(selected.map((id) => AdminNotificationService.delete(id)));
+        setSelected([]);
+        fetchNotifications();
+      } else {
+        await Promise.all(selected.map((id) => AdminAnnouncementService.delete(id)));
+        setSelected([]);
+        fetchAnnouncements();
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+//   const handleBulkMarkRead = async () => {
+//   if (selected.length === 0) return;
+
+//   const currentUser = JSON.parse(localStorage.getItem("user"));
+//   const currentUserId = currentUser?._id;
+
+//   if (!currentUserId) {
+//     console.error("No user found in localStorage");
+//     return;
+//   }
+
+//   try {
+//     await Promise.all(
+//       selected.map((id) => AdminNotificationService.markRead(id, currentUserId))
+//     );
+//     fetchNotifications(); // refresh after update
+//     setSelected([]);
+//   } catch (error) {
+//     console.error("Error marking notifications as read:", error);
+//   }
+// };
+
+const handleBulkMarkRead = async (notificationIds) => {
+  try {
+    const currentUser = AuthService.getCurrentUser();
+    if (!currentUser) return;
+
+    const currentUserId = currentUser._id;
+    const ids = Array.isArray(notificationIds) ? notificationIds : [notificationIds];
+
+    console.log("Marking notifications read for:", currentUserId, ids);
+
+    await Promise.all(
+      ids.map(id => AdminNotificationService.markRead(id, currentUserId))
+    );
+
+    setNotifications(prev =>
+      prev.map(n =>
+        ids.includes(n._id)
+          ? { ...n, readBy: [...(n.readBy || []), currentUserId] }
+          : n
+      )
+    );
+
+    setSelected([]);
+
+  } catch (err) {
+    console.error("Error marking as read:", err);
+  }
+};
+
+
+
+
+  const handleNotificationClick = (notification) => {
+    if (!notification.link) return;
+    if (notification.link.includes('/projects/')) {
+      navigate('/employee/matches');
+      return;
+    }
+    // add any admin-specific redirects if required
+    navigate(notification.link);
+  };
+
+  return (
+    <div className="admin-notifications" >
+         <div className="admin-notification-header">
+        <div className="header-left">
+          <h2>{activeTab === 'notifications' ? 'All Notifications' : 'All Announcements'}</h2>
+          <p>{activeTab === 'Notifications' ? 'Manage Notifications' : 'Manage and create Announcement'}</p>
+        </div>
+           {/* right aligned create button */}
+        <div style={{ marginLeft: 'auto' }}>
+          {activeTab === 'announcements' && (
+            <button className="admin-btn1" onClick={() => setModalOpen(true)} >
+                 <Plus size={20} />
+              Create Announcement
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Tabs + Create button */}
+      <div style={{ display: 'flex', gap: 10, marginBottom: 16, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button onClick={() => setActiveTab('notifications')} className={`admin-btn ${activeTab === 'notifications' ? 'active' : ''}`}>
+            <Bell size={16} /> Notifications
+          </button>
+          <button onClick={() => setActiveTab('announcements')} className={`admin-btn ${activeTab === 'announcements' ? 'active' : ''}`}>
+            <Megaphone size={16} /> Announcements
+          </button>
+        </div>
+
+    
+      </div>
+
+      {/* Filters */}
+      <div className="admin-toolbar" style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
+        <div className="admin-search" style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, padding: '8px 12px' }}>
+          <Search size={18} />
+          <input
+            type="text"
+            placeholder={`Search ${activeTab === 'notifications' ? 'notifications' : 'announcements'}...`}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{ border: 'none', outline: 'none', width: '100%', background: 'transparent' }}
+          />
+        </div>
+
+        <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="filter-select">
+          <option value="all">All Priority</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="important">Important</option>
+        </select>
+
+        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="filter-select">
+  <option value="all">All Status</option>
+  <option value="read">Read</option>
+  <option value="unread">Unread</option>
+</select>
+
+<select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="filter-select">
+  <option value="all">All Types</option>
+  <option value="general">General</option>
+  <option value="new_user">New User Added</option>
+  <option value="admin_notification">admin_notification</option>
+  <option value="transfer_request_admin">transfer requests</option>
+  <option value="employee_transfer_approved">approved transfer requests</option>
+  <option value="employee_project_assigned">employee assigned</option>
+   <option value="employee_transfer_rejected">rejected transfer requests</option>
+  {/* add more based on your notification types */}
+</select>
+
+
+        <button className="admin-icon-btn" onClick={activeTab === 'notifications' ? fetchNotifications : fetchAnnouncements} title="Refresh" disabled={busy}>
+          <RefreshCw size={18} />
+        </button>
+      </div>
+{/* Bulk Actions */}
+{activeTab === 'notifications' && selected.length > 0 && (
+  <div
+    style={{
+      display: 'flex',
+      gap: '10px',
+      marginBottom: '16px',
+      alignItems: 'center',
+    }}
+  >
+    <button
+      className="admin-btn"
+     onClick={() => handleBulkMarkRead(selected)}
+      disabled={busy}
+    >
+      <CheckCircle size={16} style={{ marginRight: 6 }} />
+      Mark as Read ({selected.length})
+    </button>
+
+    <button
+      className="admin-btn danger"
+      onClick={handleBulkDelete}
+      disabled={busy}
+    >
+      <Trash2 size={16} style={{ marginRight: 6 }} />
+      Delete Selected ({selected.length})
+    </button>
+  </div>
+)}
+
+      {/* Grid */}
+      {loading ? (
+        <div className="admin-content-placeholder">
+          <div className="admin-loading-spinner"></div>
+          <p>Loading {activeTab}...</p>
+        </div>
+      ) : currentList.length === 0 ? (
+        <div className="admin-content-placeholder">
+          {activeTab === 'notifications' ? <Bell size={48} /> : <Megaphone size={48} />}
+          <h3>No {activeTab}</h3>
+          <p>You're all caught up.</p>
+        </div>
+      ) : (
+        <div className="admin-cards-grid" style={{ gridTemplateColumns: '1fr' }}>
+          {activeTab === 'notifications' && (
+            <div className="admin-card" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <input type="checkbox" checked={selected.length === filteredNotifications.length} onChange={() => selectAll(filteredNotifications)} />
+              <span>Select All ({filteredNotifications.length})</span>
+            </div>
+          )}
+
+          {currentList.map((item) => (
+            <div
+              key={item._id}
+              className={`admin-card ${item.priority || ''}`}
+              onClick={(e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SVG' || e.target.closest('button')) return;
+                if (!item.link) return;
+                if (!item.read && activeTab === 'notifications') handleMarkRead(item._id);
+                handleNotificationClick(item);
+              }}
+              style={{ cursor: item.link ? 'pointer' : 'default', transition: 'background 0.2s' }}
+              onMouseEnter={(e) => {
+                if (item.link) e.currentTarget.style.background = '#f9fafb';
+              }}
+              onMouseLeave={(e) => {
+                if (item.link) e.currentTarget.style.background = 'white';
+              }}
+            >
+              <div className="admin-card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {activeTab === 'notifications' && (
+                   <input
+  type="checkbox"
+  checked={selected.includes(item._id)}
+  onChange={(e) => {
+    e.stopPropagation();
+    if (e.target.checked) setSelected((prev) => [...prev, item._id]);
+    else setSelected((prev) => prev.filter((id) => id !== item._id));
+  }}
+/>
+
+                  )}
+                  <h3>{item.title}</h3>
+                </div>
+                <span className={`badge ${item.priority}`}>{item.priority}</span>
+              </div>
+
+              <p style={{ marginTop: '0.5rem' }}>{item.message}</p>
+
+              {item.attachmentUrl && (
+                <a
+                  href={item.attachmentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="admin-link"
+                  style={{ marginTop: '0.5rem', display: 'inline-block' }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  View Attachment →
+                </a>
+              )}
+
+              <div className="admin-card-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Clock size={14} /> {formatDate(item.createdAt || item.publishDate)}
+                </span>
+
+                {activeTab === 'notifications' ? (
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {/* {!item.read && (
+                      <button
+                        className="admin-icon-btn"
+                        onClick={(e) => { e.stopPropagation(); handleMarkRead(item._id); }}
+                        title="Mark as read"
+                        disabled={busy}
+                      >
+                        <CheckCircle size={16} />
+                      </button>
+                    )} */}
+                    {!item.readBy?.includes(adminId) && (
+  <button
+    className="admin-icon-btn"
+    onClick={(e) => { e.stopPropagation(); handleMarkRead(item._id); }}
+    title="Mark as read"
+    disabled={busy}
+  >
+    <CheckCircle size={16} />
+  </button>
+)}
+
+
+                    <button
+                      className="admin-icon-btn danger"
+                      onClick={(e) => { e.stopPropagation(); handleDelete(item._id); }}
+                      title="Delete"
+                      disabled={busy}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  // announcement actions (delete/edit) - for now only delete
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      className="admin-icon-btn danger"
+                      onClick={(e) => { e.stopPropagation(); handleDelete(item._id); }}
+                      title="Delete Announcement"
+                      disabled={busy}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {modalOpen && (
+        <AnnouncementModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onCreated={() => {
+            setModalOpen(false);
+            // refresh announcements after creation
+            fetchAnnouncements();
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+export default AdminNotification;

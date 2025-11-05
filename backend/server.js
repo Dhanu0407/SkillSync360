@@ -12,7 +12,7 @@ const { Server } = require("socket.io");
 const mime = require("mime-types");
 
 // --
-
+const adminNotificationRoutes = require("./routes/adminNotificationRoutes");
 dotenv.config();
 
 connectDB().then(() => {
@@ -86,10 +86,13 @@ app.use("/api/support", require("./routes/supportRoutes"));
 app.use("/api/jobposts", require("./routes/jobPostRoutes")); // Import JobPost model
 app.use(
   "/api/empApplicationReviews",
-  require("./routes/empApplicationReviewRoutes")
+  require("./routes/empApplicationReviewRoutes"), require
 );
+app.use('/api/adminAnnouncements', require("./routes/adminAnnouncementRoutes"));
 
 app.use("/api/manager-notifications", require("./routes/managerNotificationRoutes"));
+
+app.use("/api/adminNotifications", adminNotificationRoutes);
 
 
 app.use('/api/reports' ,require('./routes/managerReportRoutes'));

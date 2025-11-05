@@ -17,7 +17,7 @@ const {
   notifyTransferCompletion
 } = require("./managerNotificationController");
 const { notifyProjectApplicationStatus } = require('./EmployeeNotificationController');
-
+const { createAdminNotificationForEvent } = require('./adminNotificationController');
 // -----------------------------
 // Match Configuration
 // -----------------------------
@@ -194,25 +194,27 @@ const calculateMatchScore = (employee, projectRoles, project) => {
 const createTransferRequest = async (employee, project, application, newManagerId) => {
   try {
     const employeeUser = await User.findById(employee.userId);
+     console.log("Employee user:", employeeUser?.firstName);
     if (!employeeUser) {
       throw new Error("Employee user not found");
     }
 
     const currentManagerId = employeeUser.assignedManager;
+    console.log("Current manager ID:", currentManagerId);
     if (!currentManagerId) {
       throw new Error("Employee doesn't have a current manager");
     }
 
     // FIXED: Check if transfer request already exists for this employee and project
-    const existingRequest = await TransferRequest.findOne({
-      employeeId: employee._id,
-      projectId: project._id,
-      status: { $in: ["Pending", "Approved"] }
-    });
+    // const existingRequest = await TransferRequest.findOne({
+    //   employeeId: employee._id,
+    //   projectId: project._id,
+    //   status: { $in: ["Pending", "Approved"] }
+    // });
 
-    if (existingRequest) {
-      throw new Error("Transfer request already exists for this employee and project");
-    }
+    // if (existingRequest) {
+    //   throw new Error("Transfer request already exists for this employee and project");
+    // }
 
     // Create transfer request
     const transferRequest = new TransferRequest({
@@ -237,6 +239,40 @@ const createTransferRequest = async (employee, project, application, newManagerI
       `/transfer-requests`,
       'high'
     );
+    
+    // ✅ Notify Admin(s)
+// ✅ Notify Admin(s)
+console.log("Finding admins...");
+
+// ✅ Fetch current & new manager names
+const [currentManager, newManager] = await Promise.all([
+  User.findById(currentManagerId, "firstName lastName"),
+  User.findById(newManagerId, "firstName lastName"),
+]);
+
+const currentManagerName = currentManager
+  ? `${currentManager.firstName} ${currentManager.lastName}`
+  : "Unknown Manager";
+
+const newManagerName = newManager
+  ? `${newManager.firstName} ${newManager.lastName}`
+  : "Unknown Manager";
+
+const admins = await User.find({ role: "Admin" }, "_id firstName lastName");
+
+for (const admin of admins) {
+  console.log(`📢 Sending admin notification to: ${admin.firstName}`);
+
+  await createAdminNotificationForEvent(
+    admin._id,
+    "transfer_request_admin",
+    "New Transfer Request Created",
+    `Manager ${employeeUser.firstName} ${employeeUser.lastName}'s transfer request was initiated by Manager ${currentManagerName} to Manager ${newManagerName} for project "${project.title}".`,
+    [admin._id], // ✅ recipients array
+    `/admin/transfer-requests`,
+    "high"
+  );
+}
 
     return transferRequest;
   } catch (error) {
@@ -262,6 +298,7 @@ const notifyNewManagerAfterApproval = async (managerId, employee, projectId, tra
     console.error("Error notifying new manager:", error);
   }
 };
+
 
 // -----------------------------
 // Get Matching Talents
@@ -833,6 +870,21 @@ exports.processTransferApproval = async (req, res) => {
         'medium'
       );
 
+   /// ✅ Admin Notification for Rejection
+const adminUsers = await User.find({ role: "Admin" }).select("_id");
+const adminIds = adminUsers.map(a => a._id);
+
+await createAdminNotificationForEvent(
+  currentManagerId,
+  "transfer_request_admin",
+  "Transfer Request Rejected",
+  `Manager ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName}'s transfer was rejected by manager ${req.user.firstName} ${req.user.lastName} for project "${transferRequest.projectId.title}".`,
+  adminIds,
+  `/projects/${transferRequest.projectId._id}/applications`,
+  "medium"
+);
+
+
       return res.json({
         message: "Transfer request rejected",
         transferRequest
@@ -898,7 +950,21 @@ exports.processTransferApproval = async (req, res) => {
         `/employees/${employee._id}`,
         'medium'
       );
+      // ✅ Admin Notification for Approval
+const adminUsers = await User.find({ role: "Admin" }).select("_id");
+const adminIds = adminUsers.map(a => a._id);
 
+await createAdminNotificationForEvent(
+  currentManagerId,
+  "transfer_request_admin",
+  "Transfer Request Approved",
+  `Manager ${req.user.firstName} ${req.user.lastName} approved the transfer request for ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName} for project "${transferRequest.projectId.title}".`,
+  adminIds,
+  `/projects/${transferRequest.projectId._id}/applications`,
+  "high"
+);
+
+   
       return res.json({
         message: "Transfer approved successfully. Employee is now available for new assignment",
         transferRequest
@@ -991,6 +1057,28 @@ exports.completeTransferAssignment = async (req, res) => {
       `${user.firstName} ${user.lastName} has been successfully assigned to your project.`,
       `/employees/${employee._id}`,
       'high'
+    );
+    // ✅ NEW: Notify all Admins about this assignment
+    const manager = await User.findById(newManagerId).select("firstName lastName");
+    const project = await Project.findById(projectId).select("title");
+    const admins = await User.find({ role: "Admin" }).select("_id");
+    const adminIds = admins.map(admin => admin._id);
+    // Fetch assigned employee details
+
+const employeeName = employee?.user
+  ? `${employee.user.firstName} ${employee.user.lastName}`
+  : 'Unknown Employee';
+
+
+    await createAdminNotificationForEvent(
+      newManagerId, // who triggered this
+      "employee_project_assigned",
+      "New Project Assignment",
+     `Manager ${manager.firstName} ${manager.lastName} assigned project "${project.title}" to employee ${user.firstName} ${user.lastName}`,
+      //"${user.firstName} ${user.lastName} has been successfully assigned to your project.",
+      adminIds, // recipients
+      `/admin/projects/${projectId}`,
+      "high"
     );
 
     // Notify employee about new project assignment

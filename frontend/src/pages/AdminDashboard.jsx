@@ -16,6 +16,14 @@ import InsightsReports from '../components/admin/InsightsReports.jsx'
 import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import PricingCards from '../components/admin/PricingCards.jsx'
 import ExternalLearningPlatforms from '../components/admin/ExternalLearningPlatforms.jsx'
+import AdminNotification from '../components/admin/AdminNotification.jsx'; // ✅ Import this at top
+
+// Inside your <Routes> section:
+<Route
+  path="/notifications"
+  element={<AdminNotification />}
+/>
+
 import { 
   Users, 
   BookOpen, 
@@ -926,6 +934,8 @@ function AdminDashboard() {
     )
   }
 
+  
+
   const renderUsers = () => (
     <div className="dashboard-content">
       <div className="dashboard-header">
@@ -980,6 +990,8 @@ function AdminDashboard() {
     </div>
   )
 
+  
+
   const renderCourses = () => (
     <div className="dashboard-content">
       <div className="dashboard-header">
@@ -994,6 +1006,10 @@ function AdminDashboard() {
           </button>
         </div>
       </div>
+      
+
+
+
 
       <div className="search-filters">
         <div className="search-bar">
@@ -1077,7 +1093,7 @@ function AdminDashboard() {
             <Route path="/skills-learning" element={<ExternalLearningPlatforms />} />
             <Route path="/projects-overview" element={<ProjectsOverview />} />
             <Route path="/insights-reports" element={<InsightsReports />} />
-            <Route path="/notifications" element={
+             {/* <Route path="/notifications" element={
               <div className="dashboard-content">
                 <div className="dashboard-header">
                   <div className="header-left">
@@ -1091,7 +1107,11 @@ function AdminDashboard() {
                   <p>Notification management functionality will be implemented here.</p>
                 </div>
               </div>
-            } />
+            } />  */}
+            <Route
+  path="/notifications"
+  element={<AdminNotification />}
+/>
             <Route path="/system-settings" element={
               <div className="dashboard-content">
                 <div className="dashboard-header">
