@@ -171,6 +171,7 @@ const getMessages = async (req, res) => {
 };
 
 // Send a new message
+// Send a new message
 const sendMessage = async (req, res) => {
   try {
     const { receiverId, content, messageType = "text", replyTo, attachments } = req.body;
@@ -189,122 +190,105 @@ const sendMessage = async (req, res) => {
       return res.status(400).json({ message: "Message content or attachments are required" });
     }
 
-    // Handle file uploads if attachments are provided (upload to Cloudinary)
+    // Handle file uploads (Cloudinary)
     let uploadedFiles = [];
     if (attachments && attachments.length > 0) {
       for (let i = 0; i < attachments.length; i++) {
         let fileDataUrl = attachments[i];
 
-        // Try to infer mime and audio/voice intent from payload
-        let parsedMime = undefined;
+        // Detect MIME type
+        let parsedMime;
         try {
-          const mimeMatch = typeof fileDataUrl === 'string' ? fileDataUrl.match(/data:([^;]+);/) : null;
-          if (mimeMatch) parsedMime = mimeMatch[1];
+          const match = typeof fileDataUrl === 'string' ? fileDataUrl.match(/data:([^;]+);/) : null;
+          parsedMime = match ? match[1] : undefined;
         } catch (_) {}
 
-        // Normalize data URL for Cloudinary compatibility (strip codecs and coerce to video/webm for audio webm)
-        try {
-          if (typeof fileDataUrl === 'string' && fileDataUrl.startsWith('data:')) {
-            // Example: data:audio/webm;codecs=opus;base64,XXXXX → data:video/webm;base64,XXXXX
-            fileDataUrl = fileDataUrl
-              .replace(/^data:audio\/webm;codecs=[^;]+;base64,/i, 'data:video/webm;base64,')
-              .replace(/^data:audio\/webm;base64,/i, 'data:video/webm;base64,')
-              .replace(/^data:audio\/ogg;codecs=[^;]+;base64,/i, 'data:video/ogg;base64,')
-              .replace(/^data:audio\/ogg;base64,/i, 'data:video/ogg;base64,');
-          }
-
-          // Choose resource_type for Cloudinary
-          let resourceType = 'auto';
-          if (parsedMime) {
-            if (parsedMime.startsWith('image/')) resourceType = 'image';
-            else if (parsedMime.startsWith('audio/') || parsedMime.startsWith('video/')) resourceType = 'video';
-          }
-
-          let result;
-          try {
-            result = await cloudinary.uploader.upload(fileDataUrl, {
-              resource_type: resourceType,
-              folder: 'skillsync/messages'
-            });
-          } catch (primaryUploadErr) {
-            console.error('Primary Cloudinary upload failed, retrying with resource_type=auto:', primaryUploadErr?.message || primaryUploadErr);
-            // Fallback: try with auto
-            result = await cloudinary.uploader.upload(fileDataUrl, {
-              resource_type: 'auto',
-              folder: 'skillsync/messages'
-            });
-          }
-
-          const inferredType = result.resource_type || 'raw';
-          const originalName = result.original_filename && result.format
-            ? `${result.original_filename}.${result.format}`
-            : `attachment_${i + 1}`;
-
-          const isAudio = (parsedMime && parsedMime.startsWith('audio/')) || inferredType === 'audio';
-          const isVoice = (messageType && messageType.toLowerCase && messageType.toLowerCase() === 'voice') && isAudio;
-          const attachmentType = isVoice
-            ? 'voice'
-            : (isAudio ? 'audio' : (inferredType === 'image' ? 'image' : (inferredType === 'video' ? 'video' : 'file')));
-
-          uploadedFiles.push({
-            url: result.secure_url || result.url,
-            public_id: result.public_id,
-            type: attachmentType,
-            mimeType: parsedMime || result.resource_type,
-            size: result.bytes,
-            originalName
-          });
-        } catch (uploadErr) {
-          console.error('Cloudinary upload failed:', uploadErr?.message || uploadErr);
-          return res.status(500).json({ message: 'Failed to upload attachment' });
+        // Normalize audio → Cloudinary supports video/webm for audio blobs
+        if (typeof fileDataUrl === 'string' && fileDataUrl.startsWith('data:')) {
+          fileDataUrl = fileDataUrl
+            .replace(/^data:audio\/webm;.*base64,/i, 'data:video/webm;base64,')
+            .replace(/^data:audio\/ogg;.*base64,/i, 'data:video/ogg;base64,');
         }
+
+        // Decide Cloudinary resource type
+        let resourceType = 'auto';
+        if (parsedMime) {
+          if (parsedMime.startsWith('image/')) resourceType = 'image';
+          else if (parsedMime.startsWith('video/') || parsedMime.startsWith('audio/')) resourceType = 'video';
+          else resourceType = 'raw'; // ✅ PDFs, docs, zips go here
+        }
+
+        let result;
+        try {
+          result = await cloudinary.uploader.upload(fileDataUrl, {
+            resource_type: resourceType,
+            folder: 'skillsync/messages',
+            use_filename: true,
+            unique_filename: false
+          });
+        } catch (err1) {
+          console.warn('Primary Cloudinary upload failed, retrying with resource_type=raw');
+          result = await cloudinary.uploader.upload(fileDataUrl, {
+            resource_type: 'raw',
+            folder: 'skillsync/messages'
+          });
+        }
+
+        const originalName = result.original_filename && result.format
+          ? `${result.original_filename}.${result.format}`
+          : `attachment_${Date.now()}`;
+
+        const type =
+          parsedMime?.startsWith('image/') ? 'image' :
+          parsedMime?.startsWith('video/') ? 'video' :
+          parsedMime?.startsWith('audio/') ? 'audio' :
+          resourceType === 'raw' ? 'file' :
+          'raw';
+
+        uploadedFiles.push({
+          url: result.secure_url,
+          public_id: result.public_id,
+          type,
+          mimeType: parsedMime || 'application/octet-stream',
+          size: result.bytes || 0,
+          originalName
+        });
       }
     }
 
-    // Create new message - ensure content is not empty for required field
-    const messageContent = content ? content.trim() : (attachments && attachments.length > 0 ? `📎 ${attachments.length} file(s)` : "");
-    
-    // Prefer provided messageType if present (e.g., 'voice'); otherwise infer from first attachment
-    let resolvedMessageType = uploadedFiles.length > 0
-      ? (messageType && messageType.trim() ? messageType : (uploadedFiles[0].type === 'image' ? 'image' : uploadedFiles[0].type === 'video' ? 'video' : (uploadedFiles[0].type === 'audio' || uploadedFiles[0].type === 'voice') ? 'audio' : 'file'))
-      : messageType;
-    // Coerce unsupported enum 'voice' to 'audio' to satisfy Message schema
-    if (resolvedMessageType === 'voice') {
-      resolvedMessageType = 'audio';
-    }
+    const messageContent = content?.trim() || (uploadedFiles.length ? `📎 ${uploadedFiles.length} file(s)` : '');
+    let resolvedType = messageType || (uploadedFiles[0]?.type || 'text');
+    if (resolvedType === 'voice') resolvedType = 'audio';
 
     const message = new Message({
       senderId,
       receiverId,
-      content: messageContent || (resolvedMessageType === 'voice' ? 'Voice message' : ''),
-      messageType: resolvedMessageType,
+      content: messageContent || (resolvedType === 'voice' ? 'Voice message' : ''),
+      messageType: resolvedType,
       replyTo: replyTo || null,
-      status: "sent",
-      attachments: uploadedFiles.length > 0 ? uploadedFiles : undefined
+      status: 'sent',
+      attachments: uploadedFiles
     });
 
     await message.save();
 
-    // Populate the message with user details
     await message.populate([
-      { path: "senderId", select: "firstName lastName email" },
-      { path: "receiverId", select: "firstName lastName email" },
-      { path: "replyTo", select: "content messageType" }
+      { path: 'senderId', select: 'firstName lastName email' },
+      { path: 'receiverId', select: 'firstName lastName email' },
+      { path: 'replyTo', select: 'content messageType' }
     ]);
 
-    // Emit real-time message to receiver
-    const io = req.app?.get?.("io");
+    const io = req.app?.get?.('io');
     if (io) {
-      io.to(`user:${receiverId}`).emit("message:new", message);
-      io.to(`user:${senderId}`).emit("message:sent", message);
+      io.to(`user:${receiverId}`).emit('message:new', message);
+      io.to(`user:${senderId}`).emit('message:sent', message);
     }
 
-    // Create notification for manager if receiver is a manager
     try {
-      const receiver = await User.findById(receiverId);
-      if (receiver && receiver.role === 'Manager') {
-        const sender = await User.findById(senderId);
-        const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Unknown';
+      const receiverUser = await User.findById(receiverId);
+      if (receiverUser && receiverUser.role === 'Manager') {
+        const senderUser = await User.findById(senderId);
+        const senderName = senderUser ? `${senderUser.firstName} ${senderUser.lastName}` : 'Unknown';
         const conversationId = `${senderId}_${receiverId}`;
         await notifyNewChatMessage(receiverId, senderName, messageContent, conversationId);
       }
@@ -313,13 +297,12 @@ const sendMessage = async (req, res) => {
     }
 
     res.status(201).json({
-      message: "Message sent successfully",
+      message: 'Message sent successfully',
       data: message
     });
   } catch (error) {
-    console.error("Error sending message:", error);
-    console.error("Error details:", error.stack);
-    res.status(500).json({ message: "Error sending message", error: error.message });
+    console.error('Error sending message:', error);
+    res.status(500).json({ message: 'Error sending message', error: error.message });
   }
 };
 
