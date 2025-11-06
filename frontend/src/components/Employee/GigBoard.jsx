@@ -98,7 +98,7 @@ const GigBoard = () => {
   const loadJobPosts = async () => {
     try {
       console.log('Loading job posts from assigned manager...')
-      const data = await GigBoardService.getAllJobPosts()
+      const data = await GigBoardService.getAllPublicJobPosts()
       console.log('Job posts data received:', data)
       console.log('Number of job posts:', data?.length || 0)
       console.log('Type of data:', typeof data)
@@ -699,8 +699,17 @@ useEffect(() => {
                       <span>{new Date(job.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
-
-                  <div className="job-skills">
+  {/* ✅ Added "Created By" field */}
+  {job.postedBy && (
+    <div className="detail">
+      <span className="creator-label">Created by:</span>{" "}
+      <span className="creator-name">
+        {job.postedBy.firstName} {job.postedBy.lastName}
+      </span>
+    </div>
+              )}   
+              
+               <div className="job-skills">
                     {job.skills.slice(0, 3).map((skill, index) => (
                       <span key={index} className="skill-tag">
                         {skill}
@@ -973,7 +982,12 @@ useEffect(() => {
                     <Users size={16} />
                     <span>{selectedJob.experienceRequired} years experience</span>
                   </div>
+                    <div className="meta-item">
+                    <Users size={16} />
+                    <span> {selectedJob.postedBy.firstName} {selectedJob.postedBy.lastName}</span>
+                  </div>
                 </div>
+                
 
                 <div className="job-description-section">
                   <h3>Description</h3>

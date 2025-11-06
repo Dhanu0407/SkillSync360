@@ -18,27 +18,21 @@ const {
   cancelInterview,
   getInterviewDetails,
   debugAllApplications,
+  getAllPublicJobPosts
 } = require("../controllers/jobPostController");
 
-router.post(
-  "/create",
-  protect,
-  authorizeRoles("Admin", "Manager"),
-  createJobPost
-);
+router.post("/create",protect,authorizeRoles("Admin", "Manager"),createJobPost);
 
 router.get("/", protect, getAllJobPosts);
+
+// ✅ Move this route ABOVE "/:id"
+router.get("/all", protect, getAllPublicJobPosts);
 
 // Route for employees to get all available job posts
 router.get("/available", protect, getAllAvailableJobPosts);
 
 router.get("/:id", protect, getJobPostById);
-router.delete(
-  "/:id",
-  protect,
-  authorizeRoles("Admin", "Manager"),
-  deleteJobPost
-);
+router.delete("/:id",protect,authorizeRoles("Admin", "Manager"),deleteJobPost);
 router.put("/:id", protect, authorizeRoles("Admin", "Manager"), updateJobPost);
 
 // Application management routes

@@ -152,7 +152,7 @@ const getAllAvailableJobPosts = async (req, res) => {
     console.log('👨‍💼 Employee assigned manager:', employee.assignedManager);
     
     // Get job posts only from the employee's assigned manager
-    const jobPosts = await JobPost.find({ postedBy: employee.assignedManager })
+    const jobPosts = await JobPost.find()
       .populate("postedBy", "firstName lastName email role")
       .sort({ createdAt: -1 });
     
@@ -190,25 +190,28 @@ const getJobPostById = async (req, res) => {
     let job;
     
     // Check user role to determine access
-    if (req.user.role === 'Admin' || req.user.role === 'Manager') {
-      // Admin and Manager can view any job post
-      job = await JobPost.findOne({ _id: req.params.id })
-        .populate("postedBy", "firstName lastName email role");
-    } else if (req.user.role === 'Employee') {
-      // Employee can only view job posts from their assigned manager
-      const employee = await User.findById(req.user._id).select('assignedManager');
-      if (!employee || !employee.assignedManager) {
-        return res.status(404).json({ message: "Employee not found or no assigned manager" });
-      }
+    // if (req.user.role === 'Admin' || req.user.role === 'Manager') {
+    //   // Admin and Manager can view any job post
+    //   job = await JobPost.findOne({ _id: req.params.id })
+    //     .populate("postedBy", "firstName lastName email role");
+    // } else if (req.user.role === 'Employee') {
+    //   // Employee can only view job posts from their assigned manager
+    //   const employee = await User.findById(req.user._id).select('assignedManager');
+    //   if (!employee || !employee.assignedManager) {
+    //     return res.status(404).json({ message: "Employee not found or no assigned manager" });
+    //   }
       
-      job = await JobPost.findOne({ 
-        _id: req.params.id, 
-        postedBy: employee.assignedManager 
-      }).populate("postedBy", "firstName lastName email role");
-    } else {
-      return res.status(403).json({ message: "Access denied" });
-    }
+    //   job = await JobPost.findOne({ 
+    //     _id: req.params.id, 
+    //     postedBy: employee.assignedManager 
+    //   }).populate("postedBy", "firstName lastName email role");
+    // } else {
+    //   return res.status(403).json({ message: "Access denied" });
+    // }
 
+     // ✅ All roles can now view job posts
+    job = await JobPost.findById(req.params.id)
+      .populate("postedBy", "firstName lastName email role");
     if (!job) {
       console.log('❌ Job post not found or no permission');
       return res.status(404).json({ message: "JobPost not found or you do not have permission to view this job post" });
@@ -1021,6 +1024,39 @@ const debugAllApplications = async (req, res) => {
     res.status(500).json({ message: "Error fetching applications", error: error.message });
   }
 };
+// ✅ Get ALL available job posts (visible to all employees)
+const getAllPublicJobPosts = async (req, res) => {
+  try {
+    console.log('🌍 Fetching all available job posts for employees...');
+
+    // Fetch all active job posts (no manager filter)
+    const jobPosts = await JobPost.find()
+      .populate("postedBy", "firstName lastName email role")
+      .sort({ createdAt: -1 });
+
+
+    console.log(`📊 Total public job posts found: ${jobPosts.length}`);
+
+    if (jobPosts.length > 0) {
+      console.log('📄 Sample job post:', {
+        id: jobPosts[0]._id,
+        title: jobPosts[0].title,
+        position: jobPosts[0].position,
+        department: jobPosts[0].department,
+        postedBy: jobPosts[0].postedBy?.firstName + " " + jobPosts[0].postedBy?.lastName,
+        createdAt: jobPosts[0].createdAt,
+      });
+    }
+
+    res.json(jobPosts);
+  } catch (error) {
+    console.error("❌ Error fetching public job posts:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching public job posts", error: error.message });
+  }
+};
+
 
 module.exports = {
   createJobPost,
@@ -1038,4 +1074,5 @@ module.exports = {
   cancelInterview,
   getInterviewDetails,
   debugAllApplications,
+   getAllPublicJobPosts,
 };

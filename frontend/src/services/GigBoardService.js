@@ -18,6 +18,18 @@ class GigBoardService {
     }
   }
 
+   // ✅ Get all public job posts
+static async getAllPublicJobPosts() {
+  try {
+    const response = await api.get('/jobposts/all');
+    console.log('Public job posts response:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching public job posts:', error);
+    throw error.response?.data || error;
+  }
+}
+
   // Get job post details
   static async getJobPostDetails(jobPostId) {
     try {
