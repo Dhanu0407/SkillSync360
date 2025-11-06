@@ -1141,20 +1141,16 @@ useEffect(() => {
   }
 }, [activeTab, user?._id]);
 
-  // Close sidebar on mobile when clicking outside
+  // Prevent body scroll when sidebar is open on mobile
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (sidebarOpen && !event.target.closest('.employee-sidebar') && !event.target.closest('.menu-btn')) {
-        setSidebarOpen(false)
-      }
+    if (sidebarOpen && window.innerWidth <= 768) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
-
-
-
-    document.addEventListener('mousedown', handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
+      document.body.style.overflow = '';
+    };
   }, [sidebarOpen])
 
   const handleLogout = async () => {
@@ -1473,10 +1469,20 @@ useEffect(() => {
       {/* Mobile Menu Button */}
       <button
         className="employee-menu-btn"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
+        onClick={(e) => {
+          e.stopPropagation();
+          setSidebarOpen(!sidebarOpen);
+        }}
+        aria-label={sidebarOpen ? "Close menu" : "Open menu"}
       >
-        <Menu size={24} />
+        {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
+
+      {/* Backdrop overlay for mobile */}
+      <div 
+        className={`employee-sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
 
       {/* Sidebar */}
       <div className={`employee-sidebar-container ${sidebarOpen ? 'open' : ''}`}>

@@ -82,7 +82,7 @@ html {
   position: fixed;
   top: 1rem;
   left: 1rem;
-  z-index: 1001;
+  z-index: 1002;
   background: var(--primary-color);
   color: white;
   border: none;
@@ -91,6 +91,7 @@ html {
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: var(--shadow-md);
+  touch-action: manipulation;
 }
 
 .employee-menu-btn:hover {
@@ -104,8 +105,28 @@ html {
   top: 0;
   left: 0;
   height: 100vh;
-  z-index: 1000;
+  z-index: 1001;
   transition: transform 0.3s ease;
+  width: var(--sidebar-width);
+}
+
+/* Backdrop overlay for mobile */
+.employee-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.employee-sidebar-backdrop.open {
+  display: block;
+  opacity: 1;
 }
 
 /* Main Content */
@@ -634,10 +655,15 @@ html {
   
   .employee-sidebar-container {
     transform: translateX(-100%);
+    width: 280px;
   }
   
   .employee-sidebar-container.open {
     transform: translateX(0);
+  }
+  
+  .employee-sidebar-backdrop {
+    display: block;
   }
   
   .employee-content {
