@@ -1021,6 +1021,39 @@ const debugAllApplications = async (req, res) => {
     res.status(500).json({ message: "Error fetching applications", error: error.message });
   }
 };
+// ✅ Get ALL available job posts (visible to all employees)
+const getAllPublicJobPosts = async (req, res) => {
+  try {
+    console.log('🌍 Fetching all available job posts for employees...');
+
+    // Fetch all active job posts (no manager filter)
+    const jobPosts = await JobPost.find()
+      .populate("postedBy", "firstName lastName email role")
+      .sort({ createdAt: -1 });
+
+
+    console.log(`📊 Total public job posts found: ${jobPosts.length}`);
+
+    if (jobPosts.length > 0) {
+      console.log('📄 Sample job post:', {
+        id: jobPosts[0]._id,
+        title: jobPosts[0].title,
+        position: jobPosts[0].position,
+        department: jobPosts[0].department,
+        postedBy: jobPosts[0].postedBy?.firstName + " " + jobPosts[0].postedBy?.lastName,
+        createdAt: jobPosts[0].createdAt,
+      });
+    }
+
+    res.json(jobPosts);
+  } catch (error) {
+    console.error("❌ Error fetching public job posts:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching public job posts", error: error.message });
+  }
+};
+
 
 module.exports = {
   createJobPost,
@@ -1038,4 +1071,5 @@ module.exports = {
   cancelInterview,
   getInterviewDetails,
   debugAllApplications,
+   getAllPublicJobPosts,
 };

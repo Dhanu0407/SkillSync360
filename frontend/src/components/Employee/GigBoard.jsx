@@ -98,7 +98,7 @@ const GigBoard = () => {
   const loadJobPosts = async () => {
     try {
       console.log('Loading job posts from assigned manager...')
-      const data = await GigBoardService.getAllJobPosts()
+      const data = await GigBoardService.getAllPublicJobPosts()
       console.log('Job posts data received:', data)
       console.log('Number of job posts:', data?.length || 0)
       console.log('Type of data:', typeof data)
