@@ -11,13 +11,6 @@
 .chat-container {
   display: flex;
   height: calc(100vh - 80px);
-  /* background: linear-gradient(
-    135deg,
-    #C9CED6 0%,
-    #E9EDF2 18%,
-    #FBF7EF 50%,
-    #FFF6DC 75%
-  ); */
   overflow: hidden;
   position: relative;
   width: 100%;
@@ -48,12 +41,104 @@
 .chat-header {
   padding: 1.5rem;
   border-bottom: 1px solid #e5e7eb;
+}
+
+/* Emoji Picker Styles */
+.emoji-picker-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.emoji-picker-wrapper {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 10px;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  background: white;
+}
+
+.chat-input-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  margin: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.chat-input-field input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 8px;
+  font-size: 14px;
+  background: transparent;
+  min-width: 0;
+}
+
+.chat-input-field input::placeholder {
+  color: #9ca3af;
+}
+
+.chat-input-btn {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+}
+
+.chat-input-btn:hover {
+  background-color: #f3f4f6;
+  color: #036E65;
+  transform: scale(1.05);
+}
+
+.chat-input-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-input-btn.recording {
+  color: #ef4444;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Chat Header Section */
+.chat-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
   color: #111827;
   border-radius: 12px 0 0 0;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .chat-header h2 {
@@ -146,6 +231,89 @@
   background: linear-gradient(135deg, rgba(3, 110, 101, 0.1), rgba(3, 110, 101, 0.05));
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Chat Input Section */
+.chat-input {
+  position: relative;
+  padding: 10px;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+}
+
+.chat-input-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-input-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* File Upload Button */
+.file-menu-container {
+  position: relative;
+}
+
+.file-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 8px 0;
+  margin-bottom: 8px;
+  min-width: 180px;
+  z-index: 1000;
+}
+
+.file-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: none;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  color: #374151;
+}
+
+.file-menu-item:hover {
+  background-color: #f3f4f6;
+}
+
+.file-menu-item span {
+  font-size: 14px;
+}
+
+/* Emoji Picker Styles */
+.emoji-picker-container {
+  position: relative;
+}
+
+.emoji-picker-wrapper {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 8px;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+}
+
+/* Override emoji-picker-react styles */
+.EmojiPickerReact {
+  --epr-bg-color: #ffffff;
+  --epr-category-label-bg-color: #f3f4f6;
+  --epr-hover-bg-color: #e5e7eb;
+  border-radius: 8px !important;
+  border: 1px solid #e5e7eb !important;
 }
 
 .chat-item.active {
