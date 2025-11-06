@@ -9,8 +9,9 @@ import {
   Plus,
   Eye
 } from 'lucide-react'
+import './CourseCard.css'
 
-const CourseCard = ({ course, onApply, onView, isInLearningPath }) => {
+const CourseCard = ({ course, onApply, onView, isInLearningPath, isApplying = false }) => {
   const getLevelColor = (level) => {
     switch (level?.toLowerCase()) {
       case 'beginner':
@@ -40,7 +41,7 @@ const CourseCard = ({ course, onApply, onView, isInLearningPath }) => {
   }
 
   return (
-    <div className="course-card">
+    <div className="course-card" onClick={(e) => e.stopPropagation()}>
       <div className="course-image">
         <div className="course-category-icon">
           {getCategoryIcon(course.category)}
@@ -48,7 +49,14 @@ const CourseCard = ({ course, onApply, onView, isInLearningPath }) => {
         <div className="course-overlay">
           <button 
             className="course-view-btn"
-            onClick={onView}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              if (onView) {
+                onView();
+              }
+            }}
+            type="button"
           >
             <Eye size={20} />
             View Details
@@ -93,6 +101,20 @@ const CourseCard = ({ course, onApply, onView, isInLearningPath }) => {
         </div>
 
         <div className="course-actions">
+          <button 
+            className="course-view-details-btn-mobile"
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              if (onView) {
+                onView();
+              }
+            }}
+            type="button"
+          >
+            <Eye size={16} />
+            View Details
+          </button>
           {isInLearningPath ? (
             <div className="course-in-path">
               <CheckCircle size={20} />
@@ -101,10 +123,18 @@ const CourseCard = ({ course, onApply, onView, isInLearningPath }) => {
           ) : (
             <button 
               className="course-apply-btn"
-              onClick={onApply}
+              onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                if (onApply && !isApplying) {
+                  onApply();
+                }
+              }}
+              type="button"
+              disabled={isApplying}
             >
               <Plus size={16} />
-              Add to Learning Path
+              {isApplying ? 'Adding...' : 'Add to Learning Path'}
             </button>
           )}
         </div>

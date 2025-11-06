@@ -43,6 +43,7 @@ const LearningDashboard = ({ userId }) => {
   const [progressSummary, setProgressSummary] = useState(null)
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [showCourseModal, setShowCourseModal] = useState(false)
+  const [applyingCourseId, setApplyingCourseId] = useState(null)
 
   const loadLearningData = useCallback(async () => {
     if (!userId) {
@@ -124,13 +125,20 @@ const LearningDashboard = ({ userId }) => {
   }, [userId, loadLearningData])
 
   const handleApplyForCourse = async (courseId) => {
+    if (applyingCourseId === courseId) {
+      return // Prevent double-clicks
+    }
+    
     try {
+      setApplyingCourseId(courseId)
       await LearningService.applyForCourse(userId, courseId)
       Swal.fire({
         icon: 'success',
         title: 'Success',
         text: 'Course added to your learning path!',
-        confirmButtonText: 'OK'
+        confirmButtonText: 'OK',
+        timer: 2000,
+        showConfirmButton: true
       })
       // Reload data to show updated learning path
       await loadLearningData()
@@ -142,6 +150,8 @@ const LearningDashboard = ({ userId }) => {
         text: error.message || 'Failed to apply for course. Please try again.',
         confirmButtonText: 'OK'
       })
+    } finally {
+      setApplyingCourseId(null)
     }
   }
 
@@ -606,6 +616,7 @@ const LearningDashboard = ({ userId }) => {
             onApply={() => handleApplyForCourse(course._id)}
             onView={() => handleViewCourse(course._id)}
             isInLearningPath={learningPath?.courses?.some(c => c.course && c.course._id === course._id)}
+            isApplying={applyingCourseId === course._id}
           />
         ))}
       </div>

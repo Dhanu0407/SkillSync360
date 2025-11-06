@@ -43,10 +43,23 @@
   justify-content: center;
   opacity: 0;
   transition: opacity 0.2s ease;
+  z-index: 10;
+  pointer-events: none;
 }
 
-.course-card:hover .course-overlay {
+.course-card:hover .course-overlay,
+.course-card:focus-within .course-overlay,
+.course-overlay:focus-within {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* Show overlay on touch devices when image is tapped */
+@media (hover: none) and (pointer: coarse) {
+  .course-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .course-view-btn {
@@ -61,11 +74,18 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
+  z-index: 11;
+  pointer-events: auto;
+  position: relative;
 }
 
 .course-view-btn:hover {
   background: #f8fafc;
   transform: scale(1.05);
+}
+
+.course-view-btn:active {
+  transform: scale(0.98);
 }
 
 .course-content {
@@ -135,6 +155,37 @@
 
 .course-actions {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.course-view-details-btn-mobile {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #475569;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+}
+
+.course-view-details-btn-mobile:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .course-view-details-btn-mobile {
+    display: flex;
+  }
 }
 
 .course-apply-btn {
@@ -151,11 +202,24 @@
   cursor: pointer;
   transition: all 0.2s ease;
   justify-content: center;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
 }
 
 .course-apply-btn:hover {
   background: #2563eb;
   transform: translateY(-1px);
+}
+
+.course-apply-btn:active {
+  transform: translateY(0);
+}
+
+.course-apply-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .course-in-path {

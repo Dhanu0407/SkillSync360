@@ -147,7 +147,7 @@
 
 @media (max-width: 768px) {
   .employee-sidebar-close {
-    display: block;
+    display: none; /* Hide close button on mobile - hamburger button handles it */
   }
   
   .employee-sidebar-header {
@@ -362,11 +362,9 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .employee-sidebar {
-    transform: translateX(-100%);
-  }
-  
-  .employee-sidebar.open {
-    transform: translateX(0);
+    transform: none;
+    width: 100%;
+    max-width: 280px;
   }
 }
 
