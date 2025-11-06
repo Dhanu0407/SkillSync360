@@ -822,4 +822,4 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
   )
 }
 
-export default ProjectModal 
+export default ProjectModal  

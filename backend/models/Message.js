@@ -184,4 +184,4 @@ messageSchema.virtual('conversationId').get(function() {
 messageSchema.set('toJSON', { virtuals: true });
 
 module.exports = mongoose.model("Message", messageSchema);
- 
+  
