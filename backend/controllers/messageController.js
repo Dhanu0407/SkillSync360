@@ -983,3 +983,4 @@ module.exports = {
   getUnreadCount,
   searchMessages
 };
+ 

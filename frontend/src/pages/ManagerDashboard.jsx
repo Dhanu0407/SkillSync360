@@ -2221,7 +2221,7 @@ const [selectedRange, setSelectedRange] = useState("7D")
         </div>
       )}
 
-      {/* AI Chatbot */}
+      {/* AI Chatbot */}  
       <ManagerChatbot />
     </div>
   )
