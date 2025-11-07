@@ -187,16 +187,29 @@ const updateMyProfile = async (req, res) => {
 
     // ✅ Work Experience (validate object shape)
     if (workExperience !== undefined) {
+      let workExpObj = workExperience;
+
+      // Handle JSON string format from FormData
+      if (typeof workExperience === 'string') {
+        try {
+          workExpObj = JSON.parse(workExperience);
+        } catch (error) {
+          console.error('Error parsing workExperience JSON:', error);
+          workExpObj = null;
+        }
+      }
+
       if (
-        typeof workExperience === "object" &&
-        ("years" in workExperience ||
-          "months" in workExperience ||
-          "days" in workExperience)
+        workExpObj &&
+        typeof workExpObj === "object" &&
+        ("years" in workExpObj ||
+          "months" in workExpObj ||
+          "days" in workExpObj)
       ) {
         employee.workExperience = {
-          years: workExperience.years ?? employee.workExperience.years,
-          months: workExperience.months ?? employee.workExperience.months,
-          days: workExperience.days ?? employee.workExperience.days,
+          years: workExpObj.years ?? employee.workExperience.years,
+          months: workExpObj.months ?? employee.workExperience.months,
+          days: workExpObj.days ?? employee.workExperience.days,
         };
       }
     }

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { 
-  LayoutDashboard, 
-  User, 
-  Briefcase, 
-  BookOpen, 
-  MessageCircle, 
-  Bell, 
-  HelpCircle, 
+import {
+  LayoutDashboard,
+  User,
+  Briefcase,
+  BookOpen,
+  MessageCircle,
+  Bell,
+  HelpCircle,
   LogOut,
   X,
   Search
@@ -14,18 +14,20 @@ import {
 import Swal from 'sweetalert2'
 import AuthService from '../../services/AuthService'
 import EmployeeNotificationService from '../../services/EmployeeNotificationService'
+import MessageService from '../../services/MessageService'
 import './EmployeeSidebar.css'
 
 const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout, onClose, onProfileClick }) => {
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [notificationCount, setNotificationCount] = useState(0)
+  const [messageCount, setMessageCount] = useState(0)
 
   const loadNotificationCount = async () => {
     try {
       const currentUser = user || AuthService.getCurrentUser()
       const userId = currentUser?._id || currentUser?.id
       if (!userId) return setNotificationCount(0)
-      
+
       const notifications = await EmployeeNotificationService.listForUser(userId)
       const unread = Array.isArray(notifications) ? notifications.filter(n => !n.read).length : 0
       setNotificationCount(unread)
@@ -35,10 +37,29 @@ const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout,
     }
   }
 
+  const loadMessageCount = async () => {
+    try {
+      const currentUser = user || AuthService.getCurrentUser()
+      const userId = currentUser?._id || currentUser?.id
+      if (!userId) return setMessageCount(0)
+
+      const conversations = await MessageService.getConversations()
+      const chatsWithUnread = Array.isArray(conversations) ? conversations.filter(conv => conv.unreadCount > 0).length : 0
+      setMessageCount(chatsWithUnread)
+    } catch (error) {
+      console.error('Error loading message count:', error)
+      setMessageCount(0)
+    }
+  }
+
   useEffect(() => {
     loadNotificationCount()
-    // Set up interval to refresh notification count every 30 seconds
-    const interval = setInterval(loadNotificationCount, 30000)
+    loadMessageCount()
+    // Set up interval to refresh counts every 30 seconds
+    const interval = setInterval(() => {
+      loadNotificationCount()
+      loadMessageCount()
+    }, 30000)
     return () => clearInterval(interval)
   }, [user])
 
@@ -93,15 +114,16 @@ const EmployeeSidebar = ({ currentPage, setCurrentPage, user, profile, onLogout,
     {
       section: 'Communication',
       items: [
-        { 
-          name: 'Messages', 
-          icon: MessageCircle, 
+        {
+          name: 'Messages',
+          icon: MessageCircle,
           id: 'messages',
-          active: currentPage === 'messages'
+          active: currentPage === 'messages',
+          badge: messageCount > 0 ? messageCount : null
         },
-        { 
-          name: 'Notifications', 
-          icon: Bell, 
+        {
+          name: 'Notifications',
+          icon: Bell,
           id: 'notifications',
           active: currentPage === 'notifications',
           badge: notificationCount > 0 ? notificationCount : null,
