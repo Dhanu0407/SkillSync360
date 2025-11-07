@@ -12,7 +12,8 @@
 
 .employee-profile.modal-profile {
   padding: 1.5rem;
-  padding-bottom: 2rem; /* Extra padding at bottom */
+  padding-bottom: 2rem;
+  /* Extra padding at bottom */
   max-width: 800px;
   background: transparent;
   box-shadow: none;
@@ -42,8 +43,13 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Header */
@@ -168,9 +174,10 @@
   border: none;
 }
 
-.employee-btn-edit {
+.employee-btn-editt {
   background: var(--primary-color);
   color: white;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
 }
 
 .employee-btn-edit:hover {
@@ -214,7 +221,8 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 0 1rem; /* Add horizontal padding */
+  padding: 0 1rem;
+  /* Add horizontal padding */
 }
 
 /* Photo Section */
@@ -349,14 +357,16 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.5rem;
-  padding: 0 0.5rem; /* Add horizontal padding to grid */
+  padding: 0 0.5rem;
+  /* Add horizontal padding to grid */
 }
 
 .employee-form-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-bottom: 1rem; /* Add bottom margin for better spacing */
+  margin-bottom: 1rem;
+  /* Add bottom margin for better spacing */
 }
 
 .employee-form-group label {
@@ -586,52 +596,55 @@
     padding: 1rem;
     margin: 0.5rem;
   }
-  
+
   .employee-profile-header {
     flex-direction: column;
     gap: 1rem;
     align-items: flex-start;
   }
-  
+
   .employee-profile-actions {
     width: 100%;
     justify-content: flex-end;
   }
-  
+
   .employee-profile-tabs {
     flex-direction: column;
     gap: 4px;
   }
-  
+
   .employee-tab {
     padding: 10px 16px;
     font-size: 0.85rem;
     min-height: 40px;
   }
-  
+
   .employee-profile-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
-    padding: 0 0.25rem; /* Reduce padding on mobile */
+    padding: 0 0.25rem;
+    /* Reduce padding on mobile */
   }
-  
+
   .employee-profile-content {
-    padding: 0 0.5rem; /* Reduce padding on mobile */
+    padding: 0 0.5rem;
+    /* Reduce padding on mobile */
   }
-  
+
   .employee-document-section {
-    padding: 0 0.25rem; /* Reduce padding on mobile */
+    padding: 0 0.25rem;
+    /* Reduce padding on mobile */
   }
-  
+
   .employee-experience-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .employee-edit-actions {
     flex-direction: column;
     width: 100%;
   }
-  
+
   .employee-btn-edit,
   .employee-btn-save,
   .employee-btn-cancel {
@@ -969,7 +982,8 @@
 /* Document & Certifications Styles */
 .employee-document-section {
   margin-bottom: 2rem;
-  padding: 0 0.5rem; /* Add horizontal padding */
+  padding: 0 0.5rem;
+  /* Add horizontal padding */
 }
 
 .employee-document-section h4 {
@@ -1200,22 +1214,22 @@
     padding: 0.75rem;
     margin: 0.25rem;
   }
-  
+
   .employee-tab {
     padding: 8px 12px;
     font-size: 0.8rem;
     min-height: 36px;
   }
-  
+
   .employee-tab svg {
     width: 16px;
     height: 16px;
   }
-  
+
   .employee-profile-section {
     padding: 1rem;
   }
-  
+
   .employee-photo-container {
     width: 100px;
     height: 100px;

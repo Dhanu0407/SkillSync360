@@ -908,7 +908,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       {!isModal && (
         <div className="employee-profile-actions">
           {!editing ? (
-            <button className="employee-btn-edit" onClick={() => setEditing(true)}>
+            <button className="employee-btn-editt" onClick={() => setEditing(true)}>
               <Edit3 size={16} />
               Edit Profile
             </button>
