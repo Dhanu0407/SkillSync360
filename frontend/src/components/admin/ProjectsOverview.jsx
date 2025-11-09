@@ -7,7 +7,6 @@ import {
   Clock, 
   CheckCircle, 
   AlertCircle, 
-  Plus,
   Search,
   Filter,
   Eye,
@@ -284,12 +283,6 @@ const ProjectsOverview = () => {
     }
   }
 
-  const handleCreateProject = () => {
-    setModalMode('create')
-    setSelectedProject(null)
-    setShowProjectModal(true)
-  }
-
   const handleEditProject = (project) => {
     setModalMode('edit')
     setSelectedProject(project)
@@ -393,12 +386,6 @@ const ProjectsOverview = () => {
         <div className="header-left">
           <h1>Projects Overview</h1>
           <p>Manage and monitor all projects across the organization</p>
-        </div>
-        <div className="header-actions">
-          <button className="btn-primary" onClick={handleCreateProject}>
-            <Plus size={20} />
-            Create Project
-          </button>
         </div>
       </div>
 
@@ -527,8 +514,10 @@ const ProjectsOverview = () => {
               {overviewData.recentProjects.slice(0, 5).map((project) => (
                 <div key={project._id} className="recent-project-item">
                   <div className="project-info">
-                    {getStatusIcon(project.status)}
-                    <div>
+                    <div className="project-status-icon">
+                      {getStatusIcon(project.status)}
+                    </div>
+                    <div className="project-info-content">
                       <div className="recent-project-title">
                         <Briefcase size={16} className="project-icon" />
                         <h4>{project.title}</h4>
