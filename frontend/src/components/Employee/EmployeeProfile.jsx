@@ -1196,28 +1196,27 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                     onChange={(e) => {
                       const selectedDate = new Date(e.target.value);
                       const today = new Date();
+                      const minAllowedDate = new Date();
+                      minAllowedDate.setFullYear(today.getFullYear() - 18); // 18 years before today
 
-                      // Calculate the year 18 years ago
-                      const eligibleYear = today.getFullYear() - 18;
-
-                      // Allowed range: Jan 1st to Dec 31st of eligible year
-                      const minAllowedDate = new Date(`${eligibleYear}-01-01`);
-                      const maxAllowedDate = new Date(`${eligibleYear}-12-31`);
-
-                      if (selectedDate < minAllowedDate || selectedDate > maxAllowedDate) {
-                        alert(`Please select a birth date between ${minAllowedDate.toISOString().split('T')[0]} and ${maxAllowedDate.toISOString().split('T')[0]}.`);
-                        return;
+                      // If user types a future or underage date
+                      if (selectedDate > minAllowedDate) {
+                        alert("You must be at least 18 years old.");
+                        return; // Stop updating the value
                       }
-                      handleInputChange(e); // valid date
+
+                      handleInputChange(e); // Proceed if valid
                     }}
                     disabled={!editing}
                     className={editing ? 'editable' : ''}
                     min="1900-01-01"
                     max={(() => {
-                      const eligibleYear = new Date().getFullYear() - 18;
-                      return `${eligibleYear}-12-31`;
+                      const today = new Date();
+                      today.setFullYear(today.getFullYear() - 18);
+                      return today.toISOString().split('T')[0];
                     })()}
                   />
+
                 </div>
                 <div className="employee-form-group">
                   <label>Gender</label>
