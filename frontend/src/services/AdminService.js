@@ -143,6 +143,18 @@ const AdminService = {
     }
   },
 
+  // Resource Management (e.g., video or PDF)
+deleteCourseResource: async (courseId, resourceId) => {
+  try {
+    const response = await api.delete(`/courses/${courseId}/resources/${resourceId}`)
+    return response.data
+  } catch (error) {
+    console.error('Error deleting course resource:', error)
+    throw error
+  }
+},
+
+
   getSubroles: async () => {
     try {
       const response = await api.get('/users/subroles')

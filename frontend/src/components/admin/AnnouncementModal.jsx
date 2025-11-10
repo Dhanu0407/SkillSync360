@@ -15,6 +15,18 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const currentUser = AuthService.getCurrentUser();
+  // 🔹 Add static department list here
+  const departments = [
+    'Human Resources',
+    'Finance',
+    'Engineering',
+    'Sales',
+    'Marketing',
+    'Operations',
+    'IT Support',
+    'Customer Service',
+    'Product Management',
+  ];
 
   if (!open) return null;
 
@@ -90,13 +102,13 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
         style={{
           width: 720,
           maxWidth: '95%',
-          background: '#fff',
+          background: 'var(--gradient-primary)',
           borderRadius: 10,
           padding: 20,
           boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background:'var(--gradient-primary)',}}>
           <h3 style={{ margin: 0 }}>Create Announcement</h3>
           <button className="employee-btn" onClick={onClose} style={{ padding: '6px 10px' }}>
             Close
@@ -148,12 +160,33 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
               </select>
             </div>
 
-            {audience === 'Department' && (
+            {/* {audience === 'Department' && (
               <div>
                 <label style={{ display: 'block', marginBottom: 6 }}>Department</label>
-                <input value={department} onChange={(e) => setDepartment(e.target.value)} className="input" style={{ width: '100%', padding: 8 }} />
+                <select value={department} onChange={(e) => setDepartment(e.target.value)} className="input" style={{ width: '100%', padding: 8 }} />
+             
               </div>
-            )}
+            )} */}
+
+               {/* 🔹 Replace your input with this dropdown */}
+        {audience === 'Department' && (
+          <div>
+            <label style={{ display: 'block', marginBottom: 6 }}>Department</label>
+            <select
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              style={{ width: '100%', padding: 8 }}
+              required
+            >
+              <option value="">Select Department</option>
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
             <div>
               <label style={{ display: 'block', marginBottom: 6 }}>Priority</label>

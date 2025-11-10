@@ -23,7 +23,11 @@ const CourseModal = ({
   isOpen, 
   onClose, 
   onSave, 
-  isEditMode = false 
+  isEditMode = false ,
+onDeleteResource,
+ onEdit ,
+   onDelete,
+   onEditResource // ← Make sure this is included here
 }) => {
   const [formData, setFormData] = useState({
     title: '',
@@ -41,7 +45,10 @@ const CourseModal = ({
     startDate: '',
     endDate: '',
     maxStudents: 0,
-    objectives: []
+    objectives: [],
+     videos: [], // New field
+  pdfs: [] ,   // New field
+  existingVideos: [] // For old videos from server
   })
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -58,7 +65,11 @@ const CourseModal = ({
   const difficulties = ['Beginner', 'Intermediate', 'Advanced', 'Expert']
 
   useEffect(() => {
+      if (!isOpen) return
     if (course) {
+         // Filter resources by type
+    const videos = course.resources.filter(r => r.type === 'video')||[];
+    const pdfs = course.resources.filter(r => r.type === 'document')||[];
       setFormData({
         title: course.title || '',
         description: course.description || '',
@@ -75,10 +86,16 @@ const CourseModal = ({
         startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
         endDate: course.endDate ? new Date(course.endDate).toISOString().split('T')[0] : '',
         maxStudents: course.maxStudents || 0,
-        objectives: course.objectives || []
+        objectives: course.objectives || [],
+       videos,
+      pdfs
+      
       })
     } else {
+       const videos = [];
+    const pdfs = [];
       setFormData({
+
         title: '',
         description: '',
         category: '',
@@ -94,11 +111,46 @@ const CourseModal = ({
         startDate: '',
         endDate: '',
         maxStudents: 0,
-        objectives: []
+        objectives: [],
+         videos: [], // <-- add this
+      pdfs: []  ,  // <-- add this
+      
       })
+       console.log('[Modal] Synced formData with course resources:', { videos, pdfs });
     }
     setErrors({})
   }, [course, isOpen])
+// When modal opens, sync only once
+// useEffect(() => {
+//   if (!isOpen || !course) return; // ✅ exit early if modal is closed or course is null
+
+//   const courseVideos = course.resources?.filter(r => r.type === 'video') || [];
+//   const coursePDFs = course.resources?.filter(r => r.type === 'document') || [];
+
+//   setFormData(prev => ({
+//     ...prev,
+//     title: course.title || prev.title,
+//     description: course.description || prev.description,
+//     category: course.category || prev.category,
+//     duration: course.duration || prev.duration,
+//     durationValue: course.durationValue || prev.durationValue,
+//     durationUnit: course.durationUnit || prev.durationUnit,
+//     difficulty: course.difficulty || prev.difficulty,
+//     skillsCovered: course.skillsCovered || prev.skillsCovered,
+//     prerequisites: course.prerequisites || prev.prerequisites,
+//     instructor: course.instructor || prev.instructor,
+//     price: course.price || prev.price,
+//     status: course.status || prev.status,
+//     startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : prev.startDate,
+//     endDate: course.endDate ? new Date(course.endDate).toISOString().split('T')[0] : prev.endDate,
+//     maxStudents: course.maxStudents || prev.maxStudents,
+//     objectives: course.objectives || prev.objectives,
+//     videos: courseVideos,
+//     pdfs: coursePDFs
+//   }));
+
+//   console.log('[Modal] Synced formData with updated course resources:', { videos: courseVideos, pdfs: coursePDFs });
+// }, [course?.resources, isOpen]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -507,31 +559,113 @@ const CourseModal = ({
     return newErrors
   }
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
+  // const handleSubmit = (e) => {
+  //   e.preventDefault()
 
-    console.log('CourseModal: Form submitted with data:', formData)
+  //   console.log('CourseModal: Form submitted with data:', formData)
 
-    const validationErrors = validateForm()
-    if (Object.keys(validationErrors).length === 0) {
-      // Combine durationValue and durationUnit into duration string
-      const submitData = {
-        ...formData,
-        duration: `${formData.durationValue} ${formData.durationUnit}`
-      }
-      console.log('CourseModal: Sending course data:', submitData)
-      onSave(submitData)
-    } else {
-      console.log('CourseModal: Form validation failed')
-      const missing = Object.values(validationErrors)
-      Swal.fire({
-        icon: 'error',
-        title: 'Please fix the following',
-        html: `<ul style="text-align:left; margin:0; padding-left:18px;">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`,
-        confirmButtonColor: '#14b8a6'
-      })
-    }
+  //   const validationErrors = validateForm()
+  //   if (Object.keys(validationErrors).length === 0) {
+  //     // Combine durationValue and durationUnit into duration string
+  //     const submitData = {
+  //       ...formData,
+  //       duration: `${formData.durationValue} ${formData.durationUnit}`
+  //     }
+  //     console.log('CourseModal: Sending course data:', submitData)
+  //     onSave(submitData)
+  //   } else {
+  //     console.log('CourseModal: Form validation failed')
+  //     const missing = Object.values(validationErrors)
+  //     Swal.fire({
+  //       icon: 'error',
+  //       title: 'Please fix the following',
+  //       html: `<ul style="text-align:left; margin:0; padding-left:18px;">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`,
+  //       confirmButtonColor: '#14b8a6'
+  //     })
+  //   }
+  // }
+const handleDeleteVideo = (video, index) => {
+  console.log('[Modal] Deleting video:', video, 'at index', index);
+
+  setFormData(prev => {
+    const updatedVideos = prev.videos.filter((_, i) => i !== index);
+    console.log('[Modal] Updated videos:', updatedVideos);
+    return { ...prev, videos: updatedVideos };
+  });
+
+  if (video._id &&onDelete) {
+    console.log('[Modal] Calling onDelete for video:', video);
+    onDelete(video);
+  } else {
+    console.log('[Modal] onDelete not defined');
   }
+};
+
+const handleDeletePDF = (pdf, index) => {
+  console.log('[Modal] Deleting PDF:', pdf, 'at index', index);
+
+  setFormData(prev => {
+    const updatedPDFs = prev.pdfs.filter((_, i) => i !== index);
+    console.log('[Modal] Updated PDFs:', updatedPDFs);
+    return { ...prev, pdfs: updatedPDFs };
+  });
+
+  if (pdf._id &&onDelete) {
+    console.log('[Modal] Calling onDelete for PDF:', pdf);
+    onDelete(pdf);
+  } else {
+    console.log('[Modal] onDelete not defined');
+  }
+};
+
+
+const handleSubmit = (e) => {
+  e.preventDefault()
+
+  console.log('CourseModal: Form submitted with data:', formData)
+
+  // Validate the form as before
+  const validationErrors = validateForm()
+  if (Object.keys(validationErrors).length === 0) {
+    // Create FormData for file uploads
+    const submitData = new FormData()
+
+    // Append all fields
+    submitData.append('title', formData.title)
+    submitData.append('description', formData.description)
+    submitData.append('category', formData.category)
+    submitData.append('duration', `${formData.durationValue} ${formData.durationUnit}`)
+    submitData.append('difficulty', formData.difficulty)
+    submitData.append('instructor', formData.instructor)
+    submitData.append('price', formData.price)
+    submitData.append('status', formData.status)
+    submitData.append('startDate', formData.startDate)
+    submitData.append('endDate', formData.endDate)
+    submitData.append('maxStudents', formData.maxStudents)
+    submitData.append('skillsCovered', JSON.stringify(formData.skillsCovered))
+    submitData.append('prerequisites', JSON.stringify(formData.prerequisites))
+    submitData.append('objectives', JSON.stringify(formData.objectives))
+    // Append all files under 'resources'
+    if ((formData.videos && formData.videos.length > 0) || (formData.pdfs && formData.pdfs.length > 0)) {
+      formData.videos.forEach(video => submitData.append('resources', video))
+      formData.pdfs.forEach(pdf => submitData.append('resources', pdf))
+    }
+
+    console.log('CourseModal: Sending course data (FormData)')
+
+    // Call onSave with FormData
+    onSave(submitData)
+  } else {
+    console.log('CourseModal: Form validation failed')
+    const missing = Object.values(validationErrors)
+    Swal.fire({
+      icon: 'error',
+      title: 'Please fix the following',
+      html: `<ul style="text-align:left; margin:0; padding-left:18px;">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`,
+      confirmButtonColor: '#14b8a6'
+    })
+  }
+}
 
   if (!isOpen) return null
 
@@ -776,7 +910,122 @@ const CourseModal = ({
               {errors.endDate && <span className="error-text">{errors.endDate}</span>}
               {errors.dateRange && <span className="error-text">{errors.dateRange}</span>}
             </div>
-          </div>
+
+</div>
+
+
+
+
+{/* Videos Upload */}
+ <div className="form-group">
+  <label className="form-label">
+    <FileText size={16} />
+    Videos
+  </label>
+  <input
+    type="file"
+    accept="video/*"
+    multiple
+    onChange={(e) => {
+      const files = Array.from(e.target.files)
+      setFormData(prev => ({
+        ...prev,
+        videos: [...(prev.videos || []), ...files]
+      }))
+    }}
+  />
+  <div className="array-items">
+{/* Videos */}
+ <div className="video-list">
+  {formData.videos.map((video, index) => (
+    <div key={index} className="video-item" style={{ marginBottom: '4px' }}>
+           {/* Video preview */}
+        <div style={{ marginBottom: '4px' }}>
+          {video instanceof File ? (
+            <video
+              src={URL.createObjectURL(video)}
+              controls
+              width="320" height="180" 
+              style={{ display: 'block', marginBottom: '4px' }}
+            />
+          ) : (
+            <video
+              src={video.url}
+              controls
+              width="320" height="180"
+              style={{ display: 'block', marginBottom: '4px' }}
+            />
+          )}
+        </div>
+      {/* File name */}
+       <div>{video.fileName || video.name || video.url}</div>
+
+      {/* Separate delete button */}
+       <div style={{ marginTop: '2px' }}>
+        <button
+          type="button"
+          onClick={() => handleDeleteVideo(video, index)}
+          style={{ cursor: 'pointer' }}
+            className="delete-btn"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  ))} 
+
+
+</div>
+</div>
+</div>
+
+
+
+
+{/* PDFs Upload */}
+<div className="form-group">
+  <label className="form-label">
+    <FileText size={16} />
+    PDFs
+  </label>
+  <input
+    type="file"
+    accept="application/pdf"
+    multiple
+    onChange={(e) => {
+      const files = Array.from(e.target.files)
+      setFormData(prev => ({
+        ...prev,
+        pdfs: [...prev.pdfs, ...files]
+      }))
+    }}
+  />
+  <div className="array-items">
+{/* PDFs */}
+<div className="pdf-list">
+  {formData.pdfs.map((pdf, index) => (
+    <div key={index} className="pdf-item" style={{ marginBottom: '4px' }}>
+      {/* File name */}
+      <div>{pdf.fileName || pdf.name || pdf.url}</div>
+
+      {/* Separate delete button */}
+      <div style={{ marginTop: '2px' }}>
+        <button
+          type="button"
+          onClick={() => handleDeletePdf(pdf, index)}
+          style={{ cursor: 'pointer' }}
+            className="delete-btn"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  ))}
+</div>
+</div>
+</div>
+
+
 
           {/* Skills Covered */}
           <div className="form-group">

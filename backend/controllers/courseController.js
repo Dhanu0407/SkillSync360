@@ -662,5 +662,35 @@ const updateCourse = async (req, res) => {
   }
 };
 
-module.exports = { uploadResources, createCourse, getAllCourses, deleteCourse, updateCourse };
+// Delete a single resource from a course
+const deleteCourseResource = async (req, res) => {
+  const { courseId, resourceId } = req.params;
+
+  try {
+    const course = await Course.findById(courseId);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    // Find the resource to delete
+    const resource = course.resources.find(r => r._id.toString() === resourceId);
+    if (!resource) return res.status(404).json({ message: 'Resource not found' });
+
+    // Delete from Cloudinary if it has a publicId and is not a link
+    if (resource.publicId && resource.type !== 'link') {
+      const resourceType = resource.cloudinaryResourceType || 
+        (resource.type === 'image' ? 'image' : (resource.type === 'video' || resource.type === 'audio') ? 'video' : 'raw');
+      await cloudinary.uploader.destroy(resource.publicId, { resource_type: resourceType });
+    }
+
+    // Remove resource from course
+    course.resources = course.resources.filter(r => r._id.toString() !== resourceId);
+    await course.save();
+
+    res.status(200).json({ message: 'Resource deleted successfully', resources: course.resources });
+  } catch (err) {
+    console.error('[Backend] Delete resource error:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+module.exports = { uploadResources, createCourse, getAllCourses, deleteCourse, updateCourse,deleteCourseResource  };
 

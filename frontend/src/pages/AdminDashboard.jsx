@@ -301,6 +301,112 @@ function AdminDashboard() {
       setRefreshing(false)
     }
   }
+  // Delete a resource (video or PDF) from a course
+// const handleDeleteResourceFromParent = (resourceToDelete) => {
+//   if (!selectedCourse) return;
+
+//   console.log('Deleting resource:', resourceToDelete);
+
+//   // Update the selected course's resources
+//   const updatedCourse = {
+//     ...selectedCourse,
+//     resources: selectedCourse.resources.filter(
+//       (res) =>
+//         // match by _id if exists, otherwise by name/url
+//         res._id
+//           ? res._id !== resourceToDelete._id
+//           : res.name !== resourceToDelete.url
+//     ),
+//   };
+
+//   // Update the courses state
+//   setCourses((prevCourses) =>
+//     prevCourses.map((course) =>
+//       course.id === updatedCourse.id ? updatedCourse : course
+//     )
+//   );
+
+//   // Also update selectedCourse so the modal reflects changes
+//   setSelectedCourse(updatedCourse);
+
+//   // Optional: make API call to delete resource from backend
+//   // fetch(`/api/courses/${updatedCourse.id}/resources/${resourceToDelete.id}`, { method: 'DELETE' })
+//   //   .then(res => res.json())
+//   //   .then(data => console.log('Deleted resource on server:', data))
+//   //   .catch(err => console.error(err));
+// };
+// Only updates the course list and backend
+
+
+// const handleDeleteResourceFromParent  = async (resourceToDelete) => {
+//   if (!selectedCourse) return;
+
+//   const updatedResources = selectedCourse.resources.filter(res => {
+//     if (res._id && resourceToDelete._id) return res._id !== resourceToDelete._id;
+//     return res.url !== resourceToDelete.url;
+//   });
+
+//   setSelectedCourse(prev => ({ ...prev, resources: updatedResources }));
+//   setCourses(prev =>
+//     prev.map(c =>
+//       c._id === selectedCourse._id ? { ...c, resources: updatedResources } : c
+//     )
+//   );
+
+//   if (resourceToDelete._id) {
+//     try {
+//       const res = await AdminService.deleteCourseResource(resourceToDelete._id); // makes sure it sends token
+//       if (res.ok) {
+//         Swal.fire('Deleted!', 'Resource has been deleted.', 'success');
+//       } else {
+//         throw new Error('Delete failed');
+//       }
+//     } catch (error) {
+//       console.error(error);
+//       Swal.fire('Error', 'Could not delete resource.', 'error');
+//     }
+//   }else {
+//   console.warn('Resource has no _id, skipping backend delete:', resourceToDelete);
+//   Swal.fire('Info', 'Resource is not saved yet, removed locally.', 'info');
+// }
+// };
+
+const handleDeleteResourceFromParent = async (resourceToDelete) => {
+  if (!selectedCourse) return;
+
+  // Remove from local state
+  const updatedResources = selectedCourse.resources.filter(res => {
+    if (res._id && resourceToDelete._id) return res._id !== resourceToDelete._id;
+    return res.url !== resourceToDelete.url;
+  });
+
+  setSelectedCourse(prev => ({ ...prev, resources: updatedResources }));
+  setCourses(prev =>
+    prev.map(c =>
+      c._id === selectedCourse._id ? { ...c, resources: updatedResources } : c
+    )
+  );
+
+  // Only call backend if resource has an _id
+  if (resourceToDelete._id) {
+    try {
+      const res = await AdminService.deleteCourseResource(resourceToDelete._id); // <-- use resourceToDelete
+      if (res.status === 200 || res.status === 204) {
+        Swal.fire('Deleted!', 'Resource has been deleted.', 'success');
+      } else {
+        throw new Error('Delete failed');
+      }
+    } catch (error) {
+      console.error('Error deleting course resource:', error);
+      Swal.fire('Error', 'Could not delete resource.', 'error');
+    }
+  } else {
+    // Resource has no _id (not saved to backend yet)
+    Swal.fire('Info', 'Resource removed locally.', 'info');
+  }
+};
+
+
 
   const handleRefresh = async () => {
     // Refresh user data first
@@ -1183,6 +1289,9 @@ function AdminDashboard() {
             }}
             onSave={handleCourseSave}
             isEditMode={isCourseEditMode}
+            onEdit={handleEditFromCourseView}
+            //onDelete={(resource) => handleDeleteResourceFromParent(resource)} // ← important!
+             onDelete={handleDeleteResourceFromParent} // ✅ this must match modal prop
           />
 
           {/* Course View Modal */}
@@ -1194,6 +1303,9 @@ function AdminDashboard() {
               setSelectedCourse(null)
             }}
             onEdit={handleEditFromCourseView}
+             isEditMode={isCourseEditMode}
+
+//onDelete={handleDeleteResourceFromParent} // ← must match modal prop
           />
 
     </div>

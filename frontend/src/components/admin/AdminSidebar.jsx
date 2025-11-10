@@ -78,12 +78,12 @@ useEffect(() => {
           id: 'courses',
           active: currentPage === 'courses'
         },
-        { 
-          name: 'Skills & Learning', 
-          icon: GraduationCap, 
-          id: 'skills-learning',
-          active: currentPage === 'skills-learning'
-        }
+        // { 
+        //   name: 'Skills & Learning', 
+        //   icon: GraduationCap, 
+        //   id: 'skills-learning',
+        //   active: currentPage === 'skills-learning'
+        // }
       ]
     },
     {

@@ -56,7 +56,16 @@ const applicationUpload = upload.fields([
   { name: "certifications", maxCount: 5 },
 ]);
 
+// For Courses (videos + pdfs)
+const courseUpload = upload.fields([
+  { name: "videos", maxCount: 10 },  // Allow up to 10 videos
+  { name: "pdfs", maxCount: 5 }      // Allow up to 5 PDFs
+]);
+
+//module.exports = { applicationUpload, uploadAttachment, courseUpload };
+
+
 // ✅ For Project Attachments (single file upload)
 const uploadAttachment = upload;
 
-module.exports = { applicationUpload, uploadAttachment };
+module.exports = { applicationUpload, uploadAttachment ,courseUpload};

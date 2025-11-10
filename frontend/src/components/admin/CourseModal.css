@@ -282,6 +282,24 @@
     transform: rotate(360deg);
   }
 }
+/* CourseModal.css */
+
+/* Delete button style */
+.delete-btn {
+  background-color: red; /* red background */
+  color: black;          /* black text */
+  border: none;          /* remove default border */
+  padding: 1px 1px;     /* small padding */
+  border-radius: 4px;    /* rounded corners */
+  cursor: pointer;       /* pointer on hover */
+  font-weight: bold;     /* make text bold */
+   font-size: 12px;       /* smaller font size */
+  transition: background-color 0.2s ease;
+}
+
+.delete-btn:hover {
+  background-color: darkred; /* darker red on hover */
+}
 
 /* Responsive Design */
 @media (max-width: 768px) {
