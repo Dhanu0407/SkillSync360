@@ -240,6 +240,27 @@ console.log("➡️ [createUser] called — payload:", JSON.stringify(req.body).
   try {
     const { firstName, lastName, email, department, role, subrole, assignedManager, status, password } = req.body;
 
+    // Resolve company name: prefer explicit payload, fall back to current admin's company
+    let companyName = '';
+    if (typeof req.body.companyName === 'string' && req.body.companyName.trim()) {
+      companyName = req.body.companyName.trim();
+    } else if (req.user?.companyName && typeof req.user.companyName === 'string') {
+      companyName = req.user.companyName.trim();
+    }
+
+    if (!companyName) {
+      return res.status(400).json({ message: 'Company name is required' });
+    }
+
+    // Determine admin owner for non-admin accounts
+    let adminOwnerId = null;
+    if (role !== 'Admin') {
+      adminOwnerId = req.body.adminId || req.user?._id;
+      if (!adminOwnerId) {
+        return res.status(400).json({ message: 'Admin reference is required for this user' });
+      }
+    }
+
     // Basic validations
     const firstNameTrimmed = (firstName || '').trim();
     const lastNameTrimmed = (lastName || '').trim();
@@ -334,7 +355,9 @@ console.log("➡️ [createUser] called — payload:", JSON.stringify(req.body).
       employeeId,
       assignedManager: role === 'Employee' ? assignedManager : undefined, // Only set for employees
       status: status || 'Active',
-      password
+      password,
+      companyName,
+      ...(adminOwnerId ? { adminId: adminOwnerId } : {})
     });
 
     const savedUser = await newUser.save();
