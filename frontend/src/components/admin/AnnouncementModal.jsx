@@ -102,18 +102,47 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
         style={{
           width: 720,
           maxWidth: '95%',
-          background: 'var(--gradient-primary)',
+          //background: 'var(--gradient-primary)',
           borderRadius: 10,
           padding: 20,
+          //padding: 1.5rem 2rem,
           boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
         }}
       >
-        <div  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background:'var(--gradient-primary)',}}>
+        {/* <div className='card-header' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background:'var(--gradient-primary)',padding: 10,  borderRadius: 10,   }}>
           <h3 style={{ margin: 0 }}>Create Announcement</h3>
-          <button className="employee-btn" onClick={onClose} style={{ padding: '6px 10px' }}>
-            Close
+          <button className="employee-btn" onClick={onClose} style={{  background:'var(--gradient-primary)',  borderRadius: 10,border:'none'}}>
+            X
           </button>
-        </div>
+        </div> */}
+        <div
+  style={{
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    background: 'var(--gradient-primary)',
+    padding: '15px 15px',
+    borderRadius: '7px',
+    width:680,
+  }}
+>
+  <h3 style={{ margin: 0 }}>Create Announcement</h3>
+  <button
+    className="employee-btn"
+    onClick={onClose}
+    style={{
+      background: 'var(--gradient-primary)',
+      borderRadius: '8px',
+      border: 'none',
+      color: '#fff',
+      padding: '5px 10px',
+      cursor: 'pointer'
+    }}
+  >
+    X
+  </button>
+</div>
+
 
         <form onSubmit={handleSubmit} style={{ marginTop: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -152,7 +181,7 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
 
             <div>
               <label style={{ display: 'block', marginBottom: 6 }}>Audience</label>
-              <select value={audience} onChange={(e) => setAudience(e.target.value)} style={{ width: '100%', padding: 8 }}>
+              <select value={audience} onChange={(e) => setAudience(e.target.value)} style={{ width: '100%', padding: 8}}>
                 <option value="All">All</option>
                 <option value="Managers">Managers</option>
                 <option value="Employees">Employees</option>

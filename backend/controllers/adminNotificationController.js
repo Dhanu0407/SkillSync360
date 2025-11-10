@@ -216,7 +216,14 @@ const getAdminNotifications = async (req, res) => {
 
     const notifications = await AdminNotification.find({ userId })
       .populate("recipients", "firstName lastName email role")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
+
+          // 🟢 Add `isRead` property (for filtering in frontend)
+    const formattedNotifications = notifications.map((n) => ({
+      ...n,
+      isRead: n.readBy?.some((id) => id.toString() === userId.toString()) || false,
+    }));
 
     res.json({ success: true, notifications });
   } catch (err) {
@@ -230,10 +237,20 @@ const getAllAdminNotifications = async (req, res) => {
     const notifications = await AdminNotification.find()
       .populate("userId", "firstName lastName email role")
       .populate("recipients", "firstName lastName email role")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
-    res.json({ success: true, notifications });
+          // 🟢 If you have a logged-in admin, use their ID for read detection
+    const adminId = req.user?._id;
+
+    const formattedNotifications = notifications.map((n) => ({
+      ...n,
+      isRead: n.readBy?.some((id) => id.toString() === adminId?.toString()) || false,
+    }));
+
+    res.json({ success: true, notifications: formattedNotifications});
   } catch (err) {
+    console.error("Error fetching all admin notifications:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
