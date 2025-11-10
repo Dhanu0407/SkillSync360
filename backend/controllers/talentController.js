@@ -267,7 +267,7 @@ for (const admin of admins) {
     admin._id,
     "transfer_request_admin",
     "New Transfer Request Created",
-    `Manager ${employeeUser.firstName} ${employeeUser.lastName}'s transfer request was initiated by Manager ${currentManagerName} to Manager ${newManagerName} for project "${project.title}".`,
+    `Employee ${employeeUser.firstName} ${employeeUser.lastName}'s transfer request was initiated by Manager ${currentManagerName} to Manager ${newManagerName} for project "${project.title}".`,
     [admin._id], // ✅ recipients array
     `/admin/transfer-requests`,
     "high"
@@ -878,7 +878,7 @@ await createAdminNotificationForEvent(
   currentManagerId,
   "transfer_request_admin",
   "Transfer Request Rejected",
-  `Manager ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName}'s transfer was rejected by manager ${req.user.firstName} ${req.user.lastName} for project "${transferRequest.projectId.title}".`,
+  `Employee ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName}'s transfer was rejected by manager ${req.user.firstName} ${req.user.lastName} for project "${transferRequest.projectId.title}".`,
   adminIds,
   `/projects/${transferRequest.projectId._id}/applications`,
   "medium"
