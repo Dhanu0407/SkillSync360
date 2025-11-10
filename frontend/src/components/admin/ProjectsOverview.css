@@ -312,54 +312,62 @@
 }
 
 .department-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.35fr) minmax(0, 1fr) auto;
   align-items: center;
   gap: 1rem;
 }
 
 .department-name {
-  min-width: 120px;
   font-weight: 500;
   color: var(--text-primary);
+  text-align: left;
+  margin: 0;
 }
 
 .department-bar {
-  flex: 1;
-  height: 8px;
+  width: 100%;
+  height: 10px;
   background: var(--bg-secondary);
-  border-radius: 4px;
+  border-radius: 999px;
   overflow: hidden;
+  position: relative;
 }
 
 .department-fill {
   height: 100%;
   background: var(--gradient-primary);
   transition: width 0.3s ease;
+  min-width: 6px;
+  border-radius: inherit;
 }
 
 .department-count {
   font-weight: 600;
   color: var(--text-primary);
-  min-width: 30px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
 }
 
 /* Recent Projects */
 .recent-projects {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1rem;
 }
 
 .recent-project-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
   padding: 1rem;
   background: var(--bg-secondary);
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--border-color);
   transition: all 0.3s ease;
+  height: 100%;
 }
 
 .recent-project-item:hover {
@@ -369,8 +377,24 @@
 
 .project-info {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.75rem;
+  width: 100%;
+}
+
+.project-status-icon svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary-color);
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.project-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
 }
 
 .project-info h4 {
@@ -382,6 +406,7 @@
 .project-info p {
   color: var(--text-secondary);
   font-size: 0.875rem;
+  margin: 0.25rem 0 0;
 }
 
 .recent-project-title {
@@ -406,7 +431,7 @@
 .recent-project-description {
   color: var(--text-muted) !important;
   font-size: 0.75rem !important;
-  margin-top: 0.25rem !important;
+  margin-top: 0.15rem !important;
   font-style: italic;
 }
 

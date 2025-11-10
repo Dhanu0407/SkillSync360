@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Calendar, 
-  Award, 
-  Briefcase, 
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Award,
+  Briefcase,
   Edit3,
   Save,
   X,
@@ -31,7 +31,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   useEffect(() => {
     loadProfile()
   }, [])
-  
+
   // Cleanup validation timers on unmount
   useEffect(() => {
     return () => {
@@ -69,16 +69,16 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           }) : [],
           workExperience: profileData.workExperience || { years: 0, months: 0, days: 0 },
           completedProjects: profileData.completedProjects || 0,
-          birthDate: profileData.birthDate ? (typeof profileData.birthDate === 'string' ? 
-            (profileData.birthDate.includes('T') ? profileData.birthDate.split('T')[0] : profileData.birthDate) : 
+          birthDate: profileData.birthDate ? (typeof profileData.birthDate === 'string' ?
+            (profileData.birthDate.includes('T') ? profileData.birthDate.split('T')[0] : profileData.birthDate) :
             profileData.birthDate) : '',
           gender: profileData.gender || '',
           nationalId: profileData.nationalId || '',
           maritalStatus: profileData.maritalStatus || 'Single',
           nationality: profileData.nationality || '',
           bloodGroup: profileData.bloodGroup || '',
-          joiningDate: profileData.joiningDate ? (typeof profileData.joiningDate === 'string' ? 
-            (profileData.joiningDate.includes('T') ? profileData.joiningDate.split('T')[0] : profileData.joiningDate) : 
+          joiningDate: profileData.joiningDate ? (typeof profileData.joiningDate === 'string' ?
+            (profileData.joiningDate.includes('T') ? profileData.joiningDate.split('T')[0] : profileData.joiningDate) :
             profileData.joiningDate) : '',
           interests: profileData.interests || [],
           photo: null,
@@ -197,7 +197,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         ...prev,
         [name]: nextValue
       }))
-      
+
       // Real-time validation for email
       validationTimers.current[name] = setTimeout(() => {
         const trimmed = nextValue.trim()
@@ -225,12 +225,12 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         ...prev,
         [name]: value
       }))
-      
+
       // Real-time validation for other fields
       validationTimers.current[name] = setTimeout(() => {
         const trimmedValue = value.trim()
         let errorMsg = null
-        
+
         if (name === 'firstName') {
           if (trimmedValue && trimmedValue.length < 2) {
             errorMsg = 'First Name must be at least 2 characters long'
@@ -244,7 +244,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
             errorMsg = 'Location must be at least 2 characters long'
           }
         }
-        
+
         // Update errors
         setFieldErrors(prev => {
           const newErrors = { ...prev }
@@ -271,7 +271,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault()
       const newSkill = e.target.value.trim()
-      if (newSkill && !formData.skills.some(skill => 
+      if (newSkill && !formData.skills.some(skill =>
         (typeof skill === 'string' ? skill : skill.name) === newSkill
       )) {
         setFormData(prev => ({
@@ -287,8 +287,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     e.preventDefault()
     const pastedText = e.clipboardData.getData('text')
     const skills = pastedText.split(',').map(s => s.trim()).filter(s => s.length > 0)
-    const newSkills = skills.filter(skill => 
-      !formData.skills.some(existingSkill => 
+    const newSkills = skills.filter(skill =>
+      !formData.skills.some(existingSkill =>
         (typeof existingSkill === 'string' ? existingSkill : existingSkill.name) === skill
       )
     )
@@ -412,13 +412,13 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
 
       if (result.isConfirmed) {
         await EmployeeProfileService.deleteCertification(certToDelete.url)
-        
+
         // Update local state
         setProfile(prev => ({
           ...prev,
           certifications: prev.certifications.filter(cert => cert.url !== certToDelete.url)
         }))
-        
+
         setFormData(prev => ({
           ...prev,
           certifications: prev.certifications.filter(cert => cert.url !== certToDelete.url)
@@ -486,7 +486,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const handleDownload = async (url, filename, type = 'certification') => {
     try {
       console.log('Downloading file:', url, filename, type)
-      
+
       // Check if URL is valid
       if (!url) {
         Swal.fire({
@@ -500,7 +500,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
 
       // Use the new backend download endpoint
       const blob = await EmployeeProfileService.downloadEmployeeFile(type, url)
-      
+
       // Create blob URL and download
       const blobUrl = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
@@ -509,19 +509,19 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
       link.style.display = 'none'
-      
+
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-      
+
       // Clean up blob URL
       window.URL.revokeObjectURL(blobUrl)
-      
+
       console.log('Download initiated for:', filename)
-      
+
     } catch (error) {
       console.error('Download failed:', error)
-      
+
       // Fallback: try direct URL download
       try {
         const link = document.createElement('a')
@@ -530,7 +530,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         link.target = '_blank'
         link.rel = 'noopener noreferrer'
         link.style.display = 'none'
-        
+
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
@@ -550,7 +550,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const handleDownloadAlternative = (url, filename) => {
     try {
       console.log('Alternative download method:', url, filename)
-      
+
       if (!url) {
         Swal.fire({
           icon: 'error',
@@ -581,7 +581,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const handleSave = async () => {
     try {
       setSaving(true)
-      
+
       // Prepare employee profile data (exclude user fields and interests)
       const employeeData = {
         firstName: formData.firstName || '',
@@ -606,7 +606,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         resume: formData.resume,
         certifications: formData.certifications
       }
-      
+
       // Handle empty strings - convert to null for backend (except for required fields)
       Object.keys(employeeData).forEach(key => {
         // Keep firstName and lastName as empty strings for validation
@@ -614,11 +614,11 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           employeeData[key] = null
         }
       })
-      
+
       // Frontend validation for required fields with inline error display
       const errors = {}
       let hasErrors = false
-      
+
       // Validate Email (required and must be valid format)
       if (!formData.email || formData.email.trim() === '') {
         errors.email = 'Email is required'
@@ -630,7 +630,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           hasErrors = true
         }
       }
-      
+
       // Validate First Name
       if (!employeeData.firstName || employeeData.firstName.trim() === '') {
         errors.firstName = 'First Name is required'
@@ -639,7 +639,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errors.firstName = 'First Name must be at least 2 characters long'
         hasErrors = true
       }
-      
+
       // Validate Last Name
       if (!employeeData.lastName || employeeData.lastName.trim() === '') {
         errors.lastName = 'Last Name is required'
@@ -648,7 +648,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errors.lastName = 'Last Name must be at least 2 characters long'
         hasErrors = true
       }
-      
+
       // Validate Phone (exactly 10 digits)
       if (!employeeData.phone || String(employeeData.phone).trim() === '') {
         errors.phone = 'Phone is required'
@@ -657,7 +657,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errors.phone = 'Phone number must be exactly 10 digits'
         hasErrors = true
       }
-      
+
       // Validate Location
       if (!employeeData.location || employeeData.location.trim() === '') {
         errors.location = 'Location is required'
@@ -666,19 +666,19 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         errors.location = 'Location must be at least 2 characters long'
         hasErrors = true
       }
-      
+
       if (hasErrors) {
         setFieldErrors(errors)
         setSaving(false)
-        
+
         // Scroll to the first error field after a short delay to allow state to update
         setTimeout(() => {
           const firstErrorField = Object.keys(errors)[0]
           if (firstErrorField) {
             const errorElement = document.querySelector(`input[name="${firstErrorField}"], textarea[name="${firstErrorField}"]`)
             if (errorElement) {
-              errorElement.scrollIntoView({ 
-                behavior: 'smooth', 
+              errorElement.scrollIntoView({
+                behavior: 'smooth',
                 block: 'center',
                 inline: 'nearest'
               })
@@ -689,10 +689,10 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         }, 100)
         return
       }
-      
+
       // Clear any existing errors if validation passes
       setFieldErrors({})
-      
+
       // Handle date fields - ensure they're in correct format
       if (employeeData.birthDate && typeof employeeData.birthDate === 'string') {
         if (employeeData.birthDate.includes('T')) {
@@ -704,7 +704,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           employeeData.joiningDate = employeeData.joiningDate.split('T')[0]
         }
       }
-      
+
       // Auto-format LinkedIn URL if it's just a username
       if (employeeData.linkedIn && employeeData.linkedIn.trim() !== '') {
         const linkedInValue = employeeData.linkedIn.trim()
@@ -712,7 +712,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           employeeData.linkedIn = `https://linkedin.com/in/${linkedInValue}`
         }
       }
-      
+
       // Auto-format GitHub URL if it's just a username
       if (employeeData.gitHub && employeeData.gitHub.trim() !== '') {
         const gitHubValue = employeeData.gitHub.trim()
@@ -720,34 +720,34 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           employeeData.gitHub = `https://github.com/${gitHubValue}`
         }
       }
-      
+
       // Validate other optional fields
       const otherErrors = []
-      
+
       // Validate gender if provided
       if (employeeData.gender && !['Male', 'Female', 'Other'].includes(employeeData.gender)) {
         otherErrors.push('Gender must be Male, Female, or Other')
       }
-      
+
       // Validate marital status if provided
       if (employeeData.maritalStatus && !['Single', 'Married', 'Divorced', 'Widowed', 'Other'].includes(employeeData.maritalStatus)) {
         otherErrors.push('Marital status must be Single, Married, Divorced, Widowed, or Other')
       }
-      
+
       // Validate blood group if provided
       if (employeeData.bloodGroup && !['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Other'].includes(employeeData.bloodGroup)) {
         otherErrors.push('Blood group must be A+, A-, B+, B-, AB+, AB-, O+, O-, or Other')
       }
-      
+
       // Validate dates
       if (employeeData.birthDate && isNaN(new Date(employeeData.birthDate).getTime())) {
         otherErrors.push('Invalid birth date format')
       }
-      
+
       if (employeeData.joiningDate && isNaN(new Date(employeeData.joiningDate).getTime())) {
         otherErrors.push('Invalid joining date format')
       }
-      
+
       // Validate LinkedIn URL format
       if (employeeData.linkedIn && employeeData.linkedIn.trim() !== '') {
         const linkedInRegex = /^https?:\/\/(www\.)?linkedin\.com\/.*$/
@@ -755,7 +755,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           otherErrors.push('LinkedIn URL must be a valid LinkedIn profile URL (e.g., https://linkedin.com/in/yourusername)')
         }
       }
-      
+
       // Validate GitHub URL format
       if (employeeData.gitHub && employeeData.gitHub.trim() !== '') {
         const gitHubRegex = /^https?:\/\/(www\.)?github\.com\/.*$/
@@ -763,7 +763,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           otherErrors.push('GitHub URL must be a valid GitHub profile URL (e.g., https://github.com/yourusername)')
         }
       }
-      
+
       if (otherErrors.length > 0) {
         Swal.fire({
           icon: 'error',
@@ -774,22 +774,22 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         setSaving(false)
         return
       }
-      
+
       // Debug: Log what we're sending
       console.log('📤 Sending employee data:', employeeData);
       console.log('📸 Photo file:', formData.photo);
-      
+
       // Update employee profile
       const updatedProfile = await EmployeeProfileService.updateMyProfile(employeeData)
-      
+
       // Save interests separately if they exist
       if (formData.interests && formData.interests.length > 0) {
         await EmployeeProfileService.saveEmployeeInterests(formData.interests)
       }
-      
+
       // Reload profile to get updated data
       await loadProfile()
-      
+
       setEditing(false)
       Swal.fire({
         icon: 'success',
@@ -803,9 +803,9 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     } catch (error) {
       console.error('Error saving profile:', error)
       console.error('Error response:', error.response?.data)
-      
+
       let errorMessage = 'Error saving profile. Please try again.'
-      
+
       // Handle backend validation errors with array of messages - convert to inline errors
       if (error.response?.data?.errors && Array.isArray(error.response.data.errors)) {
         // Map backend errors to field errors object
@@ -821,18 +821,18 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
             backendErrors.location = errorMsg
           }
         })
-        
+
         if (Object.keys(backendErrors).length > 0) {
           setFieldErrors(backendErrors)
-          
+
           // Scroll to the first error field after a short delay to allow state to update
           setTimeout(() => {
             const firstErrorField = Object.keys(backendErrors)[0]
             if (firstErrorField) {
               const errorElement = document.querySelector(`input[name="${firstErrorField}"], textarea[name="${firstErrorField}"]`)
               if (errorElement) {
-                errorElement.scrollIntoView({ 
-                  behavior: 'smooth', 
+                errorElement.scrollIntoView({
+                  behavior: 'smooth',
                   block: 'center',
                   inline: 'nearest'
                 })
@@ -867,7 +867,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       } else if (error.response?.status === 500) {
         errorMessage = 'Server error. Please try again later.'
       }
-      
+
       Swal.fire({
         icon: 'error',
         title: 'Error',
@@ -908,7 +908,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
       {!isModal && (
         <div className="employee-profile-actions">
           {!editing ? (
-            <button className="employee-btn-edit" onClick={() => setEditing(true)}>
+            <button className="employee-btn-editt" onClick={() => setEditing(true)}>
               <Edit3 size={16} />
               Edit Profile
             </button>
@@ -983,181 +983,181 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           <>
             {/* Profile Photo Section */}
             <div className="employee-profile-photo-section">
-          <div className="employee-photo-container">
-            <div className="employee-photo-display">
-              {profile?.photo?.url ? (
-                <img 
-                  src={profile.photo.url} 
-                  alt="Profile" 
-                  className="employee-profile-photo"
-                />
-              ) : formData.photo ? (
-                <img 
-                  src={URL.createObjectURL(formData.photo)} 
-                  alt="Profile Preview" 
-                  className="employee-profile-photo"
-                />
-              ) : (
-                <div className="employee-photo-placeholder">
-                  <User size={48} />
-                  <span>No Photo</span>
+              <div className="employee-photo-container">
+                <div className="employee-photo-display">
+                  {profile?.photo?.url ? (
+                    <img
+                      src={profile.photo.url}
+                      alt="Profile"
+                      className="employee-profile-photo"
+                    />
+                  ) : formData.photo ? (
+                    <img
+                      src={URL.createObjectURL(formData.photo)}
+                      alt="Profile Preview"
+                      className="employee-profile-photo"
+                    />
+                  ) : (
+                    <div className="employee-photo-placeholder">
+                      <User size={48} />
+                      <span>No Photo</span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            {editing && (
-              <div className="employee-photo-upload">
-                <label htmlFor="employee-photo-upload" className="employee-photo-upload-btn">
-                  <Upload size={16} />
-                  {profile?.photo?.url || formData.photo ? 'Change Photo' : 'Upload Photo'}
-                </label>
-                <input
-                  id="employee-photo-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleFileChange('photo', e.target.files[0])}
-                  className="employee-photo-input"
-                />
-                {(profile?.photo?.url || formData.photo) && (
-                  <button 
-                    type="button"
-                    className="employee-remove-photo-btn"
-                    onClick={() => handleFileChange('photo', null)}
-                  >
-                    <X size={16} />
-                    Remove
-                  </button>
+                {editing && (
+                  <div className="employee-photo-upload">
+                    <label htmlFor="employee-photo-upload" className="employee-photo-upload-btn">
+                      <Upload size={16} />
+                      {profile?.photo?.url || formData.photo ? 'Change Photo' : 'Upload Photo'}
+                    </label>
+                    <input
+                      id="employee-photo-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileChange('photo', e.target.files[0])}
+                      className="employee-photo-input"
+                    />
+                    {(profile?.photo?.url || formData.photo) && (
+                      <button
+                        type="button"
+                        className="employee-remove-photo-btn"
+                        onClick={() => handleFileChange('photo', null)}
+                      >
+                        <X size={16} />
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-        </div>
+            </div>
 
-        {/* Basic Information */}
-        <div className="employee-profile-section">
-          <h3>Basic Information</h3>
-          <div className="employee-profile-grid">
-            <div className="employee-form-group">
-              <label>First Name <span className="required-asterisk">*</span></label>
-              <input
-                type="text"
-                name="firstName"
-                value={getFieldValue('firstName', formData.firstName, profile?.userId?.firstName, user?.firstName)}
-                onChange={handleInputChange}
-                disabled={true}
-                className="read-only"
-                required
-              />
-              {fieldErrors.firstName && <span className="field-error">{fieldErrors.firstName}</span>}
-            </div>
-            <div className="employee-form-group">
-              <label>Last Name <span className="required-asterisk">*</span></label>
-              <input
-                type="text"
-                name="lastName"
-                value={getFieldValue('lastName', formData.lastName, profile?.userId?.lastName, user?.lastName)}
-                onChange={handleInputChange}
-                disabled={true}
-                className="read-only"
-                required
-              />
-              {fieldErrors.lastName && <span className="field-error">{fieldErrors.lastName}</span>}
-            </div>
-            <div className="employee-form-group">
-              <label>Email <span className="required-asterisk">*</span></label>
-              <input
-                type="email"
-                name="email"
-                value={getFieldValue('email', formData.email, profile?.userId?.email, user?.email)}
-                onChange={handleInputChange}
-                disabled={true}
-                className="read-only"
-                required
-              />
-              {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
-            </div>
-            <div className="employee-form-group">
-              <label>Employee ID</label>
-              <input
-                type="text"
-                name="employeeId"
-                value={getFieldValue('employeeId', formData.employeeId, profile?.userId?.employeeId, user?.employeeId)}
-                onChange={handleInputChange}
-                disabled={true} // Always disabled - Employee ID should not be editable
-                className="read-only"
-              />
-            </div>
-            <div className="employee-form-group">
-              <label>Phone <span className="required-asterisk">*</span></label>
-              <input
-                type="tel"
-                name="phone"
-                value={getFieldValue('phone', formData.phone, profile?.phone)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? (fieldErrors.phone ? 'editable error' : 'editable') : ''}
-                maxLength="10"
-                pattern="\\d{10}"
-                required
-              />
-              {fieldErrors.phone && <span className="field-error">{fieldErrors.phone}</span>}
-            </div>
-            <div className="employee-form-group">
-              <label>Address</label>
-              <textarea
-                name="address"
-                value={getFieldValue('address', formData.address, profile?.address)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-                rows="3"
-              />
-            </div>
-            <div className="employee-form-group">
-              <label>Location <span className="required-asterisk">*</span></label>
-              <input
-                type="text"
-                name="location"
-                value={getFieldValue('location', formData.location, profile?.location)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? (fieldErrors.location ? 'editable error' : 'editable') : ''}
-                required
-              />
-              {fieldErrors.location && <span className="field-error">{fieldErrors.location}</span>}
-            </div>
-            <div className="employee-form-group">
-              <label>Assigned Manager</label>
-              <input
-                type="text"
-                name="assignedManager"
-                value={profile?.userId?.assignedManager ? 
-                  `${profile.userId.assignedManager.firstName} ${profile.userId.assignedManager.lastName}` : 
-                  'No manager assigned'
-                }
-                disabled={true} // Read-only field - managed by admin
-                className="read-only"
-                placeholder="No manager assigned"
-              />
-              {profile?.userId?.assignedManager && (
-                <div className="employee-manager-details">
-                  <small className="employee-manager-email">
-                    📧 {profile.userId.assignedManager.email}
-                  </small>
-                  <small className="employee-manager-id">
-                    ID: {profile.userId.assignedManager.employeeId}
-                  </small>
+            {/* Basic Information */}
+            <div className="employee-profile-section">
+              <h3>Basic Information</h3>
+              <div className="employee-profile-grid">
+                <div className="employee-form-group">
+                  <label>First Name <span className="required-asterisk">*</span></label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={getFieldValue('firstName', formData.firstName, profile?.userId?.firstName, user?.firstName)}
+                    onChange={handleInputChange}
+                    disabled={true}
+                    className="read-only"
+                    required
+                  />
+                  {fieldErrors.firstName && <span className="field-error">{fieldErrors.firstName}</span>}
                 </div>
-              )}
+                <div className="employee-form-group">
+                  <label>Last Name <span className="required-asterisk">*</span></label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={getFieldValue('lastName', formData.lastName, profile?.userId?.lastName, user?.lastName)}
+                    onChange={handleInputChange}
+                    disabled={true}
+                    className="read-only"
+                    required
+                  />
+                  {fieldErrors.lastName && <span className="field-error">{fieldErrors.lastName}</span>}
+                </div>
+                <div className="employee-form-group">
+                  <label>Email <span className="required-asterisk">*</span></label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={getFieldValue('email', formData.email, profile?.userId?.email, user?.email)}
+                    onChange={handleInputChange}
+                    disabled={true}
+                    className="read-only"
+                    required
+                  />
+                  {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
+                </div>
+                <div className="employee-form-group">
+                  <label>Employee ID</label>
+                  <input
+                    type="text"
+                    name="employeeId"
+                    value={getFieldValue('employeeId', formData.employeeId, profile?.userId?.employeeId, user?.employeeId)}
+                    onChange={handleInputChange}
+                    disabled={true} // Always disabled - Employee ID should not be editable
+                    className="read-only"
+                  />
+                </div>
+                <div className="employee-form-group">
+                  <label>Phone <span className="required-asterisk">*</span></label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={getFieldValue('phone', formData.phone, profile?.phone)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? (fieldErrors.phone ? 'editable error' : 'editable') : ''}
+                    maxLength="10"
+                    pattern="\\d{10}"
+                    required
+                  />
+                  {fieldErrors.phone && <span className="field-error">{fieldErrors.phone}</span>}
+                </div>
+                <div className="employee-form-group">
+                  <label>Address</label>
+                  <textarea
+                    name="address"
+                    value={getFieldValue('address', formData.address, profile?.address)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    rows="3"
+                  />
+                </div>
+                <div className="employee-form-group">
+                  <label>Location <span className="required-asterisk">*</span></label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={getFieldValue('location', formData.location, profile?.location)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? (fieldErrors.location ? 'editable error' : 'editable') : ''}
+                    required
+                  />
+                  {fieldErrors.location && <span className="field-error">{fieldErrors.location}</span>}
+                </div>
+                <div className="employee-form-group">
+                  <label>Assigned Manager</label>
+                  <input
+                    type="text"
+                    name="assignedManager"
+                    value={profile?.userId?.assignedManager ?
+                      `${profile.userId.assignedManager.firstName} ${profile.userId.assignedManager.lastName}` :
+                      'No manager assigned'
+                    }
+                    disabled={true} // Read-only field - managed by admin
+                    className="read-only"
+                    placeholder="No manager assigned"
+                  />
+                  {profile?.userId?.assignedManager && (
+                    <div className="employee-manager-details">
+                      <small className="employee-manager-email">
+                        📧 {profile.userId.assignedManager.email}
+                      </small>
+                      <small className="employee-manager-id">
+                        ID: {profile.userId.assignedManager.employeeId}
+                      </small>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* Personal Details */}
-        <div className="employee-profile-section">
-          <h3>Personal Details</h3>
-          <div className="employee-profile-grid">
-            <div className="employee-form-group">
-               <label>Birth Date</label>
+            {/* Personal Details */}
+            <div className="employee-profile-section">
+              <h3>Personal Details</h3>
+              <div className="employee-profile-grid">
+                <div className="employee-form-group">
+                  <label>Birth Date</label>
                   <input
                     type="date"
                     name="birthDate"
@@ -1168,45 +1168,64 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                           .split('T')[0]
                         : ''
                     }
+                    onChange={(e) => {
+                      const selectedDate = new Date(e.target.value);
+                      const today = new Date();
+                      const minAllowedDate = new Date();
+                      minAllowedDate.setFullYear(today.getFullYear() - 18); // 18 years before today
+
+                      // If user types a future or underage date
+                      if (selectedDate > minAllowedDate) {
+                        alert("You must be at least 18 years old.");
+                        return; // Stop updating the value
+                      }
+
+                      handleInputChange(e); // Proceed if valid
+                    }}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    min="1900-01-01"
+                    max={(() => {
+                      const today = new Date();
+                      today.setFullYear(today.getFullYear() - 18);
+                      return today.toISOString().split('T')[0];
+                    })()}
+                  />
+
+
+                </div>
+                <div className="employee-form-group">
+                  <label>Gender</label>
+                  <select
+                    name="gender"
+                    value={getFieldValue('gender', formData.gender, profile?.gender)}
                     onChange={handleInputChange}
                     disabled={!editing}
                     className={editing ? 'editable' : ''}
-                    max={new Date().toISOString().split('T')[0]}
-                  />
-
-            </div>
-            <div className="employee-form-group">
-              <label>Gender</label>
-              <select
-                name="gender"
-                value={getFieldValue('gender', formData.gender, profile?.gender)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div className="employee-form-group">
-              <label>Marital Status</label>
-              <select
-                name="maritalStatus"
-                value={getFieldValue('maritalStatus', formData.maritalStatus, profile?.maritalStatus, 'Single')}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              >
-                <option value="Single">Single</option>
-                <option value="Married">Married</option>
-                <option value="Divorced">Divorced</option>
-                <option value="Widowed">Widowed</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-           <div className="employee-form-group">
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div className="employee-form-group">
+                  <label>Marital Status</label>
+                  <select
+                    name="maritalStatus"
+                    value={getFieldValue('maritalStatus', formData.maritalStatus, profile?.maritalStatus, 'Single')}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                  >
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Divorced">Divorced</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div className="employee-form-group">
                   <label>Nationality <span style={{ color: 'red' }}>*</span> </label>
                   <input
                     type="text"
@@ -1225,289 +1244,317 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                     }}
                   />
                 </div>
-            <div className="employee-form-group">
-              <label>Blood Group</label>
-              <select
-                name="bloodGroup"
-                value={getFieldValue('bloodGroup', formData.bloodGroup, profile?.bloodGroup)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              >
-                <option value="">Select Blood Group</option>
-                <option value="A+">A+</option>
-                <option value="A-">A-</option>
-                <option value="B+">B+</option>
-                <option value="B-">B-</option>
-                <option value="AB+">AB+</option>
-                <option value="AB-">AB-</option>
-                <option value="O+">O+</option>
-                <option value="O-">O-</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div className="employee-form-group">
-                <label>National ID <span style={{ color: 'red' }}>*</span> </label>
-                <input
-                  type="text"
-                  name="nationalId"
-                  value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
-                  onChange={handleInputChange}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  placeholder="Enter National ID"
-                  inputMode="text"
-                  pattern="[A-Za-z0-9]+"
-                  title="Please enter only letters and numbers"
-                  required
-                  onInput={(e) => {
-                    e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-                  }}
-                />
-              </div>
-          </div>
-        </div>
-
-        {/* Professional Information */}
-        <div className="employee-profile-section">
-          <h3>Professional Information</h3>
-          <div className="employee-profile-grid">
-            <div className="employee-form-group">
-              <label>Current Project</label>
-              <input
-                type="text"
-                name="currentProject"
-                value={getFieldValue('currentProject', formData.currentProject, profile?.currentProject)}
-                disabled={true} // Read-only field - managed by admin/manager
-                className="read-only"
-                placeholder="No current project assigned"
-              />
-            </div>
-            <div className="employee-form-group">
-              <label>Completed Projects</label>
-              <input
-                type="number"
-                name="completedProjects"
-                value={getFieldValue('completedProjects', formData.completedProjects, profile?.completedProjects, 0)}
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-                min="0"
-              />
-            </div>
-            <div className="employee-form-group">
-              <label>Joining Date</label>
-              <input
-                type="date"
-                name="joiningDate"
-                value={
-                  getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
-                    ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
-                      .toISOString()
-                      .split('T')[0]
-                    : ''
-                }
-                onChange={handleInputChange}
-                disabled={!editing}
-                className={editing ? 'editable' : ''}
-              />
-            </div>
-          </div>
-
-          {/* Work Experience */}
-          <div className="employee-work-experience">
-            <h4>Work Experience</h4>
-            <div className="employee-experience-grid">
-              <div className="employee-form-group">
-                <label>Years</label>
-                <input
-                  type="number"
-                  value={editing ? (formData.workExperience?.years || 0) : (profile?.workExperience?.years || 0)}
-                  onChange={(e) => handleWorkExperienceChange('years', e.target.value)}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  min="0"
-                />
-              </div>
-              <div className="employee-form-group">
-                <label>Months</label>
-                <input
-                  type="number"
-                  value={editing ? (formData.workExperience?.months || 0) : (profile?.workExperience?.months || 0)}
-                  onChange={(e) => handleWorkExperienceChange('months', e.target.value)}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  min="0"
-                  max="11"
-                />
-              </div>
-              <div className="employee-form-group">
-                <label>Days</label>
-                <input
-                  type="number"
-                  value={editing ? (formData.workExperience?.days || 0) : (profile?.workExperience?.days || 0)}
-                  onChange={(e) => handleWorkExperienceChange('days', e.target.value)}
-                  disabled={!editing}
-                  className={editing ? 'editable' : ''}
-                  min="0"
-                  max="30"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Skills */}
-          <div className="employee-skills-section">
-            <h4>Skills</h4>
-            <div className="employee-form-group">
-              <label>Skills</label>
-              {editing ? (
-                <div className="employee-skills-input-container">
-                  <div className="employee-skills-tags">
-                    {formData.skills?.map((skill, index) => {
-                      const skillName = typeof skill === 'string' ? skill : (skill?.name || 'Unknown Skill')
-                      const skillLevel = typeof skill === 'string' ? 'beginner' : (skill?.level || 'beginner')
-                      return (
-                        <div key={index} className="employee-skill-item">
-                          <span className="employee-skill-tag">
-                            {skillName}
-                          </span>
-                          <select
-                            value={skillLevel}
-                            onChange={(e) => handleSkillLevelChange(skillName, e.target.value)}
-                            className="employee-skill-level-select"
-                          >
-                            <option value="beginner">Beginner</option>
-                            <option value="intermediate">Intermediate</option>
-                            <option value="advanced">Advanced</option>
-                          </select>
-                          <button
-                            type="button"
-                            className="employee-skill-remove"
-                            onClick={() => handleRemoveSkill(skill)}
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      )
-                    })}
-                  </div>
+                <div className="employee-form-group">
+                  <label>Blood Group</label>
+                  <select
+                    name="bloodGroup"
+                    value={getFieldValue('bloodGroup', formData.bloodGroup, profile?.bloodGroup)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                  >
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div className="employee-form-group">
+                  <label>National ID <span style={{ color: 'red' }}>*</span> </label>
                   <input
                     type="text"
-                    placeholder="Type a skill and press Enter or comma"
-                    onKeyDown={handleAddSkill}
-                    onPaste={handleSkillsPaste}
-                    className="employee-skill-input"
+                    name="nationalId"
+                    value={getFieldValue('nationalId', formData.nationalId, profile?.nationalId)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    placeholder="Enter National ID"
+                    inputMode="text"
+                    pattern="[A-Za-z0-9]+"
+                    title="Please enter only letters and numbers"
+                    required
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                    }}
                   />
-                  <div className="employee-skills-help">
-                    <small>Type skills and press Enter or comma to add them. You can also paste comma-separated skills.</small>
+                </div>
+              </div>
+            </div>
+
+            {/* Professional Information */}
+            <div className="employee-profile-section">
+              <h3>Professional Information</h3>
+              <div className="employee-profile-grid">
+                <div className="employee-form-group">
+                  <label>Current Project</label>
+                  <input
+                    type="text"
+                    name="currentProject"
+                    value={getFieldValue('currentProject', formData.currentProject, profile?.currentProject)}
+                    disabled={true} // Read-only field - managed by admin/manager
+                    className="read-only"
+                    placeholder="No current project assigned"
+                  />
+                </div>
+                <div className="employee-form-group">
+                  <label>Completed Projects</label>
+                  <input
+                    type="number"
+                    name="completedProjects"
+                    value={getFieldValue('completedProjects', formData.completedProjects, profile?.completedProjects, 0)}
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    min="0"
+                  />
+                </div>
+                <div className="employee-form-group">
+                  <label>Joining Date</label>
+                  <input
+                    type="date"
+                    name="joiningDate"
+                    value={
+                      getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
+                        ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
+                          .toISOString()
+                          .split('T')[0]
+                        : ''
+                    }
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                  />
+                </div>
+              </div>
+
+              {/* Work Experience */}
+              <div className="employee-work-experience">
+                <h4>Work Experience</h4>
+                <div className="employee-experience-grid">
+                  <div className="employee-form-group">
+                    <label>Years</label>
+                    <input
+                      type="number"
+                      value={editing ? (formData.workExperience?.years || 0) : (profile?.workExperience?.years || 0)}
+                      onChange={(e) => handleWorkExperienceChange('years', e.target.value)}
+                      disabled={!editing}
+                      className={editing ? 'editable' : ''}
+                      min="0"
+                    />
+                  </div>
+                  <div className="employee-form-group">
+                    <label>Months</label>
+                    <input
+                      type="number"
+                      name="months"
+                      value={
+                        editing
+                          ? formData.workExperience?.months || 0
+                          : profile?.workExperience?.months || 0
+                      }
+                      onChange={(e) => {
+                        let value = parseInt(e.target.value, 10);
+
+                        // Prevent negative values or values above 11
+                        if (value < 0) value = 0;
+                        if (value > 11) value = 11;
+
+                        handleWorkExperienceChange('months', value);
+                      }}
+                      disabled={!editing}
+                      className={editing ? 'editable' : ''}
+                      min="0"
+                      max="11"
+                    />
+
+                  </div>
+                  <div className="employee-form-group">
+                    <label>Days</label>
+                    <input
+                      type="number"
+                      name="days"
+                      value={
+                        editing
+                          ? formData.workExperience?.days || 0
+                          : profile?.workExperience?.days || 0
+                      }
+                      onChange={(e) => {
+                        let value = parseInt(e.target.value, 10);
+
+                        // Prevent negative or too high values
+                        if (value < 0) value = 0;
+                        if (value > 30) value = 30;
+
+                        handleWorkExperienceChange('days', value);
+                      }}
+                      disabled={!editing}
+                      className={editing ? 'editable' : ''}
+                      min="0"
+                      max="30"
+                    />
+
                   </div>
                 </div>
-              ) : (
-                <div className="employee-skills-display">
-                  {formData.skills?.length > 0 ? (
-                    <div className="employee-skills-tags">
-                      {formData.skills.map((skill, index) => {
-                        const skillName = typeof skill === 'string' ? skill : (skill?.name || 'Unknown Skill')
-                        const skillLevel = typeof skill === 'string' ? 'beginner' : (skill?.level || 'beginner')
-                        return (
-                          <div key={index} className="employee-skill-item read-only">
-                            <span className="employee-skill-tag">
-                              {skillName}
-                            </span>
-                            <span className={`employee-skill-level employee-skill-level-${skillLevel}`}>
-                              {skillLevel.charAt(0).toUpperCase() + skillLevel.slice(1)}
-                            </span>
-                          </div>
-                        )
-                      })}
+              </div>
+
+              {/* Skills */}
+              <div className="employee-skills-section">
+                <h4>Skills</h4>
+                <div className="employee-form-group">
+                  <label>Skills</label>
+                  {editing ? (
+                    <div className="employee-skills-input-container">
+                      <div className="employee-skills-tags">
+                        {formData.skills?.map((skill, index) => {
+                          const skillName = typeof skill === 'string' ? skill : (skill?.name || 'Unknown Skill')
+                          const skillLevel = typeof skill === 'string' ? 'beginner' : (skill?.level || 'beginner')
+                          return (
+                            <div key={index} className="employee-skill-item">
+                              <span className="employee-skill-tag">
+                                {skillName}
+                              </span>
+                              <select
+                                value={skillLevel}
+                                onChange={(e) => handleSkillLevelChange(skillName, e.target.value)}
+                                className="employee-skill-level-select"
+                              >
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                              </select>
+                              <button
+                                type="button"
+                                className="employee-skill-remove"
+                                onClick={() => handleRemoveSkill(skill)}
+                              >
+                                <X size={14} />
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Type a skill and press Enter or comma"
+                        onKeyDown={handleAddSkill}
+                        onPaste={handleSkillsPaste}
+                        className="employee-skill-input"
+                      />
+                      <div className="employee-skills-help">
+                        <small>Type skills and press Enter or comma to add them. You can also paste comma-separated skills.</small>
+                      </div>
                     </div>
                   ) : (
-                    <span className="employee-no-skills">No skills added</span>
+                    <div className="employee-skills-display">
+                      {formData.skills?.length > 0 ? (
+                        <div className="employee-skills-tags">
+                          {formData.skills.map((skill, index) => {
+                            const skillName = typeof skill === 'string' ? skill : (skill?.name || 'Unknown Skill')
+                            const skillLevel = typeof skill === 'string' ? 'beginner' : (skill?.level || 'beginner')
+                            return (
+                              <div key={index} className="employee-skill-item read-only">
+                                <span className="employee-skill-tag">
+                                  {skillName}
+                                </span>
+                                <span className={`employee-skill-level employee-skill-level-${skillLevel}`}>
+                                  {skillLevel.charAt(0).toUpperCase() + skillLevel.slice(1)}
+                                </span>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      ) : (
+                        <span className="employee-no-skills">No skills added</span>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
 
-          {/* Social Links */}
-          <div className="employee-social-links">
-            <h4>Social Links</h4>
-            <div className="employee-profile-grid">
-              <div className="employee-form-group">
-                <label>LinkedIn</label>
-                {editing ? (
-                  <div className="employee-linkedin-container">
-                    <input
-                      type="url"
-                      name="linkedIn"
-                      value={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
-                      onChange={handleInputChange}
-                      className="editable"
-                      placeholder="https://linkedin.com/in/yourusername"
-                    />
-                    {formData.linkedIn && (
-                      <button
-                        type="button"
-                        className="employee-linkedin-sync-btn"
-                        onClick={handleLinkedInSync}
-                        title="Sync data from LinkedIn"
-                      >
-                        <ExternalLink size={16} />
-                        Sync
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="employee-social-display">
-                    {getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn) ? (
-                      <a
-                        href={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="employee-social-link"
-                      >
-                        <ExternalLink size={16} />
-                        {getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
-                      </a>
+              {/* Social Links */}
+              <div className="employee-social-links">
+                <h4>Social Links</h4>
+                <div className="employee-profile-grid">
+                  <div className="employee-form-group">
+                    <label>LinkedIn</label>
+                    {editing ? (
+                      <div className="employee-linkedin-container">
+                        <input
+                          type="url"
+                          name="linkedIn"
+                          value={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
+                          onChange={handleInputChange}
+                          className="editable"
+                          placeholder="https://linkedin.com/in/yourusername"
+                        />
+                        {formData.linkedIn && (
+                          <button
+                            type="button"
+                            className="employee-linkedin-sync-btn"
+                            onClick={handleLinkedInSync}
+                            title="Sync data from LinkedIn"
+                          >
+                            <ExternalLink size={16} />
+                            Sync
+                          </button>
+                        )}
+                      </div>
                     ) : (
-                      <span className="employee-no-link">No LinkedIn profile added</span>
+                      <div className="employee-social-display">
+                        {getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn) ? (
+                          <a
+                            href={getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="employee-social-link"
+                          >
+                            <ExternalLink size={16} />
+                            {getFieldValue('linkedIn', formData.linkedIn, profile?.linkedIn)}
+                          </a>
+                        ) : (
+                          <span className="employee-no-link">No LinkedIn profile added</span>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
-              <div className="employee-form-group">
-                <label>GitHub</label>
-                {editing ? (
-                  <input
-                    type="url"
-                    name="gitHub"
-                    value={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
-                    onChange={handleInputChange}
-                    className="editable"
-                    placeholder="https://github.com/yourusername"
-                  />
-                ) : (
-                  <div className="employee-social-display">
-                    {getFieldValue('gitHub', formData.gitHub, profile?.gitHub) ? (
-                      <a
-                        href={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="employee-social-link"
-                      >
-                        <ExternalLink size={16} />
-                        {getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
-                      </a>
+                  <div className="employee-form-group">
+                    <label>GitHub</label>
+                    {editing ? (
+                      <input
+                        type="url"
+                        name="gitHub"
+                        value={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
+                        onChange={handleInputChange}
+                        className="editable"
+                        placeholder="https://github.com/yourusername"
+                      />
                     ) : (
-                      <span className="employee-no-link">No GitHub profile added</span>
+                      <div className="employee-social-display">
+                        {getFieldValue('gitHub', formData.gitHub, profile?.gitHub) ? (
+                          <a
+                            href={getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="employee-social-link"
+                          >
+                            <ExternalLink size={16} />
+                            {getFieldValue('gitHub', formData.gitHub, profile?.gitHub)}
+                          </a>
+                        ) : (
+                          <span className="employee-no-link">No GitHub profile added</span>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
           </>
         )}
 
@@ -1569,128 +1616,102 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         {activeTab === 'documents' && (
           <div className="employee-profile-section">
             <h3>Documents & Certifications</h3>
-          
-          {/* Resume Section */}
-          <div className="employee-document-section">
-            <h4>Resume</h4>
-            {editing ? (
-              <div className="employee-file-upload-container">
-                <div className="employee-file-upload">
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    onChange={(e) => handleFileChange('resume', e.target.files[0])}
-                    className="employee-file-input"
-                    id="resume-upload"
-                  />
-                  <label htmlFor="resume-upload" className="employee-file-upload-btn">
-                    <Upload size={16} />
-                    {formData.resume ? 'Change Resume' : 'Upload Resume'}
-                  </label>
-                </div>
-                {formData.resume && (
-                  <div className="employee-file-info">
-                    <span className="employee-file-name">
-                      {formData.resume.originalName || 'Resume file'}
-                    </span>
-                    <button
-                      type="button"
-                      className="employee-file-remove"
-                      onClick={() => handleFileChange('resume', null)}
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="employee-file-display">
-                {profile?.resume?.url ? (
-                  <div className="employee-file-item">
-                    <div className="employee-file-icon">
-                      <Download size={20} />
-                    </div>
-                    <div className="employee-file-details">
-                      <span className="employee-file-name">{profile.resume.originalName}</span>
-                      <span className="employee-file-size">
-                        {(profile.resume.size / 1024 / 1024).toFixed(2)} MB
-                      </span>
-                    </div>
-                    <div className="employee-download-buttons">
-                      <button
-                        onClick={() => {
-                          console.log('Resume URL:', profile.resume.url)
-                          console.log('Resume filename:', profile.resume.originalName)
-                          handleDownload(profile.resume.url, profile.resume.originalName, 'resume')
-                        }}
-                        className="employee-file-download"
-                        title="Download resume"
-                      >
-                        <Download size={16} />
-                      </button>
-                      <button
-                        onClick={() => handleDownloadAlternative(profile.resume.url, profile.resume.originalName)}
-                        className="employee-file-download-alt"
-                        title="Open resume in new tab"
-                      >
-                        <ExternalLink size={16} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <span className="employee-no-file">No resume uploaded</span>
-                )}
-              </div>
-            )}
-          </div>
 
-          {/* Certifications Section */}
-          <div className="employee-document-section">
-            <h4>Certifications</h4>
-            {editing ? (
-              <div className="employee-certifications-container">
-                <div className="employee-file-upload">
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    multiple
-                    onChange={(e) => handleFileChange('certifications', Array.from(e.target.files))}
-                    className="employee-file-input"
-                    id="certifications-upload"
-                  />
-                  <label htmlFor="certifications-upload" className="employee-file-upload-btn">
-                    <Upload size={16} />
-                    Add Certifications
-                  </label>
-                </div>
-                <div className="employee-certifications-list">
-                  {formData.certifications?.map((cert, index) => (
-                    <div key={index} className="employee-file-item">
-                      <div className="employee-file-icon">
-                        <Download size={20} />
-                      </div>
-                      <div className="employee-file-details">
-                        <span className="employee-file-name">{cert.originalName}</span>
-                        <span className="employee-file-size">
-                          {(cert.size / 1024 / 1024).toFixed(2)} MB
-                        </span>
-                      </div>
+            {/* Resume Section */}
+            <div className="employee-document-section">
+              <h4>Resume</h4>
+              {editing ? (
+                <div className="employee-file-upload-container">
+                  <div className="employee-file-upload">
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) => handleFileChange('resume', e.target.files[0])}
+                      className="employee-file-input"
+                      id="resume-upload"
+                    />
+                    <label htmlFor="resume-upload" className="employee-file-upload-btn">
+                      <Upload size={16} />
+                      {formData.resume ? 'Change Resume' : 'Upload Resume'}
+                    </label>
+                  </div>
+                  {formData.resume && (
+                    <div className="employee-file-info">
+                      <span className="employee-file-name">
+                        {formData.resume.originalName || 'Resume file'}
+                      </span>
                       <button
                         type="button"
                         className="employee-file-remove"
-                        onClick={() => handleRemoveCertification(cert)}
+                        onClick={() => handleFileChange('resume', null)}
                       >
                         <X size={14} />
                       </button>
                     </div>
-                  ))}
+                  )}
                 </div>
-              </div>
-            ) : (
-              <div className="employee-file-display">
-                {profile?.certifications?.length > 0 ? (
+              ) : (
+                <div className="employee-file-display">
+                  {profile?.resume?.url ? (
+                    <div className="employee-file-item">
+                      <div className="employee-file-icon">
+                        <Download size={20} />
+                      </div>
+                      <div className="employee-file-details">
+                        <span className="employee-file-name">{profile.resume.originalName}</span>
+                        <span className="employee-file-size">
+                          {(profile.resume.size / 1024 / 1024).toFixed(2)} MB
+                        </span>
+                      </div>
+                      <div className="employee-download-buttons">
+                        <button
+                          onClick={() => {
+                            console.log('Resume URL:', profile.resume.url)
+                            console.log('Resume filename:', profile.resume.originalName)
+                            handleDownload(profile.resume.url, profile.resume.originalName, 'resume')
+                          }}
+                          className="employee-file-download"
+                          title="Download resume"
+                        >
+                          <Download size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDownloadAlternative(profile.resume.url, profile.resume.originalName)}
+                          className="employee-file-download-alt"
+                          title="Open resume in new tab"
+                        >
+                          <ExternalLink size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="employee-no-file">No resume uploaded</span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Certifications Section */}
+            <div className="employee-document-section">
+              <h4>Certifications</h4>
+              {editing ? (
+                <div className="employee-certifications-container">
+                  <div className="employee-file-upload">
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      multiple
+                      onChange={(e) => handleFileChange('certifications', Array.from(e.target.files))}
+                      className="employee-file-input"
+                      id="certifications-upload"
+                    />
+                    <label htmlFor="certifications-upload" className="employee-file-upload-btn">
+                      <Upload size={16} />
+                      Add Certifications
+                    </label>
+                  </div>
                   <div className="employee-certifications-list">
-                    {profile.certifications.map((cert, index) => (
+                    {formData.certifications?.map((cert, index) => (
                       <div key={index} className="employee-file-item">
                         <div className="employee-file-icon">
                           <Download size={20} />
@@ -1701,43 +1722,69 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                             {(cert.size / 1024 / 1024).toFixed(2)} MB
                           </span>
                         </div>
-                        <div className="employee-download-buttons">
-                          <button
-                            onClick={() => {
-                              console.log('Cert URL:', cert.url)
-                              console.log('Cert filename:', cert.originalName)
-                              handleDownload(cert.url, cert.originalName, 'certification')
-                            }}
-                            className="employee-file-download"
-                            title="Download certification"
-                          >
-                            <Download size={16} />
-                          </button>
-                          <button
-                            onClick={() => handleDownloadAlternative(cert.url, cert.originalName)}
-                            className="employee-file-download-alt"
-                            title="Open certification in new tab"
-                          >
-                            <ExternalLink size={16} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteCertification(cert)}
-                            className="employee-file-delete"
-                            title="Delete certification"
-                          >
-                            <X size={16} />
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="employee-file-remove"
+                          onClick={() => handleRemoveCertification(cert)}
+                        >
+                          <X size={14} />
+                        </button>
                       </div>
                     ))}
                   </div>
-                ) : (
-                  <span className="employee-no-file">No certifications uploaded</span>
-                )}
-              </div>
-            )}
+                </div>
+              ) : (
+                <div className="employee-file-display">
+                  {profile?.certifications?.length > 0 ? (
+                    <div className="employee-certifications-list">
+                      {profile.certifications.map((cert, index) => (
+                        <div key={index} className="employee-file-item">
+                          <div className="employee-file-icon">
+                            <Download size={20} />
+                          </div>
+                          <div className="employee-file-details">
+                            <span className="employee-file-name">{cert.originalName}</span>
+                            <span className="employee-file-size">
+                              {(cert.size / 1024 / 1024).toFixed(2)} MB
+                            </span>
+                          </div>
+                          <div className="employee-download-buttons">
+                            <button
+                              onClick={() => {
+                                console.log('Cert URL:', cert.url)
+                                console.log('Cert filename:', cert.originalName)
+                                handleDownload(cert.url, cert.originalName, 'certification')
+                              }}
+                              className="employee-file-download"
+                              title="Download certification"
+                            >
+                              <Download size={16} />
+                            </button>
+                            <button
+                              onClick={() => handleDownloadAlternative(cert.url, cert.originalName)}
+                              className="employee-file-download-alt"
+                              title="Open certification in new tab"
+                            >
+                              <ExternalLink size={16} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteCertification(cert)}
+                              className="employee-file-delete"
+                              title="Delete certification"
+                            >
+                              <X size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="employee-no-file">No certifications uploaded</span>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
         )}
       </div>
     </div>

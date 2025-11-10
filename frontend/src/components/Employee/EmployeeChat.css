@@ -1150,11 +1150,6 @@
   padding: 4px;
   border-radius: 4px;
   transition: all 0.2s ease;
-  opacity: 0;
-  visibility: hidden;
-}
-
-.employee-message:hover .delete-message-btn {
   opacity: 1;
   visibility: visible;
 }

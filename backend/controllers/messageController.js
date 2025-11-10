@@ -663,7 +663,7 @@ const sendMessage = async (req, res) => {
     }
 
     // Validate content or attachments
-    if ((!processedContent || processedContent.trim().length === 0) && (!req.files || req.files.length === 0)) {
+    if ((!content || content.trim().length === 0) && (!req.files || req.files.length === 0)) {
       return res.status(400).json({ message: "Message content or attachments are required" });
     }
     

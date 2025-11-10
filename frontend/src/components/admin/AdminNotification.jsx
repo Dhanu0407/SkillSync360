@@ -372,11 +372,11 @@ const handleBulkMarkRead = async (notificationIds) => {
   <option value="all">All Types</option>
   <option value="general">General</option>
   <option value="new_user">New User Added</option>
-  <option value="admin_notification">admin_notification</option>
-  <option value="transfer_request_admin">transfer requests</option>
-  <option value="employee_transfer_approved">approved transfer requests</option>
-  <option value="employee_project_assigned">employee assigned</option>
-   <option value="employee_transfer_rejected">rejected transfer requests</option>
+  <option value="admin_notification">Admin Notification</option>
+  <option value="transfer_request_admin">Transfer Requests</option>
+  <option value="employee_transfer_approved">Approved Transfer Requests</option>
+  <option value="employee_project_assigned">Employee Assigned</option>
+  <option value="employee_transfer_rejected">Rejected Transfer Requests</option>
   {/* add more based on your notification types */}
 </select>
 

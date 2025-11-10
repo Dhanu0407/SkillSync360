@@ -556,7 +556,7 @@ form {
 }
 
 /* Professional Error Text */
-.error-text {
+.login-right .error-text {
   color: #ef4444;
   margin-bottom: 16px;
   text-align: center;
