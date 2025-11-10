@@ -372,37 +372,29 @@ function AdminDashboard() {
 // };
 
 const handleDeleteResourceFromParent = async (resourceToDelete) => {
-  if (!selectedCourse) return;
+  if (!selectedCourse || !resourceToDelete) return;
 
-  // Remove from local state
-  const updatedResources = selectedCourse.resources.filter(res => {
-    if (res._id && resourceToDelete._id) return res._id !== resourceToDelete._id;
-    return res.url !== resourceToDelete.url;
-  });
+  try {
+    console.log('Deleting resource:', resourceToDelete);
 
-  setSelectedCourse(prev => ({ ...prev, resources: updatedResources }));
-  setCourses(prev =>
-    prev.map(c =>
-      c._id === selectedCourse._id ? { ...c, resources: updatedResources } : c
-    )
-  );
+    await AdminService.deleteCourseResource(selectedCourse._id, resourceToDelete._id);
 
-  // Only call backend if resource has an _id
-  if (resourceToDelete._id) {
-    try {
-      const res = await AdminService.deleteCourseResource(resourceToDelete._id); // <-- use resourceToDelete
-      if (res.status === 200 || res.status === 204) {
-        Swal.fire('Deleted!', 'Resource has been deleted.', 'success');
-      } else {
-        throw new Error('Delete failed');
-      }
-    } catch (error) {
-      console.error('Error deleting course resource:', error);
-      Swal.fire('Error', 'Could not delete resource.', 'error');
-    }
-  } else {
-    // Resource has no _id (not saved to backend yet)
-    Swal.fire('Info', 'Resource removed locally.', 'info');
+    const updatedCourse = {
+      ...selectedCourse,
+      resources: selectedCourse.resources.filter(
+        (res) => res._id !== resourceToDelete._id
+      ),
+    };
+
+    setSelectedCourse(updatedCourse);
+    setCourses((prev) =>
+      prev.map((c) => (c._id === updatedCourse._id ? updatedCourse : c))
+    );
+
+    console.log('Resource deleted successfully');
+  } catch (error) {
+    console.error('Error deleting resource:', error);
+    alert('Failed to delete resource.');
   }
 };
 

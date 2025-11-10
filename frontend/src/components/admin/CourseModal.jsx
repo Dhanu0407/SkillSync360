@@ -1131,7 +1131,7 @@ const handleSubmit = (e) => {
                 onChange={handleInputChange}
                 onBlur={handleFieldBlur}
                 min={formData.startDate || '2025-11-01'}
-                max={maxAllowedEndDate}
+                //max={maxAllowedEndDate}
                 className={`form-input ${errors.endDate || errors.dateRange ? 'error' : ''}`}
               />
               {errors.endDate && touchedFields.endDate && <span className="error-text">{errors.endDate}</span>}
@@ -1239,7 +1239,7 @@ const handleSubmit = (e) => {
       <div style={{ marginTop: '2px' }}>
         <button
           type="button"
-          onClick={() => handleDeletePdf(pdf, index)}
+          onClick={() => handleDeletePDF(pdf, index)}
           style={{ cursor: 'pointer' }}
             className="delete-btn"
         >
