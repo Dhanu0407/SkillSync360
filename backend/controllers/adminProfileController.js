@@ -2,26 +2,38 @@ const User = require('../models/User');
 
 const sanitizeString = (value) => typeof value === 'string' ? value.trim() : value;
 
+// ----------------------
+// GET ADMIN PROFILE
+// ----------------------
 const getMyAdminProfile = async (req, res) => {
   try {
-    console.log('AdminProfile:get', { userId: req.user?._id });
     const user = await User.findById(req.user._id).select('-password');
     if (!user) return res.status(404).json({ message: 'User not found' });
-    return res.json(user);
+
+    const profile = user.toObject();
+    // For admins, return _id as adminId
+    if (!profile.adminId) profile.adminId = profile._id;
+
+    return res.json(profile);
   } catch (error) {
     return res.status(500).json({ message: 'Error fetching profile', error: error.message });
   }
 };
 
+
+// ----------------------
+// UPDATE ADMIN PROFILE
+// ----------------------
 const updateMyAdminProfile = async (req, res) => {
   try {
     console.log('AdminProfile:update: userId', req.user?._id);
     console.log('AdminProfile:update: body', req.body);
+
     const allowedFields = [
-      'firstName', 'lastName', /* 'email', */ 'department',
-      'address', 'phone', 'location',
+      'firstName', 'lastName', 'department',
+      'address', 'phone', 'location', 'photo',
       'birthDate', 'gender', 'maritalStatus', 'nationality', 'bloodGroup',
-      'nationalId'
+      'nationalId', 'companyName' // ✅ added companyName
     ];
 
     const updates = {};
@@ -31,7 +43,11 @@ const updateMyAdminProfile = async (req, res) => {
       }
     }
 
-    // Validations
+    
+
+    // -------------------
+    // VALIDATIONS
+    // -------------------
     const errors = [];
 
     if (updates.phone) {
@@ -61,7 +77,14 @@ const updateMyAdminProfile = async (req, res) => {
       errors.push('Last name may contain letters and spaces only');
     }
 
-    // LinkedIn/GitHub removed from admin profile per requirements
+    if (updates.companyName) {
+      if (!/^[A-Za-z0-9&\-. ]+$/.test(updates.companyName)) {
+        errors.push('Company name may contain only letters, numbers, spaces, and .-& characters');
+      }
+      if (updates.companyName.length < 2 || updates.companyName.length > 100) {
+        errors.push('Company name must be 2–100 characters long');
+      }
+    }
 
     if (updates.birthDate) {
       const d = new Date(updates.birthDate);
@@ -92,7 +115,9 @@ const updateMyAdminProfile = async (req, res) => {
       if (updates.nationalId.length < 3 || updates.nationalId.length > 30) errors.push('National ID must be 3-30 characters');
     }
 
-    // Professional fields removed: joiningDate, completedProjects, workExperience, skills
+     if (req.body.photo) {
+      updates.photo = { url: req.body.photo }; // save structured photo object
+    }
 
     if (errors.length) {
       return res.status(400).json({ message: 'Validation failed', errors });
@@ -102,7 +127,9 @@ const updateMyAdminProfile = async (req, res) => {
       return res.status(400).json({ message: 'No valid fields provided to update' });
     }
 
-    // If request tries to change email, validate and set separately
+    // -------------------
+    // HANDLE EMAIL UPDATE (OPTIONAL)
+    // -------------------
     if (req.body.email !== undefined) {
       const newEmail = String(req.body.email).trim().toLowerCase();
       const current = await User.findById(req.user._id).select('email');
@@ -113,15 +140,24 @@ const updateMyAdminProfile = async (req, res) => {
       }
     }
 
-    const updated = await User.findByIdAndUpdate(req.user._id, updates, { new: true, runValidators: true }).select('-password');
+    // -------------------
+    // PERFORM UPDATE
+    // -------------------
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      updates,
+      { new: true, runValidators: true }
+    ).select('-password');
+
     console.log('AdminProfile:update: updated fields', Object.keys(updates));
+
     if (!updated) return res.status(404).json({ message: 'User not found' });
+
     return res.json({ message: 'Profile updated successfully', user: updated });
+
   } catch (error) {
     return res.status(500).json({ message: 'Error updating profile', error: error.message });
   }
 };
 
 module.exports = { getMyAdminProfile, updateMyAdminProfile };
-
-
