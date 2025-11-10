@@ -69,7 +69,7 @@ const [filterType, setFilterType] = useState('all');
     // normalize readBy entries to strings (safest)
     const normalized = (data || []).map(n => ({
       ...n,
-      readBy: (n.readBy || []).map(id => id?.toString ? id.toString() : id), // ensure strings
+      readBy: (n.readBy || []).map(id => id.toString ? id.toString() : id), // ensure strings
     }));
     setNotifications(normalized);
   } catch (err) {
@@ -98,43 +98,43 @@ const [filterType, setFilterType] = useState('all');
     else fetchAnnouncements();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
-
-  const filteredNotifications = useMemo(() => {
+console.log('🔍 Sample notification:', notifications[0]);
+const filteredNotifications = useMemo(() => {
   const lower = searchTerm.trim().toLowerCase();
-  const currentUser = JSON.parse(localStorage.getItem("user"));
-  const currentUserId = currentUser?._id?.toString();
+  const currentUserId = adminId?.toString();
 
   return (notifications || []).filter((n) => {
-    // normalize access (if some notification slipped through non-normalized)
-    const readByStrings = (n.readBy || []).map(x => (x && x.toString ? x.toString() : x));
+    // normalize readBy as strings
+    const readByStrings = (n.readBy || []).map((x) => x?.toString?.() || x);
 
-    // 🔍 Search filter
+    // check read
+    const isRead = readByStrings.includes(currentUserId);
+
+    // search
     const matchesSearch =
       !lower ||
       n.title?.toLowerCase().includes(lower) ||
       n.message?.toLowerCase().includes(lower);
 
-    // ⚙️ Priority filter
+    // priority
     const matchesPriority =
-      filterPriority === 'all' ||
-      (n.priority || '').toLowerCase() === filterPriority;
+      filterPriority === "all" ||
+      (n.priority || "").toLowerCase() === filterPriority;
 
-    // 📩 Read/unread filter — check using toString-safe comparison
-    const isRead = readByStrings.some(id => id === currentUserId);
+    // read/unread
     const matchesStatus =
-      filterStatus === 'all' ||
-      (filterStatus === 'read' && isRead) ||
-      (filterStatus === 'unread' && !isRead);
+      filterStatus === "all" ||
+      (filterStatus === "read" && isRead) ||
+      (filterStatus === "unread" && !isRead);
 
-    // 🏷️ Type filter
+    // type
     const matchesType =
-      filterType === 'all' ||
-      (n.type || '').toLowerCase() === filterType.toLowerCase();
+      filterType === "all" ||
+      (n.type || "").toLowerCase() === filterType.toLowerCase();
 
-    // ✅ Combine all filters
     return matchesSearch && matchesPriority && matchesStatus && matchesType;
   });
-}, [notifications, searchTerm, filterPriority, filterStatus, filterType]);
+}, [notifications, searchTerm, filterPriority, filterStatus, filterType, adminId]);
 
 
 // const filteredNotifications = useMemo(() => {
@@ -188,17 +188,17 @@ const [filterType, setFilterType] = useState('all');
     else setSelected(list.map((n) => n._id));
   };
 
-  const handleMarkRead = async (id) => {
-    try {
-      setBusy(true);
-      await AdminNotificationService.markRead(id);
-      fetchNotifications();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+  // const handleMarkRead = async (id) => {
+  //   try {
+  //     setBusy(true);
+  //     await AdminNotificationService.markRead(id);
+  //     fetchNotifications();
+  //   } catch (err) {
+  //     console.error(err);
+  //   } finally {
+  //     setBusy(false);
+  //   }
+  
 
   const handleDelete = async (id) => {
     try {
@@ -216,6 +216,27 @@ const [filterType, setFilterType] = useState('all');
       setBusy(false);
     }
   };
+
+  const handleMarkRead = async (notification) => {
+  try {
+    await AdminNotificationService.markRead(notification._id, adminId);
+
+    // Re-fetch the latest list
+    const updated = await AdminNotificationService.listForAdmin();
+    setNotifications(updated);
+
+    // Optional: refresh unread count if you show it elsewhere
+    if (onNotificationUpdate) {
+      onNotificationUpdate(updated);
+    }
+
+    // Optional: reload if you prefer
+    // window.location.reload();
+  } catch (error) {
+    console.error('❌ Error marking single notification as read:', error);
+  }
+};
+
 
   const handleBulkRead = async () => {
     try {
@@ -267,50 +288,167 @@ const [filterType, setFilterType] = useState('all');
 //   }
 // };
 
-const handleBulkMarkRead = async (notificationIds) => {
+// const handleBulkMarkRead = async (notificationIds) => {
+//   try {
+//     const currentUser = AuthService.getCurrentUser();
+//     if (!currentUser) return;
+
+//     const currentUserId = currentUser._id;
+//     const ids = Array.isArray(notificationIds) ? notificationIds : [notificationIds];
+
+//     console.log("Marking notifications read for:", currentUserId, ids);
+
+//     await Promise.all(
+//       ids.map(id => AdminNotificationService.markRead(id, currentUserId))
+//     );
+
+//     setNotifications(prev =>
+//       prev.map(n =>
+//         ids.includes(n._id)
+//           ? { ...n, readBy: [...(n.readBy || []), currentUserId] }
+//           : n
+//       )
+//     );
+
+//     setSelected([]);
+
+//   } catch (err) {
+//     console.error("Error marking as read:", err);
+//   }
+// };
+
+// const handleBulkMarkRead = async () => {
+//   try {
+//     // Only proceed if something is selected
+//     if (selectedNotifications.length === 0) return;
+
+//     // Use Promise.all to mark all selected notifications
+//     await Promise.all(
+//       selectedNotifications.map(id =>
+//         AdminNotificationService.markRead(id, adminId)
+//       )
+//     );
+
+//     // Re-fetch updated list
+//     const updated = await AdminNotificationService.listForAdmin();
+//     setNotifications(updated);
+
+//     // Clear selections after update
+//     setSelected([]);
+
+//     // Optional: refresh unread count
+//     if (onNotificationUpdate) {
+//       onNotificationUpdate(updated);
+//     }
+
+//     // Optional: full reload if desired
+//     // window.location.reload();
+//   } catch (error) {
+//     console.error('❌ Error marking multiple notifications as read:', error);
+//   }
+// };
+
+// Bulk mark selected notifications as read
+const handleBulkMarkRead = async () => {
   try {
+    if (!selected || selected.length === 0) return;
+    setBusy(true);
+
+    // get current admin id
     const currentUser = AuthService.getCurrentUser();
-    if (!currentUser) return;
+    const currentId = currentUser?._id || adminId;
 
-    const currentUserId = currentUser._id;
-    const ids = Array.isArray(notificationIds) ? notificationIds : [notificationIds];
-
-    console.log("Marking notifications read for:", currentUserId, ids);
-
+    // call API with admin id for each selected notification
     await Promise.all(
-      ids.map(id => AdminNotificationService.markRead(id, currentUserId))
+      selected.map((id) => AdminNotificationService.markRead(id, currentId))
     );
 
+    // Option A — re-fetch updated notifications from server:
+    await fetchNotifications();
+
+    // Clear selections
+    setSelected([]);
+
+    // Optional: trigger any external update callback
+    // if (onNotificationUpdate) onNotificationUpdate();
+
+  } catch (err) {
+    console.error("Error marking selected notifications as read:", err);
+  } finally {
+    setBusy(false);
+  }
+};
+
+
+  // const handleNotificationClick = (notification) => {
+  //   if (!notification.link) return;
+  //   if (notification.link.includes('/projects/')) {
+  //     navigate('/employee/matches');
+  //     return;
+  //   }
+  //   // add any admin-specific redirects if required
+  //   navigate(notification.link);
+  // };
+const handleNotificationClick = async (notification) => {
+  try {
+      console.log('adminId:', adminId, typeof adminId);
+    console.log('readBy before click:', notification.readBy, notification.readBy.map(x => typeof x));
+    if (!notification?._id) return;
+
+    // 1️⃣ Mark as read for this admin
+    await AdminNotificationService.markRead(notification._id, adminId);
+
+    // 2️⃣ Optimistic UI update (instant visual change)
     setNotifications(prev =>
       prev.map(n =>
-        ids.includes(n._id)
-          ? { ...n, readBy: [...(n.readBy || []), currentUserId] }
+        n._id === notification._id
+          ? { ...n, readBy: [...(n.readBy || []), adminId] }
           : n
       )
     );
 
-    setSelected([]);
+    // 3️⃣ Soft refresh
+    await fetchNotifications();
 
-  } catch (err) {
-    console.error("Error marking as read:", err);
+  //   // 4️⃣ Navigation logic — only if valid link
+  //   const rawLink = notification?.link;
+  //   const link = typeof rawLink === 'string' ? rawLink.trim() : '';
+
+  //   // ✅ Only navigate if the link is a real path and not default/dashboard
+  //   const invalidLinks = ['/', '/dashboard', '', '#', null, undefined];
+  //   if (!link||invalidLinks.includes(link.toLowerCase())) {
+  //     console.log('ℹ️ No valid link, staying on page.');
+  //     return; // stop navigation completely
+  //   }
+
+  //   // ✅ Route if valid custom link
+  //   if (link.includes('/projects/')) {
+  //     navigate('/employee/matches');
+  //   } else {
+  //     navigate(link);
+  //   }
+  // } catch (error) {
+  //   console.error('❌ Error handling notification click:', error);
+  // }
+   // 4️⃣ Refresh the current page (force re-render)
+    window.location.reload(); // 🔁 Refresh the whole page
+
+  } catch (error) {
+    console.error('❌ Error handling notification click:', error);
   }
 };
 
 
 
 
-  const handleNotificationClick = (notification) => {
-    if (!notification.link) return;
-    if (notification.link.includes('/projects/')) {
-      navigate('/employee/matches');
-      return;
-    }
-    // add any admin-specific redirects if required
-    navigate(notification.link);
-  };
 
   return (
     <div className="admin-notifications" >
+    
+    {/* Test click log */}
+    <div onClick={() => console.log('Test click works')} style={{ padding: 20, border: '1px solid red', marginBottom: 16 }}>
+      Click me
+    </div>
          <div className="admin-notification-header">
         <div className="header-left">
           <h2>{activeTab === 'notifications' ? 'All Notifications' : 'All Announcements'}</h2>
@@ -395,14 +533,15 @@ const handleBulkMarkRead = async (notificationIds) => {
       alignItems: 'center',
     }}
   >
-    <button
-      className="admin-btn"
-     onClick={() => handleBulkMarkRead(selected)}
-      disabled={busy}
-    >
-      <CheckCircle size={16} style={{ marginRight: 6 }} />
-      Mark as Read ({selected.length})
-    </button>
+   <button
+  className="admin-btn"
+  onClick={handleBulkMarkRead}
+  disabled={busy || selected.length === 0}
+>
+  <CheckCircle size={16} style={{ marginRight: 6 }} />
+  Mark selected as Read ({selected.length})
+</button>
+
 
     <button
       className="admin-btn danger"
@@ -441,9 +580,10 @@ const handleBulkMarkRead = async (notificationIds) => {
               key={item._id}
               className={`admin-card ${item.priority || ''}`}
               onClick={(e) => {
-                if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SVG' || e.target.closest('button')) return;
-                if (!item.link) return;
-                if (!item.read && activeTab === 'notifications') handleMarkRead(item._id);
+                console.log('Card clicked');  // 🔹 add thi
+                //if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SVG' || e.target.closest('button')) return;
+                //if (!item.link) return;
+                //if (!item.read && activeTab === 'notifications') handleMarkRead(item._id);
                 handleNotificationClick(item);
               }}
               style={{ cursor: item.link ? 'pointer' : 'default', transition: 'background 0.2s' }}
@@ -508,7 +648,9 @@ const handleBulkMarkRead = async (notificationIds) => {
                     {!item.readBy?.includes(adminId) && (
   <button
     className="admin-icon-btn"
-    onClick={(e) => { e.stopPropagation(); handleMarkRead(item._id); }}
+    onClick={(e) => { e.stopPropagation(); handleMarkRead(item); }}
+   // onClick={() => handleMarkRead(notification)}
+
     title="Mark as read"
     disabled={busy}
   >

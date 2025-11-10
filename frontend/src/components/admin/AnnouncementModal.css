@@ -16,6 +16,7 @@
 
 .employee-model-header{
   background:var(--gradient-primary);
+  padding: 1.5rem 2rem;
 }
 
 /* Modal Container */

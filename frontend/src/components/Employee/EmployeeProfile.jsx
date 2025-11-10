@@ -27,6 +27,9 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const [activeTab, setActiveTab] = useState('profile')
   const [fieldErrors, setFieldErrors] = useState({})
   const validationTimers = useRef({})
+  const [deleteResume, setDeleteResume] = useState(false)
+  const resumeInputRef = useRef(null)
+  const [deleteCertifications, setDeleteCertifications] = useState([])
 
   useEffect(() => {
     loadProfile()
@@ -85,6 +88,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
           resume: profileData.resume || null,
           certifications: profileData.certifications || []
         })
+        setDeleteResume(false)
+        setDeleteCertifications([])
       }
     } catch (error) {
       console.error('Error loading profile:', error)
@@ -141,6 +146,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         resume: null,
         certifications: []
       })
+      setDeleteResume(false)
+      setDeleteCertifications([])
     } finally {
       setLoading(false)
     }
@@ -342,6 +349,10 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   }
 
   const handleFileChange = (field, file) => {
+    // Reset deleteResume flag when a new file is selected
+    if (field === 'resume' && file) {
+      setDeleteResume(false);
+    }
     setFormData(prev => ({
       ...prev,
       [field]: file
@@ -349,9 +360,20 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   }
 
   const handleRemoveCertification = (certToRemove) => {
+    // If it's an existing certification (has url), mark for deletion
+    if (certToRemove?.url) {
+      setDeleteCertifications(prev => [...prev, certToRemove.url]);
+    }
+    // Remove from form data
     setFormData(prev => ({
       ...prev,
-      certifications: prev.certifications.filter(cert => cert.url !== certToRemove.url)
+      certifications: prev.certifications.filter(cert => {
+        // Compare by URL if both have URLs, otherwise by reference
+        if (cert.url && certToRemove.url) {
+          return cert.url !== certToRemove.url;
+        }
+        return cert !== certToRemove;
+      })
     }))
   }
 
@@ -603,8 +625,9 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         joiningDate: formData.joiningDate || '',
         // Include file uploads
         photo: formData.photo,
-        resume: formData.resume,
-        certifications: formData.certifications
+        resume: deleteResume ? 'DELETE' : formData.resume,
+        certifications: formData.certifications,
+        deleteCertifications: deleteCertifications.length > 0 ? JSON.stringify(deleteCertifications) : null
       }
 
       // Handle empty strings - convert to null for backend (except for required fields)
@@ -882,6 +905,8 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const handleCancel = () => {
     setEditing(false)
     setFieldErrors({})
+    setDeleteResume(false)
+    setDeleteCertifications([])
     loadProfile()
   }
 
@@ -1171,28 +1196,27 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                     onChange={(e) => {
                       const selectedDate = new Date(e.target.value);
                       const today = new Date();
+                      const minAllowedDate = new Date();
+                      minAllowedDate.setFullYear(today.getFullYear() - 18); // 18 years before today
 
-                      // Calculate the year 18 years ago
-                      const eligibleYear = today.getFullYear() - 18;
-
-                      // Allowed range: Jan 1st to Dec 31st of eligible year
-                      const minAllowedDate = new Date(`${eligibleYear}-01-01`);
-                      const maxAllowedDate = new Date(`${eligibleYear}-12-31`);
-
-                      if (selectedDate < minAllowedDate || selectedDate > maxAllowedDate) {
-                        alert(`Please select a birth date between ${minAllowedDate.toISOString().split('T')[0]} and ${maxAllowedDate.toISOString().split('T')[0]}.`);
-                        return;
+                      // If user types a future or underage date
+                      if (selectedDate > minAllowedDate) {
+                        alert("You must be at least 18 years old.");
+                        return; // Stop updating the value
                       }
-                      handleInputChange(e); // valid date
+
+                      handleInputChange(e); // Proceed if valid
                     }}
                     disabled={!editing}
                     className={editing ? 'editable' : ''}
                     min="1900-01-01"
                     max={(() => {
-                      const eligibleYear = new Date().getFullYear() - 18;
-                      return `${eligibleYear}-12-31`;
+                      const today = new Date();
+                      today.setFullYear(today.getFullYear() - 18);
+                      return today.toISOString().split('T')[0];
                     })()}
                   />
+
                 </div>
                 <div className="employee-form-group">
                   <label>Gender</label>
@@ -1624,6 +1648,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 <div className="employee-file-upload-container">
                   <div className="employee-file-upload">
                     <input
+                      ref={resumeInputRef}
                       type="file"
                       accept=".pdf,.doc,.docx"
                       onChange={(e) => handleFileChange('resume', e.target.files[0])}
@@ -1635,15 +1660,28 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                       {formData.resume ? 'Change Resume' : 'Upload Resume'}
                     </label>
                   </div>
-                  {formData.resume && (
+                  {(formData.resume && !deleteResume) && (
                     <div className="employee-file-info">
                       <span className="employee-file-name">
-                        {formData.resume.originalName || 'Resume file'}
+                        {formData.resume.name || formData.resume.originalName || 'Resume file'}
                       </span>
                       <button
                         type="button"
                         className="employee-file-remove"
-                        onClick={() => handleFileChange('resume', null)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          // If it's an existing resume (has url), mark for deletion
+                          if (formData.resume?.url) {
+                            setDeleteResume(true);
+                          }
+                          // Clear the form data
+                          handleFileChange('resume', null);
+                          // Reset the file input
+                          if (resumeInputRef.current) {
+                            resumeInputRef.current.value = '';
+                          }
+                        }}
                       >
                         <X size={14} />
                       </button>
@@ -1711,21 +1749,25 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                     </label>
                   </div>
                   <div className="employee-certifications-list">
-                    {formData.certifications?.map((cert, index) => (
+                    {formData.certifications?.filter(cert => !deleteCertifications.includes(cert.url)).map((cert, index) => (
                       <div key={index} className="employee-file-item">
                         <div className="employee-file-icon">
                           <Download size={20} />
                         </div>
                         <div className="employee-file-details">
-                          <span className="employee-file-name">{cert.originalName}</span>
+                          <span className="employee-file-name">{cert.name || cert.originalName || 'Certificate'}</span>
                           <span className="employee-file-size">
-                            {(cert.size / 1024 / 1024).toFixed(2)} MB
+                            {cert.size ? (cert.size / 1024 / 1024).toFixed(2) + ' MB' : 'Size unknown'}
                           </span>
                         </div>
                         <button
                           type="button"
                           className="employee-file-remove"
-                          onClick={() => handleRemoveCertification(cert)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleRemoveCertification(cert);
+                          }}
                         >
                           <X size={14} />
                         </button>

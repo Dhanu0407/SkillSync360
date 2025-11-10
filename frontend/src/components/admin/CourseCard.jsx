@@ -119,7 +119,7 @@ const CourseCard = ({ course, onView, onEdit, onDelete, loading = false }) => {
           <Edit size={18} />
         </button>
         <button 
-          className={`btn-action btn-delete ${loading ? 'loading' : ''}`}
+          className={`btn-action btn-delete1 ${loading ? 'loading' : ''}`}
           onClick={() => !loading && onDelete(course)}
           title="Delete Course"
           disabled={loading}

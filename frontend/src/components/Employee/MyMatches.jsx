@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import EmployeeProfileService from "../../services/EmployeeProfileService";
 import MatchesService from '../../services/MatchesService.js';
 import Swal from 'sweetalert2';
@@ -11,6 +12,8 @@ import {
 } from 'lucide-react';
 
 const MyMatches = () => {
+  const location = useLocation();
+  const projectsGridRef = useRef(null);
   const [projects, setProjects] = useState([]);
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +27,7 @@ const MyMatches = () => {
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' or 'applications'
   const [employeeProfile, setEmployeeProfile] = useState(null);
   const [showProjectModal, setShowProjectModal] = useState(false);
+  const [focusedProjectId, setFocusedProjectId] = useState(null);
 
 const [showDetailsModal, setShowDetailsModal] = useState(false);
 const [showApplyModal, setShowApplyModal] = useState(false);
@@ -69,15 +73,42 @@ useEffect(() => {
     }
   };
 
-useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
-  const tab = params.get('tab');
-  if (tab === 'applications') {
-    setActiveTab('applications');
-  } else {
-    setActiveTab('projects');
-  }
-}, []);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab === 'applications') {
+      setActiveTab('applications');
+    } else {
+      setActiveTab('projects');
+    }
+  }, []);
+
+  // Check for projectId in location state to focus on specific project
+  useEffect(() => {
+    if (location.state?.projectId || location.state?.highlightProjectId) {
+      setActiveTab('projects'); // Ensure we're on the projects tab
+      setFocusedProjectId(location.state.projectId || location.state.highlightProjectId);
+      // Clear the location state to prevent re-triggering
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
+  // Auto-search and focus on the specific project when focusedProjectId is set
+  useEffect(() => {
+    if (focusedProjectId && projects.length > 0) {
+      const project = projects.find(p => p._id === focusedProjectId);
+      if (project) {
+        setSearchTerm(project.title); // Automatic search to filter to this project
+        // Scroll to the focused project
+        setTimeout(() => {
+          const element = document.querySelector(`[data-project-id="${focusedProjectId}"]`);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 100); // Small delay to ensure DOM is updated
+      }
+    }
+  }, [focusedProjectId, projects]);
 
 
   const loadData = async () => {
@@ -270,13 +301,26 @@ useEffect(() => {
   };
 
   const filteredProjects = projects
-    .filter(project =>
-      project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      project.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      project.department.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .filter(project => project.matchScore >= filterScore)
+    .filter(project => {
+      // If focused on a specific project, only show that project
+      if (focusedProjectId) {
+        return project._id === focusedProjectId;
+      }
+      // Otherwise, apply normal filters
+      return (
+        project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        project.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        project.department.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    })
+    .filter(project => {
+      // Skip score filter if focused on specific project
+      if (focusedProjectId) return true;
+      return project.matchScore >= filterScore;
+    })
     .sort((a, b) => {
+      // Skip sorting if focused on specific project
+      if (focusedProjectId) return 0;
       if (sortBy === 'matchScore') return b.matchScore - a.matchScore;
       if (sortBy === 'title') return a.title.localeCompare(b.title);
       if (sortBy === 'department') return a.department.localeCompare(b.department);
@@ -377,7 +421,7 @@ useEffect(() => {
             </div>
           ) : (
             filteredProjects.map((project) => (
-              <div key={project._id} className="matches-card">
+              <div key={project._id} className="matches-card" data-project-id={project._id}>
                 <div className="matches-card-header">
                   <div className="matches-card-title">
                     <h3>{project.title}</h3>
