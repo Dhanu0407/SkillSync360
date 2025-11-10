@@ -528,7 +528,7 @@ const EmployeeNotifications = () => {
   const [busy, setBusy] = useState(false)
 
   const currentUser = AuthService.getCurrentUser()
- console.log('Current User inside click handler:', AuthService.getCurrentUser());
+  console.log('Current User inside click handler:', AuthService.getCurrentUser());
 
   const userId = currentUser?._id
 
@@ -653,9 +653,16 @@ const handleNotificationClick = (notification) => {
 console.log('Handling notification click:', notification);
   if (!notification.link) return;
 
-  // Redirect project notifications to /my-matches
-  if (notification.link.includes('/projects/')) {
-   navigate('/employee/matches');
+  // Handle project assigned notifications - go to applications tab
+  if (notification.type === 'project_assigned' && notification.link.includes('/projects/')) {
+    const projectId = notification.link.split('/projects/')[1]?.split('/')[0];
+    navigate('/employee/matches?tab=applications', { state: { highlightProjectId: projectId } });
+  }
+  // Redirect new available project notifications to projects tab
+  else if (notification.link.includes('/projects/')) {
+    // Extract projectId from link, assuming format /projects/{id}
+    const projectId = notification.link.split('/projects/')[1]?.split('/')[0];
+    navigate('/employee/matches', { state: { highlightProjectId: projectId } });
   }
 
   // Project application status update
@@ -676,10 +683,10 @@ console.log('Handling notification click:', notification);
 
   // Job post notifications
   else if (notification.link.includes('/job-posts/') || notification.link.includes('/gigs/')) {
-   
+
       // Normal job post
       navigate('/employee/gig-board');
-    
+
   }
   // ✅ Redirect course assignment notifications
   else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
