@@ -96,6 +96,10 @@ app.use("/api/employee-notifications", require("./routes/EmployeeNotification"))
 // Admin dashboard routes
 app.use("/api/admin", require("./routes/adminDashboardRoutes"));
 app.use("/api/admin", require("./routes/adminProfileRoutes"));
+// ✅ Cloudinary Upload Route
+const uploadRoutes = require("./routes/uploadRoutes");
+app.use("/api/upload", uploadRoutes);
+
 
 // External learning platform routes
 app.use("/api/external-learning", require("./routes/externalLearningRoutes"));

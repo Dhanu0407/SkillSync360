@@ -20,6 +20,8 @@ const login = async (req, res) => {
         email: user.email,
         role: user.role,
         employeeId: user.employeeId,
+        photo: user.photo,
+        
         token: generateToken(user._id, user.role)
     });
 };
