@@ -120,6 +120,10 @@ const ProfileManager = ({ user, onUpdate }) => {
     setEditing(false);
   };
 
+  const sanitizeName = (value) => {
+    return value.replace(/[^A-Za-z\s]/g, "");
+  };
+
   return (
     <div className="profile-manager">
       <div className="profile-header">
@@ -197,16 +201,35 @@ const ProfileManager = ({ user, onUpdate }) => {
               <input
                 type="text"
                 value={profile.firstName}
-                onChange={(e) => handleInputChange("firstName", e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("firstName", sanitizeName(e.target.value))
+                }
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/[^A-Za-z\s]/g, "");
+                  handleInputChange("firstName", pasted);
+                }}
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Last Name</label>
               <input
                 type="text"
                 value={profile.lastName}
-                onChange={(e) => handleInputChange("lastName", e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("lastName", sanitizeName(e.target.value))
+                }
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/[^A-Za-z\s]/g, "");
+                  handleInputChange("lastName", pasted);
+                }}
                 disabled={!editing}
               />
             </div>
