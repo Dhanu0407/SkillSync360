@@ -22,10 +22,12 @@ import AuthService from '../../services/AuthService'
 import AdminNotificationService from '../../services/AdminNotificationService';
 
 import './AdminSidebar.css'
+import AdminProfile from '../admin/AdminProfile.jsx'
 
 const AdminSidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose }) => {
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
+const [showProfileModal, setShowProfileModal] = useState(false)
 
 useEffect(() => {
   const fetchUnreadCount = async () => {
@@ -136,7 +138,9 @@ useEffect(() => {
     <aside className="admin-sidebar">
       <div className="admin-sidebar-header">
         <div className="admin-user-profile-header">
-          <div className="admin-profile-avatar">
+          <div className="admin-profile-avatar" onClick={() => setShowProfileModal(true)}
+  style={{ cursor: 'pointer' }}
+>
             <div className="admin-avatar-placeholder">
               {user?.firstName?.charAt(0)?.toUpperCase() || ''}{user?.lastName?.charAt(0)?.toUpperCase() || ''}
             </div>
@@ -230,6 +234,36 @@ useEffect(() => {
           <span>{logoutLoading ? 'Logging out...' : 'Logout'}</span>
         </button>
       </div>
+      {showProfileModal && (
+  <div className="admin-profile-modal-overlay">
+    <div className="admin-profile-modal">
+      <button 
+        className="modal-close-btn" 
+        onClick={() => setShowProfileModal(false)}
+      >
+        <X size={20} />
+      </button>
+
+      <AdminProfile 
+        user={user}
+        isModal={true}
+        onClose={() => setShowProfileModal(false)}
+        onUpdate={(updatedUser) => {
+          if (updatedUser) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Profile Updated',
+              text: 'Admin details updated successfully!',
+              timer: 2000,
+              showConfirmButton: false
+            })
+          }
+        }}
+      />
+    </div>
+  </div>
+)}
+
     </aside>
   )
 }
