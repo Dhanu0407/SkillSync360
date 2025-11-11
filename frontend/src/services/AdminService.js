@@ -5,7 +5,9 @@ const AdminService = {
   // Admin Profile
   getMyProfile: async () => {
     const response = await api.get('/admin/profile')
-    return response.data
+     console.log('🔥 getMyProfile response.data:', response.data);
+    return response.data.user;
+
   },
   updateMyProfile: async (data) => {
     const response = await api.put('/admin/profile', data)

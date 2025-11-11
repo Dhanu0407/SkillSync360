@@ -49,6 +49,7 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         firstName: u.firstName || '',
         lastName: u.lastName || '',
         email: u.email || '',
+        companyName: u.companyName || '',
         phone: u.phone || '',
         address: u.address || '',
         location: u.location || '',
@@ -165,6 +166,17 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         }
       }
 
+
+        // Company name validation (client-side mirrors backend rules)
+    if (cleanedFormData.companyName) {
+      if (!/^[A-Za-z0-9&\-. ]+$/.test(cleanedFormData.companyName)) {
+        errors.push('Company name may contain only letters, numbers, spaces, and .-& characters')
+      }
+      if (cleanedFormData.companyName.length < 2 || cleanedFormData.companyName.length > 100) {
+        errors.push('Company name must be 2–100 characters long')
+      }
+    }
+
       // Removed professional fields validation
       
       if (errors.length > 0) {
@@ -177,10 +189,12 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         return
       }
       
-      const resp = await AdminService.updateMyProfile({
+      //const resp = await AdminService.updateMyProfile({
+        const payload = {
         firstName: cleanedFormData.firstName,
         lastName: cleanedFormData.lastName,
         email: cleanedFormData.email,
+        companyName:cleanedFormData .companyName || '',
         phone: cleanedFormData.phone,
         address: cleanedFormData.address,
         location: cleanedFormData.location,
@@ -189,14 +203,21 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         maritalStatus: cleanedFormData.maritalStatus,
         nationality: cleanedFormData.nationality,
         bloodGroup: cleanedFormData.bloodGroup,
-        nationalId: cleanedFormData.nationalId
-      })
+        nationalId: cleanedFormData.nationalId,
+      //    // important: include companyName if present
+      // ...(cleanedFormData.companyName ? { companyName: cleanedFormData.companyName } : {}),
+      // // if you want to support photo as a URL string, include it:
+      // ...(cleanedFormData.photo && typeof cleanedFormData.photo === 'string' ? { photo: cleanedFormData.photo } : {})
+      }
+       const resp = await AdminService.updateMyProfile(payload)
       const updatedUser = resp.user || resp
+          if (updatedUser) {
       setProfile(updatedUser)
       setFormData({
         firstName: updatedUser.firstName || '',
         lastName: updatedUser.lastName || '',
         email: updatedUser.email || '',
+          companyName: updatedUser.companyName || '',
         phone: updatedUser.phone || '',
         address: updatedUser.address || '',
         location: updatedUser.location || '',
@@ -206,12 +227,16 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         nationality: updatedUser.nationality || '',
         bloodGroup: updatedUser.bloodGroup || '',
         nationalId: updatedUser.nationalId || '',
+          adminId: updatedUser.adminId || updatedUser._id || '',
         photo: null,
         resume: null,
         certifications: []
       })
-      setEditing(false)
+        // notify parent if provided
       if (onUpdate) onUpdate(updatedUser)
+    }
+      setEditing(false)
+     
       
       Swal.fire({
         icon: 'success',
@@ -415,6 +440,29 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               />
             </div>
             <div className="form-group">
+              <label>Company Name</label>
+              <input
+                type="text"
+                name="companyName"
+                value={formData.companyName || ''}
+                onChange={handleInputChange}
+                disabled={!editing}
+                className={editing ? 'editable' : ''}
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Admin ID</label>
+              <input
+                type="text"
+                name="adminId"
+               value={profile?.employeeId || ''}
+                disabled
+                className="readonly"
+              />
+            </div>
+
+            <div className="form-group">
               <label>Phone</label>
               <input
                 type="tel"
@@ -451,7 +499,7 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
         </div>
 
         {/* Personal Details */}
-        <div className="profile-section">
+        {/* <div className="profile-section">
           <h3>Personal Details</h3>
           <div className="profile-grid">
             <div className="form-group">
@@ -540,12 +588,12 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               />
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Professional and social sections removed */}
 
         {/* Files Section */}
-        {editing && (
+        {/* {editing && (
           <div className="profile-section">
             <h3>Files</h3>
             <div className="files-grid">
@@ -570,7 +618,7 @@ const AdminProfile = ({ user, onUpdate, onClose, isModal = false }) => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
       </div>
     </div>
   )
