@@ -672,8 +672,13 @@ console.log('Handling notification click:', notification);
 
   // Project application status update
   else if (notification.link.includes('/project-applications/')) {
-    // Redirect to the Applications tab in My Matches
-    navigate('/employee/matches?tab=applications');
+    // Extract project name from notification message (between quotes)
+    const projectName = notification.message?.match(/"([^"]+)"/)?.[1] || '';
+    navigate('/employee/matches?tab=applications', {
+      state: {
+        searchTerm: projectName
+      }
+    });
   }
 
 // ✅ 3️⃣ Job application notifications
@@ -693,9 +698,16 @@ console.log('Handling notification click:', notification);
       navigate('/employee/gig-board');
 
   }
-  // ✅ Redirect course assignment notifications
-  else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
-    navigate('/employee/learning');
+  // ✅ Redirect course assignment notifications with highlight
+   else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
+    // Extract course name from notification message (between quotes)
+    const courseName = notification.message?.match(/"([^"]+)"/)?.[1] || '';
+    navigate('/employee/learning', {
+      state: {
+        searchTerm: courseName,
+        activeTab: 'my-courses'
+      }
+    });
   }
   // Fallback: other links (if any)
   else {

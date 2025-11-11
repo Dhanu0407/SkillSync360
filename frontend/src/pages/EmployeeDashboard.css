@@ -662,10 +662,6 @@ html {
     transform: translateX(0);
   }
   
-  .employee-sidebar-backdrop {
-    display: block;
-  }
-  
   .employee-content {
     padding: 1rem;
   }
