@@ -247,7 +247,24 @@ const ProfileManager = ({ user, onUpdate }) => {
               <input
                 type="tel"
                 value={profile.phone}
-                onChange={(e) => handleInputChange("phone", e.target.value)}
+                maxLength={10}
+                placeholder="Enter 10-digit phone number"
+                onChange={(e) => {
+                  // Remove any non-numeric characters
+                  const digitsOnly = e.target.value.replace(/\D/g, "");
+                  // Allow only up to 10 digits
+                  if (digitsOnly.length <= 10) {
+                    handleInputChange("phone", digitsOnly);
+                  }
+                }}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, 10);
+                  handleInputChange("phone", pasted);
+                }}
                 disabled={!editing}
               />
             </div>
