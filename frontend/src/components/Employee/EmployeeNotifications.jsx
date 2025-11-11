@@ -698,7 +698,7 @@ console.log('Handling notification click:', notification);
       navigate('/employee/gig-board');
 
   }
-  // ✅ Redirect course assignment notifications
+  // ✅ Redirect course assignment notifications with highlight
    else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
     // Extract course name from notification message (between quotes)
     const courseName = notification.message?.match(/"([^"]+)"/)?.[1] || '';
