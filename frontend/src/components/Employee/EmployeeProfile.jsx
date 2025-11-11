@@ -1328,32 +1328,40 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                 </div>
                 <div className="employee-form-group">
                   <label>Completed Projects</label>
-                  <input
-                    type="number"
-                    name="completedProjects"
-                    value={getFieldValue('completedProjects', formData.completedProjects, profile?.completedProjects, 0)}
-                    onChange={handleInputChange}
-                    disabled={!editing}
-                    className={editing ? 'editable' : ''}
-                    min="0"
-                  />
+                 <input
+  type="number"
+  name="completedProjects"
+  value={getFieldValue('completedProjects', formData.completedProjects, profile?.completedProjects, 0)}
+  onChange={handleInputChange}
+  onInput={(e) => {
+    const value = e.target.value.replace(/\D/g, ''); // remove non-digits
+    e.target.value = value.slice(0, 3); // allow only 3 digits
+  }}
+  disabled={!editing}
+  className={editing ? 'editable' : ''}
+  min="0"
+  max="999"
+/>
+
                 </div>
                 <div className="employee-form-group">
                   <label>Joining Date</label>
-                  <input
-                    type="date"
-                    name="joiningDate"
-                    value={
-                      getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
-                        ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
-                          .toISOString()
-                          .split('T')[0]
-                        : ''
-                    }
-                    onChange={handleInputChange}
-                    disabled={!editing}
-                    className={editing ? 'editable' : ''}
-                  />
+                 <input
+  type="date"
+  name="joiningDate"
+  value={
+    getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
+      ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
+          .toISOString()
+          .split('T')[0]
+      : ''
+  }
+  onChange={handleInputChange}
+  disabled={!editing}
+  className={editing ? 'editable' : ''}
+  max={new Date().toISOString().split('T')[0]} // ✅ Prevent future dates
+/>
+
                 </div>
               </div>
 
