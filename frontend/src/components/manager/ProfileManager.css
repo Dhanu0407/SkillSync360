@@ -349,3 +349,8 @@
   }
 }
 
+.manager-remove-button {
+  margin-top: 5px;
+  right: 5px;
+  position: relative;
+}

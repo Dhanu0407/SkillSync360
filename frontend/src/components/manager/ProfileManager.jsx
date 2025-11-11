@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
-  Award,
-  Upload,
-  Save,
-  X,
-} from "lucide-react";
+import { Award, Upload, Save, X } from "lucide-react";
 import ManagerService from "../../services/ManagerService.js";
 import "./ProfileManager.css";
 
@@ -31,16 +21,24 @@ const ProfileManager = ({ user, onUpdate }) => {
   const [editing, setEditing] = useState(false);
   const [newSkill, setNewSkill] = useState("");
 
-  useEffect(() => {
-    ManagerService.getMyProfile().then((ManagerProf) => {
-      if (ManagerProf?.photo?.url)
-        setProfile(() => ({ ...profile, photo: ManagerProf.photo }));
-    });
-  }, []);
+  const [photoPreview, setPhotoPreview] = useState(null);
 
+  const getManagerProfile = () => {
+    ManagerService.getMyProfile()
+      .then((ManagerProf) => {
+        if (ManagerProf?.photo?.url) {
+          setProfile((prev) => ({ ...prev, photo: ManagerProf.photo }));
+          setPhotoPreview(ManagerProf.photo.url || null);
+        }
+      })
+      .catch((err) => {
+        console.error("getMyProfile error:", err);
+      });
+  };
+
+  // initialize from user prop
   useEffect(() => {
     if (user) {
-      console.log("user: ", user);
       setProfile({
         firstName: user.firstName || "",
         lastName: user.lastName || "",
@@ -54,8 +52,23 @@ const ProfileManager = ({ user, onUpdate }) => {
         photo: user.photo || null,
         resume: user.resume || null,
       });
+
+      getManagerProfile();
     }
   }, [user]);
+
+  // cleanup blob URLs on unmount
+  useEffect(() => {
+    return () => {
+      if (
+        photoPreview &&
+        photoPreview.startsWith &&
+        photoPreview.startsWith("blob:")
+      ) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
 
   const handleInputChange = (field, value) => {
     setProfile((prev) => ({
@@ -81,16 +94,60 @@ const ProfileManager = ({ user, onUpdate }) => {
     }));
   };
 
+  // File handler now supports immediate preview for photo and resume
   const handleFileChange = (field, file) => {
+    if (!file) return;
+
     setProfile((prev) => ({
       ...prev,
       [field]: file,
     }));
+
+    if (field === "photo") {
+      // revoke previous blob url if any
+      if (
+        photoPreview &&
+        photoPreview.startsWith &&
+        photoPreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(photoPreview);
+        } catch (e) {}
+      }
+      const url = URL.createObjectURL(file);
+      console.log("Generated photo preview URL:", url);
+      setPhotoPreview(url);
+    }
+  };
+
+  useEffect(() => {
+    console.log("Photo preview URL updated:", photoPreview);
+  }, [photoPreview]);
+  // Remove photo immediately in UI (user clicked remove)
+  const handleRemovePhoto = () => {
+    // revoke any blob url
+    if (
+      photoPreview &&
+      photoPreview.startsWith &&
+      photoPreview.startsWith("blob:")
+    ) {
+      try {
+        URL.revokeObjectURL(photoPreview);
+      } catch (e) {}
+    }
+    setPhotoPreview(null);
+    // mark profile.photo as null so UI and subsequent save reflect removal
+    setProfile((prev) => ({ ...prev, photo: null, removePhoto: true }));
+  };
+
+  const sanitizeName = (value) => {
+    return value.replace(/[^A-Za-z\s]/g, "");
   };
 
   const handleSave = async () => {
     try {
       setLoading(true);
+
       await ManagerService.updateMyProfile(profile);
       setEditing(false);
       if (onUpdate) {
@@ -117,11 +174,12 @@ const ProfileManager = ({ user, onUpdate }) => {
       photo: user.photo || null,
       resume: user.resume || null,
     });
-    setEditing(false);
-  };
 
-  const sanitizeName = (value) => {
-    return value.replace(/[^A-Za-z\s]/g, "");
+    const pUrl =
+      user?.photo?.url || (typeof user?.photo === "string" ? user.photo : null);
+    setPhotoPreview(pUrl || null);
+
+    setEditing(false);
   };
 
   return (
@@ -129,18 +187,19 @@ const ProfileManager = ({ user, onUpdate }) => {
       <div className="profile-header">
         <div className="profile-avatar-section">
           <div className="profile-avatar">
-            {profile?.photo?.url ? (
+            {photoPreview ? (
               <img
-                src={profile.photo.url}
+                src={photoPreview}
                 alt={`${profile.firstName} ${profile.lastName}`}
               />
             ) : (
-              <div className="avatar-placeholder">
-                {profile.firstName?.charAt(0)}
-                {profile.lastName?.charAt(0)}
+              <div className="manager-avatar-placeholder">
+                {(profile?.firstName || user?.firstName)?.charAt(0)}
+                {(profile?.lastName || user?.lastName)?.charAt(0)}
               </div>
             )}
           </div>
+
           {editing && (
             <div className="avatar-upload">
               <input
@@ -154,6 +213,21 @@ const ProfileManager = ({ user, onUpdate }) => {
                 <Upload size={16} />
                 Change Photo
               </label>
+
+              {/* Remove Photo button shown when there is some photo (preview or existing) */}
+              {(photoPreview || profile.photo) && (
+                <div className="manager-remove-button">
+                  <button
+                    type="button"
+                    className="remove-photo-btn"
+                    onClick={handleRemovePhoto}
+                    style={{ marginLeft: 8 }}
+                  >
+                    <X size={14} />
+                    Remove Photo
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -233,6 +307,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Email</label>
               <input
@@ -242,6 +317,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Phone</label>
               <input
@@ -250,9 +326,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 maxLength={10}
                 placeholder="Enter 10-digit phone number"
                 onChange={(e) => {
-                  // Remove any non-numeric characters
                   const digitsOnly = e.target.value.replace(/\D/g, "");
-                  // Allow only up to 10 digits
                   if (digitsOnly.length <= 10) {
                     handleInputChange("phone", digitsOnly);
                   }
@@ -268,6 +342,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Position</label>
               <input
@@ -277,6 +352,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Department</label>
               <input
@@ -288,6 +364,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Location</label>
               <input
