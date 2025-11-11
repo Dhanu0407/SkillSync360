@@ -658,6 +658,11 @@ console.log('Handling notification click:', notification);
     const projectId = notification.link.split('/projects/')[1]?.split('/')[0];
     navigate('/employee/matches?tab=applications', { state: { highlightProjectId: projectId } });
   }
+  else if(notification.type === "new_job_post") {
+  navigate("/employee/gig-board", {
+    state: { jobId: notification.link.split("/").pop() } // extracts jobId from /employee/jobs/:id
+  });
+}
   // Redirect new available project notifications to projects tab
   else if (notification.link.includes('/projects/')) {
     // Extract projectId from link, assuming format /projects/{id}
@@ -840,7 +845,7 @@ console.log('Handling notification click:', notification);
                     <input
                       type="checkbox"
                       checked={selected.includes(item._id)}
-                     // onChange={() => toggleSelect(item._id)}
+                     onChange={() => toggleSelect(item._id)}
                       onClick={(e) => e.stopPropagation()}
                     />
                   )}
@@ -877,7 +882,7 @@ console.log('Handling notification click:', notification);
                     {!item.read && (
                       <button
                         className="employee-icon-btn"
-                        onClick={() => {e.stopPropagation(); handleMarkRead(item._id)}}
+                        onClick={(e) => {e.stopPropagation(); handleMarkRead(item._id)}}
                         title="Mark as read"
                         disabled={busy}
                       >
@@ -886,7 +891,7 @@ console.log('Handling notification click:', notification);
                     )}
                     <button
                       className="employee-icon-btn danger"
-                      onClick={() => {
+                      onClick={(e) => {
               e.stopPropagation();
               handleDelete(item._id);
             }}
