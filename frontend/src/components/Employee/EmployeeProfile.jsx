@@ -1131,23 +1131,48 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                   <textarea
                     name="address"
                     value={getFieldValue('address', formData.address, profile?.address)}
-                    onChange={handleInputChange}
+                    onChange={(e) => {
+                      const value = e.target.value;
+
+                      const words = value.trim().split(/\s+/);
+                      if (words.length > 40) return; // ✅ Limit to 40 words
+                      if (value.length > 200) return; // ✅ Limit to 200 characters
+
+                      handleInputChange(e);
+                    }}
                     disabled={!editing}
                     className={editing ? 'editable' : ''}
                     rows="3"
+                    placeholder="Enter your full address (max 200 characters or 40 words)"
                   />
+
                 </div>
                 <div className="employee-form-group">
-                  <label>Location <span className="required-asterisk">*</span></label>
+                  <label>
+                    Location <span className="required-asterisk">*</span>
+                  </label>
                   <input
                     type="text"
                     name="location"
                     value={getFieldValue('location', formData.location, profile?.location)}
-                    onChange={handleInputChange}
+                    onChange={(e) => {
+                      let value = e.target.value;
+
+                      // ✅ Allow only alphabets and spaces
+                      value = value.replace(/[^A-Za-z\s]/g, '');
+
+                      // ✅ Limit to 100 characters
+                      if (value.length > 100) return;
+
+                      e.target.value = value;
+                      handleInputChange(e);
+                    }}
                     disabled={!editing}
                     className={editing ? (fieldErrors.location ? 'editable error' : 'editable') : ''}
                     required
+                    placeholder="Enter your location"
                   />
+
                   {fieldErrors.location && <span className="field-error">{fieldErrors.location}</span>}
                 </div>
                 <div className="employee-form-group">
