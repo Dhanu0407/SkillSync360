@@ -446,9 +446,9 @@ const handleNotificationClick = async (notification) => {
     <div className="admin-notifications" >
     
     {/* Test click log */}
-    <div onClick={() => console.log('Test click works')} style={{ padding: 20, border: '1px solid red', marginBottom: 16 }}>
+    {/* <div onClick={() => console.log('Test click works')} style={{ padding: 20, border: '1px solid red', marginBottom: 16 }}>
       Click me
-    </div>
+    </div> */}
          <div className="admin-notification-header">
         <div className="header-left">
           <h2>{activeTab === 'notifications' ? 'All Notifications' : 'All Announcements'}</h2>

@@ -17,6 +17,7 @@ import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import PricingCards from '../components/admin/PricingCards.jsx'
 import ExternalLearningPlatforms from '../components/admin/ExternalLearningPlatforms.jsx'
 import AdminNotification from '../components/admin/AdminNotification.jsx'; // ✅ Import this at top
+import AdminChatbot from '../components/admin/AdminChatbot.jsx'
 
 // Inside your <Routes> section:
 <Route
@@ -1299,6 +1300,8 @@ const handleDeleteResourceFromParent = async (resourceToDelete) => {
 
 //onDelete={handleDeleteResourceFromParent} // ← must match modal prop
           />
+
+          <AdminChatbot />
 
     </div>
   )
