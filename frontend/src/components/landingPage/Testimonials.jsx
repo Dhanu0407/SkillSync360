@@ -18,14 +18,21 @@ const N = ITEMS.length;
 
 /* Memoized card component */
 const Card = memo(({ item, style }) => {
+  // style.opacity may be undefined in some render frames — be safe when using aria-hidden
+  const opacity = typeof style.opacity === "number" ? style.opacity : 1;
   return (
-    <article className="tc-card" style={style} aria-hidden={style.opacity < 0.12}>
-      <div className="tc-card-image" style={{ backgroundImage: `url(${item.image})` }} />
-      <div className="tc-card-overlay">
-        <div className="tc-card-quote">“{item.quote}”</div>
-        <div className="tc-card-meta">
-          <div className="tc-card-name">{item.name}</div>
-          <div className="tc-card-role">{item.role}</div>
+    <article
+      className="tc-card"
+      style={style}
+      aria-hidden={opacity < 0.12}
+      tabIndex={opacity > 0.12 ? 0 : -1}
+    >
+      <div className="tc-card-image-1" style={{ backgroundImage: `url(${item.image})` }} />
+      <div className="tc-card-overlay-11">
+        <div className="tc-card-quote-12">“{item.quote}”</div>
+        <div className="tc-card-meta-13">
+          <div className="tc-card-name-14">{item.name}</div>
+          <div className="tc-card-role-15">{item.role}</div>
         </div>
       </div>
     </article>
@@ -59,7 +66,7 @@ export default function Testimonials() {
   const lockStartRef = useRef(0);
   const pointerInsideRef = useRef(false);
 
-   const computeStyle = (idx) => {
+  const computeStyle = (idx) => {
     const v = visualRef.current;
     let raw = idx - v;
     if (raw > N / 2) raw -= N;
@@ -87,7 +94,6 @@ export default function Testimonials() {
       willChange: "transform, opacity",
     };
   };
-
 
   /* Wheel listener attached to container (non-passive) so we can preventDefault while locked */
   useEffect(() => {
@@ -244,13 +250,13 @@ export default function Testimonials() {
   };
 
   return (
-    <div className="testimonial-section-container" style={{ background: "transparent" }}>
+    <div className="testimonial-section-container-16" style={{ background: "transparent" }}>
       <section className="tc-section" aria-labelledby="tc-title">
         <div className="tc-inner">
           <h2 id="tc-title" className="tc-title">Our Clients Say</h2>
 
           <div className="carousel-container" ref={containerRef}>
-            <div className="carousel-track">
+            <div className="carousel-track" aria-hidden="true">
               {ITEMS.map((it, i) => {
                 const style = computeStyle(i);
                 return <Card key={i} item={it} style={style} />;
@@ -271,7 +277,13 @@ export default function Testimonials() {
 
             <div className="carousel-dots" role="tablist" aria-label="Testimonials pages">
               {ITEMS.map((_, i) => (
-                <button key={i} className={`dot ${i === page ? "active" : ""}`} onClick={() => goToIndex(i)} aria-label={`Go to testimonial ${i + 1}`} />
+                <button
+                  key={i}
+                  className={`dot ${i === page ? "active" : ""}`}
+                  onClick={() => goToIndex(i)}
+                  aria-label={`Go to testimonial ${i + 1}`}
+                  aria-selected={i === page}
+                />
               ))}
             </div>
           </div>

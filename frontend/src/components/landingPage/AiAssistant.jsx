@@ -11,7 +11,7 @@ const AiAssistant = () => {
           <div className="ai-visual">
             <div className="ai-robot-container">
               <img
-                src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=400&fit=crop&crop=center"
+                src="https://easy-peasy.ai/cdn-cgi/image/quality=80,format=auto,width=700/https://media.easy-peasy.ai/27feb2bb-aeb4-4a83-9fb6-8f3f2a15885e/4a6b20f1-93d6-46c9-8160-82a790687788.png"
                 alt="AI Assistant"
                 className="ai-robot"
               />
