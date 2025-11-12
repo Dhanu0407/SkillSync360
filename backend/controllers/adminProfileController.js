@@ -47,6 +47,7 @@ const getMyAdminProfile = async (req, res) => {
       firstName: user.firstName,
       lastName: user.lastName,
       companyName: user.companyName || '(missing)',
+
     });
 
     // Auto-set default company name for Admins if missing
@@ -211,5 +212,9 @@ const updateMyAdminProfile = async (req, res) => {
     return res.status(500).json({ message: 'Error updating profile', error: error.message });
   }
 };
+
+
+
+
 
 module.exports = { getMyAdminProfile, updateMyAdminProfile };
