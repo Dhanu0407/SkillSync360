@@ -93,6 +93,16 @@ useEffect(() => {
     }
   }, [location.state]);
 
+  // Check for searchTerm in location state (e.g., from notifications)
+  useEffect(() => {
+    if (location.state?.searchTerm) {
+      setSearchTerm(location.state.searchTerm);
+      setActiveTab('applications'); // Ensure we're on the applications tab
+      // Clear the location state to prevent re-triggering
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
   // Auto-search and focus on the specific project when focusedProjectId is set
   useEffect(() => {
     if (focusedProjectId && projects.length > 0) {
@@ -327,6 +337,20 @@ useEffect(() => {
       return 0;
     });
 
+  const filteredApplications = applications
+    .filter(application => {
+      // Search through project title, description, department, and applied role
+      const project = application.projectId;
+      if (!project) return false;
+
+      return (
+        (project.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.department || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (application.appliedRole || '').toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    });
+
   if (loading) {
     return (
       <div className="matches-loading">
@@ -380,7 +404,7 @@ useEffect(() => {
           <Search size={20} />
           <input
             type="text"
-            placeholder="Search projects..."
+            placeholder={activeTab === 'projects' ? "Search projects..." : "Search applications..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -511,8 +535,14 @@ useEffect(() => {
               <h3>No applications found</h3>
               <p>You haven't applied to any projects yet. Browse available projects to get started!</p>
             </div>
+          ) : filteredApplications.length === 0 ? (
+            <div className="matches-empty">
+              <FileText size={48} />
+              <h3>No applications found</h3>
+              <p>No applications match your search. Try adjusting your search terms.</p>
+            </div>
           ) : (
-            applications.map((application) => (
+            filteredApplications.map((application) => (
               <div key={application._id} className="matches-card application-card">
                 <div className="matches-card-header">
                   <div className="matches-card-title">

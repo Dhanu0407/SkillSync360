@@ -5,20 +5,72 @@ const sanitizeString = (value) => typeof value === 'string' ? value.trim() : val
 // ----------------------
 // GET ADMIN PROFILE
 // ----------------------
+// const getMyAdminProfile = async (req, res) => {
+//   try {
+//     const user = await User.findById(req.user._id).select('-password');
+//     if (!user) return res.status(404).json({ message: 'User not found' });
+
+//     // Auto-set default company name for Admins if missing
+//     if (user.role === 'Admin' && (!user.companyName || user.companyName.trim() === '')) {
+//       user.companyName = 'Default Admin Company'; // set your default name here
+//       await user.save();
+//     }
+
+//     const profile = user.toObject();
+//     // For admins, return _id as adminId
+//     if (!profile.adminId) profile.adminId = profile._id;
+
+//     return res.json(profile);
+//   } catch (error) {
+//     return res.status(500).json({ message: 'Error fetching profile', error: error.message });
+//   }
+// };
+
+// ----------------------
+// GET ADMIN PROFILE — WITH LOGS
+// ----------------------
 const getMyAdminProfile = async (req, res) => {
   try {
+    console.log('\n🟢 [GET /admin/profile] Request received');
+    console.log('➡️ Authenticated user ID:', req.user?._id);
+
     const user = await User.findById(req.user._id).select('-password');
-    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (!user) {
+      console.log('❌ No user found for this ID');
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    console.log('✅ User found:', {
+      id: user._id,
+      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      companyName: user.companyName || '(missing)',
+    });
+
+    // Auto-set default company name for Admins if missing
+    if (user.role === 'Admin' && (!user.companyName || user.companyName.trim() === '')) {
+      console.log('⚙️ Admin has no company name — setting default...');
+      user.companyName = 'Default Admin Company';
+      await user.save();
+      console.log('✅ Default company name saved in DB');
+    }
 
     const profile = user.toObject();
-    // For admins, return _id as adminId
     if (!profile.adminId) profile.adminId = profile._id;
 
-    return res.json(profile);
+    console.log('📤 Sending response:');
+      return res.json({ success: true, user: profile });
   } catch (error) {
-    return res.status(500).json({ message: 'Error fetching profile', error: error.message });
+    console.error('🔥 Error in getMyAdminProfile:', error);
+    return res.status(500).json({
+      message: 'Error fetching profile',
+      error: error.message,
+    });
   }
 };
+
 
 
 // ----------------------

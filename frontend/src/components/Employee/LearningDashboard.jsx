@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   BookOpen,
   Play,
@@ -28,6 +29,7 @@ import CertificatesList from './CertificatesList'
 import './LearningDashboard.css'
 
 const LearningDashboard = ({ userId }) => {
+  const location = useLocation()
   const [activeTab, setActiveTab] = useState('my-courses')
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -123,6 +125,16 @@ const LearningDashboard = ({ userId }) => {
       loadLearningData()
     }
   }, [userId, loadLearningData])
+
+  // Handle navigation state from notifications
+  useEffect(() => {
+    if (location.state?.searchTerm) {
+      setSearchTerm(location.state.searchTerm)
+    }
+    if (location.state?.activeTab) {
+      setActiveTab(location.state.activeTab)
+    }
+  }, [location.state])
 
   const handleApplyForCourse = async (courseId) => {
     if (applyingCourseId === courseId) {
@@ -355,16 +367,28 @@ const LearningDashboard = ({ userId }) => {
     })
   }
 
-  // Filter learning path courses by status
+  // Filter learning path courses by status and search
   const getFilteredLearningPath = () => {
     if (!learningPath?.courses) return []
-    
+
     let filtered = learningPath.courses
-    
+
+    // Apply search filter
+    if (searchTerm.trim()) {
+      filtered = filtered.filter(courseEntry => {
+        const course = courseEntry.course
+        if (!course) return false
+        const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             course.description.toLowerCase().includes(searchTerm.toLowerCase())
+        return matchesSearch
+      })
+    }
+
+    // Apply status filter
     if (statusFilter !== 'all') {
       filtered = filtered.filter(course => course.status === statusFilter)
     }
-    
+
     return filtered
   }
 

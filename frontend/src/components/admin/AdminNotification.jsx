@@ -486,6 +486,8 @@ const handleNotificationClick = async (notification) => {
 
   return (
     <div className="admin-notifications" >
+    
+   
          <div className="admin-notification-header">
         <div className="header-left">
           <h2>{activeTab === 'notifications' ? 'All Notifications' : 'All Announcements'}</h2>

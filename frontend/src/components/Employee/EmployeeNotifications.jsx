@@ -526,6 +526,7 @@ const EmployeeNotifications = () => {
   const [filterPriority, setFilterPriority] = useState('all')
   const [selected, setSelected] = useState([])
   const [busy, setBusy] = useState(false)
+const [filterRead, setFilterRead] = useState('all'); // 'all', 'read', 'unread'
 
   const currentUser = AuthService.getCurrentUser()
   console.log('Current User inside click handler:', AuthService.getCurrentUser());
@@ -576,9 +577,14 @@ const EmployeeNotifications = () => {
         n.title?.toLowerCase().includes(lower) ||
         n.message?.toLowerCase().includes(lower)
       const matchesPriority = filterPriority === 'all' || n.priority === filterPriority
-      return matchesSearch && matchesPriority
+
+        const matchesRead =
+      filterRead === 'all' ||
+      (filterRead === 'read' && n.read) ||
+      (filterRead === 'unread' && !n.read)
+      return matchesSearch && matchesPriority && matchesRead
     })
-  }, [notifications, searchTerm, filterPriority])
+  }, [notifications, searchTerm, filterPriority,filterRead])
 
   const filteredAnnouncements = useMemo(() => {
     const lower = searchTerm.trim().toLowerCase()
@@ -658,6 +664,11 @@ console.log('Handling notification click:', notification);
     const projectId = notification.link.split('/projects/')[1]?.split('/')[0];
     navigate('/employee/matches?tab=applications', { state: { highlightProjectId: projectId } });
   }
+  else if(notification.type === "new_job_post") {
+  navigate("/employee/gig-board", {
+    state: { jobId: notification.link.split("/").pop() } // extracts jobId from /employee/jobs/:id
+  });
+}
   // Redirect new available project notifications to projects tab
   else if (notification.link.includes('/projects/')) {
     // Extract projectId from link, assuming format /projects/{id}
@@ -667,8 +678,13 @@ console.log('Handling notification click:', notification);
 
   // Project application status update
   else if (notification.link.includes('/project-applications/')) {
-    // Redirect to the Applications tab in My Matches
-    navigate('/employee/matches?tab=applications');
+    // Extract project name from notification message (between quotes)
+    const projectName = notification.message?.match(/"([^"]+)"/)?.[1] || '';
+    navigate('/employee/matches?tab=applications', {
+      state: {
+        searchTerm: projectName
+      }
+    });
   }
 
 // ✅ 3️⃣ Job application notifications
@@ -688,9 +704,16 @@ console.log('Handling notification click:', notification);
       navigate('/employee/gig-board');
 
   }
-  // ✅ Redirect course assignment notifications
-  else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
-    navigate('/employee/learning');
+  // ✅ Redirect course assignment notifications with highlight
+   else if (notification.link.includes('/learning') || notification.type === 'course_assigned') {
+    // Extract course name from notification message (between quotes)
+    const courseName = notification.message?.match(/"([^"]+)"/)?.[1] || '';
+    navigate('/employee/learning', {
+      state: {
+        searchTerm: courseName,
+        activeTab: 'my-courses'
+      }
+    });
   }
   // Fallback: other links (if any)
   else {
@@ -756,6 +779,18 @@ console.log('Handling notification click:', notification);
           <option value="low">Low</option>
           <option value="important">Important</option>
         </select>
+        <select
+  value={filterRead}
+  onChange={(e) => setFilterRead(e.target.value)}
+  className="filter-select"
+>
+  <option value="all">All Status</option>
+  <option value="read">Read</option>
+  <option value="unread">Unread</option>
+</select>
+
+
+
         <button
           className="employee-icon-btn"
           onClick={activeTab === 'notifications' ? fetchNotifications : fetchAnnouncements}
@@ -765,6 +800,24 @@ console.log('Handling notification click:', notification);
           <RefreshCw size={18} />
         </button>
       </div>
+{activeTab === 'notifications' && selected.length > 0 && (
+  <div style={{ display: 'flex', gap: 8 ,alignItems:'center'}}>
+    <button
+      className="employee-btn"
+      onClick={handleBulkRead}
+      disabled={busy}
+    >
+      Mark As Read ({selected.length})
+    </button>
+    <button
+      className="employee-btn danger"
+      onClick={handleBulkDelete}
+      disabled={busy}
+    >
+      Delete ({selected.length})
+    </button>
+  </div>
+)}
 
       {/* Grid */}
       {loading ? (
@@ -840,7 +893,7 @@ console.log('Handling notification click:', notification);
                     <input
                       type="checkbox"
                       checked={selected.includes(item._id)}
-                     // onChange={() => toggleSelect(item._id)}
+                     onChange={() => toggleSelect(item._id)}
                       onClick={(e) => e.stopPropagation()}
                     />
                   )}
@@ -877,7 +930,7 @@ console.log('Handling notification click:', notification);
                     {!item.read && (
                       <button
                         className="employee-icon-btn"
-                        onClick={() => {e.stopPropagation(); handleMarkRead(item._id)}}
+                        onClick={(e) => {e.stopPropagation(); handleMarkRead(item._id)}}
                         title="Mark as read"
                         disabled={busy}
                       >
@@ -886,7 +939,7 @@ console.log('Handling notification click:', notification);
                     )}
                     <button
                       className="employee-icon-btn danger"
-                      onClick={() => {
+                      onClick={(e) => {
               e.stopPropagation();
               handleDelete(item._id);
             }}

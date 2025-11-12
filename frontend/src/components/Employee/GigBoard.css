@@ -1354,3 +1354,14 @@ div.gig-board div.modal-footer button.btn-secondary {
     text-align: center;
   }
 }
+.highlight-job {
+  animation: highlightPulse 2s ease-in-out;
+  border: 2px solid #ffd700 !important;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+}
+
+@keyframes highlightPulse {
+  0% { background-color: rgba(255, 255, 0, 0.3); }
+  50% { background-color: rgba(255, 255, 0, 0.6); }
+  100% { background-color: transparent; }
+}

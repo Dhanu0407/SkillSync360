@@ -25,6 +25,11 @@ import Swal from 'sweetalert2'
 import GigBoardService from '../../services/GigBoardService'
 import './GigBoard.css'
 import { useLocation } from 'react-router-dom';
+
+
+//import { useLocation } from "react-router-dom";
+import {  useRef } from "react";
+
 const GigBoard = () => {
   // State for different sections
   const [activeTab, setActiveTab] = useState('browse')
@@ -94,6 +99,26 @@ const GigBoard = () => {
       setLoading(false)
     }
   }
+const location = useLocation();
+const jobHighlightRef = useRef(null);
+
+useEffect(() => {
+  if (location.state?.jobId) {
+    const jobId = location.state.jobId;
+    // Wait for jobs to load
+    setTimeout(() => {
+      const targetJob = document.getElementById(`job-${jobId}`);
+      if (targetJob) {
+        targetJob.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetJob.classList.add("highlight-job");
+        setActiveTab("browse");
+
+        // Remove highlight after 3 seconds
+        setTimeout(() => targetJob.classList.remove("highlight-job"), 3000);
+      }
+    }, 500);
+  }
+}, [location.state]);
 
   const loadJobPosts = async () => {
     try {
@@ -481,7 +506,7 @@ const GigBoard = () => {
     return filtered
   }
 
-const location = useLocation();
+//const location = useLocation();
 
 useEffect(() => {
   const tab = new URLSearchParams(location.search).get('tab');
@@ -661,7 +686,7 @@ useEffect(() => {
               </div>
             ) : (
               getFilteredJobPosts().map((job) => (
-                <div key={job._id} className="job-card">
+                <div key={job._id}id={`job-${job._id}`} className="job-card">
                   <div className="job-header">
                     <div className="job-title-section">
                       <h3>{job.title}</h3>
