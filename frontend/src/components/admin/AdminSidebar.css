@@ -400,8 +400,8 @@
 
 .modal-close-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 25px;
+  right: 15px;
   background: transparent;
   border: none;
   cursor: pointer;

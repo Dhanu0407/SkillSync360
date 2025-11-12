@@ -68,4 +68,6 @@ const courseUpload = upload.fields([
 // ✅ For Project Attachments (single file upload)
 const uploadAttachment = upload;
 
-module.exports = { applicationUpload, uploadAttachment ,courseUpload};
+const profileUpload = upload.single("photo");
+
+module.exports = { applicationUpload,uploadAttachment,courseUpload,profileUpload};
