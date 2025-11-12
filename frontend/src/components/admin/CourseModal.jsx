@@ -19,7 +19,7 @@ import './CourseModal.css'
 
 const DURATION_LIMITS = {
   hour: 24,
-  week: 10,
+  week: 52,
   months: 12,
   year: 1
 }
@@ -31,23 +31,34 @@ const DURATION_UNIT_LABELS = {
   year: 'year'
 }
 
+const COURSE_START_MIN_DATE = new Date('2025-11-01T00:00:00')
+const COURSE_START_MAX_DATE = new Date('2026-10-31T23:59:59')
+const COURSE_END_ABSOLUTE_MAX_DATE = new Date('2099-12-31T23:59:59')
+
+const COURSE_START_MIN_DATE_STRING = '2025-11-01'
+const COURSE_START_MAX_DATE_STRING = '2026-10-31'
+
 const getDurationLimit = (unit) => DURATION_LIMITS[unit] ?? 9999
 
 const getDurationUnitLabel = (unit) => DURATION_UNIT_LABELS[unit] ?? 'units'
 
+const formatDate = (date) => {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return ''
+  }
+  return date.toISOString().split('T')[0]
+}
+
 const getMaxEndDate = (startDate) => {
-  if (!startDate) return '2099-12-31'
+  const baseDate = startDate ? new Date(startDate) : COURSE_START_MAX_DATE
+  if (Number.isNaN(baseDate.getTime())) return formatDate(COURSE_END_ABSOLUTE_MAX_DATE)
 
-  const start = new Date(startDate)
-  if (Number.isNaN(start.getTime())) return '2099-12-31'
-
-  const maxDate = new Date(start)
+  const maxDate = new Date(baseDate)
   maxDate.setFullYear(maxDate.getFullYear() + 1)
 
-  const upperBound = new Date('2099-12-31T23:59:59')
-  const finalDate = maxDate > upperBound ? upperBound : maxDate
+  const finalDate = maxDate > COURSE_END_ABSOLUTE_MAX_DATE ? COURSE_END_ABSOLUTE_MAX_DATE : maxDate
 
-  return finalDate.toISOString().split('T')[0]
+  return formatDate(finalDate)
 }
 
 const CourseModal = ({ 
@@ -89,6 +100,10 @@ onDeleteResource,
   const [newObjective, setNewObjective] = useState('')
   const [formError, setFormError] = useState('')
   const [touchedFields, setTouchedFields] = useState({})
+
+  const minStartDateValue = COURSE_START_MIN_DATE_STRING
+  const maxStartDateValue = COURSE_START_MAX_DATE_STRING
+  const maxEndDateValue = getMaxEndDate(formData.startDate || maxStartDateValue)
 
   const categories = [
     'Programming', 'Web Development', 'Mobile Development', 'Data Science',
@@ -334,13 +349,16 @@ onDeleteResource,
       
       // Validate date constraints
       if (name === 'startDate' || name === 'endDate') {
-        const minStartDate = new Date('2025-11-01')
-        const absoluteMaxEndDate = new Date('2099-12-31')
+        const minStartDate = COURSE_START_MIN_DATE
+        const maxStartDate = COURSE_START_MAX_DATE
+        const absoluteMaxEndDate = COURSE_END_ABSOLUTE_MAX_DATE
 
         if (name === 'startDate' && value) {
           const startDate = new Date(value)
           if (startDate < minStartDate) {
             setErrors(prev => ({ ...prev, startDate: 'Start date must be from November 1, 2025 onwards' }))
+          } else if (startDate > maxStartDate) {
+            setErrors(prev => ({ ...prev, startDate: 'Start date must be on or before October 31, 2026' }))
           } else if (startDate > absoluteMaxEndDate) {
             setErrors(prev => ({ ...prev, startDate: 'Start date cannot exceed December 31, 2099' }))
           } else {
@@ -580,30 +598,27 @@ onDeleteResource,
 
   const getValidationErrors = (data) => {
     const newErrors = {}
-    const alphaWithSpaces = /^[A-Za-z\s]+$/
     const digitsOnly = /^\d+$/
-    const minStartDate = new Date('2025-11-01')
-    const maxEndDate = new Date('2099-12-31')
+    const minStartDate = COURSE_START_MIN_DATE
+    const maxStartDate = COURSE_START_MAX_DATE
+    const maxEndDate = COURSE_END_ABSOLUTE_MAX_DATE
+    const titleTrimmed = data.title.trim()
+    const descriptionTrimmed = data.description.trim()
+    const titleLength = titleTrimmed.length
+    const descriptionLength = descriptionTrimmed.length
 
-    if (!data.title.trim()) {
+    if (!titleLength) {
       newErrors.title = 'Course title is required'
-    } else if (data.title.trim().length < 3) {
-      newErrors.title = 'Course title must be at least 3 characters'
-    } else if (data.title.trim().length > 50) {
+    } else if (titleLength > 50) {
       newErrors.title = 'Course title cannot exceed 50 characters'
-    } else if (!alphaWithSpaces.test(data.title.trim())) {
-      newErrors.title = 'Title must contain letters and spaces only'
     }
 
-    if (!data.description.trim()) {
+    if (!descriptionLength) {
       newErrors.description = 'Course description is required'
-    } else {
-      const wordCount = data.description.trim().split(/\s+/).filter(word => word.length > 0).length
-      if (wordCount > 50) {
-        newErrors.description = 'Description cannot exceed 50 words'
-      } else if (data.description.trim().length < 10) {
-        newErrors.description = 'Course description must be at least 10 characters'
-      }
+    } else if (descriptionLength < 50) {
+      newErrors.description = 'Course description must be at least 50 characters'
+    } else if (descriptionLength > 200) {
+      newErrors.description = 'Course description cannot exceed 200 characters'
     }
 
     if (!data.category) {
@@ -648,8 +663,9 @@ onDeleteResource,
       const startDate = new Date(data.startDate)
       if (startDate < minStartDate) {
         newErrors.startDate = 'Start date must be from November 1, 2025 onwards'
-      }
-      if (startDate > maxEndDate) {
+      } else if (startDate > maxStartDate) {
+        newErrors.startDate = 'Start date must be on or before October 31, 2026'
+      } else if (startDate > maxEndDate) {
         newErrors.startDate = 'Start date cannot exceed December 31, 2099'
       }
     }
@@ -880,6 +896,29 @@ const handleSubmit = (e) => {
 
   if (!isOpen) return null
 
+  const titleCharCount = formData.title?.trim().length || 0
+  const descriptionCharCount = formData.description?.trim().length || 0
+  const descriptionCharsRemaining = Math.max(200 - descriptionCharCount, 0)
+  let descriptionCounterClass = ''
+  let descriptionHelperText = ''
+
+  if (descriptionCharCount < 50) {
+    descriptionCounterClass = 'warning'
+    const remainingToMinimum = 50 - descriptionCharCount
+    descriptionHelperText = `${remainingToMinimum} more character${remainingToMinimum === 1 ? '' : 's'} required (minimum 50)`
+  } else if (descriptionCharCount === 50) {
+    descriptionCounterClass = 'success'
+    descriptionHelperText = 'Minimum length reached'
+  } else if (descriptionCharCount >= 200) {
+    descriptionCounterClass = 'error'
+    descriptionHelperText = 'Maximum length reached'
+  } else if (descriptionCharCount >= 180) {
+    descriptionCounterClass = 'warning'
+    descriptionHelperText = `${descriptionCharsRemaining} character${descriptionCharsRemaining === 1 ? '' : 's'} remaining`
+  }
+  const titleCounterClassName = titleCharCount >= 50 ? 'char-counter warning' : 'char-counter'
+  const descriptionCounterClassName = descriptionCounterClass ? `char-counter ${descriptionCounterClass}` : 'char-counter'
+
   return (
     <div className="course-modal-overlay">
       <div className="course-modal-container">
@@ -909,11 +948,15 @@ const handleSubmit = (e) => {
                 value={formData.title}
                 onChange={handleInputChange}
                 onBlur={handleFieldBlur}
-                placeholder="Enter course title"
-                maxLength={50}
+              placeholder="Enter course title"
+              maxLength={50}
                 className={`form-input ${errors.title ? 'error' : ''}`}
               />
               {errors.title && touchedFields.title && <span className="error-text">{errors.title}</span>}
+            <div className={titleCounterClassName}>
+              <span>{titleCharCount}/50 characters</span>
+              {titleCharCount >= 50 && <span>Character limit reached</span>}
+            </div>
             </div>
 
             <div className="form-group">
@@ -951,9 +994,16 @@ const handleSubmit = (e) => {
               onBlur={handleFieldBlur}
               placeholder="Enter course description"
               rows={4}
+              maxLength={200}
               className={`form-textarea ${errors.description ? 'error' : ''}`}
             />
             {errors.description && touchedFields.description && <span className="error-text">{errors.description}</span>}
+            {descriptionCharCount > 0 && (
+              <div className={descriptionCounterClassName}>
+                <span>{descriptionCharCount}/200 characters</span>
+                {descriptionHelperText && <span>{descriptionHelperText}</span>}
+              </div>
+            )}
           </div>
 
           <div className="form-row">
@@ -1111,8 +1161,8 @@ const handleSubmit = (e) => {
                 onChange={handleInputChange}
                 onBlur={handleFieldBlur}
                 placeholder={isEditMode && !formData.startDate ? "START DATE & END DATE" : ''}
-                min="2025-11-01"
-                max="2099-12-31"
+                min={minStartDateValue}
+                max={maxStartDateValue}
                 className={`form-input ${errors.startDate ? 'error' : ''}`}
               />
               {errors.startDate && touchedFields.startDate && <span className="error-text">{errors.startDate}</span>}
@@ -1130,8 +1180,8 @@ const handleSubmit = (e) => {
                 value={formData.endDate}
                 onChange={handleInputChange}
                 onBlur={handleFieldBlur}
-                min={formData.startDate || '2025-11-01'}
-                //max={maxAllowedEndDate}
+                min={formData.startDate || minStartDateValue}
+                max={maxEndDateValue}
                 className={`form-input ${errors.endDate || errors.dateRange ? 'error' : ''}`}
               />
               {errors.endDate && touchedFields.endDate && <span className="error-text">{errors.endDate}</span>}

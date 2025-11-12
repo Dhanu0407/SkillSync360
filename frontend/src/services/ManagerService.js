@@ -613,11 +613,30 @@ const ManagerService = {
         ...projectData,
         status: projectData.status || 'Draft'
       }
+
+      if (projectPayload.location && !projectPayload.Location) {
+        projectPayload.Location = projectPayload.location
+        delete projectPayload.location
+      }
+
+      if (Array.isArray(projectPayload.rolesRequired)) {
+        projectPayload.rolesRequired = projectPayload.rolesRequired
+          .filter(role => role && role.role)
+          .map(role => ({
+            role: role.role,
+            skills: Array.isArray(role.skills)
+              ? role.skills
+              : typeof role.skills === 'string'
+                ? role.skills.split(',').map(skill => skill.trim()).filter(Boolean)
+                : [],
+            count: Number(role.count) || 1
+          }))
+      }
       
       const response = await api.put(`/projects/${projectId}`, projectPayload)
       return response.data.project
     } catch (error) {
-      console.error('Error updating project:', error)
+      console.error('Error updating project:', error.response?.data || error)
       throw error
     }
   },

@@ -1,97 +1,60 @@
-:root{
-  /* design tokens - HSL based */
-  --bg-h: 220;
-  --bg-s: 35%;
-  --bg-l: 98%;
+/* ===== Header progress visibility fixes (place at the end of index.css) ===== */
 
-  --primary-h: 212;
-  --primary-s: 78%;
-  --primary-l: 32%;
-
-  --accent-h: 165;
-  --accent-s: 75%;
-  --accent-l: 40%;
-
-  --muted-h: 210;
-  --muted-s: 12%;
-  --muted-l: 60%;
-
-  --glass: rgba(255,255,255,0.7);
-  --glass-2: rgba(255,255,255,0.88);
-
-  --card-radius: 14px;
-  --soft-shadow: 0 10px 30px rgba(16,24,40,0.06);
-  --glass-shadow: 0 8px 30px rgba(20,30,40,0.06);
+/* 1) Ensure no ancestor unintentionally creates a transformed stacking context
+   (transforms, perspective, filter, or will-change can do that). We only remove
+   suspicious properties that cause fixed/floating children to change behavior.
+   This is deliberately safe — it only overrides the specific properties that
+   create new stacking/compositing contexts and cause fixed-position painting issues.
+*/
+#root, #root * {
+  transform: none !important;
+  perspective: none !important;
+  filter: none !important;
+  will-change: auto !important;
 }
 
-
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color: #111827;
-  background-color: #f3f4f6;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* 2) Force header-wrapper to be a top-level fixed layer (above everything).
+   This guarantees ::before is visible and not clipped by ancestor overflow. */
+.header-wrapper {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483000 !important; /* very high but under browser UI */
+  pointer-events: none; /* allow clicks to pass through header-wrapper itself; header content remains interactive */
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+/* allow header inner interactions */
+.header-wrapper .header,
+.header-wrapper .header * {
+  pointer-events: auto;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: #0a0a0a;
-  color: #ffffff;
+/* 3) Make sure header and its ::before are composited and not clipped */
+.header {
+  position: relative !important;
+  overflow: visible !important;
+  z-index: 2147483001 !important;
+  -webkit-transform: translateZ(0); /* promote to its own layer */
+  transform: translateZ(0);
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* place progress ::before above blur layer */
+.header::before {
+  z-index: 2147483002 !important;
+  will-change: width, transform;
+  transform: translateZ(0); /* ensure compositor promotion */
+  pointer-events: none;
+  mix-blend-mode: normal !important;
 }
 
-/* button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #111827;
-  color: #fff;
-  cursor: pointer;
-  transition: border-color 0.25s;
+/* ensure header content renders above the progress fill */
+.header-inner { position: relative !important; z-index: 2147483003 !important; }
+
+/* 4) Prevent overflow clipping from any other global containers */
+html, body, #root {
+  overflow: visible !important;
 }
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-} */
 
-/* prefer consistent light theme for auth */
-
-
-
-button{
- 
- 
- 
-  font-size: 1em;
-  font-weight: 500;
-  font-weight: 500;
-  font-family: inherit;
-
-
-  
-}
+/* 5) optional: debug border to visually verify header wrapper is above page (remove after confirming) */
+/* .header-wrapper { outline: 1px dashed rgba(255,0,0,0.06) !important; } */

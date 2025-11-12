@@ -1362,30 +1362,37 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     const value = e.target.value.replace(/\D/g, ''); // remove non-digits
     e.target.value = value.slice(0, 3); // allow only 3 digits
   }}
+  onKeyDown={(e) => {
+    // Prevent typing 'e', 'E', '+', '-'
+    if (['e', 'E', '+', '-'].includes(e.key)) {
+      e.preventDefault();
+    }
+  }}
   disabled={!editing}
   className={editing ? 'editable' : ''}
   min="0"
   max="999"
 />
 
+
                 </div>
                 <div className="employee-form-group">
                   <label>Joining Date</label>
-                 <input
-  type="date"
-  name="joiningDate"
-  value={
-    getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
-      ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
-          .toISOString()
-          .split('T')[0]
-      : ''
-  }
-  onChange={handleInputChange}
-  disabled={!editing}
-  className={editing ? 'editable' : ''}
-  max={new Date().toISOString().split('T')[0]} // ✅ Prevent future dates
-/>
+                  <input
+                    type="date"
+                    name="joiningDate"
+                    value={
+                      getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate)
+                        ? new Date(getFieldValue('joiningDate', formData.joiningDate, profile?.joiningDate))
+                          .toISOString()
+                          .split('T')[0]
+                        : ''
+                    }
+                    onChange={handleInputChange}
+                    disabled={!editing}
+                    className={editing ? 'editable' : ''}
+                    max={new Date().toISOString().split('T')[0]} // ✅ Prevent future dates
+                  />
 
                 </div>
               </div>
