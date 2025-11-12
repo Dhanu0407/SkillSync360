@@ -84,6 +84,7 @@ const AdminService = {
   deleteUser: async (userId) => {
     try {
       const response = await api.delete(`/users/${userId}`)
+      console.log('Delete user response:', response.data)
       return response.data
     } catch (error) {
       console.error('Error deleting user:', error)
@@ -146,16 +147,15 @@ const AdminService = {
   },
 
   // Resource Management (e.g., video or PDF)
-deleteCourseResource: async (courseId, resourceId) => {
-  try {
-    const response = await api.delete(`/courses/${courseId}/resources/${resourceId}`)
-    return response.data
-  } catch (error) {
-    console.error('Error deleting course resource:', error)
-    throw error
-  }
-},
-
+  deleteCourseResource: async (courseId, resourceId) => {
+    try {
+      const response = await api.delete(`/courses/${courseId}/resources/${resourceId}`)
+      return response.data
+    } catch (error) {
+      console.error('Error deleting course resource:', error)
+      throw error
+    }
+  },
 
   getSubroles: async () => {
     try {
@@ -173,47 +173,6 @@ deleteCourseResource: async (courseId, resourceId) => {
       return response.data
     } catch (error) {
       console.error('Error fetching managers:', error)
-      throw error
-    }
-  },
-
-  // Course Management
-  getAllCourses: async () => {
-    try {
-      const response = await api.get('/courses')
-      return response.data
-    } catch (error) {
-      console.error('Error fetching courses:', error)
-      throw error
-    }
-  },
-
-  createCourse: async (courseData) => {
-    try {
-      const response = await api.post('/courses', courseData)
-      return response.data
-    } catch (error) {
-      console.error('Error creating course:', error)
-      throw error
-    }
-  },
-
-  updateCourse: async (courseId, courseData) => {
-    try {
-      const response = await api.put(`/courses/${courseId}`, courseData)
-      return response.data
-    } catch (error) {
-      console.error('Error updating course:', error)
-      throw error
-    }
-  },
-
-  deleteCourse: async (courseId) => {
-    try {
-      const response = await api.delete(`/courses/${courseId}`)
-      return response.data
-    } catch (error) {
-      console.error('Error deleting course:', error)
       throw error
     }
   },
@@ -444,8 +403,6 @@ deleteCourseResource: async (courseId, resourceId) => {
       throw error
     }
   },
-
-  // Project Overview - Admin specific endpoints - REMOVED
 
   // Insights & Reports
   getTrainingEffectiveness: async () => {

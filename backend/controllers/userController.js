@@ -1,6 +1,8 @@
 const User = require('../models/User');
 const { sendWelcomeEmail, sendManagerNotificationEmail } = require('../utils/sendEmail');
 const Employee = require('../models/Employee');
+const Application = require('../models/Application');
+const ApplicationProject = require('../models/ApplicationProject');
 const { notifyNewEmployeeCreated } = require('./managerNotificationController');
 const { createAdminNotificationForEvent } = require("./adminNotificationController");
 
@@ -78,7 +80,7 @@ const getUserById = async (req, res) => {
 const getSubroles = async (req, res) => {
   try {
     const subroles = [
-      
+       
       'Software Developer',
       'Full Stack Developer',
       'Java Developer',
@@ -95,7 +97,7 @@ const getSubroles = async (req, res) => {
       'System Administrator',
       'Network Engineer',
       
-     
+      
     ];
     res.json({ subroles });
   } catch (error) {
@@ -701,7 +703,7 @@ const updateUser = async (req, res) => {
   }
 };
 
-// Delete user (Admin only)
+// Delete user (Admin only) - Enhanced with cascade deletion of applications
 const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
@@ -742,13 +744,47 @@ const deleteUser = async (req, res) => {
     console.log('🗑️ About to delete user with MongoDB _id:', existingUser._id);
     console.log('🗑️ MongoDB _id type:', typeof existingUser._id);
 
-    // Delete user
+    // Step 1: Find and delete all applications associated with this user
+    console.log('🗑️ Finding and deleting applications for user:', existingUser._id);
+    
+    let deletedApplications = 0;
+    let deletedProjectApplications = 0;
+
+    // Delete from Application model (using userId reference)
+    const applicationsToDelete = await Application.find({ userId: existingUser._id });
+    if (applicationsToDelete.length > 0) {
+      const appIds = applicationsToDelete.map(app => app._id);
+      const result = await Application.deleteMany({ userId: existingUser._id });
+      deletedApplications = result.deletedCount;
+      console.log(`🗑️ Deleted ${deletedApplications} applications from Application model`);
+      
+      // Also delete related ApplicationProject records
+      for (const appId of appIds) {
+        const projectApps = await ApplicationProject.find({ applicationId: appId });
+        if (projectApps.length > 0) {
+          const deleteResult = await ApplicationProject.deleteMany({ applicationId: appId });
+          deletedProjectApplications += deleteResult.deletedCount;
+        }
+      }
+    }
+
+    // Delete from ApplicationProject model (using employeeId reference)
+    const employee = await Employee.findOne({ userId: existingUser._id });
+    if (employee) {
+      const result = await ApplicationProject.deleteMany({ employeeId: employee._id });
+      deletedProjectApplications += result.deletedCount;
+      console.log(`🗑️ Deleted ${result.deletedCount} project applications for employee`);
+    }
+
+    console.log(`🗑️ Total applications deleted: ${deletedApplications + deletedProjectApplications}`);
+
+    // Step 2: Delete the user
     await User.findByIdAndDelete(existingUser._id);
 
     console.log('🗑️ User deleted successfully!');
 
     res.json({
-      message: 'User deleted successfully',
+      message: 'User and associated applications deleted successfully',
       deletedUser: {
         _id: existingUser._id,
         firstName: existingUser.firstName,
@@ -756,6 +792,11 @@ const deleteUser = async (req, res) => {
         email: existingUser.email,
         role: existingUser.role,
         employeeId: existingUser.employeeId
+      },
+      deletedApplications: {
+        applications: deletedApplications,
+        projectApplications: deletedProjectApplications,
+        total: deletedApplications + deletedProjectApplications
       }
     });
   } catch (error) {
@@ -803,4 +844,3 @@ const checkEmailExists = async (req, res) => {
 };
 
 module.exports = { getAllUsers, getUserById, createUser, getSubroles, getAllManagers, testEmail, debugManager, testManagerEmail, updateUser, deleteUser, checkEmailExists };
-
