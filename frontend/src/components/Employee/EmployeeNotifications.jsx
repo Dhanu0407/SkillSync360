@@ -526,6 +526,7 @@ const EmployeeNotifications = () => {
   const [filterPriority, setFilterPriority] = useState('all')
   const [selected, setSelected] = useState([])
   const [busy, setBusy] = useState(false)
+const [filterRead, setFilterRead] = useState('all'); // 'all', 'read', 'unread'
 
   const currentUser = AuthService.getCurrentUser()
   console.log('Current User inside click handler:', AuthService.getCurrentUser());
@@ -576,9 +577,14 @@ const EmployeeNotifications = () => {
         n.title?.toLowerCase().includes(lower) ||
         n.message?.toLowerCase().includes(lower)
       const matchesPriority = filterPriority === 'all' || n.priority === filterPriority
-      return matchesSearch && matchesPriority
+
+        const matchesRead =
+      filterRead === 'all' ||
+      (filterRead === 'read' && n.read) ||
+      (filterRead === 'unread' && !n.read)
+      return matchesSearch && matchesPriority && matchesRead
     })
-  }, [notifications, searchTerm, filterPriority])
+  }, [notifications, searchTerm, filterPriority,filterRead])
 
   const filteredAnnouncements = useMemo(() => {
     const lower = searchTerm.trim().toLowerCase()
@@ -773,6 +779,18 @@ console.log('Handling notification click:', notification);
           <option value="low">Low</option>
           <option value="important">Important</option>
         </select>
+        <select
+  value={filterRead}
+  onChange={(e) => setFilterRead(e.target.value)}
+  className="filter-select"
+>
+  <option value="all">All Status</option>
+  <option value="read">Read</option>
+  <option value="unread">Unread</option>
+</select>
+
+
+
         <button
           className="employee-icon-btn"
           onClick={activeTab === 'notifications' ? fetchNotifications : fetchAnnouncements}
@@ -782,6 +800,24 @@ console.log('Handling notification click:', notification);
           <RefreshCw size={18} />
         </button>
       </div>
+{activeTab === 'notifications' && selected.length > 0 && (
+  <div style={{ display: 'flex', gap: 8 ,alignItems:'center'}}>
+    <button
+      className="employee-btn"
+      onClick={handleBulkRead}
+      disabled={busy}
+    >
+      Mark As Read ({selected.length})
+    </button>
+    <button
+      className="employee-btn danger"
+      onClick={handleBulkDelete}
+      disabled={busy}
+    >
+      Delete ({selected.length})
+    </button>
+  </div>
+)}
 
       {/* Grid */}
       {loading ? (
