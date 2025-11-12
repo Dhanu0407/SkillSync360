@@ -404,7 +404,7 @@ import { Calendar, MapPin, Users, Target, FileText, Save, X } from 'lucide-react
 import Swal from 'sweetalert2'
 import './ProjectModal.css'
 
-const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
+const ProjectModal = ({ project, onSave, onCancel, isViewMode = false, onSwitchToEdit }) => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -806,7 +806,16 @@ const ProjectModal = ({ project, onSave, onCancel, isViewMode = false }) => {
         )}
         
         {isViewMode && (
-          <div className="form-actions">
+          <div className="form-actions view-mode">
+            {onSwitchToEdit && (
+              <button
+                type="button"
+                className="edit-btn"
+                onClick={onSwitchToEdit}
+              >
+                Edit Project
+              </button>
+            )}
             <button
               type="button"
               className="cancel-btn"

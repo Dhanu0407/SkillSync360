@@ -1,10 +1,10 @@
 // src/components/AdminNotification.jsx
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bell, Clock, Search, CheckCircle, Trash2, RefreshCw, Megaphone, Plus } from 'lucide-react';
-import AdminNotificationService from '../../services/AdminNotificationService'; // create this similarly to Employee version
+import { Bell, Clock, Search, CheckCircle, Trash2, RefreshCw, Megaphone, Plus, X } from 'lucide-react';
+import Swal from 'sweetalert2';
+import AdminNotificationService from '../../services/AdminNotificationService';
 import AdminAnnouncementService from '../../services/AdminAnnouncementService';
 import AuthService from '../../services/AuthService';
-//import './Employee/EmployeeNotifications.css'; // reuse same CSS for perfect match
 import './AdminNotifications.css'
 import AnnouncementModal from './AnnouncementModal';
 import { useNavigate } from 'react-router-dom';
@@ -201,17 +201,38 @@ const filteredNotifications = useMemo(() => {
   
 
   const handleDelete = async (id) => {
+    // Show confirmation dialog
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: activeTab === 'notifications' 
+        ? 'Do you want to delete this notification?' 
+        : 'Do you want to delete this announcement?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    });
+
+    if (!result.isConfirmed) {
+      return; // User cancelled
+    }
+
     try {
       setBusy(true);
       if (activeTab === 'notifications') {
         await AdminNotificationService.delete(id);
         fetchNotifications();
+        Swal.fire('Deleted!', 'Notification has been deleted.', 'success');
       } else {
         await AdminAnnouncementService.delete(id);
         fetchAnnouncements();
+        Swal.fire('Deleted!', 'Announcement has been deleted.', 'success');
       }
     } catch (err) {
       console.error(err);
+      Swal.fire('Error!', 'Failed to delete. Please try again.', 'error');
     } finally {
       setBusy(false);
     }
@@ -250,6 +271,22 @@ const filteredNotifications = useMemo(() => {
   };
 
   const handleBulkDelete = async () => {
+    // Show confirmation dialog
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you want to delete ${selected.length} selected ${activeTab === 'notifications' ? 'notifications' : 'announcements'}?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Yes, delete them!',
+      cancelButtonText: 'Cancel'
+    });
+
+    if (!result.isConfirmed) {
+      return; // User cancelled
+    }
+
     try {
       setBusy(true);
       if (selected.length === 0) return;
@@ -257,11 +294,16 @@ const filteredNotifications = useMemo(() => {
         await Promise.all(selected.map((id) => AdminNotificationService.delete(id)));
         setSelected([]);
         fetchNotifications();
+        Swal.fire('Deleted!', `${selected.length} notifications have been deleted.`, 'success');
       } else {
         await Promise.all(selected.map((id) => AdminAnnouncementService.delete(id)));
         setSelected([]);
         fetchAnnouncements();
+        Swal.fire('Deleted!', `${selected.length} announcements have been deleted.`, 'success');
       }
+    } catch (err) {
+      console.error(err);
+      Swal.fire('Error!', 'Failed to delete. Please try again.', 'error');
     } finally {
       setBusy(false);
     }
@@ -444,11 +486,6 @@ const handleNotificationClick = async (notification) => {
 
   return (
     <div className="admin-notifications" >
-    
-    {/* Test click log */}
-    <div onClick={() => console.log('Test click works')} style={{ padding: 20, border: '1px solid red', marginBottom: 16 }}>
-      Click me
-    </div>
          <div className="admin-notification-header">
         <div className="header-left">
           <h2>{activeTab === 'notifications' ? 'All Notifications' : 'All Announcements'}</h2>
@@ -525,31 +562,32 @@ const handleNotificationClick = async (notification) => {
       </div>
 {/* Bulk Actions */}
 {activeTab === 'notifications' && selected.length > 0 && (
-  <div
-    style={{
-      display: 'flex',
-      gap: '10px',
-      marginBottom: '16px',
-      alignItems: 'center',
-    }}
-  >
-   <button
-  className="admin-btn"
-  onClick={handleBulkMarkRead}
-  disabled={busy || selected.length === 0}
->
-  <CheckCircle size={16} style={{ marginRight: 6 }} />
-  Mark selected as Read ({selected.length})
-</button>
-
-
-    <button
-      className="admin-btn danger"
-      onClick={handleBulkDelete}
-      disabled={busy}
+  <div className="bulk-actions">
+    <div className="bulk-actions-left">
+      <span>{selected.length} selected</span>
+      <button
+        className="admin-btn"
+        onClick={handleBulkMarkRead}
+        disabled={busy || selected.length === 0}
+      >
+        <CheckCircle size={16} />
+        Mark as Read
+      </button>
+      <button
+        className="admin-btn danger"
+        onClick={handleBulkDelete}
+        disabled={busy}
+      >
+        <Trash2 size={16} />
+        Delete
+      </button>
+    </div>
+    <button 
+      className="admin-btn"
+      onClick={() => setSelected([])}
     >
-      <Trash2 size={16} style={{ marginRight: 6 }} />
-      Delete Selected ({selected.length})
+      <X size={16} />
+      Clear Selection
     </button>
   </div>
 )}
@@ -575,23 +613,25 @@ const handleNotificationClick = async (notification) => {
             </div>
           )}
 
-          {currentList.map((item) => (
+          {currentList.map((item) => {
+            const isRead = activeTab === 'notifications' ? item.readBy?.includes(adminId) : false;
+            return (
             <div
               key={item._id}
-              className={`admin-card ${item.priority || ''}`}
+              className={`admin-card ${item.priority || ''} ${activeTab === 'notifications' ? (isRead ? 'read' : 'unread') : ''}`}
               onClick={(e) => {
-                console.log('Card clicked');  // 🔹 add thi
-                //if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SVG' || e.target.closest('button')) return;
-                //if (!item.link) return;
-                //if (!item.read && activeTab === 'notifications') handleMarkRead(item._id);
-                handleNotificationClick(item);
+                if (activeTab === 'notifications') {
+                  handleNotificationClick(item);
+                }
               }}
-              style={{ cursor: item.link ? 'pointer' : 'default', transition: 'background 0.2s' }}
+              style={{ cursor: item.link && activeTab === 'notifications' ? 'pointer' : 'default', transition: 'all 0.2s' }}
               onMouseEnter={(e) => {
-                if (item.link) e.currentTarget.style.background = '#f9fafb';
+                if (item.link && activeTab === 'notifications') e.currentTarget.style.background = '#f9fafb';
               }}
               onMouseLeave={(e) => {
-                if (item.link) e.currentTarget.style.background = 'white';
+                if (item.link && activeTab === 'notifications') {
+                  e.currentTarget.style.background = 'white';
+                }
               }}
             >
               <div className="admin-card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -683,7 +723,8 @@ const handleNotificationClick = async (notification) => {
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

@@ -1507,7 +1507,13 @@ const [selectedRange, setSelectedRange] = useState("7D")
       setEditingProject(null)
       setIsViewMode(false)
     } catch (error) {
-      console.error('Error saving project:', error)
+      console.error('Error saving project:', error?.response?.data || error)
+      Swal.fire({
+        icon: 'error',
+        title: 'Unable to update project',
+        text: error?.response?.data?.message || error.message || 'Please verify the form and try again.',
+        confirmButtonColor: '#ef4444'
+      })
     }
   }
 
@@ -2133,6 +2139,7 @@ const [selectedRange, setSelectedRange] = useState("7D")
                 setIsViewMode(false)
               }}
               isViewMode={isViewMode}
+              onSwitchToEdit={() => setIsViewMode(false)}
             />
           </div>
         </div>

@@ -380,7 +380,7 @@ const ProjectsOverview = () => {
   }
 
   return (
-    <div className="projects-overview">
+    <>
       {/* Header */}
       <div className="projects-overview-header">
         <div className="header-left">
@@ -392,21 +392,21 @@ const ProjectsOverview = () => {
       {/* Tabs */}
       <div className="projects-tabs">
         <button 
-          className={`tab-button ${activeTab === 'overview' ? 'active' : ''}`}
+          className={`projects-tab-button ${activeTab === 'overview' ? 'active' : ''}`}
           onClick={() => setActiveTab('overview')}
         >
           <BarChart3 size={20} />
           Overview
         </button>
         <button 
-          className={`tab-button ${activeTab === 'projects' ? 'active' : ''}`}
+          className={`projects-tab-button ${activeTab === 'projects' ? 'active' : ''}`}
           onClick={() => setActiveTab('projects')}
         >
           <Briefcase size={20} />
           All Projects
         </button>
         <button 
-          className={`tab-button ${activeTab === 'bench' ? 'active' : ''}`}
+          className={`projects-tab-button ${activeTab === 'bench' ? 'active' : ''}`}
           onClick={() => setActiveTab('bench')}
         >
           <Users size={20} />
@@ -415,57 +415,54 @@ const ProjectsOverview = () => {
       </div>
 
       {/* Content */}
-      <div className="projects-content">
-        {/* Overview Tab */}
-        {activeTab === 'overview' && overviewData && (
-          <div className="overview-content">
+      {/* Overview Tab */}
+      {activeTab === 'overview' && overviewData && (
+        <div className="overview-content">
           {/* Statistics Cards */}
           <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-icon">
-                <Briefcase size={24} />
+            {[
+              {
+                key: 'total',
+                label: 'Total Projects',
+                value: overviewData.statistics.totalProjects ?? 0,
+                helper: 'Across all departments',
+                Icon: Briefcase
+              },
+              {
+                key: 'active',
+                label: 'Active Projects',
+                value: overviewData.statistics.activeProjects ?? 0,
+                helper: 'Currently in progress',
+                Icon: PlayCircle
+              },
+              {
+                key: 'completed',
+                label: 'Completed',
+                value: overviewData.statistics.completedProjects ?? 0,
+                helper: 'Finished successfully',
+                Icon: CheckCircle
+              },
+              {
+                key: 'overdue',
+                label: 'Overdue',
+                value: overviewData.statistics.overdueProjects ?? 0,
+                helper: 'Need immediate attention',
+                Icon: AlertTriangle
+              }
+            ].map(({ key, label, value, helper, Icon }) => (
+              <div key={key} className={`stat-card ${key}`}>
+                <div className="stat-card-header">
+                  <div className="stat-icon">
+                    <Icon size={22} />
+                  </div>
+                  <span className="stat-label">{label}</span>
+                </div>
+                <div className="stat-card-body">
+                  <span className="stat-value">{value}</span>
+                  <span className="stat-helper">{helper}</span>
+                </div>
               </div>
-              <div className="stat-content">
-                <h3>{overviewData.statistics.totalProjects}</h3>
-                <p>Total Projects</p>
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon active">
-                <PlayCircle size={24} />
-              </div>
-              <div className="stat-content">
-                <h3>{overviewData.statistics.activeProjects}</h3>
-                <p>Active Projects</p>
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon completed">
-                <CheckCircle size={24} />
-              </div>
-              <div className="stat-content">
-                <h3>{overviewData.statistics.completedProjects}</h3>
-                <p>Completed</p>
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">
-                <TrendingUp size={24} />
-              </div>
-              <div className="stat-content">
-                <h3>{overviewData.statistics.averageProgress}%</h3>
-                <p>Avg Progress</p>
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon warning">
-                <AlertTriangle size={24} />
-              </div>
-              <div className="stat-content">
-                <h3>{overviewData.statistics.overdueProjects}</h3>
-                <p>Overdue</p>
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Priority Distribution */}
@@ -530,12 +527,12 @@ const ProjectsOverview = () => {
               ))}
             </div>
           </div>
-          </div>
-        )}
+        </div>
+      )}
 
-        {/* Projects Tab */}
-        {activeTab === 'projects' && (
-          <div className="projects-tab">
+      {/* Projects Tab */}
+      {activeTab === 'projects' && (
+        <div className="projects-tab">
           {/* Search and Filters */}
           <div className="projects-filters">
             <div className="search-bar">
@@ -688,12 +685,12 @@ const ProjectsOverview = () => {
               </div>
             ))}
             </div>
-          </div>
-        )}
+        </div>
+      )}
 
-        {/* Bench Utilization Tab */}
-        {activeTab === 'bench' && benchData && (
-          <div className="bench-tab">
+      {/* Bench Utilization Tab */}
+      {activeTab === 'bench' && benchData && (
+        <div className="bench-tab">
           <div className="bench-stats">
             <div className="bench-stat-card">
               <div className="stat-icon">
@@ -782,9 +779,8 @@ const ProjectsOverview = () => {
               ))}
             </div>
             </div>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Project Modal */}
       <ProjectModal
@@ -794,7 +790,7 @@ const ProjectsOverview = () => {
         mode={modalMode}
         onSave={() => handleProjectSave(modalMode === 'edit')}
       />
-    </div>
+    </>
   )
 }
 

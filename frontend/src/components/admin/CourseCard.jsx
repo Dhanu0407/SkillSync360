@@ -101,9 +101,9 @@ const CourseCard = ({ course, onView, onEdit, onDelete, loading = false }) => {
         </div>
       )}
 
-      <div className="course-actions">
+      <div className="course-card-actions">
         <button 
-          className={`btn-action btn-view ${loading ? 'loading' : ''}`}
+          className={`course-card-btn course-card-btn-view ${loading ? 'loading' : ''}`}
           onClick={() => !loading && onView(course)}
           title="View Course"
           disabled={loading}
@@ -111,7 +111,7 @@ const CourseCard = ({ course, onView, onEdit, onDelete, loading = false }) => {
           <Eye size={18} />
         </button>
         <button 
-          className={`btn-action btn-edit ${loading ? 'loading' : ''}`}
+          className={`course-card-btn course-card-btn-edit ${loading ? 'loading' : ''}`}
           onClick={() => !loading && onEdit(course)}
           title="Edit Course"
           disabled={loading}
@@ -119,7 +119,7 @@ const CourseCard = ({ course, onView, onEdit, onDelete, loading = false }) => {
           <Edit size={18} />
         </button>
         <button 
-          className={`btn-action btn-delete1 ${loading ? 'loading' : ''}`}
+          className={`course-card-btn course-card-btn-delete ${loading ? 'loading' : ''}`}
           onClick={() => !loading && onDelete(course)}
           title="Delete Course"
           disabled={loading}

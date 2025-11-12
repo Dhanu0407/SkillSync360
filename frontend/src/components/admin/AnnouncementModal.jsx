@@ -85,81 +85,32 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
   };
 
   return (
-    <div
-      className="modal-backdrop"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.35)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-      }}
-    >
-      <div
-        className="modal-card"
-        style={{
-          width: 720,
-          maxWidth: '95%',
-          //background: 'var(--gradient-primary)',
-          borderRadius: 10,
-          padding: 20,
-          //padding: 1.5rem 2rem,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-        }}
-      >
-        {/* <div className='card-header' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background:'var(--gradient-primary)',padding: 10,  borderRadius: 10,   }}>
-          <h3 style={{ margin: 0 }}>Create Announcement</h3>
-          <button className="employee-btn" onClick={onClose} style={{  background:'var(--gradient-primary)',  borderRadius: 10,border:'none'}}>
-            X
+    <div className="modal-backdrop">
+      <div className="modal-card">
+        <div className="modal-header">
+          <h3>Create Announcement</h3>
+          <button className="close-btn" onClick={onClose} type="button">
+            ✕
           </button>
-        </div> */}
-        <div
-  style={{
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    background: 'var(--gradient-primary)',
-    padding: '15px 15px',
-    borderRadius: '7px',
-    width:680,
-  }}
->
-  <h3 style={{ margin: 0 }}>Create Announcement</h3>
-  <button
-    className="employee-btn"
-    onClick={onClose}
-    style={{
-      background: 'var(--gradient-primary)',
-      borderRadius: '8px',
-      border: 'none',
-      color: '#fff',
-      padding: '5px 10px',
-      cursor: 'pointer'
-    }}
-  >
-    X
-  </button>
-</div>
+        </div>
 
 
-        <form onSubmit={handleSubmit} style={{ marginTop: 12 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={{ display: 'block', marginBottom: 6 }}>Title</label>
+        <form onSubmit={handleSubmit} className="announcement-form">
+          <div className="announcement-grid">
+            <div className="form-group">
+              <label className="form-label">Title *</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="input"
-                style={{ width: '100%', padding: 8 }}
+                className="form-input"
+                placeholder="Enter announcement title"
                 required
               />
             </div>
 
-            <div>
-              <label style={{ display: 'block', marginBottom: 6 }}>Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: 8 }}>
+            <div className="form-group">
+              <label className="form-label">Category</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="form-select">
                 <option>System Update</option>
                 <option>Policy</option>
                 <option>Training</option>
@@ -168,20 +119,21 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
               </select>
             </div>
 
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label style={{ display: 'block', marginBottom: 6 }}>Message</label>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Message *</label>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={4}
-                style={{ width: '100%', padding: 8 }}
+                className="form-textarea"
+                placeholder="Enter announcement message"
                 required
               />
             </div>
 
-            <div>
-              <label style={{ display: 'block', marginBottom: 6 }}>Audience</label>
-              <select value={audience} onChange={(e) => setAudience(e.target.value)} style={{ width: '100%', padding: 8}}>
+            <div className="form-group">
+              <label className="form-label">Audience</label>
+              <select value={audience} onChange={(e) => setAudience(e.target.value)} className="form-select">
                 <option value="All">All</option>
                 <option value="Managers">Managers</option>
                 <option value="Employees">Employees</option>
@@ -189,67 +141,71 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
               </select>
             </div>
 
-            {/* {audience === 'Department' && (
-              <div>
-                <label style={{ display: 'block', marginBottom: 6 }}>Department</label>
-                <select value={department} onChange={(e) => setDepartment(e.target.value)} className="input" style={{ width: '100%', padding: 8 }} />
-             
+            {audience === 'Department' && (
+              <div className="form-group">
+                <label className="form-label">Department *</label>
+                <select
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="form-select"
+                  required
+                >
+                  <option value="">Select Department</option>
+                  {departments.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
               </div>
-            )} */}
+            )}
 
-               {/* 🔹 Replace your input with this dropdown */}
-        {audience === 'Department' && (
-          <div>
-            <label style={{ display: 'block', marginBottom: 6 }}>Department</label>
-            <select
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              style={{ width: '100%', padding: 8 }}
-              required
-            >
-              <option value="">Select Department</option>
-              {departments.map((dept) => (
-                <option key={dept} value={dept}>
-                  {dept}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-            <div>
-              <label style={{ display: 'block', marginBottom: 6 }}>Priority</label>
-              <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ width: '100%', padding: 8 }}>
+            <div className="form-group">
+              <label className="form-label">Priority</label>
+              <select value={priority} onChange={(e) => setPriority(e.target.value)} className="form-select">
                 <option value="Normal">Normal</option>
                 <option value="Important">Important</option>
                 <option value="Urgent">Urgent</option>
               </select>
             </div>
 
-            <div>
-              <label style={{ display: 'block', marginBottom: 6 }}>Publish Date</label>
-              <input type="datetime-local" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} style={{ width: '100%', padding: 8 }} />
+            <div className="form-group">
+              <label className="form-label">Publish Date</label>
+              <input 
+                type="datetime-local" 
+                value={publishDate} 
+                onChange={(e) => setPublishDate(e.target.value)} 
+                className="form-input" 
+              />
             </div>
 
-            <div>
-              <label style={{ display: 'block', marginBottom: 6 }}>Expiry Date (optional)</label>
-              <input type="datetime-local" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} style={{ width: '100%', padding: 8 }} />
+            <div className="form-group">
+              <label className="form-label">Expiry Date (optional)</label>
+              <input 
+                type="datetime-local" 
+                value={expiryDate} 
+                onChange={(e) => setExpiryDate(e.target.value)} 
+                className="form-input" 
+              />
             </div>
 
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label style={{ display: 'block', marginBottom: 6 }}>Attachment (pdf, doc, image)</label>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Attachment (pdf, doc, image)</label>
               <input
                 type="file"
                 accept=".pdf, .doc, .docx, image/*"
                 onChange={(e) => setFile(e.target.files?.[0] || null)}
+                className="form-input"
               />
-              {file && <div style={{ marginTop: 6 }}>{file.name}</div>}
+              {file && <div className="file-info">Selected: {file.name}</div>}
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
-            <button type="button" className="employee-btn" onClick={onClose} disabled={busy}>Cancel</button>
-            <button type="submit" className="employee-btn" disabled={busy} style={{ background: 'var(--primary-color)', color: '#fff' }}>
+          <div className="form-actions">
+            <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
               {busy ? 'Creating...' : 'Create Announcement'}
             </button>
           </div>
