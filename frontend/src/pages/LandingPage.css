@@ -2857,3 +2857,213 @@ body {
     height: 20px;
   }
 }
+
+/* ===========================
+   Back-to-Top — Transparent + Persistent Glow (use this block as-is)
+   Replace previous back-to-top rules with this exact block
+   =========================== */
+
+.back-to-top {
+  position: fixed;
+  border: none;
+  background: transparent; /* stays transparent always */
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  z-index: 11000; /* high z-index to ensure visibility */
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(.2,.9,.2,1);
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--bt-icon-color, #14b8a6); /* default teal icon color */
+  /* gentle glow using drop-shadow (keeps bg transparent) */
+  filter: drop-shadow(0 0 8px rgba(20,184,166,0.45));
+}
+
+/* visible state */
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  animation: arrowPulse 2.6s ease-in-out infinite; /* idle pulse */
+}
+
+/* idle glow animation */
+@keyframes arrowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(20,184,166,0.28)) drop-shadow(0 0 10px rgba(20,184,166,0.36));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(20,184,166,0.72)) drop-shadow(0 0 22px rgba(20,184,166,0.5));
+  }
+}
+
+/* Hover/focus: intensify glow and lift slightly (bg remains transparent) */
+.back-to-top:hover,
+.back-to-top:focus {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: #29ffe0; /* brighter icon color on hover */
+  filter: drop-shadow(0 0 20px rgba(41,255,224,0.9)) drop-shadow(0 0 34px rgba(20,184,166,0.5));
+  transform: translateY(-3px) scale(1.08);
+}
+
+/* chevron icon (stroke uses currentColor) */
+.bt-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  color: inherit; /* important so stroke uses this color */
+  transition: transform 180ms ease, opacity 180ms ease, filter 200ms ease;
+  transform-origin: center;
+  opacity: 0.98;
+  stroke: currentColor; /* ensure stroke follows the color */
+}
+
+/* hover transform for icon */
+.back-to-top:hover .bt-icon,
+.back-to-top:focus .bt-icon {
+  transform: translateY(-2px) scale(1.08);
+  filter: drop-shadow(0 0 16px rgba(41,255,224,0.9));
+}
+
+/* position presets */
+.bt-pos-bottom-right { right: 70px; bottom: 70px; }
+.bt-pos-bottom-left  { left: 22px; bottom: 24px; }
+.bt-pos-mid-right    { right: 22px; top: 50%; transform: translateY(-50%) scale(1); }
+.bt-pos-mid-left     { left: 22px; top: 50%; transform: translateY(-50%) scale(1); }
+
+/* ensure mid positions keep correct transform when visible */
+.bt-pos-mid-right.visible,
+.bt-pos-mid-left.visible {
+  transform: translateY(-50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* responsive adjustments */
+@media (max-width: 520px) {
+  .back-to-top { width: 48px; height: 48px; border-radius: 12px; }
+  .bt-pos-bottom-right, .bt-pos-bottom-left { right: 14px; left: 14px; bottom: 18px; }
+  .bt-pos-mid-right, .bt-pos-mid-left { right: 14px; left: 14px; }
+}
+
+/* dev marker (toggle off via devMark:false) */
+.bt-position-mark {
+  position: fixed;
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.72);
+  color: #e6fff8;
+  z-index: 10999;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+  opacity: 0.95;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+}
+.bt-position-mark.bt-pos-bottom-right { right: 22px; bottom: 86px; }
+.bt-position-mark.bt-pos-bottom-left  { left: 22px; bottom: 86px; }
+.bt-position-mark.bt-pos-mid-right    { right: 22px; top: 50%; transform: translateY(-90%); }
+.bt-position-mark.bt-pos-mid-left     { left: 22px; top: 50%; transform: translateY(-90%); }
+@media (max-width: 420px) { .bt-position-mark { display: none; } }
+
+/* reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top, .bt-icon, .bt-position-mark {
+    transition: none !important;
+    animation: none !important;
+    filter: none !important;
+  }
+}
+
+
+/* ----------------------------
+   Back-to-Top Button (force-visible)
+   ---------------------------- */
+
+/* strong tokens to override conflicting styles */
+:root {
+  --bt-size: 56px;
+  --bt-icon-size: 28px;
+  --bt-color: #14b8a6;
+  --bt-bg: rgba(20, 184, 166, 0.18);
+}
+
+/* Base — use !important on critical placement props to beat overrides */
+.back-to-top {
+  position: fixed !important;
+  width: var(--bt-size) !important;
+  height: var(--bt-size) !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  background: var(--bt-bg) !important;
+  color: var(--bt-color) !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  transform: translateY(10px) scale(0.96) !important;
+  transition: transform 260ms ease, opacity 220ms ease !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important; /* absolute top */
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255,255,255,0.06) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.32) !important;
+}
+
+/* visible state */
+.back-to-top.visible {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+  pointer-events: auto !important;
+}
+
+/* hover & focus */
+.back-to-top:hover,
+.back-to-top:focus {
+  transform: translateY(-4px) scale(1.04) !important;
+  box-shadow: 0 14px 40px rgba(20,184,166,0.22) !important;
+  outline: none !important;
+}
+
+/* strong placement defaults (variants also include !important) */
+.bt-pos-bottom-right { right: 24px !important; bottom: 28px !important; }
+.bt-pos-bottom-left  { left: 24px !important;  bottom: 28px !important; }
+.bt-pos-mid-right    { right: 24px !important; top: 50% !important; transform: translateY(-50%) !important; }
+.bt-pos-mid-left     { left: 24px !important;  top: 50% !important; transform: translateY(-50%) !important; }
+
+/* SVG icon styles */
+.bt-icon {
+  width: var(--bt-icon-size) !important;
+  height: var(--bt-icon-size) !important;
+  display: block !important;
+  stroke: var(--bt-color) !important;
+  fill: none !important;
+}
+
+/* smaller screens */
+@media (max-width: 600px) {
+  :root { --bt-size: 48px; --bt-icon-size: 22px; }
+  .bt-pos-bottom-right { right: 14px !important; bottom: 18px !important; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top { transition: none !important; transform: none !important; }
+}
+
+/* dev position mark (optional) */
+.bt-position-mark {
+  position: fixed !important;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border-radius: 8px;
+  z-index: 2147483650 !important;
+}
