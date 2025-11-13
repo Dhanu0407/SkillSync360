@@ -14,7 +14,7 @@ const resourceSchema = new mongoose.Schema(
     publicId: { type: String },
     cloudinaryResourceType: { type: String, enum: ['image', 'video', 'raw', null], default: null },
   },
-  { _id: false }
+  { _id: true }
 );
 
 const courseSchema = new mongoose.Schema(

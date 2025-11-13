@@ -56,6 +56,7 @@ const createCourse = async (req, res) => {
 
     // Validations
     const alphaWithSpaces = /^[A-Za-z\s]+$/;
+    const skillCharPattern = /^[A-Za-z\s.+#&()\/,-]+$/;
     if (!title || !alphaWithSpaces.test(String(title).trim())) {
       return res.status(400).json({ message: 'Title must contain letters and spaces only' });
     }
@@ -164,11 +165,11 @@ const createCourse = async (req, res) => {
     }
 
     // Validate arrays alpha-only where required
-    if (skillsCovered.some(s => !alphaWithSpaces.test(String(s)))) {
-      return res.status(400).json({ message: 'Skills covered must contain letters and spaces only' });
+    if (skillsCovered.some(s => !skillCharPattern.test(String(s)))) {
+      return res.status(400).json({ message: 'Skills covered can include letters, spaces, and characters like +, #, ., &, (, ), /, -' });
     }
-    if (prerequisites.some(p => !alphaWithSpaces.test(String(p)))) {
-      return res.status(400).json({ message: 'Prerequisites must contain letters and spaces only' });
+    if (prerequisites.some(p => !skillCharPattern.test(String(p)))) {
+      return res.status(400).json({ message: 'Prerequisites can include letters, spaces, and characters like +, #, ., &, (, ), /, -' });
     }
 
     // Validate date ranges - must be from November 1, 2025 onwards and up to December 31, 2099
@@ -391,6 +392,7 @@ const updateCourse = async (req, res) => {
     const { title, description, name, category, level, duration, durationHours, difficulty, instructor, price, status, startDate, endDate, maxStudents } = req.body;
 
     const alphaWithSpacesUpdate = /^[A-Za-z\s]+$/;
+    const skillCharPatternUpdate = /^[A-Za-z\s.+#&()\/,-]+$/;
     if (typeof title === 'string') {
       if (!title.trim() || !alphaWithSpacesUpdate.test(title.trim())) {
         return res.status(400).json({ message: 'Title must contain letters and spaces only' });
@@ -490,14 +492,14 @@ const updateCourse = async (req, res) => {
     // Validate arrays alpha-only where required on update
     if (Object.prototype.hasOwnProperty.call(req.body, 'skillsCovered')) {
       const arr = Array.isArray(req.body.skillsCovered) ? req.body.skillsCovered : []
-      if (arr.some(s => !alphaWithSpacesUpdate.test(String(s)))) {
-        return res.status(400).json({ message: 'Skills covered must contain letters and spaces only' })
+      if (arr.some(s => !skillCharPatternUpdate.test(String(s)))) {
+        return res.status(400).json({ message: 'Skills covered can include letters, spaces, and characters like +, #, ., &, (, ), /, -' })
       }
     }
     if (Object.prototype.hasOwnProperty.call(req.body, 'prerequisites')) {
       const arr = Array.isArray(req.body.prerequisites) ? req.body.prerequisites : []
-      if (arr.some(p => !alphaWithSpacesUpdate.test(String(p)))) {
-        return res.status(400).json({ message: 'Prerequisites must contain letters and spaces only' })
+      if (arr.some(p => !skillCharPatternUpdate.test(String(p)))) {
+        return res.status(400).json({ message: 'Prerequisites can include letters, spaces, and characters like +, #, ., &, (, ), /, -' })
       }
     }
 
@@ -662,5 +664,35 @@ const updateCourse = async (req, res) => {
   }
 };
 
-module.exports = { uploadResources, createCourse, getAllCourses, deleteCourse, updateCourse };
+// Delete a single resource from a course
+const deleteCourseResource = async (req, res) => {
+  const { courseId, resourceId } = req.params;
+
+  try {
+    const course = await Course.findById(courseId);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    // Find the resource to delete
+    const resource = course.resources.find(r => r._id.toString() === resourceId);
+    if (!resource) return res.status(404).json({ message: 'Resource not found' });
+
+    // Delete from Cloudinary if it has a publicId and is not a link
+    if (resource.publicId && resource.type !== 'link') {
+      const resourceType = resource.cloudinaryResourceType || 
+        (resource.type === 'image' ? 'image' : (resource.type === 'video' || resource.type === 'audio') ? 'video' : 'raw');
+      await cloudinary.uploader.destroy(resource.publicId, { resource_type: resourceType });
+    }
+
+    // Remove resource from course
+    course.resources = course.resources.filter(r => r._id.toString() !== resourceId);
+    await course.save();
+
+    res.status(200).json({ message: 'Resource deleted successfully', resources: course.resources });
+  } catch (err) {
+    console.error('[Backend] Delete resource error:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+module.exports = { uploadResources, createCourse, getAllCourses, deleteCourse, updateCourse,deleteCourseResource  };
 

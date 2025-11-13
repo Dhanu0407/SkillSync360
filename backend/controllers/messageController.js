@@ -760,6 +760,7 @@ if (req.files && req.files.length > 0) {
       io.to(`user:${senderId}`).emit("message:sent", message);
     }
 
+    /*
     // Create employee notification when receiver is an Employee
     try {
       const receiverUser = await User.findById(receiverId).select("firstName lastName role");
@@ -772,6 +773,7 @@ if (req.files && req.files.length > 0) {
     } catch (notificationError) {
       console.error('Error creating employee chat notification:', notificationError);
     }
+    */
 
     res.status(201).json({
       message: "Message sent successfully",

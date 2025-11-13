@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Upload, Calendar, Users, Target, AlertCircle } from 'lucide-react'
 import Swal from 'sweetalert2'
 import AdminService from '../../services/AdminService'
 import './ProjectModal.css'
+
+const sanitizeTitle = (value = '') => value.replace(/[^A-Za-z0-9\s.,&#'-]/g, '')
+const sanitizeText = (value = '') => value.replace(/[^A-Za-z\s]/g, '')
 
 const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => {
   const [formData, setFormData] = useState({
@@ -29,10 +33,10 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       loadUsers()
       if ((mode === 'edit' || mode === 'view') && project) {
         setFormData({
-          title: project.title || '',
+          title: sanitizeTitle(project.title || ''),
           description: project.description || '',
-          department: project.department || '',
-          location: project.location || '',
+          department: sanitizeText(project.department || ''),
+          location: sanitizeText(project.location || ''),
           availability: project.availability || 'Onsite',
           priority: project.priority || 'Medium',
           startDate: project.startDate ? new Date(project.startDate).toISOString().split('T')[0] : '',
@@ -42,12 +46,32 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
           maxTeamSize: project.maxTeamSize || 10,
           rolesRequired: project.rolesRequired || []
         })
-        setRoles(project.rolesRequired?.length > 0 ? project.rolesRequired : [{ role: '', skills: [], count: 1 }])
+        setRoles((project.rolesRequired?.length > 0 ? project.rolesRequired : [{ role: '', skills: [], count: 1 }]).map(role => ({
+          role: sanitizeRoleName(role.role || ''),
+          roleError: '',
+          skills: Array.isArray(role.skills) ? role.skills : [],
+          skillsInput: Array.isArray(role.skills) ? role.skills.join(', ') : '',
+          skillsError: '',
+          count: typeof role.count === 'number' ? role.count : 1
+        })))
       } else {
         resetForm()
       }
     }
   }, [isOpen, project, mode])
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined
+    }
+
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = originalOverflow
+    }
+  }, [isOpen])
 
   const loadUsers = async () => {
     try {
@@ -73,20 +97,29 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       maxTeamSize: 10,
       rolesRequired: []
     })
-    setRoles([{ role: '', skills: [], count: 1 }])
+    setRoles([{ role: '', roleError: '', skills: [], skillsInput: '', skillsError: '', count: 1 }])
     setErrors({})
   }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
+
+    let newValue = value
+    if (name === 'title') {
+      newValue = sanitizeTitle(value)
+    }
+    if (name === 'department' || name === 'location') {
+      newValue = sanitizeText(value)
+    }
+
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: newValue
     }))
 
     // Validate dates in real-time
-    if (name === 'startDate' && value) {
-      const startDate = new Date(value)
+    if (name === 'startDate' && newValue) {
+      const startDate = new Date(newValue)
       const minStartDate = new Date('2025-11-01')
       const maxEndDate = new Date('2035-12-31')
       
@@ -124,8 +157,8 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
     }
     
     // Also validate start date against end date when start date changes
-    if (name === 'startDate' && value && formData.endDate) {
-      const startDate = new Date(value)
+    if (name === 'startDate' && newValue && formData.endDate) {
+      const startDate = new Date(newValue)
       const endDate = new Date(formData.endDate)
       if (startDate >= endDate) {
         setErrors(prev => ({ ...prev, endDate: 'End date must be after start date' }))
@@ -138,8 +171,67 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       }
     }
 
+    // Field-specific validation
+    if (name === 'title') {
+      const trimmed = newValue.trim()
+      if (!trimmed) {
+        setErrors(prev => ({ ...prev, title: 'Project title is required' }))
+      } else if (trimmed.length < 3) {
+        setErrors(prev => ({ ...prev, title: 'Project title must be at least 3 characters' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.title
+          return newErrors
+        })
+      }
+    }
+
+    if (name === 'department') {
+      const trimmed = newValue.trim()
+      if (!trimmed) {
+        setErrors(prev => ({ ...prev, department: 'Department is required' }))
+      } else if (trimmed.length < 2) {
+        setErrors(prev => ({ ...prev, department: 'Department must be at least 2 characters' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.department
+          return newErrors
+        })
+      }
+    }
+
+    if (name === 'location') {
+      const trimmed = newValue.trim()
+      if (!trimmed) {
+        setErrors(prev => ({ ...prev, location: 'Location is required' }))
+      } else if (trimmed.length < 2) {
+        setErrors(prev => ({ ...prev, location: 'Location must be at least 2 characters' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.location
+          return newErrors
+        })
+      }
+    }
+
+    if (name === 'description') {
+      const trimmed = newValue.trim()
+      if (!trimmed) {
+        setErrors(prev => ({ ...prev, description: 'Description is required' }))
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev }
+          delete newErrors.description
+          return newErrors
+        })
+      }
+    }
+
     // Clear error when user starts typing
-    if (errors[name] && name !== 'startDate' && name !== 'endDate') {
+    if (errors[name] && !['startDate', 'endDate'].includes(name)) {
       setErrors(prev => ({
         ...prev,
         [name]: ''
@@ -147,10 +239,23 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
     }
   }
 
+const sanitizeRoleName = (value = '') => value.replace(/[^A-Za-z0-9\s.#]/g, '')
+const sanitizeSkillsInput = (value = '') => value.replace(/[^A-Za-z0-9\s,#.]/g, '')
+
   const handleRoleChange = (index, field, value) => {
     const updatedRoles = [...roles]
     if (field === 'skills') {
-      updatedRoles[index][field] = value.split(',').map(skill => skill.trim()).filter(skill => skill)
+      const sanitized = sanitizeSkillsInput(value)
+      updatedRoles[index].skillsInput = sanitized
+      const parsedSkills = sanitized.split(',')
+        .map(skill => skill.trim())
+        .filter(skill => skill.length > 0)
+      updatedRoles[index].skills = parsedSkills
+      updatedRoles[index].skillsError = parsedSkills.length ? '' : 'Enter at least one skill'
+    } else if (field === 'role') {
+      const sanitized = sanitizeRoleName(value)
+      updatedRoles[index][field] = sanitized
+      updatedRoles[index].roleError = sanitized.trim().length >= 2 ? '' : 'Role name must be at least 2 letters'
     } else {
       updatedRoles[index][field] = value
     }
@@ -158,7 +263,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
   }
 
   const addRole = () => {
-    setRoles([...roles, { role: '', skills: [], count: 1 }])
+    setRoles([...roles, { role: '', roleError: '', skills: [], skillsInput: '', skillsError: '', count: 1 }])
   }
 
   const removeRole = (index) => {
@@ -170,16 +275,34 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
   const validateForm = () => {
     const newErrors = {}
 
-    if (!formData.title.trim()) {
-      newErrors.title = 'Title is required'
+    const titleTrimmed = formData.title.trim()
+    if (!titleTrimmed) {
+      newErrors.title = 'Project title is required'
+    } else if (titleTrimmed.length < 3) {
+      newErrors.title = 'Project title must be at least 3 characters'
     }
 
-    if (!formData.department.trim()) {
+    const departmentTrimmed = formData.department.trim()
+    if (!departmentTrimmed) {
       newErrors.department = 'Department is required'
+    } else if (departmentTrimmed.length < 2) {
+      newErrors.department = 'Department must be at least 2 characters'
+    } else if (!/^[A-Za-z\s]+$/.test(departmentTrimmed)) {
+      newErrors.department = 'Department can only contain letters and spaces'
     }
 
-    if (!formData.location.trim()) {
+    const locationTrimmed = formData.location.trim()
+    if (!locationTrimmed) {
       newErrors.location = 'Location is required'
+    } else if (locationTrimmed.length < 2) {
+      newErrors.location = 'Location must be at least 2 characters'
+    } else if (!/^[A-Za-z\s]+$/.test(locationTrimmed)) {
+      newErrors.location = 'Location can only contain letters and spaces'
+    }
+
+    const descriptionTrimmed = formData.description.trim()
+    if (!descriptionTrimmed) {
+      newErrors.description = 'Description is required'
     }
 
     if (!formData.startDate) {
@@ -216,12 +339,42 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
       newErrors.endDate = 'End date must be after start date'
     }
 
-    if (roles.some(role => !role.role.trim())) {
-      newErrors.roles = 'All roles must have a name'
-    }
+    const roleErrors = roles.map(role => {
+      const errorsForRole = {}
+      const roleName = role.role.trim()
+      if (!roleName) {
+        errorsForRole.roleError = 'Role name is required'
+      } else if (roleName.length < 2) {
+        errorsForRole.roleError = 'Role name must be at least 2 characters'
+      }
 
-    if (roles.some(role => role.skills.length === 0)) {
-      newErrors.roles = 'All roles must have at least one skill'
+      if (!role.skills || role.skills.length === 0) {
+        errorsForRole.skillsError = 'Enter at least one skill'
+      }
+
+      return errorsForRole
+    })
+
+    if (roleErrors.some(err => err.roleError || err.skillsError)) {
+      newErrors.roles = 'Please resolve the role issues highlighted below'
+      setRoles(prevRoles =>
+        prevRoles.map((role, idx) => ({
+          ...role,
+          roleError: roleErrors[idx].roleError || '',
+          skillsError: roleErrors[idx].skillsError || '',
+          skillsInput: roleErrors[idx].skillsError && role.skillsInput === undefined
+            ? role.skills.join(', ')
+            : role.skillsInput ?? role.skills.join(', ')
+        }))
+      )
+    } else {
+      setRoles(prevRoles =>
+        prevRoles.map(role => ({
+          ...role,
+          roleError: '',
+          skillsError: ''
+        }))
+      )
     }
 
     setErrors(newErrors)
@@ -268,7 +421,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
 
   if (!isOpen) return null
 
-  return (
+  return createPortal(
     <div className="project-modal-overlay">
       <div className="project-modal-content">
         <div className="project-modal-header">
@@ -505,19 +658,23 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
                         value={role.role}
                         onChange={(e) => handleRoleChange(index, 'role', e.target.value)}
                         placeholder="e.g., Frontend Developer"
+                        className={role.roleError ? 'error' : ''}
                         readOnly={mode === 'view'}
                       />
+                      {role.roleError && <span className="field-error">{role.roleError}</span>}
                     </div>
 
                     <div className="form-group">
                       <label>Skills (comma-separated)</label>
                       <input
                         type="text"
-                        value={role.skills.join(', ')}
+                        value={role.skillsInput ?? role.skills.join(', ')}
                         onChange={(e) => handleRoleChange(index, 'skills', e.target.value)}
                         placeholder="e.g., React, JavaScript, CSS"
+                        className={role.skillsError ? 'error' : ''}
                         readOnly={mode === 'view'}
                       />
+                      {role.skillsError && <span className="field-error">{role.skillsError}</span>}
                     </div>
 
                     <div className="form-group">
@@ -564,7 +721,8 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 

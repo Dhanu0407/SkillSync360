@@ -7,6 +7,7 @@ const InterviewSchedule = require("../models/InterviewSchedule");
 const { notifyNewJobPost } = require('./managerNotificationController');
 const { sendInterviewScheduleEmail, sendInterviewRescheduleEmail, sendInterviewCancellationEmail, sendApplicationApprovalEmail, sendApplicationRejectionEmail } = require("../utils/sendEmail");
 const { notifyJobApplicationStatus } = require('../controllers/EmployeeNotificationController');
+const { notifyEmployeeNewJobPost } = require("../controllers/EmployeeNotificationController");
 
 const validateJobPost = (data) => {
   const errors = [];
@@ -102,13 +103,21 @@ const createJobPost = async (req, res) => {
     console.log('✅ Job post saved successfully:', newJobPost._id);
     
     // Create notification for new job post
-    try {
-      await notifyNewJobPost(req.user._id, newJobPost.title, newJobPost._id);
-      console.log('✅ Notifications sent to employees');
-    } catch (notificationError) {
-      console.error('⚠️ Error creating job post notification:', notificationError);
-    }
+    // try {
+    //   await notifyNewJobPost(req.user._id, newJobPost.title, newJobPost._id);
+    //   console.log('✅ Notifications sent to employees');
+    // } catch (notificationError) {
+    //   console.error('⚠️ Error creating job post notification:', notificationError);
+    // }
     
+     // 🔔 Create notification for all employees about the new job
+    try {
+      await notifyEmployeeNewJobPost(newJobPost.title, newJobPost._id);
+      console.log('✅ Notifications sent to all employees');
+    } catch (notificationError) {
+      console.error('⚠️ Error creating job post notifications:', notificationError);
+    }
+
     res.status(201).json(job);
   } catch (err) {
     console.error('❌ Error creating job post:', err);

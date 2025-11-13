@@ -12,8 +12,12 @@ const {
   getProjectApplicationsWithHistory,
   processTransferApproval,
   completeTransferAssignment,
-  getTransferRequests
+  getTransferRequests,
+  getPendingTalentApplicationsCount
 } = require('../controllers/talentController');
+
+// Get Pending Talent Applications Count
+router.get('/pending/count', protect, authorizeRoles('Manager'), getPendingTalentApplicationsCount);
 
 // Matching Talents
 router.get('/match/:projectId', protect, authorizeRoles('Manager'), getMatchingTalents);

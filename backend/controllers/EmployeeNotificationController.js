@@ -115,6 +115,33 @@ const notifyProjectApplicationStatus = async (employeeId, projectTitle, oldStatu
   );
 };
 
+
+// Notify all employees about a new job post
+const notifyEmployeeNewJobPost = async (jobTitle, jobId) => {
+  try {
+    const employees = await User.find({ role: "Employee" }); // ✅ Adjust role field name if different
+    const notifications = [];
+
+    for (const emp of employees) {
+      const notification = await createNotificationForEvent(
+        emp._id,
+        "new_job_post",
+        "New Job Opportunity Available!",
+        `A new job titled "${jobTitle}" has been posted. Click to view and apply.`,
+        `/employee/jobs/${jobId}`,
+        "high"
+      );
+      notifications.push(notification);
+    }
+
+    console.log(`✅ Notifications sent to ${notifications.length} employees`);
+    return notifications;
+  } catch (err) {
+    console.error("❌ Error sending job post notifications:", err);
+    return null;
+  }
+};
+
 // General announcements
 const notifyGeneralAnnouncement = async (employeeId, title, message, link = null) => {
   return await createNotificationForEvent(
@@ -210,6 +237,9 @@ const deleteEmployeeNotification = async (req, res) => {
   }
 };
 
+
+
+
 module.exports = {
   createEmployeeNotification,
   getEmployeeNotifications,
@@ -224,4 +254,5 @@ module.exports = {
   notifyJobApplicationStatus,
   notifyProjectApplicationStatus,
   notifyGeneralAnnouncement,
+  notifyEmployeeNewJobPost
 };

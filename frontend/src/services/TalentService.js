@@ -111,13 +111,20 @@ class TalentService {
       const projectIdStr = typeof projectId === 'object' ? projectId._id || projectId.toString() : projectId;
       const userIdStr = typeof userId === 'object' ? userId._id || userId.toString() : userId;
       
+      // Validate that IDs are valid ObjectIds before making the request
+      if (!projectIdStr || projectIdStr.length < 10 || !userIdStr || userIdStr.length < 10) {
+        console.warn('Invalid IDs provided for application history:', { projectIdStr, userIdStr });
+        return { history: [] };
+      }
+      
       const response = await api.get(
         `/talent/applications/${projectIdStr}/${userIdStr}/history`
       );
       return response.data;
     } catch (error) {
-      console.error('Error fetching application history:', error);
+      console.warn('Application history not available:', error.message);
       // Return empty history instead of throwing to prevent UI breaking
+      // Don't log errors to avoid console spam for optional feature
       return { history: [] };
     }
   }

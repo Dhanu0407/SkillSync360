@@ -267,7 +267,7 @@ for (const admin of admins) {
     admin._id,
     "transfer_request_admin",
     "New Transfer Request Created",
-    `Manager ${employeeUser.firstName} ${employeeUser.lastName}'s transfer request was initiated by Manager ${currentManagerName} to Manager ${newManagerName} for project "${project.title}".`,
+    `Employee ${employeeUser.firstName} ${employeeUser.lastName}'s transfer request was initiated by Manager ${currentManagerName} to Manager ${newManagerName} for project "${project.title}".`,
     [admin._id], // ✅ recipients array
     `/admin/transfer-requests`,
     "high"
@@ -327,7 +327,7 @@ exports.getMatchingTalents = async (req, res) => {
         populate: [
           {
             path: "userId",
-            select: "firstName lastName email role assignedManager"
+            select: "firstName lastName email role subrole assignedManager"
           },
           {
             path: "currentProject",
@@ -392,7 +392,7 @@ exports.getMatchingTalents = async (req, res) => {
           populate: [
             {
               path: "userId",
-              select: "firstName lastName email role assignedManager"
+              select: "firstName lastName email role subrole assignedManager"
             },
             {
               path: "currentProject",
@@ -475,7 +475,7 @@ exports.exportToExcel = async (req, res) => {
         populate: [
           {
             path: "userId",
-            select: "firstName lastName email"
+            select: "firstName lastName email subrole"
           },
           {
             path: "currentProject",
@@ -878,7 +878,7 @@ await createAdminNotificationForEvent(
   currentManagerId,
   "transfer_request_admin",
   "Transfer Request Rejected",
-  `Manager ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName}'s transfer was rejected by manager ${req.user.firstName} ${req.user.lastName} for project "${transferRequest.projectId.title}".`,
+  `Employee ${transferRequest.employeeUserId.firstName} ${transferRequest.employeeUserId.lastName}'s transfer was rejected by manager ${req.user.firstName} ${req.user.lastName} for project "${transferRequest.projectId.title}".`,
   adminIds,
   `/projects/${transferRequest.projectId._id}/applications`,
   "medium"
@@ -1165,15 +1165,39 @@ exports.getApplicationHistory = async (req, res) => {
   try {
     const { projectId, userId } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(projectId) || !mongoose.Types.ObjectId.isValid(userId)) {
-      return res.status(400).json({ message: "Invalid project or user ID" });
+    // More robust ID validation
+    if (!projectId || !userId) {
+      return res.status(400).json({ message: "Project ID and User ID are required" });
     }
 
-    const employee = await Employee.findOne({ userId }).populate("currentProject");
-    if (!employee) return res.status(404).json({ message: "Employee not found" });
+    // Convert to strings and validate format
+    const projectIdStr = String(projectId);
+    const userIdStr = String(userId);
 
-    const application = await Application.findOne({ projectId, employeeId: employee._id });
-    if (!application) return res.status(404).json({ message: "Application not found" });
+    if (!mongoose.Types.ObjectId.isValid(projectIdStr) || !mongoose.Types.ObjectId.isValid(userIdStr)) {
+      console.warn('Invalid IDs for application history:', { projectId: projectIdStr, userId: userIdStr });
+      return res.status(400).json({ message: "Invalid project or user ID format" });
+    }
+
+    // Find employee by userId
+    const employee = await Employee.findOne({ userId: userIdStr }).populate("currentProject");
+    if (!employee) {
+      console.warn('Employee not found for userId:', userIdStr);
+      return res.status(404).json({ message: "Employee not found" });
+    }
+
+    // Find application for this project and employee
+    const application = await Application.findOne({
+      projectId: projectIdStr,
+      employeeId: employee._id
+    });
+    
+    if (!application) {
+      console.warn('Application not found for project:', projectIdStr, 'employee:', employee._id);
+      return res.status(404).json({
+        message: "Application not found for this project and employee"
+      });
+    }
 
     return res.json({
       applicationId: application._id,
@@ -1182,7 +1206,11 @@ exports.getApplicationHistory = async (req, res) => {
       currentProject: employee.currentProject
     });
   } catch (error) {
-    res.status(500).json({ message: "Error fetching application history", error: error.message });
+    console.error("Error in getApplicationHistory:", error);
+    res.status(500).json({
+      message: "Error fetching application history",
+      error: error.message
+    });
   }
 };
 
@@ -1314,5 +1342,58 @@ exports.assignCourseToEmployee = async (req, res) => {
   } catch (error) {
     console.error("Error assigning course:", error.message);
     res.status(500).json({ message: "Error assigning course", error: error.message });
+  }
+};
+
+// -----------------------------
+// Get Pending Talent Applications Count
+// -----------------------------
+exports.getPendingTalentApplicationsCount = async (req, res) => {
+  try {
+    const managerId = req.user._id;
+
+    // Find all applications that are pending (Applied or In Review)
+    // We need to get applications where the employee is assigned to this manager
+    const pendingApplications = await Application.find({
+      status: { $in: ["Applied", "In Review"] }
+    })
+    .populate({
+      path: "employeeId",
+      populate: {
+        path: "userId",
+        select: "assignedManager"
+      }
+    })
+    .populate({
+      path: "projectId",
+      select: "createdBy"
+    });
+
+    // Filter applications where the employee is assigned to current manager
+    // or the project was created by current manager
+    const filteredApplications = pendingApplications.filter(app => {
+      const employee = app.employeeId;
+      const project = app.projectId;
+      
+      // Check if employee is assigned to this manager
+      const isEmployeeAssignedToManager = employee?.userId?.assignedManager?.toString() === managerId.toString();
+      
+      // Check if project was created by this manager
+      const isProjectCreatedByManager = project?.createdBy?.toString() === managerId.toString();
+      
+      return isEmployeeAssignedToManager || isProjectCreatedByManager;
+    });
+
+    const count = filteredApplications.length;
+
+    console.log(`Found ${count} pending talent applications for manager ${managerId}`);
+
+    res.json({ count });
+  } catch (error) {
+    console.error("Error fetching pending talent applications count:", error);
+    res.status(500).json({
+      message: "Error fetching pending talent applications count",
+      error: error.message,
+    });
   }
 };
