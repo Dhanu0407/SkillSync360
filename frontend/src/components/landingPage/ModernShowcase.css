@@ -11,9 +11,9 @@
   --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 
   /* Title control variables */
-  --title-offset-x: 0px;
-  --title-offset-y: 0px;
-  --title-scale: 1;
+  --title-offset-x: 300px;
+  --title-offset-y: -330px;
+  --title-scale: 1.5;
   --title-rotate: 0deg;
 }
 
@@ -84,20 +84,23 @@
 }
 
 /* Title: one-line gradient text, positioned by CSS variables */
-.section-title {
-  position: relative;
-  top: auto;
-  left: auto;
-  transform: none;
+.modern-showcase .section-title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%)
+    translate(var(--title-offset-x), var(--title-offset-y))
+    scale(var(--title-scale))
+    rotate(var(--title-rotate));
   transform-origin: center;
   white-space: nowrap;
   font-size: clamp(1.8rem, 2.5vw + 1rem, 2.8rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.05;
-  margin: 0 0 1rem 0;
+  margin: 0;
   background: linear-gradient(90deg, #0d9488, var(--primary));
-  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   user-select: none;
   pointer-events: none;
@@ -109,11 +112,15 @@
 @keyframes fadeInTitle {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate(-50%, calc(-50% + 10px))
+      translate(var(--title-offset-x), var(--title-offset-y))
+      scale(var(--title-scale)) rotate(var(--title-rotate));
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, -50%)
+      translate(var(--title-offset-x), var(--title-offset-y))
+      scale(var(--title-scale)) rotate(var(--title-rotate));
   }
 }
 
@@ -142,7 +149,7 @@
   box-shadow: none;
   mix-blend-mode: normal;
   filter: brightness(1.02) contrast(1.05);
-  transition: none;
+  transition: none; /* 🧹 no hover animation */
   z-index: 3;
   position: relative;
   display: block;
@@ -200,7 +207,6 @@
   display: block;
 }
 
-/* ----------------- Overlay Fix ----------------- */
 .image-overlay {
   position: absolute;
   bottom: 0;
@@ -217,13 +223,6 @@
   opacity: 1;
 }
 
-/* ✅ Fix for mobile/tablet: always show text (no hover support) */
-@media (hover: none) and (pointer: coarse) {
-  .image-overlay {
-    opacity: 1 !important;
-  }
-}
-
 .image-overlay span {
   font-weight: 600;
   font-size: 0.95rem;
@@ -231,6 +230,12 @@
 
 /* ----------------- Responsiveness ----------------- */
 @media (max-width: 1024px) {
+  :root {
+    --title-offset-x: 150px;
+    --title-offset-y: -100px;
+    --title-scale: 1.2;
+  }
+
   .feature-video {
     max-width: 500px;
     height: 360px;

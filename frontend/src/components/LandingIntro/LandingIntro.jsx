@@ -14,162 +14,6 @@ export default function LandingIntro({
   const audioRef = useRef(null);
   const timeouts = useRef([]);
 
-  // refs for injected style & saved header elements for reliable restore
-  const styleTagRef = useRef(null);
-  const headerElsRef = useRef([]);
-  const prevOverflowRef = useRef("");
-  const prevFocusRef = useRef(null);
-
-  // helper: restore everything (safe to call multiple times)
-  function restoreHiddenHeaders() {
-    // remove injected style tag if present
-    try {
-      const s = styleTagRef.current || document.getElementById("landing-intro-hide-headers-style");
-      if (s && s.parentNode) {
-        s.parentNode.removeChild(s);
-      }
-      styleTagRef.current = null;
-    } catch (e) {
-      // ignore
-    }
-
-    // restore attributes on saved header elements
-    try {
-      const arr = headerElsRef.current || [];
-      arr.forEach((item) => {
-        try {
-          const el = item.el;
-          if (!el) return;
-          // remove class we might have added
-          el.classList.remove("intro-hidden");
-          // restore aria-hidden to previous state (or remove if null)
-          if (item.prevAria === null) el.removeAttribute("aria-hidden");
-          else el.setAttribute("aria-hidden", item.prevAria);
-          // restore inline styles we may have touched (safeguard)
-          if (item.prevStyle) {
-            Object.entries(item.prevStyle).forEach(([k, v]) => {
-              el.style[k] = v || "";
-            });
-          }
-        } catch (ee) {}
-      });
-      headerElsRef.current = [];
-    } catch (e) {}
-
-    // restore scroll
-    try {
-      document.body.style.overflow = prevOverflowRef.current || "";
-    } catch (e) {}
-
-    // remove marker class
-    try {
-      document.body.classList.remove("intro-playing");
-    } catch (e) {}
-
-    // restore focus
-    try {
-      const prev = prevFocusRef.current;
-      if (prev && typeof prev.focus === "function") prev.focus();
-    } catch (e) {}
-  }
-
-  // Inject hiding CSS and record header elements to restore later
-  useEffect(() => {
-    // guard: if already injected, do nothing
-    if (styleTagRef.current) return;
-
-    document.body.classList.add("intro-playing");
-    prevOverflowRef.current = document.body.style.overflow || "";
-    document.body.style.overflow = "hidden";
-    prevFocusRef.current = document.activeElement;
-
-    const STYLE_ID = "landing-intro-hide-headers-style";
-
-    const selectors = [
-      "header",
-      ".header-wrap",
-      ".site-header",
-      ".Header",
-      "#header",
-      ".app-header",
-      ".main-header",
-      ".topbar",
-      ".navbar",
-      "nav",
-      ".headerWrap",
-      ".siteTopBar"
-    ];
-
-    // build and inject style
-    const styleEl = document.createElement("style");
-    styleEl.id = STYLE_ID;
-    styleEl.textContent = `
-      ${selectors.join(", ")} {
-        visibility: hidden !important;
-        pointer-events: none !important;
-        user-select: none !important;
-      }
-      /* fallback inside common roots - kept minimal */
-      #root ${selectors.join(", #root ")},
-      #app ${selectors.join(", #app ")} {
-        visibility: hidden !important;
-        pointer-events: none !important;
-        user-select: none !important;
-      }
-    `;
-    document.head.appendChild(styleEl);
-    styleTagRef.current = styleEl;
-
-    // find the actual header elements matched by those selectors and record previous state
-    const found = selectors
-      .map((s) => Array.from(document.querySelectorAll(s)))
-      .flat()
-      .filter(Boolean);
-
-    // dedupe
-    const unique = Array.from(new Set(found));
-    headerElsRef.current = unique.map((el) => {
-      return {
-        el,
-        prevAria: el.getAttribute("aria-hidden"),
-        prevStyle: {
-          visibility: el.style.visibility || "",
-          pointerEvents: el.style.pointerEvents || "",
-          userSelect: el.style.userSelect || "",
-          zIndex: el.style.zIndex || "",
-          opacity: el.style.opacity || "",
-        },
-      };
-    });
-
-    // also add the class so our css fallback can target them if needed
-    unique.forEach((el) => {
-      try {
-        el.classList.add("intro-hidden");
-        el.setAttribute("aria-hidden", "true");
-      } catch (e) {}
-    });
-
-    // make sure overlay z-index is very high
-    const overlay = document.querySelector(".landing-intro-overlay");
-    if (overlay) overlay.style.zIndex = overlay.style.zIndex || "2147483646";
-
-    // focus dialog
-    const dialog = document.querySelector(".intro-center[role='dialog']") || document.querySelector(".landing-intro-overlay");
-    if (dialog) {
-      try {
-        dialog.setAttribute("tabindex", "-1");
-        dialog.focus({ preventScroll: true });
-      } catch (e) {}
-    }
-
-    // cleanup on unmount (this also handles normal finish)
-    return () => {
-      restoreHiddenHeaders();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // run once
-
   // Typing animation + lifecycle
   useEffect(() => {
     const el = taglineRef.current;
@@ -198,10 +42,6 @@ export default function LandingIntro({
     const exit = setTimeout(() => {
       setExiting(true);
       const rem = setTimeout(() => {
-        // ensure we restore headers immediately then unmount the intro
-        try {
-          restoreHiddenHeaders();
-        } catch (e) {}
         setVisible(false);
         if (typeof onFinish === "function") onFinish();
       }, 420);
@@ -215,45 +55,27 @@ export default function LandingIntro({
     };
   }, [duration, tagline, onFinish]);
 
-  // --------- Robust audio effect (UPDATED) ----------
+  // Light ambient sound (optional)
   useEffect(() => {
-    let a = null;
     try {
-      // OPTION A (recommended): put do1.mp3 in "public/sounds/do1.mp3"
-      // then use the absolute path below:
-      const src = "/sounds/do1.mp3";
-
-      // OPTION B (bundler): if your file lives in src/assets, import it at top:
-      // import do1 from "../assets/sounds/do1.mp3";
-      // const src = do1;
-
-      a = new Audio(src);
+      const a = new Audio("/sounds/do1.mp3");
       a.volume = 0.38;
       a.preload = "auto";
       audioRef.current = a;
-
-      a.play().catch((err) => {
-        // common: autoplay blocked or network error
-        console.warn("Intro audio play failed:", err);
-        // If you want to surface a small UI control to enable sound, do it here.
-      });
-    } catch (err) {
-      console.warn("Failed to initialize intro audio:", err);
-    }
-
+      a.play().catch(() => {});
+    } catch (e) {}
     return () => {
-      try {
-        if (a) {
-          a.pause();
-          a.currentTime = 0;
-        }
-        audioRef.current = null;
-      } catch (e) {}
+      if (audioRef.current) {
+        try {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+          audioRef.current = null;
+        } catch (e) {}
+      }
     };
   }, []);
-  // --------- end audio effect -----------------------
 
-  // Canvas animation (unchanged)
+  // Canvas background animation
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -343,32 +165,29 @@ export default function LandingIntro({
 
   if (!visible) return null;
 
-  function handleSkip() {
-    setExiting(true);
-    timeouts.current.forEach((t) => clearTimeout(t));
-    timeouts.current = [];
-    setTimeout(() => {
-      // restore immediately then close
-      try {
-        restoreHiddenHeaders();
-      } catch (e) {}
-      setVisible(false);
-      if (typeof onFinish === "function") onFinish();
-    }, 240);
-  }
-
   return (
     <div
       className={`landing-intro-overlay ${exiting ? "exiting" : "entering"}`}
       aria-hidden={exiting}
-      role="presentation"
     >
       <canvas ref={canvasRef} className="intro-canvas" aria-hidden />
       <div className="ring small" aria-hidden />
       <div className="ring large" aria-hidden />
       <div className="scanlines" aria-hidden />
 
-      <div className="intro-center" role="dialog" aria-label="Intro" aria-modal="true">
+      <div className="intro-center" role="dialog" aria-label="Intro">
+        {/* <button
+          className="skip-btn"
+          onClick={() => {
+            setExiting(true);
+            setTimeout(() => {
+              setVisible(false);
+              if (typeof onFinish === "function") onFinish();
+            }, 280);
+          }}
+        >
+          Skip
+        </button> */}
 
         <div className="logo-wrap" aria-hidden>
           <svg
@@ -391,7 +210,14 @@ export default function LandingIntro({
               </filter>
             </defs>
             <g transform="translate(50,50)">
-              <circle cx="0" cy="0" r="36" fill="url(#lgA2)" opacity="0.95" filter="url(#blurG)" />
+              <circle
+                cx="0"
+                cy="0"
+                r="36"
+                fill="url(#lgA2)"
+                opacity="0.95"
+                filter="url(#blurG)"
+              />
               <g transform="rotate(-18) scale(0.86)">
                 <path d="M-18 20 L0 -28 L18 20 Z" fill="#fff" opacity="0.98" />
               </g>
@@ -404,7 +230,9 @@ export default function LandingIntro({
 
         <div className="intro-content">
           <h1 className="intro-title">Welcome to Skillsync</h1>
-          <div className="intro-subtitle">Future-ready learning, designed for builders & makers.</div>
+          <div className="intro-subtitle">
+            Future-ready learning, designed for builders & makers.
+          </div>
           <p className="intro-tagline" ref={taglineRef} />
           <div className="intro-caret" aria-hidden />
         </div>

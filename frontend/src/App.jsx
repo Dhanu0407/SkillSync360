@@ -1,6 +1,6 @@
 // frontend/src/App.jsx
 import React, { useEffect } from "react";
-import {BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 // Pages
 import LandingPage from "./pages/LandingPage.jsx";
@@ -15,10 +15,6 @@ import EmployeeDashboard from "./pages/EmployeeDashboard.jsx";
 import GigBoardLandingPage from "./pages/GigBoardLandingPage.jsx";
 import ReportsInsightsPage from "./pages/ReportsInsightsPage.jsx";
 import LearningAndGrowth from "./components/landingPage/LearningAndGrowth.jsx";
-import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
-
-import Terms from "./pages/Terms";
-import Privacy from "./pages/Privacy";
 
 // Components / HOCs
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -64,22 +60,15 @@ function App() {
   }, []);
 
   return (
-    
-    
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<LandingWithLayout />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/pricing" element={<PricingWithLayout />} />
       <Route path="/gigboard" element={<GigBoardWithLayout />} />
       <Route path="/reports" element={<ReportsWithLayout />} />
       <Route path="/learning" element={<LearningWithLayout />} />
       <Route path="/features" element={<CoreFeatureHighlights />} />
-      
-        <Route path="/terms" element={<Terms />} />   
-        <Route path="/privacy" element={<Privacy />} />
-
 
       {/* Protected Routes */}
       <Route

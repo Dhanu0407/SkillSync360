@@ -79,7 +79,7 @@ export default function PricingSection({ id = "pricing-section" }) {
         <div className="plans-row">
           <PlanCard
             title={plans.free.title}
-            price={<><span className="big-amount">₹0</span> <span className="per-month">/1 month</span></>}
+            price={<><span className="big-amount">₹0</span> <span className="per-month">1 month</span></>}
             features={["Full Pro features (trial)", "Community access", "Single user", "Basic analytics"]}
             badge="1 Month Free"
           >

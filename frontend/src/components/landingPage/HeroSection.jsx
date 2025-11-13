@@ -73,7 +73,7 @@ export default function HeroSection() {
           </h1>
 
           {/* === DESCRIPTION TEXT === */}
-          <p className="hero-copy-1">
+          <p className="hero-copy highlight-text">
             SkillSync is an{" "}
             <strong>internal talent marketplace platform</strong> designed to
             connect employees, project managers, and administrators in a unified
@@ -86,37 +86,22 @@ export default function HeroSection() {
 
           {/* === STATS ROW (Now placed ABOVE the button) === */}
           <div className="stats-row" ref={statsRef}>
-            <div
-              className={`stat-card crop-bottom ${animateCards ? "fade-in delay-1" : ""}`}
-            >
-              {/* *** CHANGED: added wrapper to pin inner content to top so bottom can be cropped */}
-              <div className="stat-inner">
-                <FaChartLine className="stat-icon" />
-                <Counter target={95} duration={1800} suffix="%" trigger={startCount} />
-                <p className="stat-label">Success Rate</p>
-              </div>
+            <div className={`stat-card ${animateCards ? "fade-in delay-1" : ""}`}>
+              <FaChartLine className="stat-icon" />
+              <Counter target={95} duration={1800} suffix="%" trigger={startCount} />
+              <p className="stat-label">Success Rate</p>
             </div>
 
-            <div
-              className={`stat-card crop-bottom ${animateCards ? "fade-in delay-2" : ""}`}
-            >
-              {/* *** CHANGED: added wrapper to pin inner content to top so bottom can be cropped */}
-              <div className="stat-inner">
-                <FaUsers className="stat-icon" />
-                <Counter target={10000} duration={2200} suffix="+" trigger={startCount} />
-                <p className="stat-label">Employees Added</p>
-              </div>
+            <div className={`stat-card ${animateCards ? "fade-in delay-2" : ""}`}>
+              <FaUsers className="stat-icon" />
+              <Counter target={10000} duration={2200} suffix="+" trigger={startCount} />
+              <p className="stat-label">Employees Added</p>
             </div>
 
-            <div
-              className={`stat-card crop-bottom ${animateCards ? "fade-in delay-3" : ""}`}
-            >
-              {/* *** CHANGED: added wrapper to pin inner content to top so bottom can be cropped */}
-              <div className="stat-inner">
-                <FaProjectDiagram className="stat-icon" />
-                <Counter target={1200} duration={2000} suffix="+" trigger={startCount} />
-                <p className="stat-label">Projects Completed</p>
-              </div>
+            <div className={`stat-card ${animateCards ? "fade-in delay-3" : ""}`}>
+              <FaProjectDiagram className="stat-icon" />
+              <Counter target={1200} duration={2000} suffix="+" trigger={startCount} />
+              <p className="stat-label">Projects Completed</p>
             </div>
           </div>
 
@@ -131,4 +116,3 @@ export default function HeroSection() {
     </div>
   );
 }
-  

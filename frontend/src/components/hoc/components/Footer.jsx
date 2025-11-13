@@ -1,12 +1,8 @@
 import React from "react";
-import { FaLinkedin, FaXTwitter, FaFacebookF, FaInstagram } from "react-icons/fa6";
-import { useNavigate } from "react-router-dom"; // ✅ for navigation
-
+import { FaLinkedin, FaTwitter, FaFacebookF, FaInstagram } from "react-icons/fa";
 import "./Footer.css";
 
 const Footer = () => {
-    const navigate = useNavigate(); // ✅ initialize navigation
-
   return (
     <footer className="footer">
       <div className="footer-content">
@@ -32,7 +28,7 @@ const Footer = () => {
     rel="noopener noreferrer"
     className="social-icon"
   >
-    <FaXTwitter />
+    <FaTwitter />
   </a>
   <a
     href="https://www.facebook.com/skillsync360"
@@ -60,9 +56,9 @@ const Footer = () => {
             <h4>SOLUTIONS</h4>
             <ul>
              <li><a href="#">About Us</a></li>
-              <li><a href="/gigboard">GiG Board</a></li>
+              <li><a href="#">GiG Board</a></li>
               <li><a href="/reports">Reports an Insights</a></li>
-              <li><a href="/learning">Learning and Growth</a></li>
+              <li><a href="#">Learning and Growth</a></li>
             </ul>
           </div>
 
@@ -99,18 +95,13 @@ const Footer = () => {
       </div>
 
       {/* Bottom Section */}
-<div className="footer-bottom">
-  <p>© 2025 SkillSync360. All rights reserved.</p>
-  <div className="footer-legal">
-    <span onClick={() => navigate("/terms")} className="footer-link">
-      Terms of Service
-    </span>
-    <span className="footer-separator">|</span>
-    <span onClick={() => navigate("/privacy")} className="footer-link">
-      Privacy Policy
-    </span>
-  </div>
-</div>
+      <div className="footer-bottom">
+        <p>© 2025 SkillSync360. All rights reserved.</p>
+        <div className="footer-legal">
+          <a href="#">Terms of Service</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
     </footer>
   );
 };
