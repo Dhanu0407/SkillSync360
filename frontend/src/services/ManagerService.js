@@ -699,14 +699,58 @@ const ManagerService = {
       console.log('🔍 Making request to /talent/pending/count');
       const response = await api.get('/talent/pending/count');
       console.log('✅ Response received:', response.data);
-      
+
       // Log the actual count we're returning
       const count = response.data.count || 0;
       console.log('📊 Returning count:', count);
-      
+
       return count;
     } catch (error) {
       console.error('❌ Error fetching pending Talent Discovery applications count:', error);
+      if (error.response) {
+        console.error('Response status:', error.response.status);
+        console.error('Response data:', error.response.data);
+      }
+      return 0;
+    }
+  },
+
+  // Applied Applications Count for Manager's Projects
+  async getAppliedApplicationsCount() {
+    try {
+      console.log('🔍 Making request to /reports/applied-applications-count');
+      const response = await api.get('/reports/applied-applications-count');
+      console.log('✅ Response received:', response.data);
+
+      // Log the actual count we're returning
+      const count = response.data.count || 0;
+      console.log('📊 Returning applied applications count:', count);
+
+      return count;
+    } catch (error) {
+      console.error('❌ Error fetching applied applications count:', error);
+      if (error.response) {
+        console.error('Response status:', error.response.status);
+        console.error('Response data:', error.response.data);
+      }
+      return 0;
+    }
+  },
+
+  // Pending Applications Count for Manager's Job Posts
+  async getPendingApplicationsCount() {
+    try {
+      console.log('🔍 Making request to /reports/pending-applications-count');
+      const response = await api.get('/reports/pending-applications-count');
+      console.log('✅ Response received:', response.data);
+
+      // Log the actual count we're returning
+      const count = response.data.count || 0;
+      console.log('📊 Returning pending applications count:', count);
+
+      return count;
+    } catch (error) {
+      console.error('❌ Error fetching pending applications count:', error);
       if (error.response) {
         console.error('Response status:', error.response.status);
         console.error('Response data:', error.response.data);

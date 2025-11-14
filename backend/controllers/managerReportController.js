@@ -1,5 +1,7 @@
 const Project = require('../models/Project');
 const ApplicationProject = require('../models/ApplicationProject');
+const Application = require('../models/Application');
+const JobPost = require('../models/JobPost');
 const Report = require('../models/managerReport'); // optional
 
 // GET /api/reports/project-staffing-summary
@@ -76,7 +78,7 @@ exports.roleFillRate = async (req, res) => {
       { $match: matchApp },
       { $lookup: { from: 'projects', localField: 'projectId', foreignField: '_id', as: 'project' } },
       { $unwind: '$project' },
-      { $match: { 
+      { $match: {
         'project.createdBy': req.user._id,
         ...(Object.keys(matchProjectStatus).length ? { 'project.status': matchProjectStatus.status } : {})
       } },
@@ -103,6 +105,42 @@ exports.roleFillRate = async (req, res) => {
     return res.json({ success: true, data: final });
   } catch (error) {
     console.error('[roleFillRate] error', error);
+    return res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+// GET /api/reports/applied-applications-count
+exports.getAppliedApplicationsCount = async (req, res) => {
+  try {
+    // Count applications with status "Applied" for projects created by this manager
+    const count = await ApplicationProject.countDocuments({
+      status: 'Applied',
+      projectId: {
+        $in: await Project.find({ createdBy: req.user._id }).distinct('_id')
+      }
+    });
+
+    return res.json({ success: true, count });
+  } catch (error) {
+    console.error('[getAppliedApplicationsCount] error', error);
+    return res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+// GET /api/reports/pending-applications-count
+exports.getPendingApplicationsCount = async (req, res) => {
+  try {
+    // Count applications with status "Pending" for job posts created by this manager
+    const count = await Application.countDocuments({
+      status: 'Pending',
+      jobPostId: {
+        $in: await JobPost.find({ postedBy: req.user._id }).distinct('_id')
+      }
+    });
+
+    return res.json({ success: true, count });
+  } catch (error) {
+    console.error('[getPendingApplicationsCount] error', error);
     return res.status(500).json({ success: false, message: 'Server error' });
   }
 };
