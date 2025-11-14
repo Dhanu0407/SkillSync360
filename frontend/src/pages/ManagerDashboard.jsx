@@ -1251,6 +1251,13 @@ const [selectedRange, setSelectedRange] = useState("7D")
     loadData();
   }, []);
 
+  // Refetch data when selectedRange changes
+  useEffect(() => {
+    if (user) {
+      loadDashboardData();
+    }
+  }, [selectedRange]);
+
   // Sync activeTab with URL changes
   useEffect(() => {
     const newTab = getCurrentTab()
