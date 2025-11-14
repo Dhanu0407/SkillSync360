@@ -48,6 +48,8 @@ const EmployeeChat = () => {
   const selectedChatIdRef = useRef(null)
   const [audioDurations, setAudioDurations] = useState({}) // messageId -> mm:ss
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null) // messageId to delete
+const [editMessageId, setEditMessageId] = useState(null)
+const [editContent, setEditContent] = useState('')
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -660,51 +662,51 @@ const EmployeeChat = () => {
     }
   }
 
-  const formatTime = (timestamp) => {
-    if (!timestamp) return ''
+  // const formatTime = (timestamp) => {
+  //   if (!timestamp) return ''
     
-    const date = new Date(timestamp)
-    const now = new Date()
-    const diffInHours = (now - date) / (1000 * 60 * 60)
-    const diffInDays = Math.floor(diffInHours / 24)
+  //   const date = new Date(timestamp)
+  //   const now = new Date()
+  //   const diffInHours = (now - date) / (1000 * 60 * 60)
+  //   const diffInDays = Math.floor(diffInHours / 24)
     
-    if (diffInHours < 1) {
-      return 'Just now'
-    }
-    else if (diffInDays === 0) {
-      return date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })
-    }
-    else if (diffInDays === 1) {
-      return `Yesterday ${date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })}`
-    }
-    else if (diffInDays < 7) {
-      return `${date.toLocaleDateString([], { 
-        weekday: 'short' 
-      })} ${date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })}`
-    }
-    else {
-      return `${date.toLocaleDateString([], { 
-        month: 'short', 
-        day: 'numeric' 
-      })} ${date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })}`
-    }
-  }
+  //   if (diffInHours < 1) {
+  //     return 'Just now'
+  //   }
+  //   else if (diffInDays === 0) {
+  //     return date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })
+  //   }
+  //   else if (diffInDays === 1) {
+  //     return `Yesterday ${date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })}`
+  //   }
+  //   else if (diffInDays < 7) {
+  //     return `${date.toLocaleDateString([], { 
+  //       weekday: 'short' 
+  //     })} ${date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })}`
+  //   }
+  //   else {
+  //     return `${date.toLocaleDateString([], { 
+  //       month: 'short', 
+  //       day: 'numeric' 
+  //     })} ${date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })}`
+  //   }
+  // }
 
   const isMyMessage = (message) => {
     const currentUser = AuthService.getCurrentUser()
@@ -746,6 +748,63 @@ const EmployeeChat = () => {
       })
     }
   }
+
+
+  const formatTime = (timestamp) => {
+  if (!timestamp) return ''
+
+  const date = new Date(timestamp)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+
+  // If timestamp is invalid date, fallback to empty
+  if (isNaN(date.getTime())) return ''
+
+  // If timestamp is in the future (small clock skew), show absolute time
+  if (diffMs < 0) {
+    return date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })
+  }
+
+  const seconds = Math.floor(diffMs / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (seconds < 60) {
+    return 'Just now'
+  } else if (minutes < 60) {
+    return `${minutes}m` // e.g. "5m"
+  } else if (hours < 24) {
+    // show time for messages today (e.g. "02:34 PM")
+    return date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })
+  } else if (days === 1) {
+    return `Yesterday ${date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })}`
+  } else if (days < 7) {
+    return `${date.toLocaleDateString([], { weekday: 'short' })} ${date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })}`
+  } else {
+    return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })}`
+  }
+}
 
   const handleFileSelect = (event) => {
     const files = Array.from(event.target.files)
@@ -1048,7 +1107,14 @@ const EmployeeChat = () => {
                             const dur = durFromContent || audioDurations[message._id]
                             return <p>{`🎤 Voice message${dur ? ` (${dur})` : ''}`}</p>
                           }
-                          return message.content ? <p>{message.content}</p> : null
+                         // return message.content ? <p>{message.content}</p> : null
+                         return message.content ? (
+  <p>
+    {message.content}
+    {message.isEdited && <span className="edited-label"> (edited)</span>}
+  </p>
+) : null
+
                         })()}
                         {message.attachments && message.attachments.length > 0 && (
                           <div className="employee-message-attachments">
@@ -1138,6 +1204,17 @@ const EmployeeChat = () => {
                               >
                                 <Trash2 size={14} />
                               </button>
+                              <button
+  className="edit-message-btn"
+  onClick={() => {
+    setEditMessageId(message._id)
+    setEditContent(message.content)
+  }}
+  title="Edit message"
+>
+  ✏️
+</button>
+
                             </div>
                           )}
                         </div>
@@ -1243,7 +1320,7 @@ const EmployeeChat = () => {
                 )}
               </div>
 
-              <div className="employee-chat-input-field">
+              {/* <div className="employee-chat-input-field">
                 <input
                   type="text"
                   placeholder="Type a message to this team member..."
@@ -1255,7 +1332,7 @@ const EmployeeChat = () => {
                 <button className="employee-chat-input-btn" disabled={recording}>
                   <Smile size={20} />
                 </button>
-                {/* Dedicated Voice button */}
+                {/* Dedicated Voice button }
                 <button 
                   className={`employee-chat-input-btn ${recording ? 'recording' : ''}`}
                   title={recording ? 'Stop & Send Voice' : 'Record Voice Message'}
@@ -1265,7 +1342,99 @@ const EmployeeChat = () => {
                 >
                   <Mic size={20} />
                 </button>
-              </div>
+              </div> */}
+
+<div className="employee-chat-input-field">
+  {editMessageId ? (
+    <div className="edit-message-box">
+      <input
+        type="text"
+        value={editContent}
+        onChange={(e) => setEditContent(e.target.value)}
+        placeholder="Edit your message..."
+      />
+      <div className="edit-actions">
+        <button
+          onClick={async () => {
+            if (!editContent.trim()) return;
+            try {
+              const updated = await MessageService.editMessage(editMessageId, editContent);
+              setMessages((prev) => ({
+                ...prev,
+                [selectedChat._id]: prev[selectedChat._id].map((m) =>
+                  m._id === editMessageId
+                    ? { ...m, content: updated.content, isEdited: true }
+                    : m
+                ),
+              }));
+              setChats((prevChats) =>
+  prevChats.map((chat) =>
+    chat._id === selectedChat._id
+      ? {
+          ...chat,
+          lastMessage: {
+            ...(chat.lastMessage || {}),
+            content: updated.content,
+            isEdited: true,
+            createdAt: new Date().toISOString(),
+          },
+        }
+      : chat
+  )
+);
+
+              setEditMessageId(null);
+              setEditContent('');
+            } catch (err) {
+              console.error('Error editing message:', err);
+            }
+          }}
+          className="save-edit-btn"
+        >
+          Save
+        </button>
+        <button
+          onClick={() => {
+            setEditMessageId(null);
+            setEditContent('');
+          }}
+          className="cancel-edit-btn"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  ) : (
+    <input
+      type="text"
+      placeholder="Type a message to this team member..."
+      value={message}
+      onChange={(e) => setMessage(e.target.value)}
+      onKeyPress={handleKeyPress}
+      disabled={recording}
+    />
+  )}
+
+  <button className="employee-chat-input-btn" disabled={recording}>
+    <Smile size={20} />
+  </button>
+
+  {/* Dedicated Voice button */}
+  <button
+    className={`employee-chat-input-btn ${recording ? 'recording' : ''}`}
+    title={recording ? 'Stop & Send Voice' : 'Record Voice Message'}
+    onClick={() => {
+      if (recording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }}
+  >
+    <Mic size={20} />
+  </button>
+</div>
+
               
               {sending && selectedFiles.length > 0 && (
                 <div className="upload-progress">

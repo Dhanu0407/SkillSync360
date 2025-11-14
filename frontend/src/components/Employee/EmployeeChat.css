@@ -1234,3 +1234,39 @@
 .delete-btn:hover {
   background: #b91c1c;
 }
+
+
+
+.edited-label {
+  font-size: 0.8em;
+  color: #999;
+  margin-left: 4px;
+}
+.edit-message-btn {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  margin-left: 5px;
+  transition: color 0.2s;
+}
+.edit-message-btn:hover {
+  color: #222;
+}
+.edit-message-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-actions button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.cancel-edit-btn {
+  background-color: #ccc;
+  color: #333;
+}

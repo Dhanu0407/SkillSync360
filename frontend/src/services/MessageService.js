@@ -172,6 +172,20 @@ class MessageService {
       throw error
     }
   }
+
+    // ✏️ Edit an existing message
+  static async editMessage(messageId, newContent) {
+    try {
+      const response = await api.put(`/messages/edit/${messageId}`, { content: newContent })
+      return response.data
+    } catch (error) {
+      console.error('Error editing message:', error)
+      throw error
+    }
+  }
+
 }
+
+
 
 export default MessageService

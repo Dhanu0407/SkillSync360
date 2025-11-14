@@ -542,15 +542,8 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
   const currentUser = AuthService.getCurrentUser();
 
   const departments = [
-    'Human Resources',
-    'Finance',
-    'Engineering',
-    'Sales',
-    'Marketing',
-    'Operations',
-    'IT Support',
-    'Customer Service',
-    'Product Management',
+   'IT', 'HR', 'Finance', 'Marketing', 'Sales', 'Operations', 
+        'Engineering', 'Design', 'Customer Support', 'Legal', 'Other'
   ];
 
   if (!open) return null;
@@ -892,7 +885,7 @@ else if (new Date(publishDate) < new Date()) {
 
             {/* File */}
             <div style={{ gridColumn: '1 / -1' }}>
-              <label>Attachment (pdf, doc, image)</label>
+              <label>Attachment (Allowed: PDF, DOC, DOCX, PNG, JPEG.)</label>
               <input
                 type="file"
                 accept=".pdf, .doc, .docx, image/*"
