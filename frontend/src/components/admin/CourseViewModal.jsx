@@ -17,12 +17,21 @@ import {
 import './CourseViewModal.css'
 
 const CourseViewModal = ({ 
+  
   course, 
   isOpen, 
   onClose, 
-  onEdit 
+  onEdit ,
+   onDelete // <- new prop for deleting resource
 }) => {
-  if (!isOpen || !course) return null
+   // Optional: log only if course exists
+  
+   
+  if (!isOpen || !course) {
+    console.log("Modal is closed or course is null"); // Will now sh
+    return null}
+    console.log("Course object:", course);
+   console.log("Course resources:", course.resources);
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
@@ -173,6 +182,8 @@ const CourseViewModal = ({
                     })}
                   </span>
                 </div>
+
+
                 <div className="detail-item">
                   <Calendar size={16} />
                   <span className="detail-label">Last Updated:</span>
@@ -226,6 +237,136 @@ const CourseViewModal = ({
               </div>
             </div>
           )}
+{/* Videos
+{course.resources?.filter(file => file.type === 'video').length > 0 && (
+  <div className="detail-section full-width">
+    <h4>Videos</h4>
+    <div className="videos-container">
+      {course.resources
+        .filter(file => file.type === 'video')
+        .map((video, index) => (
+          <div key={index} className="video-item">
+            <video width="320" height="180" controls>
+              <source src={video.url} type={video.fileType} />
+              Your browser does not support the video tag.
+            </video>
+            <p>{video.fileName}</p>
+             {onEdit && (
+              <button 
+                className="btn-delete" 
+                onClick={() =>  onDelete && onDelete(video)}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        ))}
+    </div>
+  </div>
+)}
+
+{/* PDFs */}
+{/* {course.resources?.filter(file => file.type === 'document' && file.fileType === 'application/pdf').length > 0 && (
+  <div className="detail-section full-width">
+    <h4>PDFs</h4>
+    <div className="pdfs-container">
+      {course.resources
+        .filter(file => file.type === 'document' && file.fileType === 'application/pdf')
+        .map((pdf, index) => (
+          <div key={index} className="pdf-item">
+            <a href={pdf.url} target="_blank" rel="noopener noreferrer">
+              <FileText size={16} /> {pdf.fileName}
+            </a>
+             {onEdit && (
+              <button 
+                className="btn-delete" 
+                onClick={() =>onDelete && onDelete(pdf)}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        ))}
+    </div>
+  </div>
+)} */} 
+{/* Videos */}
+{course.resources?.filter(file => file.type === 'video').length > 0 && (
+  <div className="detail-section full-width">
+    <h4>Videos</h4>
+    <div className="videos-container">
+      {course.resources
+        .filter(file => file.type === 'video')
+        .map((video, index) => (
+          <div key={index} className="video-item">
+            <video width="320" height="180" controls>
+              <source src={video.url} type={video.fileType} />
+              Your browser does not support the video tag.
+            </video>
+            <p>{video.fileName}</p>
+
+            {/* Delete Button
+            {onDelete && (
+              <button
+                className="btn-delete"
+                onClick={() => onDelete(video)}
+              >
+                Delete
+              </button>
+            )} */}
+
+            {/* Optional: Replace video (if needed) */}
+            {/* {onEdit && (
+              <input
+                type="file"
+                accept="video/*"
+                onChange={(e) => onEdit(video, e.target.files[0])}
+              />
+            )} */}
+          </div>
+        ))}
+    </div>
+  </div>
+)}
+
+{/* PDFs */}
+{course.resources?.filter(file => file.type === 'document' && file.fileType === 'application/pdf').length > 0 && (
+  <div className="detail-section full-width">
+    <h4>PDFs</h4>
+    <div className="pdfs-container">
+      {course.resources
+        .filter(file => file.type === 'document' && file.fileType === 'application/pdf')
+        .map((pdf, index) => (
+          <div key={index} className="pdf-item">
+            <a href={pdf.url} target="_blank" rel="noopener noreferrer">
+              <FileText size={16} /> {pdf.fileName}
+            </a>
+
+            {/* Delete Button */}
+            {/* {onDelete && (
+              <button
+                className="btn-delete"
+                onClick={() => onDelete(pdf)}
+              >
+                Delete
+              </button>
+            )} */}
+
+            {/* Replace PDF */}
+            {/* {onEdit && (
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => onEdit(pdf, e.target.files[0])}
+              />
+            )} */}
+          </div>
+        ))}
+    </div>
+  </div>
+)}
+
+
 
           {/* Learning Objectives */}
           {course.objectives && course.objectives.length > 0 && (

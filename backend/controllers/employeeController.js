@@ -328,7 +328,7 @@ if (bloodGroup !== undefined) {
           size: req.files.photo[0].size,
           uploadedBy: req.user.firstName + " " + req.user.lastName
         };
-        console.log('✅ Photo updated:', employee.photo);
+        console.log(' Photo updated:', employee.photo);
       }
 
       // Resume
@@ -341,9 +341,45 @@ if (bloodGroup !== undefined) {
           size: file.size,
           uploadedBy: req.user.firstName + " " + req.user.lastName
         };
+      } else if (req.body.resume === 'DELETE') {
+        // Handle resume deletion
+        const filePath = employee.resume?.url;
+        if (filePath && fs.existsSync(filePath)) {
+          try {
+            fs.unlinkSync(filePath);
+          } catch (err) {
+            console.error('Error deleting resume file:', err);
+          }
+        }
+        employee.resume = null;
       }
 
-      // Certifications
+      // Certifications - handle deletions first
+      if (req.body.deleteCertifications) {
+        try {
+          const urlsToDelete = JSON.parse(req.body.deleteCertifications);
+          if (Array.isArray(urlsToDelete) && urlsToDelete.length > 0) {
+            // Delete files from disk
+            urlsToDelete.forEach(url => {
+              if (fs.existsSync(url)) {
+                try {
+                  fs.unlinkSync(url);
+                } catch (err) {
+                  console.error('Error deleting certification file:', err);
+                }
+              }
+            });
+            // Remove from employee certifications array
+            employee.certifications = employee.certifications.filter(
+              cert => !urlsToDelete.includes(cert.url)
+            );
+          }
+        } catch (err) {
+          console.error('Error parsing deleteCertifications:', err);
+        }
+      }
+
+      // Certifications - handle new uploads
       if (req.files.certifications?.length > 0) {
         const existingCerts = employee.certifications || [];
         const newCerts = req.files.certifications.map(file => ({

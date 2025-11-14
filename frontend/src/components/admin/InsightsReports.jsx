@@ -346,11 +346,11 @@ const InsightsReports = () => {
     <div className="insights-reports">
       {/* Error Banner */}
       {error && (
-        <div className="error-banner">
+        <div className="insights-error-banner">
           <AlertCircle size={20} />
           <span>{error}</span>
           <button 
-            className="error-close"
+            className="insights-error-close"
             onClick={() => setError(null)}
           >
             ×
@@ -360,55 +360,55 @@ const InsightsReports = () => {
 
       {/* Header */}
       <div className="insights-header">
-        <div className="header-left">
+        <div className="insights-header-left">
           <h2>Insights & Reports</h2>
           <p>Comprehensive analytics and reporting for data-driven decisions</p>
           {lastUpdated && (
-            <div className="last-updated">
+            <div className="insights-last-updated">
               <Activity size={14} />
               <span>Last updated: {formatLastUpdated(lastUpdated)}</span>
             </div>
           )}
         </div>
-        <div className="header-actions">
-          <div className="export-buttons">
+        <div className="insights-header-actions">
+          <div className="insights-export-buttons">
             {activeTab === 'training' && (
               <button 
-                className="export-btn"
+                className="insights-export-btn"
                 onClick={() => handleExport('training')}
                 disabled={refreshing}
               >
-                <Download className="export-icon" size={16} />
+                <Download className="insights-export-icon" size={16} />
                 Export Training Report
               </button>
             )}
             {activeTab === 'skills' && (
               <button 
-                className="export-btn"
+                className="insights-export-btn"
                 onClick={() => handleExport('skills')}
                 disabled={refreshing}
               >
-                <Download className="export-icon" size={16} />
+                <Download className="insights-export-icon" size={16} />
                 Export Skills Report
               </button>
             )}
             {activeTab === 'departmental' && (
               <button 
-                className="export-btn"
+                className="insights-export-btn"
                 onClick={() => handleExport('departmental')}
                 disabled={refreshing}
               >
-                <Download className="export-icon" size={16} />
+                <Download className="insights-export-icon" size={16} />
                 Export Departmental Report
               </button>
             )}
           </div>
           <button 
-            className={`refresh-btn ${refreshing ? 'refreshing' : ''}`}
+            className={`insights-refresh-btn ${refreshing ? 'refreshing' : ''}`}
             onClick={handleRefresh}
             disabled={refreshing}
           >
-            {refreshing ? <Loader2 size={16} className="spinning" /> : <RefreshCw size={16} />}
+            {refreshing ? <Loader2 size={16} className="insights-spinning" /> : <RefreshCw size={16} />}
             {refreshing ? 'Refreshing...' : 'Refresh'}
           </button>
         </div>
@@ -417,21 +417,21 @@ const InsightsReports = () => {
       {/* Tabs */}
       <div className="insights-tabs">
         <button 
-          className={`tab-button ${activeTab === 'training' ? 'active' : ''}`}
+          className={`insights-tab-button ${activeTab === 'training' ? 'active' : ''}`}
           onClick={() => setActiveTab('training')}
         >
           <TrendingUp size={20} />
           Training Effectiveness
         </button>
         <button 
-          className={`tab-button ${activeTab === 'skills' ? 'active' : ''}`}
+          className={`insights-tab-button ${activeTab === 'skills' ? 'active' : ''}`}
           onClick={() => setActiveTab('skills')}
         >
           <PieChart size={20} />
           Skill Distribution
         </button>
         <button 
-          className={`tab-button ${activeTab === 'departmental' ? 'active' : ''}`}
+          className={`insights-tab-button ${activeTab === 'departmental' ? 'active' : ''}`}
           onClick={() => setActiveTab('departmental')}
         >
           <Building size={20} />
@@ -446,47 +446,47 @@ const InsightsReports = () => {
             {trainingData ? (
               <>
                 {/* Summary Cards */}
-                <div className="summary-cards">
-                  <div className="summary-card">
-                    <div className="card-icon">
+                <div className="insights-summary-grid">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Users size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{trainingData.summary.totalEmployees}</div>
-                      <div className="card-label">Total Employees</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{trainingData.summary.totalEmployees}</div>
+                      <div className="insights-card-label">Total Employees</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <BookOpen size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{trainingData.summary.employeesWithTraining}</div>
-                      <div className="card-label">With Training</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{trainingData.summary.employeesWithTraining}</div>
+                      <div className="insights-card-label">With Training</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <TrendingUp size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{trainingData.summary.averageImprovement}%</div>
-                      <div className="card-label">Avg Improvement</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{trainingData.summary.averageImprovement}%</div>
+                      <div className="insights-card-label">Avg Improvement</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Award size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{trainingData.summary.highPerformers}</div>
-                      <div className="card-label">High Performers</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{trainingData.summary.highPerformers}</div>
+                      <div className="insights-card-label">High Performers</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Chart */}
-                <div className="chart-container">
+                <div className="insights-chart-card">
                   <h3>Training Performance: Before vs After</h3>
                   {getTrainingChartData() && (
                     <Bar 
@@ -506,7 +506,7 @@ const InsightsReports = () => {
 
               </>
             ) : (
-              <div className="empty-state">
+              <div className="insights-empty-state">
                 <TrendingUp size={48} />
                 <h3>Training Data Unavailable</h3>
                 <p>Unable to load training effectiveness data. Please try refreshing.</p>
@@ -520,39 +520,39 @@ const InsightsReports = () => {
             {skillData ? (
               <>
                 {/* Summary Cards */}
-                <div className="summary-cards">
-                  <div className="summary-card">
-                    <div className="card-icon">
+                <div className="insights-summary-grid">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Users size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{skillData.summary.totalEmployees}</div>
-                      <div className="card-label">Total Employees</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{skillData.summary.totalEmployees}</div>
+                      <div className="insights-card-label">Total Employees</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Target size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{skillData.summary.totalSkills}</div>
-                      <div className="card-label">Unique Skills</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{skillData.summary.totalSkills}</div>
+                      <div className="insights-card-label">Unique Skills</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <BarChart3 size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{skillData.summary.averageSkillsPerEmployee}</div>
-                      <div className="card-label">Avg Skills/Employee</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{skillData.summary.averageSkillsPerEmployee}</div>
+                      <div className="insights-card-label">Avg Skills/Employee</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Charts */}
-                <div className="charts-grid">
-                  <div className="chart-container">
+                <div className="insights-charts-grid">
+                  <div className="insights-chart-card">
                     <h3>Top Skills Distribution</h3>
                     {getSkillChartData() && (
                       <Pie 
@@ -570,7 +570,7 @@ const InsightsReports = () => {
                     )}
                   </div>
                   
-                  <div className="chart-container">
+                  <div className="insights-chart-card">
                     <h3>Skills by Count</h3>
                     {skillData.skillDistribution && (
                       <Bar 
@@ -600,7 +600,7 @@ const InsightsReports = () => {
 
               </>
             ) : (
-              <div className="empty-state">
+              <div className="insights-empty-state">
                 <PieChart size={48} />
                 <h3>Skills Data Unavailable</h3>
                 <p>Unable to load skill distribution data. Please try refreshing.</p>
@@ -614,12 +614,12 @@ const InsightsReports = () => {
             {departmentData ? (
               <>
                 {/* Department Filter */}
-                <div className="department-filter">
+                <div className="insights-department-filter">
                   <label>Filter by Department:</label>
                   <select
                     value={selectedDepartment}
                     onChange={handleDepartmentSelect}
-                    className="department-select"
+                    className="insights-department-select"
                   >
                     <option value="all">All Departments</option>
                     {allDepartmentData && allDepartmentData.departments.map(dept => (
@@ -631,78 +631,78 @@ const InsightsReports = () => {
                 </div>
 
                 {/* Summary Cards */}
-                <div className="summary-cards">
-                  <div className="summary-card">
-                    <div className="card-icon">
+                <div className="insights-summary-grid">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Building size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{departmentData.summary.totalDepartments}</div>
-                      <div className="card-label">Departments</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{departmentData.summary.totalDepartments}</div>
+                      <div className="insights-card-label">Departments</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Users size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{departmentData.summary.totalEmployees}</div>
-                      <div className="card-label">Total Employees</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{departmentData.summary.totalEmployees}</div>
+                      <div className="insights-card-label">Total Employees</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <Target size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{departmentData.summary.totalProjects}</div>
-                      <div className="card-label">Total Projects</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{departmentData.summary.totalProjects}</div>
+                      <div className="insights-card-label">Total Projects</div>
                     </div>
                   </div>
-                  <div className="summary-card">
-                    <div className="card-icon">
+                  <div className="insights-summary-card">
+                    <div className="insights-card-icon">
                       <BarChart3 size={24} />
                     </div>
-                    <div className="card-content">
-                      <div className="card-value">{departmentData.summary.averageEmployeesPerDept}</div>
-                      <div className="card-label">Avg per Department</div>
+                    <div className="insights-card-content">
+                      <div className="insights-card-value">{departmentData.summary.averageEmployeesPerDept}</div>
+                      <div className="insights-card-label">Avg per Department</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Department Cards */}
-                <div className="department-cards">
+                <div className="insights-department-grid">
                   {filteredDepartments.map((dept, index) => (
-                    <div key={index} className="department-card">
-                      <div className="dept-header">
+                    <div key={index} className="insights-department-card">
+                      <div className="insights-dept-header">
                         <h3>{dept.name}</h3>
-                        <span className="dept-employee-count">{dept.totalEmployees} employees</span>
+                        <span className="insights-dept-count">{dept.totalEmployees} employees</span>
                       </div>
-                      <div className="dept-stats">
-                        <div className="stat">
-                          <span className="stat-label">Projects:</span>
-                          <span className="stat-value">{dept.totalProjects}</span>
+                      <div className="insights-dept-stats">
+                        <div className="insights-dept-stat">
+                          <span className="insights-dept-stat-label">Projects:</span>
+                          <span className="insights-dept-stat-value">{dept.totalProjects}</span>
                         </div>
-                        <div className="stat">
-                          <span className="stat-label">Certifications:</span>
-                          <span className="stat-value">{dept.totalCertifications}</span>
+                        <div className="insights-dept-stat">
+                          <span className="insights-dept-stat-label">Certifications:</span>
+                          <span className="insights-dept-stat-value">{dept.totalCertifications}</span>
                         </div>
-                        <div className="stat">
-                          <span className="stat-label">Completed Projects:</span>
-                          <span className="stat-value">{dept.employees.reduce((sum, emp) => sum + emp.completedProjects, 0)}</span>
+                        <div className="insights-dept-stat">
+                          <span className="insights-dept-stat-label">Completed Projects:</span>
+                          <span className="insights-dept-stat-value">{dept.employees.reduce((sum, emp) => sum + emp.completedProjects, 0)}</span>
                         </div>
-                        <div className="stat">
-                          <span className="stat-label">Avg Experience:</span>
-                          <span className="stat-value">{dept.averageExperience}y</span>
+                        <div className="insights-dept-stat">
+                          <span className="insights-dept-stat-label">Avg Experience:</span>
+                          <span className="insights-dept-stat-value">{dept.averageExperience}y</span>
                         </div>
                       </div>
-                      <div className="dept-performance">
-                        <div className="performance-bar">
-                          <div className="performance-high" style={{ width: `${(dept.performance.high / dept.totalEmployees) * 100}%` }}></div>
-                          <div className="performance-medium" style={{ width: `${(dept.performance.medium / dept.totalEmployees) * 100}%` }}></div>
-                          <div className="performance-low" style={{ width: `${(dept.performance.low / dept.totalEmployees) * 100}%` }}></div>
+                      <div className="insights-dept-performance">
+                        <div className="insights-performance-bar">
+                          <div className="insights-performance-high" style={{ width: `${(dept.performance.high / dept.totalEmployees) * 100}%` }}></div>
+                          <div className="insights-performance-medium" style={{ width: `${(dept.performance.medium / dept.totalEmployees) * 100}%` }}></div>
+                          <div className="insights-performance-low" style={{ width: `${(dept.performance.low / dept.totalEmployees) * 100}%` }}></div>
                         </div>
-                        <div className="performance-labels">
+                        <div className="insights-performance-labels">
                           <span>High: {dept.performance.high}</span>
                           <span>Medium: {dept.performance.medium}</span>
                           <span>Low: {dept.performance.low}</span>
@@ -714,7 +714,7 @@ const InsightsReports = () => {
 
               </>
             ) : (
-              <div className="empty-state">
+              <div className="insights-empty-state">
                 <Building size={48} />
                 <h3>Department Data Unavailable</h3>
                 <p>Unable to load departmental view data. Please try refreshing.</p>

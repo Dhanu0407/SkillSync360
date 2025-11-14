@@ -57,8 +57,9 @@ const TalentDiscovery = () => {
   const [courses, setCourses] = useState([]);
   const [selectedCourses, setSelectedCourses] = useState({});
 
-  // Expanded view state
-  const [expandedTalentId, setExpandedTalentId] = useState(null);
+  // Modal state for talent details
+  const [selectedTalentForModal, setSelectedTalentForModal] = useState(null);
+  const [showTalentModal, setShowTalentModal] = useState(false);
 
   // Transfer request state
   const [transferRequests, setTransferRequests] = useState([]);
@@ -69,8 +70,9 @@ const TalentDiscovery = () => {
   // User state
   const [currentUser, setCurrentUser] = useState(null);
 
-  // Add this state for better error handling
-  const [initialLoad, setInitialLoad] = useState(true);
+  // Add this state for better error handling (currently unused but reserved for future use)
+  // const [initialLoad] = useState(true); // Reserved for future use
+  // const [_, setInitialLoad] = useState(true); // Reserved for future use
 
   // Load current user
   const loadCurrentUser = useCallback(async () => {
@@ -142,10 +144,19 @@ const TalentDiscovery = () => {
 
       const mergedTalents = (data.talents || []).map((app) => {
         const employee = app.employeeId || {};
+        const user = employee.userId || {};
         
         // Ensure skills and interests are arrays
         const employeeSkills = Array.isArray(employee.skills) 
-          ? employee.skills.map(skill => typeof skill === 'string' ? skill : String(skill))
+          ? employee.skills.map(skill => {
+              if (typeof skill === 'string') {
+                return skill;
+              } else if (skill && typeof skill === 'object' && skill.name) {
+                return skill.name; // Extract name from skill object
+              } else {
+                return String(skill);
+              }
+            })
           : [];
           
         const employeeInterests = Array.isArray(employee.interests)
@@ -156,14 +167,14 @@ const TalentDiscovery = () => {
           ...app,
           employee: {
             ...employee,
-            firstName: app.firstName || employee.firstName || "",
-            lastName: app.lastName || employee.lastName || "",
-            email: app.email || employee.email || "",
+            firstName: app.firstName || employee.firstName || user.firstName || "",
+            lastName: app.lastName || employee.lastName || user.lastName || "",
+            email: app.email || employee.email || user.email || "",
             matchScore: app.matchScore || 0,
             skills: employeeSkills, // Use the sanitized array
             location: employee.location || app.location || "",
             availability: employee.availability || app.availability || "",
-            subrole: employee.subrole || "",
+            subrole: user.subrole || employee.subrole || "",
             resume: employee.resume || app.resume || {},
             photo: employee.photo || {},
             certifications: employee.certifications || app.certifications || [],
@@ -194,25 +205,17 @@ const TalentDiscovery = () => {
       setTalents(mergedTalents);
       setPagination((prev) => ({ ...prev, total: data.total || 0 }));
 
-      // Load application history for each talent - FIXED: Handle object IDs
-      const historyData = {};
-      for (const talent of mergedTalents) {
-        try {
-          if (talent.employee.userId) {
-            // Extract the actual ID if userId is an object
-            const userId = talent.employee.userId._id || talent.employee.userId;
-            const history = await TalentService.getApplicationHistory(
-              selectedProject,
-              userId
-            );
-            historyData[talent._id] = history;
-          }
-        } catch (err) {
-          console.error("Error loading application history:", err);
-          historyData[talent._id] = { history: [] };
-        }
-      }
-      setApplicationHistory(historyData);
+      // Initialize application history with empty arrays for each talent
+      // Application history will be loaded on-demand when viewing talent details
+      const initializeHistoryData = () => {
+        const initialHistory = {};
+        mergedTalents.forEach(talent => {
+          initialHistory[talent._id] = { history: [] };
+        });
+        setApplicationHistory(initialHistory);
+      };
+      
+      initializeHistoryData();
 
       // Mark assigned employees
       const selectedProj = projects.find((p) => p._id === selectedProject);
@@ -249,7 +252,7 @@ const TalentDiscovery = () => {
       setAssignedTalentIds({ current: [], other: [] });
     } finally {
       setLoading(false);
-      setInitialLoad(false);
+      // setInitialLoad(false); // Reserved for future use
     }
   }, [selectedProject, filters, pagination.page, pagination.limit, projects]);
 
@@ -395,7 +398,8 @@ const TalentDiscovery = () => {
     setPagination((prev) => ({ ...prev, page: 1 }));
     setError("");
     setActiveStatusTab("Applied");
-    setExpandedTalentId(null);
+    setSelectedTalentForModal(null);
+    setShowTalentModal(false);
   };
 
   // Handle filter changes
@@ -525,13 +529,16 @@ const TalentDiscovery = () => {
     );
   };
 
-  // Toggle expanded view
-  const toggleExpandedView = (talentId) => {
-    if (expandedTalentId === talentId) {
-      setExpandedTalentId(null);
-    } else {
-      setExpandedTalentId(talentId);
-    }
+  // Open talent details modal
+  const openTalentModal = (talent) => {
+    setSelectedTalentForModal(talent);
+    setShowTalentModal(true);
+  };
+
+  // Close talent details modal
+  const closeTalentModal = () => {
+    setSelectedTalentForModal(null);
+    setShowTalentModal(false);
   };
 
   const totalPages = Math.ceil(pagination.total / pagination.limit);
@@ -761,29 +768,44 @@ const TalentDiscovery = () => {
                   {filteredTalents.map((talent) => {
                     const isAssignedToCurrent =
                       assignedTalentIds.current.includes(talent.employee.userId);
-                    const isAssignedToOther = assignedTalentIds.other.includes(
-                      talent.employee.userId
-                    );
+                    // Note: isAssignedToOther is reserved for future use
                     const emp = talent.employee;
-                    const isExpanded = expandedTalentId === talent._id;
 
                     return (
-                      <div key={talent._id} className={`talent-card ${isExpanded ? 'expanded' : ''}`}>
+                      <div key={talent._id} className="talent-card">
                         {/* Card Header with Gradient */}
                         <div className="card-header">
                           <div className="card-title-section">
                             <div className="talent-avatar">
-                              {emp.photo?.url ? (
-                                <img
-                                  src={emp.photo.url}
-                                  alt={`${emp.firstName} ${emp.lastName}`}
-                                />
-                              ) : (
-                                <div className="avatar-placeholder">
-                                  {emp.firstName?.charAt(0) || ""}
-                                  {emp.lastName?.charAt(0) || ""}
-                                </div>
-                              )}
+                              {(() => {
+                                // Check if photo URL exists and is valid
+                                const photoUrl = emp.photo?.url;
+                                if (photoUrl && typeof photoUrl === 'string' && photoUrl.trim() !== '') {
+                                  return (
+                                    <img
+                                      src={photoUrl}
+                                      alt={`${emp.firstName} ${emp.lastName}`}
+                                      onError={(e) => {
+                                        // Hide broken image and show fallback
+                                        e.target.style.display = 'none';
+                                        const parent = e.target.parentElement;
+                                        if (parent) {
+                                          const fallback = parent.querySelector('.avatar-placeholder');
+                                          if (fallback) {
+                                            fallback.style.display = 'flex';
+                                          }
+                                        }
+                                      }}
+                                    />
+                                  );
+                                }
+                                return (
+                                  <div className="avatar-placeholder">
+                                    {emp.firstName?.charAt(0) || ""}
+                                    {emp.lastName?.charAt(0) || ""}
+                                  </div>
+                                );
+                              })()}
                             </div>
                             <div className="talent-info">
                               <h3 className="card-title">
@@ -798,6 +820,13 @@ const TalentDiscovery = () => {
                           <div className="header-right">
                             <div className="status-section">
                               {getStatusBadge(talent.status)}
+                              {/* Show current project if employee has one */}
+                              {emp.currentProjectTitle && !isAssignedToCurrent && (
+                                <div className="current-project-badge">
+                                  <Briefcase size={14} />
+                                  <span>{emp.currentProjectTitle}</span>
+                                </div>
+                              )}
                               <div
                                 className="match-score-badge"
                                 style={{
@@ -808,8 +837,6 @@ const TalentDiscovery = () => {
                                 <span>
                                   {talent.status === "Selected" || isAssignedToCurrent
                                     ? "Assigned"
-                                    : isAssignedToOther
-                                    ? `${emp.currentProjectTitle || 'Assigned Elsewhere'}`
                                     : `${emp.matchScore || 0}%`}
                                 </span>
                               </div>
@@ -818,8 +845,8 @@ const TalentDiscovery = () => {
                             <div className="card-actions-inline">
                               <button 
                                 className="action-btn-inline view-btn" 
-                                onClick={() => toggleExpandedView(talent._id)}
-                                title={isExpanded ? "Collapse Details" : "View Details"}
+                                onClick={() => openTalentModal(talent)}
+                                title="View Full Details"
                               >
                                 <Eye className="btn-icon" size={16} />
                               </button>
@@ -871,9 +898,9 @@ const TalentDiscovery = () => {
                         {/* Card Description */}
                         <div className="card-description">
                           <p>
-                            {emp.subrole ? `${emp.subrole} • ` : ''}
-                            {emp.location ? `${emp.location} • ` : ''}
-                            {emp.availability ? emp.availability : 'Availability not specified'}
+                            {emp.subrole && <><strong>{emp.subrole}</strong> • </>}
+                            {emp.location && <>{emp.location} • </>}
+                            {emp.availability || 'Availability not specified'}
                           </p>
                         </div>
                         
@@ -897,179 +924,8 @@ const TalentDiscovery = () => {
                               <span>{emp.subrole}</span>
                             </div>
                           )}
-                          {emp.workExperience?.years && (
-                            <div className="detail-item">
-                              <Calendar size={16} />
-                              <span>{emp.workExperience.years}y exp</span>
-                            </div>
-                          )}
                         </div>
 
-                        {/* Skills Section - FIXED: Safe array handling */}
-                        <div className="skills-section">
-                          <h4>Skills</h4>
-                          <div className="skills-list">
-                            {Array.isArray(emp.skills) 
-                              ? emp.skills.slice(0, 4).map((skill, i) => (
-                                  <span key={i} className="skill-tag">
-                                    {typeof skill === 'string' ? skill : JSON.stringify(skill)}
-                                  </span>
-                                ))
-                              : null}
-                            {Array.isArray(emp.skills) && emp.skills.length > 4 && (
-                              <span className="skill-tag more">
-                                +{emp.skills.length - 4} more
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Expanded Details */}
-                        {isExpanded && (
-                          <div className="expanded-details">
-                            {/* Additional Personal Details */}
-                            <div className="talent-details">
-                              {emp.phone && (
-                                <div className="detail-item">
-                                  <Phone size={14} />
-                                  <span>{emp.phone}</span>
-                                </div>
-                              )}
-                              {emp.gender && (
-                                <div className="detail-item">
-                                  <UserIcon size={14} />
-                                  <span>{emp.gender}</span>
-                                </div>
-                              )}
-                              {emp.birthDate && (
-                                <div className="detail-item">
-                                  <Calendar size={14} />
-                                  <span>{new Date(emp.birthDate).toLocaleDateString()}</span>
-                                </div>
-                              )}
-                              {emp.currentProjectTitle && (
-                                <div className="detail-item">
-                                  <Briefcase size={14} />
-                                  <span>Current Project: {emp.currentProjectTitle}</span>
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Work Experience Details */}
-                            {emp.workExperience && (
-                              <div className="talent-experience">
-                                <h4>Work Experience</h4>
-                                <div className="experience-details">
-                                  <span>{emp.workExperience.years} years, {emp.workExperience.months} months</span>
-                                  {emp.experienceDetails?.description && (
-                                    <p>{emp.experienceDetails.description}</p>
-                                  )}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* All Skills - FIXED: Safe array handling */}
-                            {Array.isArray(emp.skills) && emp.skills.length > 3 && (
-                              <div className="talent-skills">
-                                <h4>All Skills</h4>
-                                <div className="skills-list">
-                                  {emp.skills.map((skill, i) => (
-                                    <span key={i} className="skill-tag">
-                                      {typeof skill === 'string' ? skill : JSON.stringify(skill)}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Interests - FIXED: Safe array handling */}
-                            {Array.isArray(emp.interests) && emp.interests.length > 0 && (
-                              <div className="talent-interests">
-                                <h4>Interests</h4>
-                                <div className="interests-list">
-                                  {emp.interests.map((interest, i) => (
-                                    <span key={i} className="interest-tag">
-                                      {typeof interest === 'string' ? interest : JSON.stringify(interest)}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Resume & Certifications - FIXED: Safe array handling */}
-                            <div className="talent-documents">
-                              {emp.resume?.url && (
-                                <a
-                                  href={emp.resume.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="document-link"
-                                >
-                                  View Resume
-                                </a>
-                              )}
-                              {Array.isArray(emp.certifications) && emp.certifications.length > 0 && (
-                                <div className="certifications-list">
-                                  {emp.certifications.slice(0, 2).map((cert, i) => (
-                                    <a
-                                      key={i}
-                                      href={cert.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="document-link"
-                                    >
-                                      {typeof cert.originalName === 'string' ? cert.originalName : 'Certificate'}
-                                    </a>
-                                  ))}
-                                  {emp.certifications.length > 2 && (
-                                    <span className="document-link">
-                                      +{emp.certifications.length - 2} more
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Links */}
-                            <div className="talent-links">
-                              {emp.gitHub && (
-                                <a href={emp.gitHub} target="_blank" rel="noopener noreferrer">
-                                  GitHub
-                                </a>
-                              )}
-                              {emp.linkedIn && (
-                                <a href={emp.linkedIn} target="_blank" rel="noopener noreferrer">
-                                  LinkedIn
-                                </a>
-                              )}
-                            </div>
-
-                            {/* Application History */}
-                            {applicationHistory[talent._id]?.history?.length > 0 && (
-                              <div className="application-history">
-                                <h4>
-                                  <History size={16} />
-                                  Application History
-                                </h4>
-                                <div className="history-timeline">
-                                  {applicationHistory[talent._id].history.map(
-                                    (event, index) => (
-                                      <div key={index} className="history-event">
-                                        <div className="event-dot"></div>
-                                        <div className="event-content">
-                                          <p className="event-action">{event.action}</p>
-                                          <p className="event-date">
-                                            {new Date(event.updatedAt).toLocaleDateString()}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    )
-                                  )}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
 
                         {/* Card Footer Actions */}
                         <div className="card-footer">
@@ -1197,13 +1053,32 @@ const TalentDiscovery = () => {
               {employees.map((emp) => (
                 <div key={emp._id} className="tel-card compact-card glass-card">
                   <div className="tel-avatar">
-                    {emp.photo?.url ? (
-                      <img src={emp.photo.url} alt={`${emp.firstName} ${emp.lastName}`} />
-                    ) : (
-                      <div className="avatar-placeholder">
-                        {emp.firstName?.charAt(0) || ''}{emp.lastName?.charAt(0) || ''}
-                      </div>
-                    )}
+                    {(() => {
+                      const photoUrl = emp.photo?.url;
+                      if (photoUrl && typeof photoUrl === 'string' && photoUrl.trim() !== '') {
+                        return (
+                          <img
+                            src={photoUrl}
+                            alt={`${emp.firstName} ${emp.lastName}`}
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              const parent = e.target.parentElement;
+                              if (parent) {
+                                const fallback = parent.querySelector('.avatar-placeholder');
+                                if (fallback) {
+                                  fallback.style.display = 'flex';
+                                }
+                              }
+                            }}
+                          />
+                        );
+                      }
+                      return (
+                        <div className="avatar-placeholder">
+                          {emp.firstName?.charAt(0) || ''}{emp.lastName?.charAt(0) || ''}
+                        </div>
+                      );
+                    })()}
                   </div>
                   <div className="tel-info">
                     <h3>{emp.firstName} {emp.lastName}</h3>
@@ -1400,6 +1275,231 @@ const TalentDiscovery = () => {
           onUpdate={loadTransferRequests}
           currentUserId={currentUser?._id}
         />
+      )}
+
+      {/* Talent Details Modal */}
+      {showTalentModal && selectedTalentForModal && (
+        <div className="modal-overlay" onClick={closeTalentModal}>
+          <div className="modal-content talent-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Talent Details</h2>
+              <button className="modal-close-btn" onClick={closeTalentModal}>
+                <XCircle size={24} />
+              </button>
+            </div>
+            
+            <div className="modal-body">
+              {(() => {
+                const emp = selectedTalentForModal.employee;
+                return (
+                  <>
+                    {/* Personal Details Section */}
+                    <div className="modal-section">
+                      <h3 className="modal-section-title">
+                        <UserIcon size={20} />
+                        Personal Information
+                      </h3>
+                      <div className="modal-details-grid">
+                        <div className="modal-detail-item">
+                          <span className="modal-label">Name:</span>
+                          <span className="modal-value">{emp.firstName} {emp.lastName}</span>
+                        </div>
+                        <div className="modal-detail-item">
+                          <span className="modal-label">Email:</span>
+                          <span className="modal-value">{emp.email}</span>
+                        </div>
+                        {emp.phone && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Phone:</span>
+                            <span className="modal-value">{emp.phone}</span>
+                          </div>
+                        )}
+                        {emp.gender && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Gender:</span>
+                            <span className="modal-value">{emp.gender}</span>
+                          </div>
+                        )}
+                        {emp.birthDate && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Birth Date:</span>
+                            <span className="modal-value">{new Date(emp.birthDate).toLocaleDateString()}</span>
+                          </div>
+                        )}
+                        {emp.address && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Address:</span>
+                            <span className="modal-value">{emp.address}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Professional Details Section */}
+                    <div className="modal-section">
+                      <h3 className="modal-section-title">
+                        <Briefcase size={20} />
+                        Professional Information
+                      </h3>
+                      <div className="modal-details-grid">
+                        {emp.subrole && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Role:</span>
+                            <span className="modal-value">{emp.subrole}</span>
+                          </div>
+                        )}
+                        {emp.location && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Location:</span>
+                            <span className="modal-value">{emp.location}</span>
+                          </div>
+                        )}
+                        {emp.availability && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Availability:</span>
+                            <span className="modal-value">{emp.availability}</span>
+                          </div>
+                        )}
+                        {emp.currentProjectTitle && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Current Project:</span>
+                            <span className="modal-value">{emp.currentProjectTitle}</span>
+                          </div>
+                        )}
+                        {emp.workExperience && (
+                          <div className="modal-detail-item">
+                            <span className="modal-label">Experience:</span>
+                            <span className="modal-value">
+                              {emp.workExperience.years} years, {emp.workExperience.months} months
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      {emp.experienceDetails?.description && (
+                        <div className="modal-description">
+                          <p>{emp.experienceDetails.description}</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Skills Section */}
+                    {Array.isArray(emp.skills) && emp.skills.length > 0 && (
+                      <div className="modal-section">
+                        <h3 className="modal-section-title">
+                          ⚡ Skills
+                        </h3>
+                        <div className="modal-skills-list">
+                          {emp.skills.map((skill, i) => (
+                            <span key={i} className="modal-skill-tag">
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Interests Section */}
+                    {Array.isArray(emp.interests) && emp.interests.length > 0 && (
+                      <div className="modal-section">
+                        <h3 className="modal-section-title">
+                          💡 Interests
+                        </h3>
+                        <div className="modal-interests-list">
+                          {emp.interests.map((interest, i) => (
+                            <span key={i} className="modal-interest-tag">
+                              {interest}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Documents & Links Section */}
+                    <div className="modal-section">
+                      <h3 className="modal-section-title">
+                        📄 Documents & Links
+                      </h3>
+                      <div className="modal-links-grid">
+                        {emp.resume?.url && (
+                          <a
+                            href={emp.resume.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="modal-link-btn"
+                          >
+                            📋 View Resume
+                          </a>
+                        )}
+                        {emp.gitHub && (
+                          <a
+                            href={emp.gitHub}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="modal-link-btn"
+                          >
+                            💻 GitHub Profile
+                          </a>
+                        )}
+                        {emp.linkedIn && (
+                          <a
+                            href={emp.linkedIn}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="modal-link-btn"
+                          >
+                            💼 LinkedIn Profile
+                          </a>
+                        )}
+                      </div>
+                      
+                      {Array.isArray(emp.certifications) && emp.certifications.length > 0 && (
+                        <div className="modal-certifications">
+                          <h4>Certifications</h4>
+                          <div className="modal-cert-list">
+                            {emp.certifications.map((cert, i) => (
+                              <a
+                                key={i}
+                                href={cert.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="modal-cert-link"
+                              >
+                                🏆 {typeof cert.originalName === 'string' ? cert.originalName : `Certificate ${i + 1}`}
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Application History Section */}
+                    {applicationHistory[selectedTalentForModal._id]?.history?.length > 0 && (
+                      <div className="modal-section">
+                        <h3 className="modal-section-title">
+                          <History size={20} />
+                          Application History
+                        </h3>
+                        <div className="modal-history-timeline">
+                          {applicationHistory[selectedTalentForModal._id].history.map((event, index) => (
+                            <div key={index} className="modal-history-event">
+                              <div className="modal-event-dot"></div>
+                              <div className="modal-event-content">
+                                <p className="modal-event-action">{event.action}</p>
+                                <p className="modal-event-date">
+                                  {new Date(event.updatedAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

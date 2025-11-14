@@ -17,8 +17,9 @@ import {
   Key
 } from 'lucide-react'
 import AdminService from '../../services/AdminService'
-import Swal from 'sweetalert2'
 import './UserModal.css'
+
+const EMAIL_EXISTS_ERROR = 'This email is already registered'
 
 const UserModal = ({ 
   user, 
@@ -33,7 +34,7 @@ const UserModal = ({
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'Employee',
+    role: '',
     status: 'Active',
     department: '',
     subrole: '',
@@ -47,6 +48,8 @@ const UserModal = ({
   const [departments, setDepartments] = useState([])
   const [subroles, setSubroles] = useState([])
   const [isCheckingEmail, setIsCheckingEmail] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [touchedFields, setTouchedFields] = useState({})
 
   useEffect(() => {
     if (user) {
@@ -56,7 +59,7 @@ const UserModal = ({
         email: user.email || '',
         password: '',
         confirmPassword: '',
-        role: user.role || 'Employee',
+        role: user.role || '',
         status: user.status || 'Active',
         department: user.department || '',
         subrole: user.subrole || '',
@@ -69,7 +72,7 @@ const UserModal = ({
         email: '',
         password: '',
         confirmPassword: '',
-        role: 'Employee',
+        role: '',
         status: 'Active',
         department: '',
         subrole: '',
@@ -77,6 +80,8 @@ const UserModal = ({
       })
     }
     setErrors({})
+    setFormError('')
+    setTouchedFields({})
   }, [user, isOpen])
 
   useEffect(() => {
@@ -138,7 +143,7 @@ const UserModal = ({
     }))
     
     // Clear error when user starts typing
-    if (errors[name]) {
+    if (errors[name] && errors[name] !== EMAIL_EXISTS_ERROR) {
       setErrors(prev => ({
         ...prev,
         [name]: ''
@@ -170,13 +175,14 @@ const UserModal = ({
         if (result.exists) {
           setErrors(prev => ({
             ...prev,
-            email: 'This email is already registered'
+            email: EMAIL_EXISTS_ERROR
           }))
+          setTouchedFields(prev => ({ ...prev, email: true }))
         } else {
           // Clear email error if it was set previously
           setErrors(prev => {
             const newErrors = { ...prev }
-            if (newErrors.email === 'This email is already registered') {
+            if (newErrors.email === EMAIL_EXISTS_ERROR) {
               delete newErrors.email
             }
             return newErrors
@@ -193,12 +199,11 @@ const UserModal = ({
     return () => clearTimeout(timeoutId)
   }, [formData.email, isEditMode, user])
 
-  const validateForm = () => {
+  const getValidationErrors = (data) => {
     const newErrors = {}
     const alphaOnly = /^[A-Za-z]+$/
 
-    // Required fields
-    const firstNameTrimmed = formData.firstName.trim()
+    const firstNameTrimmed = data.firstName.trim()
     if (!firstNameTrimmed) {
       newErrors.firstName = 'First name is required'
     } else if (firstNameTrimmed.includes(' ')) {
@@ -211,7 +216,7 @@ const UserModal = ({
       newErrors.firstName = 'First name must contain letters only'
     }
 
-    const lastNameTrimmed = formData.lastName.trim()
+    const lastNameTrimmed = data.lastName.trim()
     if (!lastNameTrimmed) {
       newErrors.lastName = 'Last name is required'
     } else if (lastNameTrimmed.includes(' ')) {
@@ -224,46 +229,65 @@ const UserModal = ({
       newErrors.lastName = 'Last name must contain letters only'
     }
 
-    if (!formData.email.trim()) {
+    if (!data.email.trim()) {
       newErrors.email = 'Email is required'
     } else {
-      // Validate email format - accept all domains
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(formData.email.trim())) {
+      if (!emailRegex.test(data.email.trim())) {
         newErrors.email = 'Please enter a valid email address'
       }
     }
 
     if (!isEditMode) {
-      if (!formData.password.trim()) {
+      if (!data.password.trim()) {
         newErrors.password = 'Password is required'
-      } else if (formData.password.length < 6) {
+      } else if (data.password.length < 6) {
         newErrors.password = 'Password must be at least 6 characters'
       }
 
-      if (!formData.confirmPassword.trim()) {
+      if (!data.confirmPassword.trim()) {
         newErrors.confirmPassword = 'Please confirm your password'
-      } else if (formData.password !== formData.confirmPassword) {
+      } else if (data.password !== data.confirmPassword) {
         newErrors.confirmPassword = 'Passwords do not match'
       }
-    } else if (formData.password && formData.password.length < 6) {
+    } else if (data.password && data.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters'
     }
 
-    if (!formData.role) {
+    if (!data.role) {
       newErrors.role = 'Role is required'
     }
 
-    if (!formData.department) {
+    if (!data.department) {
       newErrors.department = 'Department is required'
     }
 
-    if (formData.role === 'Employee' && !formData.assignedManager) {
+    if (data.role === 'Employee' && !data.assignedManager) {
       newErrors.assignedManager = 'Assigned manager is required for employees'
     }
 
-    setErrors(newErrors)
     return newErrors
+  }
+
+  const validateForm = () => {
+    const newErrors = getValidationErrors(formData)
+    const mergedErrors = { ...newErrors }
+
+    if (errors.email === EMAIL_EXISTS_ERROR && !mergedErrors.email) {
+      mergedErrors.email = EMAIL_EXISTS_ERROR
+    }
+
+    setErrors(mergedErrors)
+    if (Object.keys(mergedErrors).length) {
+      setTouchedFields(prev => {
+        const updated = { ...prev }
+        Object.keys(mergedErrors).forEach(key => {
+          updated[key] = true
+        })
+        return updated
+      })
+    }
+    return mergedErrors
   }
 
   const handleSubmit = (e) => {
@@ -290,17 +314,46 @@ const UserModal = ({
       delete userData.confirmPassword
 
       console.log('UserModal: Sending user data:', userData)
+      setFormError('')
       onSave(userData)
     } else {
       console.log('UserModal: Form validation failed')
-      const missing = Object.values(validationErrors)
-      Swal.fire({
-        icon: 'error',
-        title: 'Please fix the following',
-        html: `<ul style="text-align:left; margin:0; padding-left:18px;">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`,
-        confirmButtonColor: '#14b8a6'
-      })
+      setFormError('Please review the highlighted fields below.')
     }
+  }
+
+  const handleFieldBlur = (e) => {
+    const { name } = e.target
+    setTouchedFields(prev => ({ ...prev, [name]: true }))
+    const newErrors = getValidationErrors(formData)
+    setErrors(prev => {
+      const updated = { ...prev }
+
+      const applyError = (field) => {
+        if (newErrors[field]) {
+          updated[field] = newErrors[field]
+        } else {
+          delete updated[field]
+        }
+      }
+
+      applyError(name)
+
+      if (name === 'password' || name === 'confirmPassword') {
+        applyError('password')
+        applyError('confirmPassword')
+      }
+
+      if (name === 'role' || name === 'assignedManager') {
+        applyError('assignedManager')
+      }
+
+      if (prev.email === EMAIL_EXISTS_ERROR && !newErrors.email) {
+        updated.email = EMAIL_EXISTS_ERROR
+      }
+
+      return updated
+    })
   }
 
   const getPasswordStrength = (password) => {
@@ -341,6 +394,11 @@ const UserModal = ({
         </div>
 
         <form onSubmit={handleSubmit} className="user-modal-form">
+          {formError && (
+            <div className="form-error-banner" role="alert">
+              {formError}
+            </div>
+          )}
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="firstName" className="form-label">
@@ -353,11 +411,12 @@ const UserModal = ({
                 name="firstName"
                 value={formData.firstName}
                 onChange={handleInputChange}
+              onBlur={handleFieldBlur}
                 placeholder="Enter first name"
                 maxLength={20}
                 className={`form-input ${errors.firstName ? 'error' : ''}`}
               />
-              {errors.firstName && <span className="error-text">{errors.firstName}</span>}
+            {errors.firstName && touchedFields.firstName && <span className="error-text">{errors.firstName}</span>}
             </div>
 
             <div className="form-group">
@@ -371,11 +430,12 @@ const UserModal = ({
                 name="lastName"
                 value={formData.lastName}
                 onChange={handleInputChange}
+              onBlur={handleFieldBlur}
                 placeholder="Enter last name"
                 maxLength={20}
                 className={`form-input ${errors.lastName ? 'error' : ''}`}
               />
-              {errors.lastName && <span className="error-text">{errors.lastName}</span>}
+            {errors.lastName && touchedFields.lastName && <span className="error-text">{errors.lastName}</span>}
             </div>
           </div>
 
@@ -383,12 +443,9 @@ const UserModal = ({
             <label htmlFor="email" className="form-label">
               <Mail size={16} />
               Email Address *
-              {isCheckingEmail && (
-                <span style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>
-                  <Loader2 size={14} className="animate-spin" style={{ display: 'inline-block' }} />
-                  Checking...
-                </span>
-              )}
+              <span className={`checking-text ${isCheckingEmail ? 'visible' : ''}`} aria-live="polite">
+                Checking availability...
+              </span>
             </label>
             <input
               type="email"
@@ -396,14 +453,12 @@ const UserModal = ({
               name="email"
               value={formData.email}
               onChange={handleInputChange}
+              onBlur={handleFieldBlur}
               placeholder="Enter email address"
               className={`form-input ${errors.email ? 'error' : ''}`}
             />
-            {errors.email && (
-              <span className="error-text" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <AlertCircle size={14} />
-                {errors.email}
-              </span>
+            {errors.email && touchedFields.email && (
+              <span className="error-text">{errors.email}</span>
             )}
           </div>
 
@@ -422,6 +477,7 @@ const UserModal = ({
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
+                  onBlur={handleFieldBlur}
                   placeholder={isEditMode ? 'Leave blank to keep current password' : 'Enter password'}
                   className={`form-input ${errors.password ? 'error' : ''}`}
                 />
@@ -449,7 +505,7 @@ const UserModal = ({
                   </span>
                 </div>
               )}
-              {errors.password && <span className="error-text">{errors.password}</span>}
+              {errors.password && touchedFields.password && <span className="error-text">{errors.password}</span>}
             </div>
             
             
@@ -466,6 +522,7 @@ const UserModal = ({
                     name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
+                    onBlur={handleFieldBlur}
                     placeholder="Confirm password"
                     className={`form-input ${errors.confirmPassword ? 'error' : ''}`}
                   />
@@ -477,7 +534,7 @@ const UserModal = ({
                     {showConfirmPassword ? <Eye size={16} /> : <EyeOff size={16} />}
                   </button>
                 </div>
-                {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
+                {errors.confirmPassword && touchedFields.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
               </div>
             )}
           </div>
@@ -493,6 +550,7 @@ const UserModal = ({
                 name="role"
                 value={formData.role}
                 onChange={handleInputChange}
+              onBlur={handleFieldBlur}
                 className={`form-select ${errors.role ? 'error' : ''}`}
               >
                 <option value="">Select role</option>
@@ -500,7 +558,7 @@ const UserModal = ({
                 <option value="Manager">Manager</option>
                 <option value="Employee">Employee</option>
               </select>
-              {errors.role && <span className="error-text">{errors.role}</span>}
+              {errors.role && touchedFields.role && <span className="error-text">{errors.role}</span>}
             </div>
 
             <div className="form-group">
@@ -533,6 +591,7 @@ const UserModal = ({
                 name="department"
                 value={formData.department}
                 onChange={handleInputChange}
+              onBlur={handleFieldBlur}
                 className={`form-select ${errors.department ? 'error' : ''}`}
               >
                 <option value="">Select department</option>
@@ -540,7 +599,7 @@ const UserModal = ({
                   <option key={dept} value={dept}>{dept}</option>
                 ))}
               </select>
-              {errors.department && <span className="error-text">{errors.department}</span>}
+              {errors.department && touchedFields.department && <span className="error-text">{errors.department}</span>}
             </div>
 
             <div className="form-group">
@@ -579,6 +638,7 @@ const UserModal = ({
                 name="assignedManager"
                 value={formData.assignedManager}
                 onChange={handleInputChange}
+              onBlur={handleFieldBlur}
                 className={`form-select ${errors.assignedManager ? 'error' : ''}`}
               >
                 <option value="">Select manager</option>
@@ -588,7 +648,7 @@ const UserModal = ({
                   </option>
                 ))}
               </select>
-              {errors.assignedManager && <span className="error-text">{errors.assignedManager}</span>}
+              {errors.assignedManager && touchedFields.assignedManager && <span className="error-text">{errors.assignedManager}</span>}
             </div>
           )}
 
@@ -600,7 +660,7 @@ const UserModal = ({
             <button type="submit" className="btn-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} />
                   {isEditMode ? 'Updating...' : 'Creating...'}
                 </>
               ) : (

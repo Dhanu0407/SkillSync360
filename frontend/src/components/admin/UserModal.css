@@ -71,6 +71,17 @@
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
+.form-error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
 .user-modal-form::-webkit-scrollbar {
   display: none; /* WebKit browsers (Chrome, Safari, Edge) */
 }
@@ -96,6 +107,21 @@
   font-weight: 500;
   color: #374151;
   margin-bottom: 0.25rem;
+}
+
+.checking-text {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  line-height: 1;
+  visibility: hidden;
+}
+
+.checking-text.visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 .form-input,
@@ -184,14 +210,17 @@
   min-width: 60px;
 }
 
-.error-text {
+.user-modal-form .error-text {
   color: #ef4444;
   font-size: 0.75rem;
   font-weight: 500;
   margin-top: 0.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+  transition: none;
+  animation: none;
+  background: none;
+  border: none;
+  padding: 0;
+  display: block;
 }
 
 .form-actions {

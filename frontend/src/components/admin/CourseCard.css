@@ -191,20 +191,21 @@
   font-weight: 600;
 }
 
-.course-actions {
+.course-card-actions {
   display: flex;
-  gap: 0.75rem;
+  flex-direction: row;
+  align-items: center;
   justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
   margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(249, 250, 251, 0.8));
-  margin: 1rem -1.5rem -1.5rem -1.5rem;
-  padding: 1rem 1.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(248, 250, 252, 0.9);
   border-radius: 0 0 12px 12px;
 }
 
-.btn-action {
+.course-card-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,18 +223,18 @@
   box-shadow: var(--shadow-sm);
 }
 
-.btn-action:focus {
+.course-card-btn:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
 }
 
-.btn-action:disabled {
+.course-card-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none !important;
 }
 
-.btn-action svg {
+.course-card-btn svg {
   width: 18px !important;
   height: 18px !important;
   min-width: 18px !important;
@@ -241,7 +242,7 @@
   flex-shrink: 0;
 }
 
-.btn-action::before {
+.course-card-btn::before {
   content: '';
   position: absolute;
   top: 0;
@@ -252,16 +253,16 @@
   transition: left 0.5s ease;
 }
 
-.btn-action:hover::before {
+.course-card-btn:hover::before {
   left: 100%;
 }
 
-.btn-view {
+.course-card-btn-view {
   background: var(--gradient-primary);
   color: white;
 }
 
-.btn-view svg {
+.course-card-btn-view svg {
   color: white !important;
   stroke-width: 2;
   width: 18px;
@@ -270,22 +271,22 @@
   min-height: 18px;
 }
 
-.btn-view:hover {
+.course-card-btn-view:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
-.btn-view:active {
+.course-card-btn-view:active {
   transform: translateY(0);
   box-shadow: var(--shadow-sm);
 }
 
-.btn-edit {
+.course-card-btn-edit {
   background: var(--gradient-primary);
   color: white;
 }
 
-.btn-edit svg {
+.course-card-btn-edit svg {
   color: white !important;
   stroke-width: 2;
   width: 18px;
@@ -294,27 +295,27 @@
   min-height: 18px;
 }
 
-.btn-edit:hover {
+.course-card-btn-edit:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
-.btn-edit:active {
+.course-card-btn-edit:active {
   transform: translateY(0);
   box-shadow: var(--shadow-sm);
 }
 
-.btn-edit:focus {
+.course-card-btn-edit:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.3);
 }
 
-.btn-delete {
+.course-card-btn-delete {
   background: linear-gradient(135deg, #ef4444, #dc2626);
   color: white;
 }
 
-.btn-delete svg {
+.course-card-btn-delete svg {
   color: white !important;
   stroke-width: 2;
   width: 18px;
@@ -323,18 +324,18 @@
   min-height: 18px;
 }
 
-.btn-delete:hover {
+.course-card-btn-delete:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
-.btn-delete:active {
+.course-card-btn-delete:active {
   transform: translateY(0);
   box-shadow: var(--shadow-sm);
 }
 
 /* Button tooltip effect */
-.btn-action[title]:hover::after {
+.course-card-btn[title]:hover::after {
   content: attr(title);
   position: absolute;
   bottom: -35px;
@@ -351,12 +352,12 @@
 }
 
 /* Loading state for buttons */
-.btn-action.loading {
+.course-card-btn.loading {
   position: relative;
   color: transparent;
 }
 
-.btn-action.loading::after {
+.course-card-btn.loading::after {
   content: '';
   position: absolute;
   width: 16px;
@@ -373,13 +374,13 @@
 }
 
 /* Success state for buttons */
-.btn-action.success {
+.course-card-btn.success {
   background: linear-gradient(135deg, #10b981, #059669) !important;
   transform: scale(1.05);
 }
 
 /* Error state for buttons */
-.btn-action.error {
+.course-card-btn.error {
   background: linear-gradient(135deg, #ef4444, #dc2626) !important;
   animation: shake 0.5s ease-in-out;
 }
@@ -424,9 +425,10 @@
     text-align: left;
   }
   
-  .course-actions {
+  .course-card-actions {
     justify-content: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
   
   .btn-action {
@@ -436,14 +438,17 @@
 }
 
 @media (max-width: 480px) {
-  .course-actions {
-    flex-direction: column;
+  .course-card-actions {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
   
-  .btn-action {
-    width: 100%;
-    height: 40px;
+  .course-card-btn {
+    width: 36px;
+    height: 36px;
     border-radius: 6px;
   }
 }

@@ -1,30 +1,3 @@
-:root{
-  /* design tokens - HSL based */
-  --bg-h: 220;
-  --bg-s: 35%;
-  --bg-l: 98%;
-
-  --primary-h: 212;
-  --primary-s: 78%;
-  --primary-l: 32%;
-
-  --accent-h: 165;
-  --accent-s: 75%;
-  --accent-l: 40%;
-
-  --muted-h: 210;
-  --muted-s: 12%;
-  --muted-l: 60%;
-
-  --glass: rgba(255,255,255,0.7);
-  --glass-2: rgba(255,255,255,0.88);
-
-  --card-radius: 14px;
-  --soft-shadow: 0 10px 30px rgba(16,24,40,0.06);
-  --glass-shadow: 0 8px 30px rgba(20,30,40,0.06);
-}
-
-
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -73,6 +46,27 @@ h1 {
 }
 button:hover {
   border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+} */
+
+/* prefer consistent light theme for auth */
+
+
+
+button{
+ 
+ 
+ 
+  font-size: 1em;
+  font-weight: 500;
+  font-weight: 500;
+  font-family: inherit;
+
+
+  
 }
 button:focus,
 button:focus-visible {

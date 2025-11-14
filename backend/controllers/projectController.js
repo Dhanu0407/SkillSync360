@@ -665,14 +665,31 @@ const getProjectsOverview = async (req, res) => {
 // Get bench utilization (employees not assigned to any project)
 const getBenchUtilization = async (req, res) => {
   try {
-    // Get all users with role 'Employee' for accurate total count
-    const allUsers = await User.find({ role: 'Employee' });
-    const totalEmployees = allUsers.length;
-
     // Get all employees from Employee model for detailed data
     const employees = await Employee.find()
       .populate('userId', 'firstName lastName email department role status')
-      .select('userId skills certifications workExperience location');
+      .select('userId skills certifications workExperience location currentProject');
+
+    // Filter employees that have a linked user with Employee role
+    const employeeProfiles = employees.filter(emp => {
+      if (!emp.userId) return false;
+      if (!emp.userId.role) return true;
+      return emp.userId.role.toLowerCase() === 'employee';
+    });
+
+    const totalEmployees = employeeProfiles.length;
+
+    // Build quick lookup maps for user and employee ids
+    const userIdToEmployee = new Map();
+    const employeeIdToEmployee = new Map();
+    employeeProfiles.forEach(emp => {
+      if (emp.userId?._id) {
+        userIdToEmployee.set(emp.userId._id.toString(), emp);
+      }
+      if (emp._id) {
+        employeeIdToEmployee.set(emp._id.toString(), emp);
+      }
+    });
 
     // Get all projects with assigned employees
     const projects = await Project.find()
@@ -680,27 +697,59 @@ const getBenchUtilization = async (req, res) => {
       .populate('assignedEmployees', '_id')
       .populate('teamLead', '_id');
 
-    // Create a set of all assigned employee IDs
-    const assignedEmployeeIds = new Set();
+    // Create a set of assigned employee userIds (normalized)
+    const assignedUserIds = new Set();
     projects.forEach(project => {
       if (project.assignedEmployees) {
         project.assignedEmployees.forEach(emp => {
-          assignedEmployeeIds.add(emp._id.toString());
+          const rawId = emp?._id?.toString() || emp?.toString();
+          if (!rawId) return;
+
+          if (userIdToEmployee.has(rawId)) {
+            assignedUserIds.add(rawId);
+            return;
+          }
+
+          const employeeProfile = employeeIdToEmployee.get(rawId);
+          if (employeeProfile?.userId?._id) {
+            assignedUserIds.add(employeeProfile.userId._id.toString());
+          }
         });
       }
       if (project.teamLead) {
-        assignedEmployeeIds.add(project.teamLead._id.toString());
+        const rawId = project.teamLead._id?.toString() || project.teamLead.toString();
+        if (rawId) {
+          if (userIdToEmployee.has(rawId)) {
+            assignedUserIds.add(rawId);
+          } else {
+            const employeeProfile = employeeIdToEmployee.get(rawId);
+            if (employeeProfile?.userId?._id) {
+              assignedUserIds.add(employeeProfile.userId._id.toString());
+            }
+          }
+        }
+      }
+    });
+
+    // Include employees who have an active currentProject set
+    employeeProfiles.forEach(emp => {
+      if (emp.currentProject && emp.userId?._id) {
+        assignedUserIds.add(emp.userId._id.toString());
       }
     });
 
     // Filter employees who are not assigned to any project
-    const benchEmployees = employees.filter(emp => 
-      emp.userId && !assignedEmployeeIds.has(emp.userId._id.toString())
+    const benchEmployees = employeeProfiles.filter(emp => 
+      emp.userId && !assignedUserIds.has(emp.userId._id.toString())
     );
 
-    // Calculate bench statistics using total users count
-    const assignedEmployees = totalEmployees - benchEmployees.length;
-    const benchUtilization = totalEmployees > 0 ? Math.round((benchEmployees.length / totalEmployees) * 100) : 0;
+    const assignedEmployeesCount = employeeProfiles.filter(emp => 
+      emp.userId && assignedUserIds.has(emp.userId._id.toString())
+    ).length;
+
+    // Calculate bench statistics using consistent totals
+    const benchUtilization = totalEmployees > 0 ? Math.round((assignedEmployeesCount / totalEmployees) * 100) : 0;
+    const benchOccupancy = totalEmployees > 0 ? Math.round((benchEmployees.length / totalEmployees) * 100) : 0;
 
     // Group by department
     const benchByDepartment = benchEmployees.reduce((acc, emp) => {
@@ -736,9 +785,10 @@ const getBenchUtilization = async (req, res) => {
     res.json({
       statistics: {
         totalEmployees,
-        assignedEmployees,
+        assignedEmployees: assignedEmployeesCount,
         benchEmployees: benchEmployees.length,
-        benchUtilization
+        benchUtilization,
+        benchOccupancy
       },
       benchEmployees: benchEmployees.map(emp => ({
         _id: emp._id,

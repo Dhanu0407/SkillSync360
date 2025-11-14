@@ -7,87 +7,81 @@ const PricingCards = () => {
   
   const pricingPlans = [
     {
-      id: 'basic',
-      name: 'Starter',
-      description: 'Perfect for small teams getting started',
-      price: '$29',
-      period: '/month',
+      id: 'free',
+      name: 'Free Demo',
+      description: 'Perfect for trying out SkillSync',
+      price: '₹0',
+      period: '1 month',
       icon: <Users size={24} />,
       color: 'blue',
       popular: false,
-      badge: 'Most Popular for Startups',
       features: [
-        'Up to 10 team members',
-        'Basic project management',
-        'Standard support (24/7)',
-        '5GB cloud storage',
-        'Basic analytics dashboard',
-        'Email notifications',
+        'Full Pro features (trial)',
+        'Community access',
+        'Single user',
+        'Basic analytics',
+        'Email support',
         'Mobile app access',
-        'Basic integrations'
+        'Core project management',
+        'Standard integrations'
       ],
       limitations: [
-        'Limited custom fields',
-        'Basic reporting only'
+        'Limited to 1 user',
+        'Trial period only'
       ],
-      savings: null,
-      highlight: 'Great for small teams'
+      savings: null
     },
     {
       id: 'professional',
       name: 'Professional',
       description: 'Ideal for growing businesses',
-      price: '$79',
+      price: '₹499',
       period: '/month',
       icon: <Zap size={24} />,
       color: 'purple',
       popular: true,
-      badge: 'Most Popular Choice',
       features: [
-        'Up to 50 team members',
+        'Unlimited projects',
+        'Advanced analytics',
+        'Priority support',
+        '50GB storage',
+        'Team collaboration',
         'Advanced project management',
-        'Priority support (24/7)',
-        '50GB cloud storage',
-        'Advanced analytics & insights',
         'Custom integrations & API',
         'Advanced reporting suite',
-        'Team collaboration tools',
         'Workflow automation',
         'Custom branding',
         'Advanced security features'
       ],
       limitations: [],
-      savings: 'Save 20%',
-      highlight: 'Perfect for growing teams'
+      savings: null
     },
     {
       id: 'enterprise',
       name: 'Enterprise',
       description: 'For large organizations with complex needs',
-      price: '$199',
+      price: '₹999',
       period: '/month',
       icon: <Crown size={24} />,
       color: 'gold',
       popular: false,
-      badge: 'Enterprise Solution',
       features: [
-        'Unlimited team members',
+        'Everything in Pro',
+        'Dedicated account manager',
+        'Custom SLA',
+        'Unlimited storage',
+        'Advanced security',
         'Full project management suite',
         '24/7 dedicated support',
-        'Unlimited cloud storage',
         'Enterprise analytics & BI',
         'All integrations & API access',
         'Custom reporting & dashboards',
-        'Advanced security & compliance',
         'SSO & LDAP integration',
         'Custom workflows & automation',
-        'Dedicated account manager',
-        'On-premise deployment option',
-        'Custom training & onboarding'
+        'On-premise deployment option'
       ],
       limitations: [],
-      savings: 'Save 30%',
-      highlight: 'Built for enterprise scale'
+      savings: null
     }
   ]
 
@@ -158,19 +152,6 @@ const PricingCards = () => {
               <div className="floating-circle circle-3"></div>
             </div>
 
-            {/* Plan Badge */}
-            <div className={`plan-badge ${plan.popular ? 'popular-badge' : 'regular-badge'}`}>
-              {plan.popular ? <Star size={16} /> : <Award size={16} />}
-              <span>{plan.badge}</span>
-            </div>
-
-            {/* Savings Badge */}
-            {plan.savings && (
-              <div className="savings-badge">
-                <span>{plan.savings}</span>
-              </div>
-            )}
-
             {/* Card Header */}
             <div className={`pricing-card-header ${getGradientClass(plan.color)}`}>
               <div className="pricing-icon">
@@ -178,7 +159,6 @@ const PricingCards = () => {
               </div>
               <h3 className="pricing-name">{plan.name}</h3>
               <p className="pricing-description">{plan.description}</p>
-              <div className="highlight-text">{plan.highlight}</div>
             </div>
 
             {/* Card Body */}
@@ -231,13 +211,13 @@ const PricingCards = () => {
                 <Rocket size={16} />
               </button>
               <p className="pricing-note">
-                {plan.id === 'basic' && 'Start your journey with SkillSync today'}
+                {plan.id === 'free' && 'Start your journey with SkillSync today'}
                 {plan.id === 'professional' && 'Perfect for growing teams and businesses'}
                 {plan.id === 'enterprise' && 'Contact us for custom enterprise pricing'}
               </p>
               <div className="trial-info">
                 <Clock size={14} />
-                <span>30-day free trial • No credit card required</span>
+                <span>{plan.id === 'free' ? '1 month free access' : '14-day free trial • No credit card required'}</span>
               </div>
             </div>
           </div>
@@ -264,7 +244,7 @@ const PricingCards = () => {
           </div>
         </div>
         <p className="pricing-disclaimer">
-          All plans include a 30-day free trial. Cancel anytime. No setup fees.
+          All paid plans include a 14-day free trial. Cancel anytime. No setup fees.
         </p>
       </div>
     </div>

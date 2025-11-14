@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 import AuthService from '../services/AuthService.js'
 import AdminService from '../services/AdminService.js'
+import AdminNotificationService from '../services/AdminNotificationService.js'
 import AdminSidebar from '../components/admin/AdminSidebar.jsx'
 import UserCard from '../components/admin/UserCard.jsx'
 import CourseCard from '../components/admin/CourseCard.jsx'
@@ -17,6 +18,7 @@ import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import PricingCards from '../components/admin/PricingCards.jsx'
 import ExternalLearningPlatforms from '../components/admin/ExternalLearningPlatforms.jsx'
 import AdminNotification from '../components/admin/AdminNotification.jsx'; // ✅ Import this at top
+import AdminChatbot from '../components/admin/AdminChatbot.jsx'
 
 // Inside your <Routes> section:
 <Route
@@ -106,16 +108,18 @@ function AdminDashboard() {
     const loadUser = async () => {
       const currentUser = AuthService.getCurrentUser()
       setUser(currentUser)
+      let activeUser = currentUser
       // Also try to refresh user data from backend to get latest info
       try {
         const refreshedUser = await AuthService.refreshCurrentUser()
         if (refreshedUser) {
           setUser(refreshedUser)
+          activeUser = refreshedUser
         }
       } catch (error) {
         console.error('Error refreshing user data:', error)
       }
-      loadDashboardData()
+      loadDashboardData(false, activeUser)
     }
     loadUser()
   }, [])
@@ -126,11 +130,13 @@ function AdminDashboard() {
       const refreshedUser = await AuthService.refreshCurrentUser()
       if (refreshedUser) {
         setUser(refreshedUser)
+        return refreshedUser
       } else {
         // Fallback: get from localStorage if refresh fails
         const currentUser = AuthService.getCurrentUser()
         if (currentUser) {
           setUser(currentUser)
+          return currentUser
         }
       }
     } catch (error) {
@@ -139,8 +145,10 @@ function AdminDashboard() {
       const currentUser = AuthService.getCurrentUser()
       if (currentUser) {
         setUser(currentUser)
+        return currentUser
       }
     }
+    return null
   }
 
   // Listen for storage changes (when user data is updated in localStorage)
@@ -205,7 +213,36 @@ function AdminDashboard() {
     }
   }, [sidebarOpen])
 
-  const loadDashboardData = async (isRefresh = false) => {
+  const mergeAdminNotificationCounts = async (overviewData = {}, currentUserParam) => {
+    const effectiveUser = currentUserParam || user || AuthService.getCurrentUser()
+    if (!effectiveUser?._id) {
+      return overviewData || {}
+    }
+
+    try {
+      const [notifications, unreadCount] = await Promise.all([
+        AdminNotificationService.listForAdmin(effectiveUser._id),
+        AdminNotificationService.getUnreadCount(effectiveUser._id)
+      ])
+
+      const totalNotifications = Array.isArray(notifications)
+        ? notifications.length
+        : overviewData?.totalNotifications || 0
+
+      return {
+        ...overviewData,
+        totalNotifications,
+        unreadNotifications: typeof unreadCount === 'number'
+          ? unreadCount
+          : overviewData?.unreadNotifications || 0
+      }
+    } catch (error) {
+      console.error('Error merging admin notification counts:', error)
+      return overviewData || {}
+    }
+  }
+
+  const loadDashboardData = async (isRefresh = false, currentUserOverride = null) => {
     try {
       if (isRefresh) {
         setRefreshing(true)
@@ -228,7 +265,15 @@ function AdminDashboard() {
         console.log('🔄 Recent activity:', data.recentActivity)
         console.log('🏥 System health:', health)
         
-        setDashboardData(data)
+        const overviewWithAdminCounts = await mergeAdminNotificationCounts(
+          data.overview,
+          currentUserOverride
+        )
+
+        setDashboardData({
+          ...data,
+          overview: overviewWithAdminCounts
+        })
         setSystemHealth(health)
         setLastUpdated(new Date())
         
@@ -259,18 +304,26 @@ function AdminDashboard() {
         const totalProjects = projectsData.length || 0
         const activeProjects = projectsData.filter(project => project.status === 'Active').length || 0
         
+        const baseFallbackOverview = {
+          totalUsers,
+          totalAdmins,
+          totalManagers,
+          totalEmployees,
+          totalCourses,
+          totalJobPosts,
+          totalProjects,
+          activeProjects,
+          totalNotifications: 0,
+          unreadNotifications: 0
+        }
+
+        const fallbackOverview = await mergeAdminNotificationCounts(
+          baseFallbackOverview,
+          currentUserOverride
+        )
+
         const fallbackData = {
-          overview: {
-            totalUsers,
-            totalAdmins,
-            totalManagers,
-            totalEmployees,
-            totalCourses,
-            totalJobPosts,
-            totalProjects,
-            activeProjects,
-            unreadNotifications: 0
-          },
+          overview: fallbackOverview,
           analytics: {},
           recentActivity: {},
           rawData: {
@@ -301,12 +354,110 @@ function AdminDashboard() {
       setRefreshing(false)
     }
   }
+  // Delete a resource (video or PDF) from a course
+// const handleDeleteResourceFromParent = (resourceToDelete) => {
+//   if (!selectedCourse) return;
+
+//   console.log('Deleting resource:', resourceToDelete);
+
+//   // Update the selected course's resources
+//   const updatedCourse = {
+//     ...selectedCourse,
+//     resources: selectedCourse.resources.filter(
+//       (res) =>
+//         // match by _id if exists, otherwise by name/url
+//         res._id
+//           ? res._id !== resourceToDelete._id
+//           : res.name !== resourceToDelete.url
+//     ),
+//   };
+
+//   // Update the courses state
+//   setCourses((prevCourses) =>
+//     prevCourses.map((course) =>
+//       course.id === updatedCourse.id ? updatedCourse : course
+//     )
+//   );
+
+//   // Also update selectedCourse so the modal reflects changes
+//   setSelectedCourse(updatedCourse);
+
+//   // Optional: make API call to delete resource from backend
+//   // fetch(`/api/courses/${updatedCourse.id}/resources/${resourceToDelete.id}`, { method: 'DELETE' })
+//   //   .then(res => res.json())
+//   //   .then(data => console.log('Deleted resource on server:', data))
+//   //   .catch(err => console.error(err));
+// };
+// Only updates the course list and backend
+
+
+// const handleDeleteResourceFromParent  = async (resourceToDelete) => {
+//   if (!selectedCourse) return;
+
+//   const updatedResources = selectedCourse.resources.filter(res => {
+//     if (res._id && resourceToDelete._id) return res._id !== resourceToDelete._id;
+//     return res.url !== resourceToDelete.url;
+//   });
+
+//   setSelectedCourse(prev => ({ ...prev, resources: updatedResources }));
+//   setCourses(prev =>
+//     prev.map(c =>
+//       c._id === selectedCourse._id ? { ...c, resources: updatedResources } : c
+//     )
+//   );
+
+//   if (resourceToDelete._id) {
+//     try {
+//       const res = await AdminService.deleteCourseResource(resourceToDelete._id); // makes sure it sends token
+//       if (res.ok) {
+//         Swal.fire('Deleted!', 'Resource has been deleted.', 'success');
+//       } else {
+//         throw new Error('Delete failed');
+//       }
+//     } catch (error) {
+//       console.error(error);
+//       Swal.fire('Error', 'Could not delete resource.', 'error');
+//     }
+//   }else {
+//   console.warn('Resource has no _id, skipping backend delete:', resourceToDelete);
+//   Swal.fire('Info', 'Resource is not saved yet, removed locally.', 'info');
+// }
+// };
+
+const handleDeleteResourceFromParent = async (resourceToDelete) => {
+  if (!selectedCourse || !resourceToDelete) return;
+
+  try {
+    console.log('Deleting resource:', resourceToDelete);
+
+    await AdminService.deleteCourseResource(selectedCourse._id, resourceToDelete._id);
+
+    const updatedCourse = {
+      ...selectedCourse,
+      resources: selectedCourse.resources.filter(
+        (res) => res._id !== resourceToDelete._id
+      ),
+    };
+
+    setSelectedCourse(updatedCourse);
+    setCourses((prev) =>
+      prev.map((c) => (c._id === updatedCourse._id ? updatedCourse : c))
+    );
+
+    console.log('Resource deleted successfully');
+  } catch (error) {
+    console.error('Error deleting resource:', error);
+    alert('Failed to delete resource.');
+  }
+};
+
+
 
   const handleRefresh = async () => {
     // Refresh user data first
-    await refreshUserData()
+    const updatedUser = await refreshUserData()
     // Then refresh dashboard data
-    loadDashboardData(true)
+    await loadDashboardData(true, updatedUser)
   }
 
   // User Management Functions
@@ -1116,32 +1267,13 @@ function AdminDashboard() {
               <div className="dashboard-content">
                 <div className="dashboard-header">
                   <div className="header-left">
-                    <h1>System Settings</h1>
-                    <p>Configure system-wide settings and preferences.</p>
+                    <h1>Subscription Plans</h1>
+                    <p>Manage and configure subscription plans for your organization</p>
                   </div>
                 </div>
                 
                 {/* Pricing Plans Section */}
-                <div className="settings-section">
-                  <div className="section-header">
-                    <h2>Pricing Plans</h2>
-                    <p>Manage subscription plans and pricing tiers for your organization</p>
-                  </div>
-                  <PricingCards />
-                </div>
-
-                {/* Other Settings Placeholder */}
-                <div className="settings-section">
-                  <div className="section-header">
-                    <h2>General Settings</h2>
-                    <p>Configure general system settings and preferences</p>
-                  </div>
-                  <div className="empty-state">
-                    <Cog size={48} />
-                    <h3>General Settings</h3>
-                    <p>System configuration and settings management will be implemented here.</p>
-                  </div>
-                </div>
+                <PricingCards />
               </div>
             } />
           </Routes>
@@ -1183,6 +1315,9 @@ function AdminDashboard() {
             }}
             onSave={handleCourseSave}
             isEditMode={isCourseEditMode}
+            onEdit={handleEditFromCourseView}
+            //onDelete={(resource) => handleDeleteResourceFromParent(resource)} // ← important!
+             onDelete={handleDeleteResourceFromParent} // ✅ this must match modal prop
           />
 
           {/* Course View Modal */}
@@ -1194,7 +1329,12 @@ function AdminDashboard() {
               setSelectedCourse(null)
             }}
             onEdit={handleEditFromCourseView}
+             isEditMode={isCourseEditMode}
+
+//onDelete={handleDeleteResourceFromParent} // ← must match modal prop
           />
+
+          <AdminChatbot />
 
     </div>
   )
