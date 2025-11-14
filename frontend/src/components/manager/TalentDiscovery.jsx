@@ -25,7 +25,6 @@ import {
 import Swal from 'sweetalert2'
 import TalentService from "../../services/TalentService";
 import ManagerService from "../../services/ManagerService";
-import TransferRequestModal from "../manager/TransferRequestModal";
 import "./TalentDiscovery.css";
 
 const TalentDiscovery = () => {
@@ -63,8 +62,6 @@ const TalentDiscovery = () => {
 
   // Transfer request state
   const [transferRequests, setTransferRequests] = useState([]);
-  const [selectedTransferRequest, setSelectedTransferRequest] = useState(null);
-  const [showTransferModal, setShowTransferModal] = useState(false);
   const [pendingTransferCount, setPendingTransferCount] = useState(0);
 
   // User state
@@ -176,7 +173,7 @@ const TalentDiscovery = () => {
             availability: employee.availability || app.availability || "",
             subrole: user.subrole || employee.subrole || "",
             resume: employee.resume || app.resume || {},
-            photo: employee.photo || {},
+            photo: employee.photo || user.photo || {},
             certifications: employee.certifications || app.certifications || [],
             linkedIn: employee.linkedIn || app.linkedIn || "",
             gitHub: employee.gitHub || app.gitHub || "",
@@ -481,6 +478,58 @@ const TalentDiscovery = () => {
       setError(
         err?.response?.data?.message || `Failed to ${action} application`
       );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle transfer request approval
+  const handleApproveTransfer = async (transferRequestId) => {
+    try {
+      setLoading(true);
+      await TalentService.approveTransferRequest(transferRequestId, '');
+      Swal.fire({
+        icon: 'success',
+        title: 'Transfer Approved',
+        text: 'Employee is now available for assignment to the new project.',
+        confirmButtonColor: '#10b981'
+      });
+      loadTransferRequests();
+    } catch (err) {
+      console.error('Error approving transfer:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to approve transfer';
+      Swal.fire({
+        icon: 'error',
+        title: 'Approval Failed',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle transfer request rejection
+  const handleRejectTransfer = async (transferRequestId) => {
+    try {
+      setLoading(true);
+      await TalentService.rejectTransferRequest(transferRequestId, '');
+      Swal.fire({
+        icon: 'success',
+        title: 'Transfer Rejected',
+        text: 'Transfer request has been rejected.',
+        confirmButtonColor: '#10b981'
+      });
+      loadTransferRequests();
+    } catch (err) {
+      console.error('Error rejecting transfer:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to reject transfer';
+      Swal.fire({
+        icon: 'error',
+        title: 'Rejection Failed',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444'
+      });
     } finally {
       setLoading(false);
     }
@@ -820,13 +869,6 @@ const TalentDiscovery = () => {
                           <div className="header-right">
                             <div className="status-section">
                               {getStatusBadge(talent.status)}
-                              {/* Show current project if employee has one */}
-                              {emp.currentProjectTitle && !isAssignedToCurrent && (
-                                <div className="current-project-badge">
-                                  <Briefcase size={14} />
-                                  <span>{emp.currentProjectTitle}</span>
-                                </div>
-                              )}
                               <div
                                 className="match-score-badge"
                                 style={{
@@ -894,17 +936,7 @@ const TalentDiscovery = () => {
                             </div>
                           </div>
                         </div>
-
-                        {/* Card Description */}
-                        <div className="card-description">
-                          <p>
-                            {emp.subrole && <><strong>{emp.subrole}</strong> • </>}
-                            {emp.location && <>{emp.location} • </>}
-                            {emp.availability || 'Availability not specified'}
-                          </p>
-                        </div>
-                        
-                        {/* Card Details Grid */}
+                        {/* Enhanced Card Details Grid */}
                         <div className="card-details">
                           {emp.location && (
                             <div className="detail-item">
@@ -924,7 +956,41 @@ const TalentDiscovery = () => {
                               <span>{emp.subrole}</span>
                             </div>
                           )}
+                          {emp.workExperience && (
+                            <div className="detail-item">
+                              <Calendar size={16} />
+                              <span>{emp.workExperience.years}y {emp.workExperience.months}m exp</span>
+                            </div>
+                          )}
+                          {emp.currentProjectTitle && !isAssignedToCurrent && (
+                            <div className="detail-item">
+                              <Briefcase size={16} />
+                              <span>Current: {emp.currentProjectTitle}</span>
+                            </div>
+                          )}
                         </div>
+
+                        {/* Skills Preview */}
+                        {Array.isArray(emp.skills) && emp.skills.length > 0 && (
+                          <div className="card-skills-preview">
+                            <div className="skills-label">
+                              <span className="skills-icon">⚡</span>
+                              <span>Skills</span>
+                            </div>
+                            <div className="skills-tags">
+                              {emp.skills.slice(0, 3).map((skill, index) => (
+                                <span key={index} className="skill-tag">
+                                  {skill}
+                                </span>
+                              ))}
+                              {emp.skills.length > 3 && (
+                                <span className="skill-more">
+                                  +{emp.skills.length - 3} more
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
 
 
                         {/* Card Footer Actions */}
@@ -1216,65 +1282,66 @@ const TalentDiscovery = () => {
                     </div>
 
                     <div className="request-actions">
-                      <button
-                        className="btn btn-outline"
-                        onClick={() => {
-                          setSelectedTransferRequest(request);
-                          setShowTransferModal(true);
-                        }}
-                      >
-                        View Details
-                      </button>
+                       {/* Show approve/reject buttons for Pending status */}
+                       {request.status === 'Pending' && (
+                         <>
+                           <button
+                             className="btn btn-danger"
+                             onClick={() => handleRejectTransfer(request._id)}
+                             disabled={loading}
+                           >
+                             <XCircle size={16} />
+                             Reject
+                           </button>
+                           <button
+                             className="btn btn-success"
+                             onClick={() => handleApproveTransfer(request._id)}
+                             disabled={loading}
+                           >
+                             <CheckCircle size={16} />
+                             Approve
+                           </button>
+                         </>
+                       )}
 
-                      {/* FIXED: Only show "Assign to Project" button if current user is the new manager */}
-                      {request.status === 'Approved' && request.newManagerId?._id === currentUser?._id && (
-                        <button
-                          className="btn btn-primary"
-                          onClick={async () => {
-                            try {
-                              await TalentService.completeTransferAssignment(request._id);
-                              Swal.fire({
-                                icon: 'success',
-                                title: 'Assignment Complete',
-                                text: 'Employee successfully assigned to your project.',
-                                confirmButtonColor: '#10b981'
-                              });
-                              loadTransferRequests();
-                              loadTalents();
-                            } catch (err) {
-                              console.error('Error completing assignment:', err);
-                              Swal.fire({
-                                icon: 'error',
-                                title: 'Assignment Failed',
-                                text: err.response?.data?.message || 'Failed to assign employee',
-                                confirmButtonColor: '#ef4444'
-                              });
-                            }
-                          }}
-                        >
-                          Assign to Project
-                        </button>
-                      )}
-                    </div>
+                       {/* FIXED: Only show "Assign to Project" button if current user is the new manager */}
+                       {request.status === 'Approved' && request.newManagerId?._id === currentUser?._id && (
+                         <button
+                           className="btn btn-primary"
+                           onClick={async () => {
+                             try {
+                               setLoading(true);
+                               await TalentService.completeTransferAssignment(request._id);
+                               Swal.fire({
+                                 icon: 'success',
+                                 title: 'Assignment Complete',
+                                 text: 'Employee successfully assigned to your project.',
+                                 confirmButtonColor: '#10b981'
+                               });
+                               loadTransferRequests();
+                               loadTalents();
+                             } catch (err) {
+                               console.error('Error completing assignment:', err);
+                               Swal.fire({
+                                 icon: 'error',
+                                 title: 'Assignment Failed',
+                                 text: err.response?.data?.message || 'Failed to assign employee',
+                                 confirmButtonColor: '#ef4444'
+                               });
+                             } finally {
+                               setLoading(false);
+                             }
+                           }}
+                         >
+                           Assign to Project
+                         </button>
+                       )}
+                     </div>
                   </div>
                 ))}
             </div>
           )}
         </div>
-      )}
-
-      {/* Transfer Request Modal */}
-      {showTransferModal && (
-        <TransferRequestModal
-          isOpen={showTransferModal}
-          onClose={() => {
-            setShowTransferModal(false);
-            setSelectedTransferRequest(null);
-          }}
-          transferRequest={selectedTransferRequest}
-          onUpdate={loadTransferRequests}
-          currentUserId={currentUser?._id}
-        />
       )}
 
       {/* Talent Details Modal */}
