@@ -50,6 +50,7 @@ const EmployeeChat = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null) // messageId to delete
 const [editMessageId, setEditMessageId] = useState(null)
 const [editContent, setEditContent] = useState('')
+  const [showEmployeeInfo, setShowEmployeeInfo] = useState(false)
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -1053,7 +1054,7 @@ const [editContent, setEditContent] = useState('')
               </div>
             )}
             <div className="employee-chat-main-header">
-              <div className="employee-chat-main-user">
+              <div className="employee-chat-main-user" onClick={() => setShowEmployeeInfo(true)} style={{ cursor: 'pointer' }}>
                 <div className="employee-chat-avatar">
                   {selectedChat.avatar ? (
                     <img src={selectedChat.avatar} alt={selectedChat.name} />
@@ -1070,15 +1071,9 @@ const [editContent, setEditContent] = useState('')
                 </div>
               </div>
               <div className="employee-chat-main-actions">
-                <button className="employee-chat-action-btn" title="Call Team Member">
-                  <Phone size={20} />
-                </button>
-                <button className="employee-chat-action-btn" title="Video Call">
-                  <Video size={20} />
-                </button>
-                <button className="employee-chat-action-btn" title="Team Member Info">
+                {/* <button className="employee-chat-action-btn" title="Team Member Info">
                   <Info size={20} />
-                </button>
+                </button> */}
               </div>
             </div>
 
@@ -1284,6 +1279,54 @@ const [editContent, setEditContent] = useState('')
               </div>
             )}
 
+            
+            {/* Employee Info Modal */}
+            {showEmployeeInfo && selectedChat && (
+              <div className="employee-info-modal">
+                <div className="employee-info-content">
+                  <div className="employee-info-header">
+                    <h3>Employee Information</h3>
+                    <button
+                      className="close-info-btn"
+                      onClick={() => setShowEmployeeInfo(false)}
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <div className="employee-info-body">
+                    <div className="employee-info-avatar">
+                      {selectedChat.avatar ? (
+                        <img src={selectedChat.avatar} alt={selectedChat.name} />
+                      ) : (
+                        <div className="avatar-placeholder large">
+                          {selectedChat.name.split(' ').map(n => n[0]).join('')}
+                        </div>
+                      )}
+                      {selectedChat.isOnline && <div className="online-indicator large" />}
+                    </div>
+                    <div className="employee-info-details">
+                      <h4>{selectedChat.name}</h4>
+                      <p className="employee-role">{selectedChat.role}</p>
+                      <div className="employee-info-row">
+                        <span className="label">Department:</span>
+                        <span>{selectedChat.department || 'N/A'}</span>
+                      </div>
+                      <div className="employee-info-row">
+                        <span className="label">Position:</span>
+                        <span>{selectedChat.position || 'N/A'}</span>
+                      </div>
+                      <div className="employee-info-row">
+                        <span className="label">Status:</span>
+                        <span className={selectedChat.isOnline ? 'online-status' : 'offline-status'}>
+                          {selectedChat.isOnline ? 'Online' : 'Offline'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="employee-chat-input">
               <div className="file-menu-container">
                 <button 
@@ -1415,9 +1458,9 @@ const [editContent, setEditContent] = useState('')
     />
   )}
 
-  <button className="employee-chat-input-btn" disabled={recording}>
-    <Smile size={20} />
-  </button>
+ <button className="employee-chat-input-btn" disabled={recording} style={{ marginRight: '8px' }}>
+                  <Smile size={20} />
+                </button>
 
   {/* Dedicated Voice button */}
   <button
