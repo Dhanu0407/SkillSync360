@@ -10,7 +10,8 @@ const {
   deleteMessage,
   getEmployeesForMessaging,
   getUnreadCount,
-  searchMessages
+  searchMessages,
+  editMessage  
 } = require("../controllers/messageController");
 
 // Get all conversations for the current user
@@ -21,6 +22,9 @@ router.get("/employees", protect, getEmployeesForMessaging);
 
 // Get messages between current user and another user
 router.get("/messages/:userId", protect, getMessages);
+
+// Edit a message
+router.put("/edit/:messageId", protect, editMessage);
 
 // Send a new message
 router.post("/send", protect, (req, res, next) => {

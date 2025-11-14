@@ -162,6 +162,14 @@ const messageSchema = new mongoose.Schema(
     // Read timestamp
     readAt: { 
       type: Date 
+    },
+     // ✅ New fields for editing
+    isEdited: { 
+      type: Boolean, 
+      default: false 
+    },
+    editedAt: { 
+      type: Date 
     }
   },
   { 
