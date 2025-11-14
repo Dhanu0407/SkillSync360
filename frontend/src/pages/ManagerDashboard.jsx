@@ -1586,7 +1586,7 @@ const loadDashboardData = async () => {
         variant: 'secondary'
       },
       {
-        title: 'Applied Applications',
+        title: 'Talent : Pending Applications',
         value: dashboardData.appliedApplications.toString(),
         change: '+5%',
         changeType: 'positive',
@@ -1594,12 +1594,12 @@ const loadDashboardData = async () => {
         variant: 'success'
       },
       {
-        title: 'Pending Applications',
+        title: 'Gig Board : Pending Applications',
         value: dashboardData.pendingApplications.toString(),
         change: '+7%',
         changeType: 'positive',
         icon: FileText,
-        variant: 'info'
+        variant: 'success'
       },
       {
         title: 'Notifications',
