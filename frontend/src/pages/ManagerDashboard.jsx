@@ -1121,6 +1121,7 @@ import ManagerProfile from '../components/manager/ManagerProfile.jsx'
 import SidebarProfileEdit from '../components/manager/SidebarProfileEdit.jsx'
 import TalentDiscovery from '../components/manager/TalentDiscovery.jsx'
 import InternalGigBoard from '../components/manager/InternalGigBoard.jsx'
+import ApplicationManagement from '../components/manager/ApplicationManagement.jsx'
 import Chat from '../components/manager/Chat.jsx'
 import ManagerChatbot from '../components/manager/ManagerChatbot.jsx'
 import './ManagerDashboardLayout.css'
@@ -2076,6 +2077,7 @@ const loadDashboardData = async () => {
             <Route path="/projects" element={renderProjects()} />
             <Route path="/analytics" element={<AnalyticsReports />} />
             <Route path="/applications" element={<InternalGigBoard />} />
+            <Route path="/applications/:jobId" element={<ApplicationManagement />} />
             <Route path="/talent-discovery" element={<TalentDiscovery />} />
             <Route path="/internal-gig-board" element={<InternalGigBoard />} />
             <Route path="/notifications" element={<NotificationPage />} />

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import {
   X,
   User,
@@ -18,13 +19,17 @@ import {
   Video,
   Calendar as CalendarIcon,
   Edit,
-  Trash2
+  Trash2,
+  ArrowLeft
 } from 'lucide-react'
 import JobService from '../../services/JobService'
 import InterviewScheduleModal from './InterviewScheduleModal'
 import './ApplicationManagement.css'
 
-const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
+const ApplicationManagement = ({ job, onBack }) => {
+  const { jobId } = useParams()
+  const navigate = useNavigate()
+  const [jobPost, setJobPost] = useState(null)
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -38,9 +43,8 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [editingStatusId, setEditingStatusId] = useState(null)
-  const [lastRefresh, setLastRefresh] = useState(new Date())
   const [notifications, setNotifications] = useState([])
-  
+
   // Interview scheduling state
   const [showInterviewModal, setShowInterviewModal] = useState(false)
   const [interviewModalMode, setInterviewModalMode] = useState('schedule') // 'schedule', 'reschedule', 'cancel'
@@ -48,6 +52,7 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
 
   // Ref for tracking initial load
   const initialLoadRef = useRef(true)
+
 
   // Enhanced applicant data getter with comprehensive fallbacks
   const getApplicantData = (application) => {
@@ -108,6 +113,24 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
   }
 
   useEffect(() => {
+    const fetchJobPost = async () => {
+      try {
+        const job = await JobService.getJobPostById(jobId)
+        setJobPost(job)
+      } catch (err) {
+        console.error('Error fetching job post:', err)
+        setError('Failed to load job post')
+      }
+    }
+
+    if (job) {
+      setJobPost(job)
+    } else if (jobId) {
+      fetchJobPost()
+    }
+  }, [jobId, job])
+
+  useEffect(() => {
     if (jobPost) {
       loadApplications()
     }
@@ -138,7 +161,6 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
       initialLoadRef.current = false
       
       setApplications(data || [])
-      setLastRefresh(new Date())
     } catch (err) {
       console.error('Error loading applications:', err)
       setError(err.message || 'Failed to load applications')
@@ -295,11 +317,6 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
         setSuccessMessage('')
       }, 5000)
 
-      // Notify parent component about application update
-      if (onApplicationUpdate) {
-        onApplicationUpdate()
-      }
-
       setShowInterviewModal(false)
       setSelectedApplicationForInterview(null)
     } catch (error) {
@@ -365,10 +382,6 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
         setSuccessMessage('')
       }, 3000)
 
-      // Notify parent component about application update
-      if (onApplicationUpdate) {
-        onApplicationUpdate()
-      }
 
       setShowFeedbackModal(false)
       setSelectedApplication(null)
@@ -502,7 +515,7 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
 
   if (error) {
     return (
-      <div className="application-management-overlay">
+      <div className="manager-page-container">
         <div className="application-management-container">
           <div className="error-state">
             <XCircle size={48} />
@@ -517,8 +530,10 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
     )
   }
 
+  const isEmbedded = !!onBack
+
   return (
-    <div className="application-management-overlay">
+    <div className={isEmbedded ? "manager-page-container" : "application-management-overlay"}>
       {/* Notifications */}
       {notifications.length > 0 && (
         <div className="notifications-container">
@@ -548,46 +563,47 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
         </div>
       )}
 
-      <div className="application-management-container">
-        <div className="application-management-header">
-          <div className="header-content">
-            <h2>Job Applications</h2>
+      <div className={isEmbedded ? "" : "application-management-container"}>
+        <div className="manager-dashboard-header application-management">
+          <div className="manager-header-left">
+            <h1>Job Applications</h1>
             <p>{jobPost?.title || 'Unknown Job'} - {jobPost?.position || 'Unknown Position'}</p>
+            <button className="back-btn" onClick={() => onBack ? onBack() : navigate('/manager/applications')}>
+              <ArrowLeft size={20} />
+              Back to Jobs
+            </button>
           </div>
-          <button className="close-btn" onClick={onClose}>
-            <X size={24} />
-          </button>
+          <div className="search-filters">
+            <div className="search-bar">
+              <Search size={20} />
+              <input
+                type="text"
+                placeholder="Search applicants..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <div className="filter-group">
+              <Filter size={20} />
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="filter-select"
+              >
+                <option value="all">All Applications</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+
+            <div className="application-count">
+              {filteredApplications.length} application{filteredApplications.length !== 1 ? 's' : ''}
+            </div>
+          </div>
         </div>
 
-        <div className="application-management-filters">
-          <div className="search-bar">
-            <Search size={20} />
-            <input
-              type="text"
-              placeholder="Search applicants..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-
-          <div className="filter-group">
-            <Filter size={20} />
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="filter-select"
-            >
-              <option value="all">All Applications</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          </div>
-
-          <div className="application-count">
-            {filteredApplications.length} application{filteredApplications.length !== 1 ? 's' : ''}
-          </div>
-        </div>
 
         {/* Success and Error Messages */}
         {successMessage && (
@@ -675,14 +691,16 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
 
                   <div className="application-content">
                     <div className="skills-section">
-                      <h4>Skills</h4>
+                      <h4>
+                        Skills ({applicant.skills && Array.isArray(applicant.skills) ? applicant.skills.length : 0})
+                      </h4>
                       <div className="skills-list">
-                        {applicant.skills && Array.isArray(applicant.skills) && applicant.skills.length > 0 ? 
+                        {applicant.skills && Array.isArray(applicant.skills) && applicant.skills.length > 0 ?
                           applicant.skills.map((skill, index) => (
                             <span key={index} className="skill-tag">
                               {typeof skill === 'string' ? skill : skill.name || 'Unnamed Skill'}
                             </span>
-                          )) : 
+                          )) :
                           <span className="no-skills">No skills listed</span>
                         }
                       </div>
@@ -700,13 +718,17 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                     </div>
 
                     <div className="cover-letter">
-                      <h4>Cover Letter</h4>
+                      <h4>
+                        Cover Letter
+                      </h4>
                       <p>{application.coverLetter || 'No cover letter provided'}</p>
                     </div>
 
                     {application.feedback && (
                       <div className="feedback-section">
-                        <h4>Feedback</h4>
+                        <h4>
+                          Feedback
+                        </h4>
                         <p>{application.feedback}</p>
                       </div>
                     )}
@@ -714,7 +736,9 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                     {/* Interview Schedule Section */}
                     {application.interviewSchedule && (
                       <div className="interview-section">
-                        <h4>Interview Details</h4>
+                        <h4>
+                          Interview Details
+                        </h4>
                         <div className="interview-info">
                           <div className="interview-status">
                             {getInterviewStatusIcon(application.interviewSchedule)}
@@ -724,16 +748,16 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
                           </div>
                           <div className="interview-details">
                             <p><strong>Date & Time:</strong> {formatInterviewDate(application.interviewSchedule)}</p>
-                            <p><strong>Type:</strong> {application.interviewSchedule.interviewType ? 
-                              application.interviewSchedule.interviewType.charAt(0).toUpperCase() + 
-                              application.interviewSchedule.interviewType.slice(1).replace('-', ' ') 
+                            <p><strong>Type:</strong> {application.interviewSchedule.interviewType ?
+                              application.interviewSchedule.interviewType.charAt(0).toUpperCase() +
+                              application.interviewSchedule.interviewType.slice(1).replace('-', ' ')
                               : 'Unknown'}
                             </p>
                             {application.interviewSchedule.location && (
                               <p><strong>Location:</strong> {application.interviewSchedule.location}</p>
                             )}
                             {application.interviewSchedule.meetingLink && (
-                              <p><strong>Meeting Link:</strong> 
+                              <p><strong>Meeting Link:</strong>
                                 <a href={application.interviewSchedule.meetingLink} target="_blank" rel="noopener noreferrer" className="meeting-link">
                                   Join Interview
                                 </a>
@@ -768,12 +792,14 @@ const ApplicationManagement = ({ jobPost, onClose, onApplicationUpdate }) => {
 
                     {application.certifications && application.certifications.length > 0 ? (
                       <div className="certifications-section">
-                        <h4>Certifications</h4>
+                        <h4>
+                          Certifications ({application.certifications.length})
+                        </h4>
                         {application.certifications.map((cert, index) => (
                           <div key={index} className="certification-item">
                             <FileText size={16} />
                             <span>{cert.originalName || 'Certification'}</span>
-                            <button 
+                            <button
                               className="download-btn"
                               onClick={() => handleDownloadFile(cert)}
                             >
