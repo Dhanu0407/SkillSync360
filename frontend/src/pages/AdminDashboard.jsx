@@ -16,15 +16,8 @@ import CourseViewModal from '../components/admin/CourseViewModal.jsx'
 import InsightsReports from '../components/admin/InsightsReports.jsx'
 import ProjectsOverview from '../components/admin/ProjectsOverview.jsx'
 import PricingCards from '../components/admin/PricingCards.jsx'
-import ExternalLearningPlatforms from '../components/admin/ExternalLearningPlatforms.jsx'
 import AdminNotification from '../components/admin/AdminNotification.jsx'; // ✅ Import this at top
 import AdminChatbot from '../components/admin/AdminChatbot.jsx'
-
-// Inside your <Routes> section:
-<Route
-  path="/notifications"
-  element={<AdminNotification />}
-/>
 
 import { 
   Users, 
@@ -1241,7 +1234,6 @@ const handleDeleteResourceFromParent = async (resourceToDelete) => {
               activeTab={activeTab}
             />} />
             <Route path="/courses" element={renderCourses()} />
-            <Route path="/skills-learning" element={<ExternalLearningPlatforms />} />
             <Route path="/projects-overview" element={<ProjectsOverview />} />
             <Route path="/insights-reports" element={<InsightsReports />} />
              {/* <Route path="/notifications" element={
