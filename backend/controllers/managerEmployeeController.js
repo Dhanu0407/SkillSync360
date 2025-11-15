@@ -30,6 +30,7 @@ const getMyAssignedEmployees = async (req, res) => {
                     subrole: employee.subrole,
                     status: employee.status,
                     assignedManager: employee.assignedManager,
+                    skills: employee.skills || [],
                     profile: employeeProfile || null
                 };
             })
@@ -88,6 +89,7 @@ const getAssignedEmployeeById = async (req, res) => {
                 subrole: employee.subrole,
                 status: employee.status,
                 assignedManager: employee.assignedManager,
+                skills: employee.skills || [],
                 profile: employeeProfile || null
             }
         });

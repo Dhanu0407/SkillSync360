@@ -2225,12 +2225,17 @@ const loadDashboardData = async () => {
                     <span>{selectedEmployee.employeeId}</span>
                   </div>
                 )}
-                {selectedEmployee.profile?.skills && selectedEmployee.profile.skills.length > 0 && (
-                  <div className="detail-row">
-                    <strong>Skills:</strong>
-                    <span>{selectedEmployee.profile.skills.join(', ')}</span>
-                  </div>
-                )}
+                {(() => {
+                  const skills = selectedEmployee.skills || selectedEmployee.profile?.skills || [];
+                  return skills.length > 0 && (
+                    <div className="detail-row">
+                      <strong>Skills:</strong>
+                      <span>{skills.map(skill =>
+                        typeof skill === 'string' ? skill : skill.name
+                      ).join(', ')}</span>
+                    </div>
+                  );
+                })()}
               </div>
 
               {isEditMode && (
