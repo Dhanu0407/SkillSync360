@@ -357,7 +357,7 @@ const [editContent, setEditContent] = useState('')
         // Now upload and send using the fixed duration
         try {
           await sendVoiceFile(audioBlob, preciseSeconds)
-        } catch (e) {
+        } catch {
           // handled upstream
         } finally {
           setRecordSeconds(0)
@@ -872,6 +872,30 @@ const [editContent, setEditContent] = useState('')
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
+  const handleDownload = async (url, filename) => {
+    try {
+      const response = await fetch(url)
+      const blob = await response.blob()
+      const blobUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = blobUrl
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(blobUrl)
+    } catch (error) {
+      console.error('Download failed:', error)
+      // Fallback to direct download
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    }
+  }
+
   const handleDeleteMessage = async (messageId) => {
     try {
       await MessageService.deleteMessage(messageId)
@@ -1116,22 +1140,30 @@ const [editContent, setEditContent] = useState('')
                             {message.attachments.map((attachment, index) => (
                               <div key={index} className="employee-message-file">
                                 {attachment.type === 'image' ? (
-                                  <img 
-                                    src={attachment.url} 
-                                    alt="Attachment" 
-                                    className="employee-message-image"
-                                    onClick={() => window.open(attachment.url, '_blank')}
-                                  />
+                                  <div className="employee-message-image-container">
+                                    <img
+                                      src={attachment.url}
+                                      alt="Attachment"
+                                      className="employee-message-image"
+                                      onClick={() => handleDownload(attachment.url, attachment.originalName)}
+                                    />
+                                    {attachment.originalName && (
+                                      <span className="attachment-name">{attachment.originalName}</span>
+                                    )}
+                                  </div>
                                 ) : attachment.type === 'video' ? (
                                   <div className="employee-message-video">
-                                    <video 
-                                      src={attachment.url} 
-                                      controls 
+                                    <video
+                                      src={attachment.url}
+                                      controls
                                       className="video-player"
                                     />
                                     <div className="video-overlay">
                                       <Play size={24} />
                                     </div>
+                                    {attachment.originalName && (
+                                      <span className="attachment-name">{attachment.originalName}</span>
+                                    )}
                                   </div>
                                 ) : attachment.type === 'audio' || attachment.type === 'voice' ? (
                                   <div className="employee-message-audio">
@@ -1167,9 +1199,9 @@ const [editContent, setEditContent] = useState('')
                                         {attachment.size ? formatFileSize(attachment.size) : ''}
                                       </span>
                                     </div>
-                                    <button 
+                                    <button
                                       className="download-btn"
-                                      onClick={() => window.open(attachment.url, '_blank')}
+                                      onClick={() => handleDownload(attachment.url, attachment.originalName)}
                                     >
                                       <Download size={16} />
                                     </button>

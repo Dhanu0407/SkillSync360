@@ -934,10 +934,31 @@
   object-fit: cover;
 }
 
+.employee-message-image-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.attachment-name {
+  font-size: 0.8rem;
+  color: #6b7280;
+  text-align: center;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Video attachments */
 .employee-message-video {
   position: relative;
   max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
 .video-player {
