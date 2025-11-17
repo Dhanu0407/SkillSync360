@@ -2424,6 +2424,7 @@ function AnalyticsReports() {
   const [selectedBenchEmployeeId, setSelectedBenchEmployeeId] = useState('');
   const [selectedProjectForBench, setSelectedProjectForBench] = useState('');
   const [assignmentLoading, setAssignmentLoading] = useState(false);
+  const [benchFilterRole, setBenchFilterRole] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -2440,7 +2441,7 @@ function AnalyticsReports() {
         setProjectSummary(Array.isArray(summary) ? summary : []);
         setRoleFillRate(Array.isArray(roles) ? roles : []);
         setEmployees(Array.isArray(emps) ? emps : []);
-      } catch (e) {
+      } catch {
         if (cancelled) return;
         setError('Failed to load reports');
       } finally {
@@ -2449,7 +2450,7 @@ function AnalyticsReports() {
     }
     fetchReports();
     return () => { cancelled = true; };
-  }, [status]);
+  }, [status, filterRole]);
 
   // Auto-select first project for assigned employees card
   useEffect(() => {
@@ -2474,7 +2475,7 @@ function AnalyticsReports() {
           if (a?._id) assignedSet.add(String(a._id));
         });
       });
-      const unassigned = (employees || []).filter(emp => {
+      let unassigned = (employees || []).filter(emp => {
         const emailKey = emp?.email ? String(emp.email).toLowerCase() : undefined;
         const idKey = emp?._id ? String(emp._id) : undefined;
         if (emailKey && assignedSet.has(emailKey)) return false;
@@ -2482,13 +2483,19 @@ function AnalyticsReports() {
         return true;
       });
 
+      if (benchFilterRole) {
+        unassigned = unassigned.filter(emp => {
+          const role = emp.role || emp.position || emp.subrole || 'Employee';
+          return role.toLowerCase().includes(benchFilterRole.toLowerCase());
+        });
+      }
       if (unassigned.length > 0) console.log('Bench employees data structure:', unassigned.slice(0, 2));
       return unassigned;
     } catch (error) {
       console.error('Error filtering bench employees:', error);
       return [];
     }
-  }, [employees, projectSummary]);
+  }, [employees, projectSummary, benchFilterRole]);
 
   // Assign bench employee
   // const handleAssignBenchEmployee = async () => {
@@ -2886,8 +2893,8 @@ const handleAssignBenchEmployee = async () => {
       {/* Dropdown to filter unassigned employees by role */}
       <select
         className="input"
-        value={filterRole}
-        onChange={(e) => setFilterRole(e.target.value)}
+        value={benchFilterRole}
+        onChange={(e) => setBenchFilterRole(e.target.value)}
       >
         <option value="">All Roles</option>
         {[...new Set(

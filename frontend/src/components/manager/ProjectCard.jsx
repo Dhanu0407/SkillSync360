@@ -62,11 +62,12 @@ const ProjectCard = ({ project, onEdit, onDelete, onView }) => {
         </div>
         <div className="header-right">
           <div className="status-section">
-            <div className="status-badge">
+            <div className="status-badge" style={{ backgroundColor: getStatusColor(project.status), color: 'white', borderColor: getStatusColor(project.status) }}>
+              <span className="status-icon">{getStatusIcon(project.status)}</span>
               <span className="status-text">{project.status || 'Draft'}</span>
             </div>
             {project.priority && (
-              <div className="priority-badge">
+              <div className="priority-badge" style={{ backgroundColor: getPriorityColor(project.priority), color: 'white', borderColor: getPriorityColor(project.priority) }}>
                 {project.priority}
               </div>
             )}

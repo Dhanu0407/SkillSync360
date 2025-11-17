@@ -1102,7 +1102,7 @@
 // export default ManagerDashboard
 
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 import AuthService from '../services/AuthService.js'
@@ -1201,12 +1201,12 @@ function ManagerDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   
   // Get current tab from URL path
-  const getCurrentTab = () => {
+  const getCurrentTab = useCallback(() => {
     const path = location.pathname
     if (path === '/manager' || path === '/manager/') return 'dashboard'
     const tab = path.split('/manager/')[1]
     return tab || 'dashboard'
-  }
+  }, [location.pathname])
   
   const [activeTab, setActiveTab] = useState(getCurrentTab())
   const [dashboardData, setDashboardData] = useState({
@@ -1223,47 +1223,100 @@ function ManagerDashboard() {
   const [projects, setProjects] = useState([])
   const [recentProjects, setRecentProjects] = useState([])
   const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [filterStatus, setFilterStatus] = useState('all')
   const [employeeSearchTerm, setEmployeeSearchTerm] = useState('')
   const [employeeFilterStatus, setEmployeeFilterStatus] = useState('all')
   const [projectSearchTerm, setProjectSearchTerm] = useState('')
   const [projectFilterStatus, setProjectFilterStatus] = useState('all')
-  const [notificationSearchTerm, setNotificationSearchTerm] = useState('')
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [showSidebarProfileModal, setShowSidebarProfileModal] = useState(false)
   const [showProjectModal, setShowProjectModal] = useState(false)
   const [editingProject, setEditingProject] = useState(null)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [isViewMode, setIsViewMode] = useState(false)
-  const [managerProfile, setManagerProfile] = useState(null)
   const [showEmployeeModal, setShowEmployeeModal] = useState(false)
   const [selectedEmployee, setSelectedEmployee] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
 const [selectedRange, setSelectedRange] = useState("7D")
 
+  const loadDashboardData = useCallback(async (range) => {
+    try {
+      setLoading(true)
+      // Load all dashboard data in parallel
+      console.log('Loading dashboard data with range:', range);
+      // Fixed order to match destructuring
+      const [employeesData, notificationsData, projectsData, pendingCount, appliedCount, pendingApplicationsCount] = await Promise.all([
+        ManagerService.getMyEmployees(),
+        ManagerService.getNotifications(),
+        ManagerService.getProjects(range),
+        ManagerService.getPendingTalentApplicationsCount(),
+        ManagerService.getAppliedApplicationsCount(),
+        ManagerService.getPendingApplicationsCount()
+      ]);
+      console.log('Pending applications count:', pendingCount);
+      console.log('Applied applications count:', appliedCount);
+      console.log('Pending job applications count:', pendingApplicationsCount);
+
+      // Ensure data is always an array
+      const employees = Array.isArray(employeesData) ? employeesData : []
+      const notifications = Array.isArray(notificationsData) ? notificationsData : []
+      const projects = Array.isArray(projectsData) ? projectsData : []
+
+
+      setEmployees(employees)
+      setNotifications(notifications)
+      setProjects(projects)
+
+      // Get recent projects (last 3 projects sorted by creation date)
+      const recentProjects = projects
+        .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
+        .slice(0, 3)
+
+      setRecentProjects(recentProjects)
+
+      // Calculate dashboard metrics with proper status filtering
+      const activeProjectsCount = projects.filter(isProjectActive).length
+
+
+
+      const dashboardDataUpdate = {
+        totalEmployees: employees.length,
+        activeProjects: activeProjectsCount,
+        appliedApplications: appliedCount,
+        pendingApplications: pendingApplicationsCount,
+        totalCourses: 0, // Will be implemented when course data is available
+        notifications: notifications.filter(n => !n.isRead).length,
+        departments: 6 // Static for now
+      };
+      console.log('Setting dashboard data:', dashboardDataUpdate);
+      setDashboardData(dashboardDataUpdate);
+    } catch (error) {
+      console.error('Error loading dashboard data:', error)
+      // Set empty arrays on error
+      setEmployees([])
+      setNotifications([])
+      setProjects([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    const loadData = async () => {
-      const currentUser = AuthService.getCurrentUser();
-      setUser(currentUser);
-      await loadDashboardData();
-    };
-    loadData();
+    const currentUser = AuthService.getCurrentUser();
+    setUser(currentUser);
   }, []);
 
-  // Refetch data when selectedRange changes
+  // Refetch data when selectedRange changes or user is set
   useEffect(() => {
     if (user) {
-      loadDashboardData();
+      loadDashboardData(selectedRange);
     }
-  }, [selectedRange]);
+  }, [selectedRange, user, loadDashboardData]);
 
   // Sync activeTab with URL changes
   useEffect(() => {
     const newTab = getCurrentTab()
     setActiveTab(newTab)
-  }, [location.pathname])
+  }, [getCurrentTab])
 
   // Function to handle tab changes with navigation
   const handleTabChange = (tab) => {
@@ -1302,69 +1355,6 @@ const [selectedRange, setSelectedRange] = useState("7D")
       document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [sidebarOpen])
-const loadDashboardData = async () => {
-  try {
-    setLoading(true)
-    // Load all dashboard data in parallel
-    console.log('Loading dashboard data with range:', selectedRange);
-    // Fixed order to match destructuring
-    const [employeesData, notificationsData, projectsData, profileData, pendingCount, appliedCount, pendingApplicationsCount] = await Promise.all([
-      ManagerService.getMyEmployees(),
-      ManagerService.getNotifications(),
-      ManagerService.getProjects(selectedRange),
-      ManagerService.getMyProfile(),
-      ManagerService.getPendingTalentApplicationsCount(),
-      ManagerService.getAppliedApplicationsCount(),
-      ManagerService.getPendingApplicationsCount()
-    ]);
-    console.log('Pending applications count:', pendingCount);
-    console.log('Applied applications count:', appliedCount);
-    console.log('Pending job applications count:', pendingApplicationsCount);
-
-    // Ensure data is always an array
-    const employees = Array.isArray(employeesData) ? employeesData : []
-    const notifications = Array.isArray(notificationsData) ? notificationsData : []
-    const projects = Array.isArray(projectsData) ? projectsData : []
-
-
-      setEmployees(employees)
-      setNotifications(notifications)
-      setProjects(projects)
-      setManagerProfile(profileData)
-
-      // Get recent projects (last 3 projects sorted by creation date)
-      const recentProjects = projects
-        .sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at))
-        .slice(0, 3)
-
-      setRecentProjects(recentProjects)
-
-      // Calculate dashboard metrics with proper status filtering
-      const activeProjectsCount = projects.filter(isProjectActive).length
-
-
-
-      const dashboardDataUpdate = {
-        totalEmployees: employees.length,
-        activeProjects: activeProjectsCount,
-        appliedApplications: appliedCount,
-        pendingApplications: pendingApplicationsCount,
-        totalCourses: 0, // Will be implemented when course data is available
-        notifications: notifications.filter(n => !n.isRead).length,
-        departments: 6 // Static for now
-      };
-      console.log('Setting dashboard data:', dashboardDataUpdate);
-      setDashboardData(dashboardDataUpdate);
-    } catch (error) {
-      console.error('Error loading dashboard data:', error)
-      // Set empty arrays on error
-      setEmployees([])
-      setNotifications([])
-      setProjects([])
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleLogout = async () => {
     try {
@@ -1392,7 +1382,6 @@ const loadDashboardData = async () => {
       setEmployees([])
       setNotifications([])
       setProjects([])
-      setManagerProfile(null)
 
       // Small delay to ensure cleanup
       await new Promise(resolve => setTimeout(resolve, 100))
@@ -1413,36 +1402,10 @@ const loadDashboardData = async () => {
     setShowEmployeeModal(true)
   }
 
-  const handleEmployeeEdit = (employee) => {
-    setSelectedEmployee(employee)
-    setIsEditMode(true)
-    setShowEmployeeModal(true)
-  }
-
   const handleEmployeeModalClose = () => {
     setShowEmployeeModal(false)
     setSelectedEmployee(null)
     setIsEditMode(false)
-  }
-
-  const handleNotificationMarkAsRead = async (notificationId) => {
-    try {
-      await ManagerService.updateNotification(notificationId, { isRead: true })
-      setNotifications(prev =>
-        prev.map(n => n._id === notificationId ? { ...n, isRead: true } : n)
-      )
-    } catch (error) {
-      console.error('Error marking notification as read:', error)
-    }
-  }
-
-  const handleNotificationDelete = async (notificationId) => {
-    try {
-      await ManagerService.deleteNotification(notificationId)
-      setNotifications(prev => prev.filter(n => n._id !== notificationId))
-    } catch (error) {
-      console.error('Error deleting notification:', error)
-    }
   }
 
   const handleProjectView = (project) => {
@@ -1531,8 +1494,7 @@ const loadDashboardData = async () => {
     }
   }
 
-  const handleProfileUpdate = (updatedProfile) => {
-    setManagerProfile(updatedProfile)
+  const handleProfileUpdate = () => {
     setShowProfileModal(false)
   }
 
@@ -1540,8 +1502,7 @@ const loadDashboardData = async () => {
     setShowSidebarProfileModal(true)
   }
 
-  const handleSidebarProfileUpdate = (updatedProfile) => {
-    setManagerProfile(updatedProfile)
+  const handleSidebarProfileUpdate = () => {
     setShowSidebarProfileModal(false)
   }
 
@@ -1557,12 +1518,6 @@ const loadDashboardData = async () => {
     return matchesSearch && matchesFilter
   })
 
-
-  const filteredNotifications = (Array.isArray(notifications) ? notifications : []).filter(notification => {
-    const matchesSearch = notification.title?.toLowerCase().includes(notificationSearchTerm.toLowerCase()) ||
-      notification.message?.toLowerCase().includes(notificationSearchTerm.toLowerCase())
-    return matchesSearch
-  })
 
   const filteredProjects = (Array.isArray(projects) ? projects : []).filter(project => {
     const matchesSearch = project.title?.toLowerCase().includes(projectSearchTerm.toLowerCase()) ||
@@ -1929,10 +1884,6 @@ const loadDashboardData = async () => {
     </div>
   )
 
-  const renderNotifications = () => (
-    <NotificationPage />
-  )
-
   const renderProjects = () => (
     <div className="manager-page-container">
       <div className="manager-dashboard-header project-management">
@@ -2002,38 +1953,6 @@ const loadDashboardData = async () => {
     </div>
   )
 
-
-
-  const renderTalentDiscovery = () => (
-    <TalentDiscovery />
-  )
-
-  const renderInternalGigBoard = () => (
-    <InternalGigBoard />
-  )
-
-  const renderSettings = () => (
-    <div className="manager-page-container">
-      <ProfileManager
-        user={user}
-        onUpdate={(updatedProfile) => {
-          setUser(prev => ({ ...prev, ...updatedProfile }))
-        }}
-      />
-    </div>
-  )
-
-  const renderAnalytics = () => (
-    <div className="manager-page-container">
-      <AnalyticsReports />
-    </div>
-  )
-
-  const renderApplications = () => (
-    <div className="manager-page-container">
-      <InternalGigBoard />
-    </div>
-  )
 
 
   if (loading) {

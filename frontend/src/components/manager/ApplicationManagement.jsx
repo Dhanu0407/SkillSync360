@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   X,
@@ -134,11 +134,11 @@ const ApplicationManagement = ({ job, onBack }) => {
     if (jobPost) {
       loadApplications()
     }
-  }, [jobPost])
+  }, [jobPost, loadApplications])
 
   // Removed auto-refresh to prevent unexpected data refreshes
 
-  const loadApplications = async () => {
+  const loadApplications = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -167,9 +167,9 @@ const ApplicationManagement = ({ job, onBack }) => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [jobPost, applications, initialLoadRef, checkForApplicationChanges])
 
-  const checkForApplicationChanges = (newApplications) => {
+  const checkForApplicationChanges = useCallback((newApplications) => {
     if (!newApplications || !applications) return
     
     const currentApplications = applications
@@ -202,9 +202,9 @@ const ApplicationManagement = ({ job, onBack }) => {
       const message = `Application from ${change.applicantName} has been updated`
       showNotification(message, 'info')
     })
-  }
+  }, [applications, showNotification])
 
-  const showNotification = (message, type = 'info') => {
+  const showNotification = useCallback((message, type = 'info') => {
     const notification = {
       id: Date.now(),
       message,
@@ -218,7 +218,7 @@ const ApplicationManagement = ({ job, onBack }) => {
     setTimeout(() => {
       setNotifications(prev => prev.filter(n => n.id !== notification.id))
     }, 5000)
-  }
+  }, [])
 
   const handleApprove = async (application) => {
     if (!application) return

@@ -32,6 +32,123 @@ const ProjectChart = ({ projects = [], range = "7D" }) => {
   const [totalProjects, setTotalProjects] = useState(0)
 
   useEffect(() => {
+    const generateChartData = () => {
+      try {
+        setError(null)
+
+        const currentDate = new Date()
+        let timePeriods = []
+        let periodType = ''
+
+        // Determine time periods based on range
+        switch (range) {
+          case '7D':
+            // Last 7 days - daily breakdown
+            periodType = 'daily'
+            for (let i = 6; i >= 0; i--) {
+              const date = new Date(currentDate)
+              date.setDate(date.getDate() - i)
+              timePeriods.push({
+                name: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                fullName: date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+                date: date.getDate(),
+                month: date.getMonth(),
+                year: date.getFullYear(),
+                completed: 0,
+                active: 0,
+                pending: 0,
+                draft: 0
+              })
+            }
+            break
+
+          case '30D':
+            // Last 30 days - weekly breakdown
+            periodType = 'weekly'
+            for (let i = 3; i >= 0; i--) {
+              const weekStart = new Date(currentDate)
+              weekStart.setDate(weekStart.getDate() - (i * 7))
+              const weekEnd = new Date(weekStart)
+              weekEnd.setDate(weekEnd.getDate() + 6)
+
+              timePeriods.push({
+                name: `W${4 - i}`,
+                fullName: `${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+                weekStart: weekStart.getTime(),
+                weekEnd: weekEnd.getTime(),
+                completed: 0,
+                active: 0,
+                pending: 0,
+                draft: 0
+              })
+            }
+            break
+
+          case '90D':
+          default:
+            // Last 90 days - monthly breakdown (3 months)
+            periodType = 'monthly'
+            for (let i = 2; i >= 0; i--) {
+              const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
+              timePeriods.push({
+                name: date.toLocaleDateString('en-US', { month: 'short' }),
+                fullName: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                month: date.getMonth(),
+                year: date.getFullYear(),
+                completed: 0,
+                active: 0,
+                pending: 0,
+                draft: 0
+              })
+            }
+            break
+        }
+
+        // Count projects by status and time period
+        let totalCount = 0
+        projects.forEach(project => {
+          totalCount++
+          const projectDate = new Date(project.createdAt || project.created_at)
+          const projectTime = projectDate.getTime()
+
+          let periodData = null
+
+          if (periodType === 'daily') {
+            periodData = timePeriods.find(p =>
+              p.date === projectDate.getDate() &&
+              p.month === projectDate.getMonth() &&
+              p.year === projectDate.getFullYear()
+            )
+          } else if (periodType === 'weekly') {
+            periodData = timePeriods.find(p =>
+              projectTime >= p.weekStart && projectTime <= p.weekEnd
+            )
+          } else if (periodType === 'monthly') {
+            periodData = timePeriods.find(p =>
+              p.month === projectDate.getMonth() &&
+              p.year === projectDate.getFullYear()
+            )
+          }
+
+          if (periodData) {
+            const normalizedStatus = normalizeProjectStatus(project.status)
+            if (normalizedStatus === 'completed') periodData.completed++
+            else if (normalizedStatus === 'active') periodData.active++
+            else if (normalizedStatus === 'pending') periodData.pending++
+            else periodData.draft++
+          }
+        })
+
+        setTotalProjects(totalCount)
+        setChartData(timePeriods)
+        setLoading(false)
+      } catch (err) {
+        console.error('Error generating chart data:', err)
+        setError('Failed to process chart data')
+        setLoading(false)
+      }
+    }
+
     console.log('ProjectChart: Regenerating chart data for range:', range, 'with', projects.length, 'projects')
     if (projects.length > 0) {
       generateChartData()
@@ -39,123 +156,6 @@ const ProjectChart = ({ projects = [], range = "7D" }) => {
       setLoading(false)
     }
   }, [projects, range])
-
-  const generateChartData = () => {
-    try {
-      setError(null)
-
-      const currentDate = new Date()
-      let timePeriods = []
-      let periodType = ''
-
-      // Determine time periods based on range
-      switch (range) {
-        case '7D':
-          // Last 7 days - daily breakdown
-          periodType = 'daily'
-          for (let i = 6; i >= 0; i--) {
-            const date = new Date(currentDate)
-            date.setDate(date.getDate() - i)
-            timePeriods.push({
-              name: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-              fullName: date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
-              date: date.getDate(),
-              month: date.getMonth(),
-              year: date.getFullYear(),
-              completed: 0,
-              active: 0,
-              pending: 0,
-              draft: 0
-            })
-          }
-          break
-
-        case '30D':
-          // Last 30 days - weekly breakdown
-          periodType = 'weekly'
-          for (let i = 3; i >= 0; i--) {
-            const weekStart = new Date(currentDate)
-            weekStart.setDate(weekStart.getDate() - (i * 7))
-            const weekEnd = new Date(weekStart)
-            weekEnd.setDate(weekEnd.getDate() + 6)
-
-            timePeriods.push({
-              name: `W${4 - i}`,
-              fullName: `${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
-              weekStart: weekStart.getTime(),
-              weekEnd: weekEnd.getTime(),
-              completed: 0,
-              active: 0,
-              pending: 0,
-              draft: 0
-            })
-          }
-          break
-
-        case '90D':
-        default:
-          // Last 90 days - monthly breakdown (3 months)
-          periodType = 'monthly'
-          for (let i = 2; i >= 0; i--) {
-            const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
-            timePeriods.push({
-              name: date.toLocaleDateString('en-US', { month: 'short' }),
-              fullName: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-              month: date.getMonth(),
-              year: date.getFullYear(),
-              completed: 0,
-              active: 0,
-              pending: 0,
-              draft: 0
-            })
-          }
-          break
-      }
-
-      // Count projects by status and time period
-      let totalCount = 0
-      projects.forEach(project => {
-        totalCount++
-        const projectDate = new Date(project.createdAt || project.created_at)
-        const projectTime = projectDate.getTime()
-
-        let periodData = null
-
-        if (periodType === 'daily') {
-          periodData = timePeriods.find(p =>
-            p.date === projectDate.getDate() &&
-            p.month === projectDate.getMonth() &&
-            p.year === projectDate.getFullYear()
-          )
-        } else if (periodType === 'weekly') {
-          periodData = timePeriods.find(p =>
-            projectTime >= p.weekStart && projectTime <= p.weekEnd
-          )
-        } else if (periodType === 'monthly') {
-          periodData = timePeriods.find(p =>
-            p.month === projectDate.getMonth() &&
-            p.year === projectDate.getFullYear()
-          )
-        }
-
-        if (periodData) {
-          const normalizedStatus = normalizeProjectStatus(project.status)
-          if (normalizedStatus === 'completed') periodData.completed++
-          else if (normalizedStatus === 'active') periodData.active++
-          else if (normalizedStatus === 'pending') periodData.pending++
-          else periodData.draft++
-        }
-      })
-
-      setTotalProjects(totalCount)
-      setChartData(timePeriods)
-      setLoading(false)
-    } catch (err) {
-      console.error('Error generating chart data:', err)
-      setError('Failed to process chart data')
-      setLoading(false)
-    }
-  }
 
   if (loading) {
     return (

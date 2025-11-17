@@ -1289,6 +1289,7 @@ const Chat = () => {
   const [audioDurations, setAudioDurations] = useState({}) // messageId -> mm:ss
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null) // messageId to delete
   const [showEmojiPicker, setShowEmojiPicker] = useState(false) // Add emoji picker state
+  const loadedChatsRef = useRef(new Set()) // Track loaded chat IDs to avoid re-loading
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -1370,8 +1371,9 @@ const Chat = () => {
             if (chat) {
               selectedChatIdRef.current = chat._id
               setSelectedChat(chat)
-              if (!messages[lastSelectedId]) {
+              if (!loadedChatsRef.current.has(lastSelectedId)) {
                 loadMessages(lastSelectedId)
+                loadedChatsRef.current.add(lastSelectedId)
               }
             }
           }
@@ -1487,6 +1489,7 @@ const Chat = () => {
         ...prev,
         [userId]: unique
       }))
+      loadedChatsRef.current.add(userId)
 
       // After loading, update lastMessage and keep chat order by recent
       const last = (data && data.length > 0) ? data[data.length - 1] : null
@@ -1526,8 +1529,9 @@ const Chat = () => {
     selectedChatIdRef.current = chat._id
     try { localStorage.setItem('mgr_selected_chat_id', chat._id) } catch { /* ignore */ }
     setChats(prev => prev.map(c => c._id === chat._id ? { ...c, unreadCount: 0 } : c))
-    if (!messages[chat._id]) {
+    if (!loadedChatsRef.current.has(chat._id)) {
       loadMessages(chat._id)
+      loadedChatsRef.current.add(chat._id)
     }
   }
 
@@ -1698,20 +1702,19 @@ const Chat = () => {
       setSending(true)
 
       try {
-        const hasLargeFiles = selectedFiles.some(file => file.size > 5 * 1024 * 1024)
-        if (hasLargeFiles) {
-          setUploadProgress(0)
-          const progressInterval = setInterval(() => {
-            setUploadProgress(prev => {
-              if (prev >= 90) {
-                clearInterval(progressInterval)
-                return 90
-              }
-              return prev + 10
-            })
-          }, 200)
-        }
-        
+        setUploadProgress(0)
+
+        // Start progress increment
+        const progressInterval = setInterval(() => {
+          setUploadProgress(prev => {
+            if (prev >= 90) {
+              clearInterval(progressInterval)
+              return 90
+            }
+            return prev + 10
+          })
+        }, 200)
+
         const filePromises = selectedFiles.map(file => {
           return new Promise((resolve, reject) => {
             const reader = new FileReader()
@@ -1720,12 +1723,20 @@ const Chat = () => {
             reader.readAsDataURL(file)
           })
         })
-        
+
         const fileDataUrls = await Promise.all(filePromises)
-        
-        if (hasLargeFiles) {
-          setUploadProgress(100)
-        }
+
+        // Continue progress during sending
+        clearInterval(progressInterval)
+        let finalProgressInterval = setInterval(() => {
+          setUploadProgress(prev => {
+            if (prev >= 100) {
+              clearInterval(finalProgressInterval)
+              return 100
+            }
+            return prev + 10
+          })
+        }, 100)
         
         console.log('Sending message with attachments:', {
           receiverId: selectedChat._id,
@@ -1752,14 +1763,18 @@ const Chat = () => {
         }
         
         const response = await ManagerMessageService.sendMessage(
-          selectedChat._id, 
-          messageContent, 
+          selectedChat._id,
+          messageContent,
           messageType,
           null,
           fileDataUrls
         )
-        
+
         const newMessage = response?.data || response
+
+        // Clear progress intervals and set to 100%
+        clearInterval(finalProgressInterval)
+        setUploadProgress(100)
 
         setMessages(prev => {
           const existing = prev[selectedChat._id] || []

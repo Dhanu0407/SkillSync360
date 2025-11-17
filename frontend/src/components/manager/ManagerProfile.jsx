@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { 
   User, 
   Mail, 
@@ -18,18 +18,14 @@ import Swal from 'sweetalert2'
 import ManagerService from '../../services/ManagerService'
 import './ManagerProfile.css'
 
-const ManagerProfile = ({ user, onUpdate, onClose, isModal = false }) => {
+const ManagerProfile = ({ user, onUpdate, isModal = false }) => {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [formData, setFormData] = useState({})
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    loadProfile()
-  }, [])
-
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       setLoading(true)
       const profileData = await ManagerService.getMyProfile()
@@ -66,7 +62,11 @@ const ManagerProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [user])
+
+  useEffect(() => {
+    loadProfile()
+  }, [loadProfile])
 
   const handleInputChange = (e) => {
     const { name, value } = e.target

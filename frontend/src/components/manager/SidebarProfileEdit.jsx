@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { 
   User, 
   Mail, 
@@ -51,7 +51,7 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
 
   useEffect(() => {
     loadProfile()
-  }, [])
+  }, [loadProfile])
 
   // Maintain a stable object URL for local selected photo
   useEffect(() => {
@@ -64,7 +64,7 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
     }
   }, [formData.photo])
 
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       setLoading(true)
       const profileData = await ManagerService.getMyProfile()
@@ -99,7 +99,7 @@ const SidebarProfileEdit = ({ user, onUpdate, onClose }) => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [user])
 
   const handleInputChange = (e) => {
     const { name, value } = e.target

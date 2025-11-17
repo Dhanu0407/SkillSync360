@@ -105,19 +105,6 @@ const InternalGigBoard = () => {
     setEditingJob(null)
   }
 
-  const handleApplicationUpdate = async (jobId) => {
-    // Refresh application count for the specific job
-    try {
-      const applications = await JobService.getJobApplications(jobId)
-      setApplicationCounts(prev => ({
-        ...prev,
-        [jobId]: applications.length
-      }))
-    } catch (error) {
-      console.error(`Error refreshing applications for job ${jobId}:`, error)
-    }
-  }
-
   const filteredJobs = jobPosts.filter(job => {
     const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          job.position.toLowerCase().includes(searchTerm.toLowerCase()) ||

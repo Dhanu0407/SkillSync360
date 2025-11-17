@@ -32,7 +32,6 @@ const NotificationPage = () => {
   const [filterPriority, setFilterPriority] = useState('all')
   const [filterStatus, setFilterStatus] = useState('all')
   const [selectedNotifications, setSelectedNotifications] = useState([])
-  const [showBulkActions, setShowBulkActions] = useState(false)
 
   const uniqueTypes = useMemo(() => {
     const types = new Set(notifications.map(n => n.type).filter(type => type))
@@ -167,12 +166,11 @@ const NotificationPage = () => {
       await Promise.all(promises)
       
       setNotifications(prev =>
-        prev.map(n => 
+        prev.map(n =>
           selectedNotifications.includes(n._id) ? { ...n, isRead: true } : n
         )
       )
       setSelectedNotifications([])
-      setShowBulkActions(false)
     } catch (error) {
       console.error('Error bulk marking as read:', error)
     }
@@ -187,7 +185,6 @@ const NotificationPage = () => {
       
       setNotifications(prev => prev.filter(n => !selectedNotifications.includes(n._id)))
       setSelectedNotifications([])
-      setShowBulkActions(false)
     } catch (error) {
       console.error('Error bulk deleting:', error)
     }

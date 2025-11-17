@@ -21,16 +21,9 @@ import './Sidebar.css'
 
 const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfileClick }) => {
   const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [notificationCount, setNotificationCount] = useState(0)
   const [messageCount, setMessageCount] = useState(0)
-
-  useEffect(() => {
-    loadProfile()
-    loadNotificationCount()
-    loadMessageCount()
-  }, [])
 
   const loadNotificationCount = async () => {
     try {
@@ -52,6 +45,24 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
     }
   }
 
+  const loadProfile = async () => {
+    try {
+      const profileData = await ManagerService.getMyProfile()
+      setProfile(profileData)
+    } catch (error) {
+      console.error('Error loading profile:', error)
+    }
+  }
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await loadProfile()
+      await loadNotificationCount()
+      await loadMessageCount()
+    }
+    fetchData()
+  }, [])
+
   // Refresh notification count when notifications tab is clicked
   const handleNotificationClick = () => {
     setCurrentPage('notifications')
@@ -64,18 +75,6 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
     setCurrentPage('messages')
     loadMessageCount()
     if (onClose) onClose()
-  }
-
-  const loadProfile = async () => {
-    try {
-      setLoading(true)
-      const profileData = await ManagerService.getMyProfile()
-      setProfile(profileData)
-    } catch (error) {
-      console.error('Error loading profile:', error)
-    } finally {
-      setLoading(false)
-    }
   }
   const menuItems = [
     {

@@ -10,7 +10,12 @@ import './ManagerChatbot.css'
 const ManagerChatbot = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
-  const [messages, setMessages] = useState([])
+  const [messages, setMessages] = useState([{
+    id: 1,
+    type: 'bot',
+    content: "Hello! I'm your AI assistant. I can help you with team management, project tracking, and more. How can I assist you today?",
+    timestamp: new Date()
+  }])
   const [inputMessage, setInputMessage] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const messagesEndRef = useRef(null)
@@ -70,17 +75,6 @@ const ManagerChatbot = () => {
   }
 
 
-  // Initialize with welcome message
-  useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([{
-        id: 1,
-        type: 'bot',
-        content: "Hello! I'm your AI assistant. I can help you with team management, project tracking, and more. How can I assist you today?",
-        timestamp: new Date()
-      }])
-    }
-  }, [])
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
