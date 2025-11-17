@@ -994,7 +994,7 @@ div.gig-board div.modal-footer button.btn-secondary {
   padding: 1rem;
 }
 
-.modal-content {
+.modal-content1 {
   background: var(--bg-card, #ffffff);
   border-radius: 12px;
   max-width: 600px;
@@ -1007,7 +1007,7 @@ div.gig-board div.modal-footer button.btn-secondary {
 
 .modal-header {
   display: flex;
-  justify-content: space-between;
+ justify-content: space-between; 
   align-items: center;
   padding: 1.5rem;
   border-bottom: 1px solid var(--border-color, #e5e7eb);

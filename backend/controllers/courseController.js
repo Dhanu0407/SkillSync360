@@ -60,18 +60,18 @@ const createCourse = async (req, res) => {
     if (!title || !alphaWithSpaces.test(String(title).trim())) {
       return res.status(400).json({ message: 'Title must contain letters and spaces only' });
     }
-    // Description validation - allow all characters, check word count and minimum length
+    // Description validation - require minimum 50 words and maximum 200 words
     if (!description || !String(description).trim()) {
       return res.status(400).json({ message: 'Description is required' });
     }
     const descriptionTrimmed = String(description).trim();
-    if (descriptionTrimmed.length < 10) {
-      return res.status(400).json({ message: 'Description must be at least 10 characters' });
-    }
     // Count words in description (split by whitespace)
     const wordCount = descriptionTrimmed.split(/\s+/).filter(word => word.length > 0).length;
-    if (wordCount > 50) {
-      return res.status(400).json({ message: 'Description cannot exceed 50 words' });
+    if (wordCount < 50) {
+      return res.status(400).json({ message: `Description must have at least 50 words (currently ${wordCount} words)` });
+    }
+    if (wordCount > 200) {
+      return res.status(400).json({ message: `Description cannot exceed 200 words (currently ${wordCount} words)` });
     }
     // Validate duration - can be a string like "40 hour" or "4 week" or "2 months"
     // or just a number for backward compatibility
@@ -404,13 +404,13 @@ const updateCourse = async (req, res) => {
         return res.status(400).json({ message: 'Description is required' });
       }
       const descriptionTrimmed = description.trim();
-      if (descriptionTrimmed.length < 10) {
-        return res.status(400).json({ message: 'Description must be at least 10 characters' });
-      }
       // Count words in description (split by whitespace)
       const wordCount = descriptionTrimmed.split(/\s+/).filter(word => word.length > 0).length;
-      if (wordCount > 50) {
-        return res.status(400).json({ message: 'Description cannot exceed 50 words' });
+      if (wordCount < 50) {
+        return res.status(400).json({ message: `Description must have at least 50 words (currently ${wordCount} words)` });
+      }
+      if (wordCount > 200) {
+        return res.status(400).json({ message: `Description cannot exceed 200 words (currently ${wordCount} words)` });
       }
       course.description = descriptionTrimmed;
     }

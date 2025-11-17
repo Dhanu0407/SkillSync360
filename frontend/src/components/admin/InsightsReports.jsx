@@ -361,7 +361,7 @@ const InsightsReports = () => {
       {/* Header */}
       <div className="insights-header">
         <div className="insights-header-left">
-          <h2>Insights & Reports</h2>
+          <h1>Insights & Reports</h1>
           <p>Comprehensive analytics and reporting for data-driven decisions</p>
           {lastUpdated && (
             <div className="insights-last-updated">
@@ -681,19 +681,19 @@ const InsightsReports = () => {
                       <div className="insights-dept-stats">
                         <div className="insights-dept-stat">
                           <span className="insights-dept-stat-label">Projects:</span>
-                          <span className="insights-dept-stat-value">{dept.totalProjects}</span>
+                          <span className="insights-dept-stat-value">{dept.totalProjects ?? 0}</span>
                         </div>
                         <div className="insights-dept-stat">
                           <span className="insights-dept-stat-label">Certifications:</span>
-                          <span className="insights-dept-stat-value">{dept.totalCertifications}</span>
+                          <span className="insights-dept-stat-value">{dept.totalCertifications ?? 0}</span>
                         </div>
                         <div className="insights-dept-stat">
                           <span className="insights-dept-stat-label">Completed Projects:</span>
-                          <span className="insights-dept-stat-value">{dept.employees.reduce((sum, emp) => sum + emp.completedProjects, 0)}</span>
+                          <span className="insights-dept-stat-value">{dept.totalCompletedProjects ?? dept.employees?.reduce((sum, emp) => sum + (emp.completedProjects || 0), 0) ?? 0}</span>
                         </div>
                         <div className="insights-dept-stat">
                           <span className="insights-dept-stat-label">Avg Experience:</span>
-                          <span className="insights-dept-stat-value">{dept.averageExperience}y</span>
+                          <span className="insights-dept-stat-value">{dept.averageExperience ? `${dept.averageExperience}y` : '0y'}</span>
                         </div>
                       </div>
                       <div className="insights-dept-performance">

@@ -770,7 +770,6 @@ body {
   padding: 1.5rem;
   border: 1px solid var(--border-color);
   transition: all 0.3s ease;
-  position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -786,18 +785,11 @@ body {
 .admin-stat-card.primary {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  position: relative;
   overflow: hidden;
 }
 
 .admin-stat-card.primary::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gradient-primary-horizontal);
+  display: none;
 }
 
 .admin-stat-header {

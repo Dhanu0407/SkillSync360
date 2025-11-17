@@ -1429,3 +1429,30 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+
+
+
+/* --- FIX country dropdown clipping (react-select or custom dropdown) --- */
+.employee-form-group {
+  overflow: visible !important;
+}
+
+.employee-profile-section {
+  overflow: visible !important;
+}
+
+.employee-profile-content {
+  overflow: visible !important;
+}
+
+.employee-profile {
+  overflow: visible !important;
+}
+
+/* Ensure dropdown menu pops above */
+.select__menu {
+  z-index: 9999 !important;
+}
+.select__menu {
+  position: absolute !important;
+}

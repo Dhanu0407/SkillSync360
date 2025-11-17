@@ -628,6 +628,7 @@ const getDepartmentalView = async (req, res) => {
           totalEmployees: 0,
           totalProjects: 0,
           totalCertifications: 0,
+          totalCompletedProjects: 0,
           averageExperience: 0,
           skillCount: 0,
           performance: {
@@ -664,12 +665,35 @@ const getDepartmentalView = async (req, res) => {
         ? Math.round(dept.employees.reduce((sum, emp) => sum + emp.experience, 0) / dept.employees.length * 10) / 10
         : 0;
       
-      // Count projects per department
-      dept.totalProjects = projects.filter(project => 
-        project.assignedEmployees.some(empId => 
-          dept.employees.some(emp => emp.id.toString() === empId.toString())
-        )
+      // Count projects per department - check if any employee's userId is in assignedEmployees
+      dept.totalProjects = projects.filter(project => {
+        if (!project.assignedEmployees || project.assignedEmployees.length === 0) return false;
+        return dept.employees.some(emp => {
+          // Find the employee record to get userId
+          const employeeRecord = employees.find(e => e._id.toString() === emp.id.toString());
+          if (!employeeRecord || !employeeRecord.userId) return false;
+          return project.assignedEmployees.some(assignedUserId => 
+            assignedUserId.toString() === employeeRecord.userId._id.toString()
+          );
+        });
+      }).length;
+      
+      // Count completed projects for this department
+      const completedProjectsCount = projects.filter(project => 
+        project.status === 'Completed' && 
+        project.assignedEmployees && 
+        project.assignedEmployees.length > 0 &&
+        dept.employees.some(emp => {
+          const employeeRecord = employees.find(e => e._id.toString() === emp.id.toString());
+          if (!employeeRecord || !employeeRecord.userId) return false;
+          return project.assignedEmployees.some(assignedUserId => 
+            assignedUserId.toString() === employeeRecord.userId._id.toString()
+          );
+        })
       ).length;
+      
+      // Store completed projects count in department data
+      dept.totalCompletedProjects = completedProjectsCount;
       
       // Performance categorization based on skills, certifications, and completed projects
       dept.employees.forEach(emp => {
