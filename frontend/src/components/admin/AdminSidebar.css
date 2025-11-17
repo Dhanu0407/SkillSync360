@@ -284,22 +284,49 @@
   display: none;
 }
 
-/* Responsive Design */
+/* Responsive Design - Comprehensive Mobile Support */
+
+/* Tablet (1024px) */
+@media (max-width: 1024px) {
+  .admin-sidebar {
+    width: 260px;
+  }
+
+  .admin-sidebar-nav {
+    padding: 0.5rem 30px 6rem 0;
+  }
+
+  .admin-nav-link {
+    padding: 0.7rem 0.875rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Mobile devices (768px) */
 @media (max-width: 768px) {
   .admin-sidebar {
-    transform: translateX(-100%);
-  }
-  
-  .admin-sidebar.open {
-    transform: translateX(0);
+    position: fixed;
+    transform: none;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+    height: 100vh;
+    top: 0;
+    left: 0;
+    z-index: 1001;
   }
   
   .admin-sidebar-close {
     display: block;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
   }
   
   .admin-sidebar-header {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem 1rem;
+    padding-right: 3rem;
   }
   
   .admin-user-profile-header {
@@ -307,16 +334,175 @@
   }
   
   .admin-profile-avatar {
-    width: 50px;
-    height: 50px;
-    font-size: 1.25rem;
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+
+  .admin-avatar-placeholder {
+    font-size: 1.3rem;
   }
   
   .admin-profile-info h3 {
-    font-size: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .admin-profile-info p {
+    font-size: 0.8rem;
+  }
+
+  .admin-sidebar-nav {
+    padding: 0.5rem 20px 6rem 0;
+  }
+
+  .admin-nav-item {
+    margin: 0.1rem 0.75rem;
+  }
+
+  .admin-nav-link {
+    padding: 0.7rem 0.875rem;
+    font-size: 0.875rem;
+    gap: 0.625rem;
+  }
+
+  .admin-sidebar .nav-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .admin-sidebar-footer {
+    padding: 0.875rem;
+  }
+
+  .admin-logout-btn {
+    padding: 0.7rem 0.875rem !important;
+    font-size: 0.85rem !important;
+  }
+
+  .notification-inline-count {
+    min-width: 16px;
+    height: 16px;
+    font-size: 10px;
   }
 }
 
+/* Small mobile devices (480px) */
+@media (max-width: 480px) {
+  .admin-sidebar {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .admin-sidebar-header {
+    padding: 1rem 0.875rem;
+    padding-right: 2.5rem;
+  }
+
+  .admin-user-profile-header {
+    gap: 0.625rem;
+  }
+
+  .admin-profile-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  .admin-avatar-placeholder {
+    font-size: 1.2rem;
+  }
+
+  .admin-profile-info h3 {
+    font-size: 0.9rem;
+  }
+
+  .admin-profile-info p {
+    font-size: 0.75rem;
+  }
+
+  .admin-sidebar-close {
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.4rem;
+  }
+
+  .admin-sidebar-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .admin-sidebar-nav {
+    padding: 0.5rem 15px 6rem 0;
+  }
+
+  .admin-nav-item {
+    margin: 0.1rem 0.5rem;
+  }
+
+  .admin-nav-link {
+    padding: 0.625rem 0.75rem;
+    font-size: 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .admin-sidebar .nav-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin-sidebar-footer {
+    padding: 0.75rem;
+  }
+
+  .admin-logout-btn {
+    padding: 0.625rem 0.75rem !important;
+    font-size: 0.8rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .admin-logout-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .admin-profile-modal {
+    width: 95%;
+    max-width: 95%;
+    padding: 15px;
+  }
+
+  .modal-close-btn {
+    top: 20px;
+    right: 10px;
+  }
+}
+
+/* Extra small devices (360px) */
+@media (max-width: 360px) {
+  .admin-profile-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 0.95rem;
+  }
+
+  .admin-avatar-placeholder {
+    font-size: 1.1rem;
+  }
+
+  .admin-profile-info h3 {
+    font-size: 0.85rem;
+  }
+
+  .admin-nav-link {
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8rem;
+  }
+
+  .admin-sidebar .nav-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
 
 /* Focus states for accessibility */
 .admin-nav-link:focus,
@@ -330,13 +516,6 @@
 .admin-sidebar {
   height: 100vh;
   max-height: 100vh;
-}
-
-/* Mobile improvements */
-@media (max-width: 768px) {
-  .admin-sidebar-footer {
-    padding: 1rem;
-  }
 }
 /* 🔔 Notification count badge */
 .notification-badge {

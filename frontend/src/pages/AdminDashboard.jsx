@@ -192,17 +192,41 @@ function AdminDashboard() {
     }
   }
 
-  // Close sidebar on mobile when clicking outside
+  // Close sidebar on mobile when clicking outside or on overlay
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (sidebarOpen && !event.target.closest('.admin-sidebar') && !event.target.closest('.menu-btn')) {
-        setSidebarOpen(false)
+      if (sidebarOpen) {
+        // Don't close if clicking on sidebar, menu button, or sidebar container
+        const isClickOnSidebar = event.target.closest('.admin-sidebar') || 
+                                 event.target.closest('.admin-sidebar-container')
+        const isClickOnMenuBtn = event.target.closest('.menu-btn')
+        
+        if (!isClickOnSidebar && !isClickOnMenuBtn) {
+          setSidebarOpen(false)
+        }
       }
     }
 
+    // Handle both mouse and touch events for better mobile support
     document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+    
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [sidebarOpen])
+
+  // Prevent body scroll when sidebar is open on mobile
+  useEffect(() => {
+    if (sidebarOpen && window.innerWidth <= 768) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    
+    return () => {
+      document.body.style.overflow = ''
     }
   }, [sidebarOpen])
 
@@ -1205,9 +1229,18 @@ const handleDeleteResourceFromParent = async (resourceToDelete) => {
       <button
         className="menu-btn"
         onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle menu"
       >
         <Menu size={24} />
       </button>
+
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
       {/* Sidebar */}
       <div className={`admin-sidebar-container ${sidebarOpen ? 'open' : ''}`}>

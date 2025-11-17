@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Swal from 'sweetalert2'
 import { 
   Users, 
@@ -281,6 +281,20 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
     )
   }
 
+  const userStats = useMemo(() => {
+    const total = users.length
+    const activeCount = users.filter(user => user.status === 'Active').length
+    const employeeCount = users.filter(user => user.role === 'Employee').length
+    const managerCount = users.filter(user => user.role === 'Manager').length
+
+    return {
+      total,
+      active: activeCount,
+      employees: employeeCount,
+      managers: managerCount
+    }
+  }, [users])
+
   if (loading) {
     return (
       <div className="user-management">
@@ -294,18 +308,25 @@ const UserManagement = ({ onUserEdit, onUserDelete, onUserView, onUserCreate, ac
 
   return (
     <div className="user-management">
-      {/* Header */}
-      <div className="user-management-header">
-        <div className="header-left">
-          <h2>{activeTab === 'employees' ? 'Employee Management' : 'All User Management'}</h2>
-          <p>{activeTab === 'employees' ? 'Manage employees and their access permissions' : 'Manage all users, roles, and access permissions'}</p>
+      {/* Hero */}
+      <div className={`user-management-hero ${activeTab === 'employees' ? 'employee-view' : 'all-users-view'}`}>
+        <div className="hero-content">
+          <div className="hero-title">
+            <span className="hero-badge">
+              <Users size={14} />
+              {activeTab === 'employees' ? 'Team Directory' : 'Organization'}
+            </span>
+            <h1>{activeTab === 'employees' ? 'Employee Management' : 'All User Management'}</h1>
+            <p>{activeTab === 'employees' ? 'Oversee employee access, roles, and performance indicators.' : 'Manage every user, tailor roles, and keep your organization aligned.'}</p>
+          </div>
+          <div className="hero-actions">
+            <button className="btn-primary" onClick={onUserCreate}>
+              <Plus size={20} />
+              {activeTab === 'employees' ? 'Add Employee' : 'Add User'}
+            </button>
+          </div>
         </div>
-        <div className="header-right">
-          <button className="btn-primary" onClick={onUserCreate}>
-            <Plus size={20} />
-            Add User
-          </button>
-        </div>
+
       </div>
 
       {/* Filters and Search */}
