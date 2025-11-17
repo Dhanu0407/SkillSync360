@@ -1,0 +1,297 @@
+/* PricingSection.css — BEM-style subclass structure (no :root variables) */
+
+/* Section layout */
+.pricing-section {
+  position: relative;
+  padding: 4px -20px -64px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbfffe 0%, #f1fffb 100%);
+  min-height: 72vh;
+}
+
+/* Decorative background (non-interactive) */
+.pricing-section__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 10% 10%, rgba(46,212,195,0.06), transparent 8%),
+              radial-gradient(circle at 90% 80%, rgba(7,142,134,0.035), transparent 12%);
+}
+
+/* Inner content */
+.pricing-section__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1220px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 18px;
+}
+
+/* Back button */
+.pricing-section__back {
+  display: flex;
+  justify-content: flex-start;
+  margin: 90px 0 50px;
+}
+
+
+.pricing-section__back-btn {
+
+    position: relative; /* keep it in the document flow */
+  top: 80px !important;          /* ← change this value to move the button down */
+  transition: top 180ms ease, transform 180ms ease, box-shadow 220ms ease;
+  background: linear-gradient(90deg, #14b8a6, #2ed4c3);
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(10,150,140,0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pricing-section__back-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 36px rgba(10,150,140,0.18);
+}
+
+/* Header */
+.pricing-section__header {
+  padding-top: 18px;
+}
+
+.pricing-section__heading {
+  font-size: clamp(26px, 3.6vw, 36px);
+  color: #0fa89d;
+  margin: 6px 0 8px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pricing-section__subcopy {
+  margin: 20px auto 28px;
+  max-width: 720px;
+  color: #6f9b98;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* Plans grid */
+.pricing-section__plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: 26px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .pricing-section__plans { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+}
+
+@media (max-width: 720px) {
+  .pricing-section__plans { grid-template-columns: 1fr; gap: 18px; }
+}
+
+/* Plan card base */
+.pricing-section__plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255,255,255,0.98);
+  border-radius: 16px;
+  border: 1px solid rgba(14,140,129,0.08);
+  padding: 28px;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(12,60,55,0.06);
+  min-height: 340px;
+  transition: transform 0.35s cubic-bezier(.16,.84,.3,1), box-shadow 0.35s cubic-bezier(.16,.84,.3,1), border-color 0.35s ease;
+  isolation: isolate;
+  z-index: 1;
+}
+
+/* Hover state */
+.pricing-section__plan:hover {
+  transform: translateY(-10px) scale(1.01);
+  box-shadow: 0 25px 60px rgba(10,150,140,0.22);
+  border-color: rgba(46,212,195,0.4);
+  z-index: 6;
+}
+
+.pricing-section__plan:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 2px solid rgba(46,212,195,0.28);
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+/* Highlighted modifier */
+.pricing-section__plan--highlighted {
+  background: linear-gradient(180deg, #ffffff, #faffff);
+  border: 1px solid rgba(10,140,122,0.18);
+  box-shadow: 0 25px 60px rgba(10,150,140,0.22);
+}
+
+.pricing-section__plan--highlighted:hover {
+  transform: translateY(-14px) scale(1.02);
+  box-shadow: 0 35px 80px rgba(10,150,140,0.3);
+  border-color: #0fa89d;
+}
+
+/* Badge */
+.pricing-section__badge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #14b8a6, #2ed4c3);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(10,150,140,0.15);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pricing-section__plan--highlighted .pricing-section__badge {
+  background: linear-gradient(90deg, #0fa89d, #2ed4c3);
+}
+
+/* Typography */
+.pricing-section__plan-title {
+  font-size: 18px;
+  color: #074c48;
+  font-weight: 700;
+  margin-top: 50px; /* for badge */
+  margin-bottom: 4px;
+}
+
+.pricing-section__plan-sub {
+  color: #6f9b98;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.pricing-section__plan-price .pricing-section__amount {
+  font-weight: 800;
+  font-size: 34px;
+  color: #0fa89d;
+}
+
+.pricing-section__plan-price .pricing-section__per {
+  color: #6f9b98;
+  margin-left: 8px;
+  font-size: 13px;
+}
+
+/* Features */
+.pricing-section__features {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 20px;
+  color: #296e66;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pricing-section__feature {
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.pricing-section__feature::before {
+  content: "✓";
+  color: #0fa89d;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+/* CTA area */
+.pricing-section__cta {
+  margin-top: auto;
+  display: flex;
+  gap: 10px;
+}
+
+/* Buttons */
+.pricing-section__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 180ms ease, box-shadow 220ms ease;
+  text-decoration: none;
+}
+
+.pricing-section__btn--gradient {
+  background: linear-gradient(90deg, #078e86, #2ed4c3);
+  color: #fff;
+  box-shadow: 0 8px 26px rgba(10,150,140,0.14);
+}
+
+.pricing-section__btn--gradient:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 36px rgba(10,150,140,0.22);
+}
+
+.pricing-section__btn--secondary {
+  background: white;
+  border: 1.5px solid rgba(7,76,72,0.06);
+  padding: 10px 14px;
+  color: #074c48;
+  box-shadow: 0 6px 18px rgba(7,76,72,0.06);
+}
+
+.pricing-section__btn--secondary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(7,76,72,0.10);
+  background: #ffffff;
+  border-color: rgba(7,76,72,0.18);
+}
+
+
+.pricing-section__btn--outline {
+  background: transparent;
+  border: 1.5px solid rgba(7,76,72,0.08);
+  color: #074c48;
+  padding: 10px 14px;
+}
+
+/* Note */
+.pricing-section__note {
+  margin-top: 28px;
+  color: #6f9b98;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .pricing-section__inner { padding: 10px 8px; }
+  .pricing-section__plan { min-height: auto; }
+  .pricing-section { padding-top: 96px; }
+}
+
+@media (max-width: 420px) {
+  .pricing-section__plan:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(12,60,55,0.06);
+  }
+  .pricing-section__plan-title { margin-top: 40px; }
+}
+
+/* Ensure decorative layer doesn't intercept clicks */
+.pricing-section__bg { pointer-events: none; z-index: 0; }
+.pricing-section__inner { position: relative; z-index: 3; }
+.pricing-section__btn { position: relative; z-index: 6; }
