@@ -1,141 +1,312 @@
-import React, { useState, useEffect } from 'react'
-import { User, Mail, Phone, MapPin, Calendar, Award, Upload, Save, X } from 'lucide-react'
-import ManagerService from '../../services/ManagerService.js'
-import './ProfileManager.css'
+import React, { useState, useEffect, useRef } from "react";
+import { Award, Upload, Save, X } from "lucide-react";
+import ManagerService from "../../services/ManagerService.js";
+import "./ProfileManager.css";
 
 const ProfileManager = ({ user, onUpdate }) => {
   const [profile, setProfile] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    position: '',
-    department: '',
-    location: '',
-    bio: '',
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    position: "",
+    department: "",
+    location: "",
+    bio: "",
     skills: [],
     photo: null,
-    resume: null
-  })
-  const [loading, setLoading] = useState(false)
-  const [editing, setEditing] = useState(false)
-  const [newSkill, setNewSkill] = useState('')
+    resume: null,
+  });
+  const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [newSkill, setNewSkill] = useState("");
 
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [resumePreview, setResumePreview] = useState(null);
+  const photoInputRef = useRef(null);
+  const resumeInputRef = useRef(null);
+
+  const getManagerProfile = async () => {
+    try {
+      const ManagerProf = await ManagerService.getMyProfile();
+      // if server returns an object wrapper, adjust accordingly in ManagerService,
+      // but this tries to be flexible (accept direct profile or { profile }).
+      // prefer ManagerProf.photo.url or ManagerProf.photo
+      const prof = ManagerProf?.profile ?? ManagerProf;
+      if (prof) {
+        if (prof.photo?.url) {
+          setProfile((prev) => ({ ...prev, photo: prof.photo }));
+          setPhotoPreview(prof.photo.url || null);
+        } else if (typeof prof.photo === "string") {
+          setPhotoPreview(prof.photo);
+          setProfile((prev) => ({ ...prev, photo: prof.photo }));
+        }
+
+        if (prof.resume?.url) {
+          setProfile((prev) => ({ ...prev, resume: prof.resume }));
+          setResumePreview(prof.resume.url || null);
+        } else if (typeof prof.resume === "string") {
+          setProfile((prev) => ({ ...prev, resume: prof.resume }));
+          setResumePreview(prof.resume);
+        }
+      }
+    } catch (err) {
+      console.error("getMyProfile error:", err);
+    }
+  };
+
+  // initialize from user prop
   useEffect(() => {
     if (user) {
       setProfile({
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        email: user.email || '',
-        phone: user.phone || '',
-        position: user.position || '',
-        department: user.department || '',
-        location: user.location || '',
-        bio: user.bio || '',
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        position: user.position || "",
+        department: user.department || "",
+        location: user.location || "",
+        bio: user.bio || "",
         skills: user.skills || [],
         photo: user.photo || null,
-        resume: user.resume || null
-      })
+        resume: user.resume || null,
+      });
+
+      // initialize previews from user if present
+      const pUrl =
+        user?.photo?.url ||
+        (typeof user?.photo === "string" ? user.photo : null);
+      setPhotoPreview(pUrl || null);
+
+      const rUrl =
+        user?.resume?.url ||
+        (typeof user?.resume === "string" ? user.resume : null);
+      setResumePreview(rUrl || null);
+
+      getManagerProfile();
     }
-  }, [user])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // cleanup blob URLs on unmount
+  useEffect(() => {
+    return () => {
+      if (
+        photoPreview &&
+        photoPreview.startsWith &&
+        photoPreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(photoPreview);
+        } catch (e) {}
+      }
+      if (
+        resumePreview &&
+        resumePreview.startsWith &&
+        resumePreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(resumePreview);
+        } catch (e) {}
+      }
+    };
+  }, [photoPreview, resumePreview]);
 
   const handleInputChange = (field, value) => {
-    setProfile(prev => ({
+    setProfile((prev) => ({
       ...prev,
-      [field]: value
-    }))
-  }
+      [field]: value,
+    }));
+  };
 
   const handleAddSkill = () => {
     if (newSkill.trim() && !profile.skills.includes(newSkill.trim())) {
-      setProfile(prev => ({
+      setProfile((prev) => ({
         ...prev,
-        skills: [...prev.skills, newSkill.trim()]
-      }))
-      setNewSkill('')
+        skills: [...prev.skills, newSkill.trim()],
+      }));
+      setNewSkill("");
     }
-  }
+  };
 
   const handleRemoveSkill = (skillToRemove) => {
-    setProfile(prev => ({
+    setProfile((prev) => ({
       ...prev,
-      skills: prev.skills.filter(skill => skill !== skillToRemove)
-    }))
-  }
+      skills: prev.skills.filter((skill) => skill !== skillToRemove),
+    }));
+  };
 
+  // File handler now supports immediate preview for photo and resume
   const handleFileChange = (field, file) => {
-    setProfile(prev => ({
+    if (!file) return;
+
+    setProfile((prev) => ({
       ...prev,
-      [field]: file
-    }))
-  }
+      [field]: file,
+    }));
+
+    if (field === "photo") {
+      // revoke previous blob url if any
+      if (
+        photoPreview &&
+        photoPreview.startsWith &&
+        photoPreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(photoPreview);
+        } catch (e) {}
+      }
+      const url = URL.createObjectURL(file);
+      setPhotoPreview(url);
+    }
+
+    if (field === "resume") {
+      // revoke previous resume blob if any
+      if (
+        resumePreview &&
+        resumePreview.startsWith &&
+        resumePreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(resumePreview);
+        } catch (e) {}
+      }
+      const url = URL.createObjectURL(file);
+      setResumePreview(url);
+    }
+  };
+
+  // Remove photo immediately in UI (user clicked remove)
+  const handleRemovePhoto = () => {
+    // revoke any blob url
+    if (
+      photoPreview &&
+      photoPreview.startsWith &&
+      photoPreview.startsWith("blob:")
+    ) {
+      try {
+        URL.revokeObjectURL(photoPreview);
+      } catch (e) {}
+    }
+    setPhotoPreview(null);
+    // mark profile.photo as null so UI and subsequent save reflect removal
+    setProfile((prev) => ({ ...prev, photo: null, removePhoto: true }));
+    if (photoInputRef.current) photoInputRef.current.value = "";
+  };
+
+  // Remove resume immediately in UI (user clicked remove)
+  const handleRemoveResume = () => {
+    if (
+      resumePreview &&
+      resumePreview.startsWith &&
+      resumePreview.startsWith("blob:")
+    ) {
+      try {
+        URL.revokeObjectURL(resumePreview);
+      } catch (e) {}
+    }
+    setResumePreview(null);
+    setProfile((prev) => ({ ...prev, resume: null, removeResume: true }));
+    if (resumeInputRef.current) resumeInputRef.current.value = "";
+  };
+
+  const sanitizeName = (value) => {
+    return value.replace(/[^A-Za-z\s]/g, "");
+  };
 
   const handleSave = async () => {
     try {
-      setLoading(true)
-      await ManagerService.updateMyProfile(profile)
-      setEditing(false)
+      setLoading(true);
+
+      await ManagerService.updateMyProfile(profile);
+      setEditing(false);
       if (onUpdate) {
-        onUpdate(profile)
+        onUpdate(profile);
       }
     } catch (error) {
-      console.error('Error updating profile:', error)
+      console.error("Error updating profile:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleCancel = () => {
     setProfile({
-      firstName: user.firstName || '',
-      lastName: user.lastName || '',
-      email: user.email || '',
-      phone: user.phone || '',
-      position: user.position || '',
-      department: user.department || '',
-      location: user.location || '',
-      bio: user.bio || '',
+      firstName: user.firstName || "",
+      lastName: user.lastName || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      position: user.position || "",
+      department: user.department || "",
+      location: user.location || "",
+      bio: user.bio || "",
       skills: user.skills || [],
       photo: user.photo || null,
-      resume: user.resume || null
-    })
-    setEditing(false)
-  }
+      resume: user.resume || null,
+    });
+    getManagerProfile();
+    setEditing(false);
+  };
 
   return (
     <div className="profile-manager">
       <div className="profile-header">
         <div className="profile-avatar-section">
           <div className="profile-avatar">
-            {profile.photo ? (
-              <img src={profile.photo} alt={`${profile.firstName} ${profile.lastName}`} />
+            {photoPreview ? (
+              <img
+                src={photoPreview}
+                alt={`${profile.firstName} ${profile.lastName}`}
+              />
             ) : (
-              <div className="avatar-placeholder">
-                {profile.firstName?.charAt(0)}{profile.lastName?.charAt(0)}
+              <div className="manager-avatar-placeholder">
+                {(profile?.firstName || user?.firstName)?.charAt(0)}
+                {(profile?.lastName || user?.lastName)?.charAt(0)}
               </div>
             )}
           </div>
+
           {editing && (
             <div className="avatar-upload">
               <input
+                ref={photoInputRef}
                 type="file"
                 id="photo-upload"
                 accept="image/*"
-                onChange={(e) => handleFileChange('photo', e.target.files[0])}
-                style={{ display: 'none' }}
+                onChange={(e) => handleFileChange("photo", e.target.files[0])}
+                style={{ display: "none" }}
               />
               <label htmlFor="photo-upload" className="upload-btn">
                 <Upload size={16} />
                 Change Photo
               </label>
+
+              {/* Remove Photo button shown when there is some photo (preview or existing) */}
+              {(photoPreview || profile.photo) && (
+                <div className="manager-remove-button">
+                  <button
+                    type="button"
+                    className="remove-photo-btn"
+                    onClick={handleRemovePhoto}
+                    style={{ marginLeft: 8 }}
+                  >
+                    <X size={14} />
+                    Remove Photo
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
-        
+
         <div className="profile-info">
-          <h1>{profile.firstName} {profile.lastName}</h1>
+          <h1>
+            {profile.firstName} {profile.lastName}
+          </h1>
           <p className="profile-role">Manager</p>
-          <p className="profile-department">{profile.department || 'No department assigned'}</p>
+          <p className="profile-department">
+            {profile.department || "No department assigned"}
+          </p>
         </div>
 
         <div className="profile-actions">
@@ -144,16 +315,16 @@ const ProfileManager = ({ user, onUpdate }) => {
               Edit Profile
             </button>
           ) : (
-            <div className="edit-actions">
-              <button 
-                className="save-btn" 
+            <div className="manager-edit-actions">
+              <button
+                className="manager-save-btn"
                 onClick={handleSave}
                 disabled={loading}
               >
                 <Save size={16} />
-                {loading ? 'Saving...' : 'Save Changes'}
+                {loading ? "Saving..." : "Save Changes"}
               </button>
-              <button className="cancel-btn" onClick={handleCancel}>
+              <button className="manager-cancel-btn" onClick={handleCancel}>
                 <X size={16} />
                 Cancel
               </button>
@@ -171,61 +342,102 @@ const ProfileManager = ({ user, onUpdate }) => {
               <input
                 type="text"
                 value={profile.firstName}
-                onChange={(e) => handleInputChange('firstName', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("firstName", sanitizeName(e.target.value))
+                }
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/[^A-Za-z\s]/g, "");
+                  handleInputChange("firstName", pasted);
+                }}
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Last Name</label>
               <input
                 type="text"
                 value={profile.lastName}
-                onChange={(e) => handleInputChange('lastName', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("lastName", sanitizeName(e.target.value))
+                }
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/[^A-Za-z\s]/g, "");
+                  handleInputChange("lastName", pasted);
+                }}
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Email</label>
               <input
                 type="email"
                 value={profile.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
+                onChange={(e) => handleInputChange("email", e.target.value)}
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Phone</label>
               <input
                 type="tel"
                 value={profile.phone}
-                onChange={(e) => handleInputChange('phone', e.target.value)}
+                maxLength={10}
+                placeholder="Enter 10-digit phone number"
+                onChange={(e) => {
+                  const digitsOnly = e.target.value.replace(/\D/g, "");
+                  if (digitsOnly.length <= 10) {
+                    handleInputChange("phone", digitsOnly);
+                  }
+                }}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, 10);
+                  handleInputChange("phone", pasted);
+                }}
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Position</label>
               <input
                 type="text"
                 value={profile.position}
-                onChange={(e) => handleInputChange('position', e.target.value)}
+                onChange={(e) => handleInputChange("position", e.target.value)}
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Department</label>
               <input
                 type="text"
                 value={profile.department}
-                onChange={(e) => handleInputChange('department', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("department", e.target.value)
+                }
                 disabled={!editing}
               />
             </div>
+
             <div className="form-group">
               <label>Location</label>
               <input
                 type="text"
                 value={profile.location}
-                onChange={(e) => handleInputChange('location', e.target.value)}
+                onChange={(e) => handleInputChange("location", e.target.value)}
                 disabled={!editing}
               />
             </div>
@@ -236,7 +448,7 @@ const ProfileManager = ({ user, onUpdate }) => {
           <h3>Bio</h3>
           <textarea
             value={profile.bio}
-            onChange={(e) => handleInputChange('bio', e.target.value)}
+            onChange={(e) => handleInputChange("bio", e.target.value)}
             disabled={!editing}
             placeholder="Tell us about yourself..."
             rows={4}
@@ -251,7 +463,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                 <div key={index} className="skill-tag">
                   <span>{skill}</span>
                   {editing && (
-                    <button 
+                    <button
                       className="remove-skill"
                       onClick={() => handleRemoveSkill(skill)}
                     >
@@ -268,7 +480,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
                   placeholder="Add a skill..."
-                  onKeyPress={(e) => e.key === 'Enter' && handleAddSkill()}
+                  onKeyPress={(e) => e.key === "Enter" && handleAddSkill()}
                 />
                 <button onClick={handleAddSkill}>Add</button>
               </div>
@@ -284,31 +496,83 @@ const ProfileManager = ({ user, onUpdate }) => {
                 <Award size={20} />
                 <span>Resume</span>
               </div>
+
               {editing ? (
                 <div className="document-upload">
-                  <input
-                    type="file"
-                    id="resume-upload"
-                    accept=".pdf,.doc,.docx"
-                    onChange={(e) => handleFileChange('resume', e.target.files[0])}
-                    style={{ display: 'none' }}
-                  />
-                  <label htmlFor="resume-upload" className="upload-btn">
-                    <Upload size={16} />
-                    Upload Resume
-                  </label>
+                  <div className="document-status">
+                    {profile.resume &&
+                      (profile.resume.name || profile.resume.originalName) && (
+                        <div className="document-selected">
+                          <strong>
+                            {profile.resume.name || profile.resume.originalName}
+                          </strong>
+                          {resumePreview && (
+                            <a
+                              href={resumePreview}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ marginLeft: 8 }}
+                            >
+                              View
+                            </a>
+                          )}
+                        </div>
+                      )}
+
+                    <input
+                      ref={resumeInputRef}
+                      type="file"
+                      id="resume-upload"
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) =>
+                        handleFileChange("resume", e.target.files[0])
+                      }
+                      style={{ display: "none" }}
+                    />
+                    <label htmlFor="resume-upload" className="upload-btn">
+                      <Upload size={16} />
+                      Upload Resume
+                    </label>
+
+                    {profile.resume &&
+                      (profile.resume.name || profile.resume.originalName) && (
+                        <button
+                          type="button"
+                          className="manager-remove-resume-btn"
+                          onClick={handleRemoveResume}
+                        >
+                          <X size={12} /> Remove
+                        </button>
+                      )}
+                  </div>
                 </div>
               ) : (
-                <span className="document-status">
-                  {profile.resume ? 'Uploaded' : 'Not uploaded'}
-                </span>
+                <div className="document-status">
+                  {profile.resume && profile.resume.originalName && (
+                    <div className="document-selected">
+                      <strong>
+                        {profile.resume.name || profile.resume.originalName}
+                      </strong>
+                      {resumePreview && (
+                        <a
+                          href={resumePreview}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ marginLeft: 8 }}
+                        >
+                          View
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ProfileManager
+export default ProfileManager;

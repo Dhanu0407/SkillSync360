@@ -702,14 +702,24 @@ if (req.files && req.files.length > 0) {
       const ext = path.extname(file.originalname).toLowerCase();
       const isImage = file.mimetype.startsWith("image/");
       const isVideo = file.mimetype.startsWith("video/");
-      const isAudio = file.mimetype.startsWith("audio/");
+      const isAudio = file.mimetype.startsWith("audio/") || file.mimetype.includes("webm");
       const isPdf = ext === ".pdf";
       const isRaw = !isImage && !isVideo && !isAudio; // everything else: pdf, zip, docx
+
+      // Determine correct resource type for Cloudinary
+      let resourceType = "auto";
+      if (isRaw) {
+        resourceType = "raw"; // Documents, archives, etc.
+      } else if (isAudio) {
+        resourceType = "video"; // Cloudinary treats audio files as video resource type
+      }
+
+      console.log(`Uploading file: ${file.originalname}, type: ${file.mimetype}, resource_type: ${resourceType}`);
 
       // Upload with correct resource type
       const result = await cloudinary.uploader.upload(file.path, {
         folder: "skillsync/messages",
-        resource_type: isRaw ? "raw" : "auto",  // ✅ This is the key fix
+        resource_type: resourceType,
         access_mode: "public",
         use_filename: true,
         unique_filename: false,
@@ -718,16 +728,24 @@ if (req.files && req.files.length > 0) {
       uploadedFiles.push({
         url: result.secure_url,
         public_id: result.public_id,
-        type: isPdf ? "pdf" : (isRaw ? "file" : file.mimetype.split("/")[0]),
+        type: isAudio ? "voice" : (isPdf ? "pdf" : (isRaw ? "file" : file.mimetype.split("/")[0])),
         size: file.size,
         originalName: file.originalname,
       });
+
+      console.log(`✅ Successfully uploaded: ${file.originalname} -> ${result.secure_url}`);
 
       // Delete local temp file to keep server clean
       try { fs.unlinkSync(file.path); } catch (err) {}
 
     } catch (err) {
       console.error("❌ Error uploading to Cloudinary:", err);
+      console.error("File details:", {
+        originalname: file.originalname,
+        mimetype: file.mimetype,
+        size: file.size,
+        path: file.path
+      });
     }
   }
 }
