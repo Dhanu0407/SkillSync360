@@ -317,14 +317,14 @@ const ProfileManager = ({ user, onUpdate }) => {
           ) : (
             <div className="edit-actions">
               <button
-                className="save-btn"
+                className="manager-save-btn"
                 onClick={handleSave}
                 disabled={loading}
               >
                 <Save size={16} />
                 {loading ? "Saving..." : "Save Changes"}
               </button>
-              <button className="cancel-btn" onClick={handleCancel}>
+              <button className="manager-cancel-btn" onClick={handleCancel}>
                 <X size={16} />
                 Cancel
               </button>
