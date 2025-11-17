@@ -25,6 +25,7 @@ import {
 import Swal from 'sweetalert2'
 import TalentService from "../../services/TalentService";
 import ManagerService from "../../services/ManagerService";
+import api from "../../services/api";
 import "./TalentDiscovery.css";
 
 const TalentDiscovery = () => {
@@ -375,6 +376,23 @@ const TalentDiscovery = () => {
         timer: 2000,
         showConfirmButton: false
       })
+
+      // Send notification to manager
+      if (currentUser && currentUser._id && result.employeeName && result.courseName) {
+        try {
+          await api.post('/manager-notifications', {
+            userId: currentUser._id,
+            title: 'Course Assigned',
+            message: `Course "${result.courseName}" has been assigned to ${result.employeeName}`,
+            type: 'course_assigned',
+            priority: 'medium'
+          });
+        } catch (notificationErr) {
+          console.error('Error sending notification:', notificationErr);
+          // Don't show error to user as assignment was successful
+        }
+      }
+
       loadEmployees(); // Refresh to show updated assigned courses
     } catch (err) {
       console.error("Error assigning course:", err);

@@ -65,12 +65,16 @@ const notifyProjectAssignment = async (employeeId, projectName, projectId) => {
 
 // Employee assigned a new course
 // Employee assigned a new course
-const notifyCourseAssignment = async (employeeId, courseName, courseId) => {
+const notifyCourseAssignment = async (employeeId, courseName, courseId, managerName = null) => {
+  const message = managerName
+    ? `You have been assigned a new course: "${courseName}" by ${managerName}. Click to view it in your Learning tab.`
+    : `You have been assigned a new course: "${courseName}". Click to view it in your Learning tab.`;
+
   return await createNotificationForEvent(
     employeeId,
     "course_assigned",
     "New Course Assigned",
-    `You have been assigned a new course: "${courseName}". Click to view it in your Learning tab.`,
+    message,
     "/employee/learning", // ✅ Redirect to Learning Page
     "medium"
   );

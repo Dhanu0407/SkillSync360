@@ -1,0 +1,141 @@
+/* ReportInsight.css — BEM / subclass styling (plain values) */
+
+.report-insight {
+  display: flex;
+  justify-content: center;
+  padding: 28px 20px;
+  background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+}
+
+.report-insight__inner {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  border-radius: 15px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-sizing: border-box;
+}
+
+/* LEFT */
+.report-insight__left {
+  flex: 1 1 55%;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-insight__title {
+  color: #0D9488;
+  font-size: 2.3rem;
+  margin: 0;
+  line-height: 1.05;
+  font-weight: 800;
+}
+
+.report-insight__copy p {
+  color: #374151;
+  font-size: 1rem;
+  margin: 0 0 1rem 0;
+  line-height: 1.6;
+}
+
+/* Actions */
+.report-insight__actions {
+  margin-top: 8px;
+}
+
+.report-insight__btn {
+  background-color: #0D9488;
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 180ms ease, box-shadow 220ms ease, background-color 180ms ease;
+  box-shadow: 0 8px 20px rgba(13,148,136,0.12);
+}
+
+.report-insight__btn:hover,
+.report-insight__btn:focus {
+  background-color: #0f766e;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px rgba(13,148,136,0.16);
+  outline: none;
+}
+
+/* RIGHT */
+.report-insight__right {
+  flex: 0 0 360px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.report-insight__image {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  display: block;
+  animation: report-insight__float 5s ease-in-out infinite;
+  border-radius: 10px;
+  object-fit: contain;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+@keyframes report-insight__float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .report-insight__inner {
+    flex-direction: column;
+    text-align: center;
+    padding: 18px;
+  }
+
+  .report-insight__left {
+    order: 2;
+    width: 100%;
+  }
+
+  .report-insight__right {
+    order: 1;
+    margin-bottom: 8px;
+    flex: 0 0 auto;
+  }
+
+  .report-insight__image {
+    max-width: 260px;
+    animation-duration: 6s;
+  }
+
+  .report-insight__title {
+    font-size: 1.9rem;
+  }
+}
+
+/* small screens */
+@media (max-width: 420px) {
+  .report-insight__inner {
+    padding: 14px;
+  }
+
+  .report-insight__title {
+    font-size: 1.6rem;
+  }
+
+  .report-insight__copy p {
+    font-size: 0.95rem;
+  }
+
+  .report-insight__image {
+    max-width: 200px;
+  }
+}

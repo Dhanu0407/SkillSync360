@@ -207,21 +207,21 @@ const getManagerNotifications = async (req, res) => {
 };
 
   // Get all notifications (manager view - filtered by manager)
-const getAllManagerNotifications = async (req, res) => {
-  try {
-    // Filter notifications to only show those for the current manager
-    const notifications = await ManagerNotification.find({ userId: req.user._id }).sort({ createdAt: -1 });
-    res.json({ success: true, notifications });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-};
+  const getAllManagerNotifications = async (req, res) => {
+    try {
+      // Filter notifications to only show those for the current manager
+      const notifications = await ManagerNotification.find({ userId: req.user._id.toString() }).sort({ createdAt: -1 });
+      res.json({ success: true, notifications });
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  };
 
 // Update a manager notification
 const updateManagerNotification = async (req, res) => {
   try {
     const notification = await ManagerNotification.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user._id },
+      { _id: req.params.id, userId: req.user._id.toString() },
       req.body,
       { new: true }
     );
@@ -235,9 +235,9 @@ const updateManagerNotification = async (req, res) => {
 // Delete a manager notification
 const deleteManagerNotification = async (req, res) => {
   try {
-    const notification = await ManagerNotification.findOneAndDelete({ 
-      _id: req.params.id, 
-      userId: req.user._id 
+    const notification = await ManagerNotification.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id.toString()
     });
     if (!notification) return res.status(404).json({ success: false, message: "Notification not found or you do not have permission to delete this notification" });
     res.json({ success: true, message: "Notification deleted" });

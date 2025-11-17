@@ -1,0 +1,310 @@
+/* CoreFeature.css — BEM-like, scoped under .landing-page-shell */
+/* If you use .landing-page-shell wrapper in landing page, rules are further isolated.
+   If not, remove the ".landing-page-shell " prefix from selectors below. */
+
+/* Scoped variables for this block */
+.landing-page-shell .landing-core {
+  --landing-core-teal: #14b8a6;
+  --landing-core-text: #0f172a;
+  --landing-core-muted: #475569;
+  --landing-core-radius: 12px;
+  --landing-core-pad-desk: 80px;
+  --landing-core-pad-mobile: 40px;
+}
+
+/* Section */
+.landing-page-shell .landing-core__section {
+  padding: clamp(40px, 6vw, var(--landing-core-pad-desk)) 6%;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f0fdfa 100%);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Title & description */
+.landing-page-shell .landing-core__title {
+  font-size: clamp(22px, 3.2vw, 36px);
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--landing-core-teal);
+  line-height: 1.05;
+}
+
+.landing-page-shell .landing-core__desc {
+  font-size: clamp(14px, 1.6vw, 16px);
+  color: var(--landing-core-muted);
+  max-width: 760px;
+  margin: 0 auto 40px auto;
+  line-height: 1.6;
+}
+
+/* Grid */
+.landing-page-shell .landing-core__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  max-width: 1300px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+/* Outer / perspective container for flip */
+.landing-page-shell .landing-core__outer {
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+}
+
+/* inner flipped surface */
+.landing-page-shell .landing-core__inner {
+  height: 340px;
+  width: 250px;
+  position: relative;
+  transition: transform 1s linear;
+  transform-style: preserve-3d;
+}
+
+/* faces */
+.landing-page-shell .landing-core__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backface-visibility: hidden;
+  border-radius: var(--landing-core-radius);
+}
+
+/* front/back specifics */
+.landing-page-shell .landing-core__face--front { z-index: 2; transform: rotateY(0deg); }
+.landing-page-shell .landing-core__face--back  { z-index: 1; transform: rotateY(180deg); }
+
+/* flip on hover (desktop) */
+.landing-page-shell .landing-core__outer:hover .landing-core__inner {
+  transform: rotateY(180deg);
+}
+
+/* Card base (article) */
+.landing-page-shell .landing-core__card {
+  background: #fff;
+  border-radius: var(--landing-core-radius);
+  padding: 22px 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border 0.18s ease;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 320px;
+  box-sizing: border-box;
+}
+
+/* Hover & selected */
+.landing-page-shell .landing-core__card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+  border-color: var(--landing-core-teal);
+}
+
+.landing-page-shell .landing-core__card.is-selected,
+.landing-page-shell .landing-core__card.is-selected:hover {
+  border-color: var(--landing-core-teal);
+  box-shadow: 0 18px 44px rgba(20, 184, 166, 0.14);
+  transform: translateY(-6px);
+}
+
+/* Icon wrapper */
+.landing-page-shell .landing-core__icon-wrap {
+  width: 86px;
+  height: 86px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+/* color utilities (kept simple so features array can remain unchanged) */
+.landing-page-shell .landing-core__icon-wrap.circle-teal { background: linear-gradient(135deg, #5eead4, #0d9488); }
+.landing-page-shell .landing-core__icon-wrap.circle-blue { background: linear-gradient(135deg, #60a5fa, #1d4ed8); }
+.landing-page-shell .landing-core__icon-wrap.circle-orange { background: linear-gradient(135deg, #fcd34d, #f97316); }
+.landing-page-shell .landing-core__icon-wrap.circle-purple { background: linear-gradient(135deg, #c084fc, #7c3aed); }
+
+/* image */
+.landing-page-shell .landing-core__img {
+  width: 180%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* title & points */
+.landing-page-shell .landing-core__card-title {
+  font-size: clamp(16px, 1.6vw, 18px);
+  font-weight: 700;
+  color: var(--landing-core-text);
+  margin: 8px 0 10px;
+  text-align: center;
+}
+
+.landing-page-shell .landing-core__points {
+  list-style: disc;
+  padding-left: 18px;
+  text-align: left;
+  color: var(--landing-core-muted);
+  font-size: clamp(13px, 1.4vw, 14px);
+  line-height: 1.6;
+  margin: 0;
+  align-self: stretch;
+}
+
+.landing-page-shell .landing-core__points li { margin-bottom: 8px; }
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .landing-page-shell .landing-core__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .landing-page-shell .landing-core__section {
+    padding: clamp(36px, 6vw, 60px) 6%;
+  }
+
+  .landing-page-shell .landing-core__card {
+    padding: 20px;
+    min-height: unset;
+  }
+
+  .landing-page-shell .landing-core__icon-wrap {
+    width: 78px;
+    height: 78px;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-page-shell .landing-core__grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .landing-page-shell .landing-core__title {
+    font-size: clamp(20px, 6vw, 28px);
+  }
+
+  .landing-page-shell .landing-core__icon-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .landing-page-shell .landing-core__img {
+    width: 56%;
+    height: 56%;
+  }
+
+  .landing-page-shell .landing-core__points {
+    font-size: 14px;
+    padding-left: 16px;
+  }
+
+  .landing-page-shell .landing-core__card {
+    padding: 18px;
+    align-items: flex-start;
+  }
+
+  .landing-page-shell .landing-core__card-title {
+    text-align: left;
+    margin-top: 6px;
+  }
+
+  .landing-page-shell .landing-core__points {
+    align-self: stretch;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .landing-page-shell .landing-core__section {
+    padding: 32px 5%;
+  }
+
+  .landing-page-shell .landing-core__icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+  }
+
+  .landing-page-shell .landing-core__img {
+    width: 60%;
+    height: 60%;
+  }
+
+  .landing-page-shell .landing-core__desc {
+    margin-bottom: 24px;
+  }
+}
+
+/* Disable hover effects on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .landing-page-shell .landing-core__card,
+  .landing-page-shell .landing-core__card:hover,
+  .landing-page-shell .landing-core__card.is-selected {
+    transform: none !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06) !important;
+  }
+
+  .landing-page-shell .landing-core__card { border-color: transparent !important; }
+}
+
+/* Entrance animations (staggered) */
+.landing-page-shell .fade-item { opacity: 0; transform: translateY(18px); will-change: transform, opacity; }
+
+.landing-page-shell .is-revealed .fade-item {
+  animation: landing-core-fadeUp 500ms cubic-bezier(.2,.9,.3,1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes landing-core-fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* icon pop-in + breathe */
+.landing-page-shell .icon-animate { opacity: 0; transform: scale(0.8) rotate(-10deg); will-change: transform, opacity; }
+
+.landing-page-shell .is-revealed .icon-animate {
+  animation:
+    landing-core-popIn 560ms cubic-bezier(.2,.9,.3,1) forwards,
+    landing-core-breathe 3000ms ease-in-out 900ms infinite alternate;
+  animation-delay: 0ms, 900ms;
+}
+
+@keyframes landing-core-popIn {
+  0%   { opacity: 0; transform: scale(0.78) rotate(-10deg); }
+  60%  { opacity: 1; transform: scale(1.08) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes landing-core-breathe {
+  0% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.03) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .landing-page-shell .fade-item,
+  .landing-page-shell .is-revealed .fade-item,
+  .landing-page-shell .icon-animate,
+  .landing-page-shell .is-revealed .icon-animate {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

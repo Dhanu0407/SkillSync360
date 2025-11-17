@@ -29,10 +29,9 @@ const InternalGigBoard = () => {
   const [filterWorkType, setFilterWorkType] = useState('all')
   const [filterStatus, setFilterStatus] = useState('all')
   const [showJobForm, setShowJobForm] = useState(false)
-  const [showApplications, setShowApplications] = useState(false)
-  const [selectedJob, setSelectedJob] = useState(null)
   const [editingJob, setEditingJob] = useState(null)
   const [applicationCounts, setApplicationCounts] = useState({})
+  const [selectedJobForApplications, setSelectedJobForApplications] = useState(null)
 
   useEffect(() => {
     loadJobPosts()
@@ -97,8 +96,7 @@ const InternalGigBoard = () => {
   }
 
   const handleViewApplications = (job) => {
-    setSelectedJob(job)
-    setShowApplications(true)
+    setSelectedJobForApplications(job)
   }
 
   const handleJobFormSuccess = () => {
@@ -157,6 +155,15 @@ const InternalGigBoard = () => {
       default:
         return 'work-type-remote'
     }
+  }
+
+  if (selectedJobForApplications) {
+    return (
+      <ApplicationManagement
+        job={selectedJobForApplications}
+        onBack={() => setSelectedJobForApplications(null)}
+      />
+    )
   }
 
   if (loading) {
@@ -250,21 +257,21 @@ const InternalGigBoard = () => {
                   </div>
                   {/* Action Buttons positioned on the right side */}
                   <div className="job-actions-right">
-                    <button 
+                    <button
                       className="action-btn-inline view-btn"
                       onClick={() => handleViewApplications(job)}
                       title="View Applications"
                     >
                       <Eye className="btn-icon" size={16} />
                     </button>
-                    <button 
+                    <button
                       className="action-btn-inline edit-btn"
                       onClick={() => handleEditJob(job)}
                       title="Edit Job"
                     >
                       <Edit className="btn-icon" size={16} />
                     </button>
-                    <button 
+                    <button
                       className="action-btn-inline delete-btn"
                       onClick={() => handleDeleteJob(job._id)}
                       title="Delete Job"
@@ -277,7 +284,7 @@ const InternalGigBoard = () => {
 
               <div className="job-content">
                 <p className="job-description">{job.description}</p>
-                
+
                 <div className="job-details">
                   <div className="detail-item">
                     <MapPin size={16} />
@@ -336,16 +343,6 @@ const InternalGigBoard = () => {
         />
       )}
 
-      {showApplications && selectedJob && (
-        <ApplicationManagement
-          jobPost={selectedJob}
-          onClose={() => {
-            setShowApplications(false)
-            setSelectedJob(null)
-          }}
-          onApplicationUpdate={() => handleApplicationUpdate(selectedJob._id)}
-        />
-      )}
     </div>
   )
 }
