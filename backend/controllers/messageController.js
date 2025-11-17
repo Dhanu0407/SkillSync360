@@ -975,6 +975,65 @@ const searchMessages = async (req, res) => {
   }
 };
 
+
+// ✏️ Edit a sent message
+const editMessage = async (req, res) => {
+  try {
+    const { messageId } = req.params;
+    const { content } = req.body;
+    const userId = req.user._id;
+
+    if (!content || content.trim() === "") {
+      return res.status(400).json({ message: "Edited message content cannot be empty" });
+    }
+
+    // Find message to edit
+    const message = await Message.findById(messageId);
+
+    if (!message) {
+      return res.status(404).json({ message: "Message not found" });
+    }
+
+    // Only sender can edit their own message
+    if (message.senderId.toString() !== userId.toString()) {
+      return res.status(403).json({ message: "You can only edit your own messages" });
+    }
+
+    // Prevent editing deleted messages
+    if (message.isDeleted) {
+      return res.status(400).json({ message: "Cannot edit a deleted message" });
+    }
+
+    // Update message
+    message.content = content.trim();
+    message.isEdited = true;
+    message.editedAt = new Date();
+    await message.save();
+
+    // Populate sender/receiver for frontend display
+    await message.populate([
+      { path: "senderId", select: "firstName lastName email" },
+      { path: "receiverId", select: "firstName lastName email" }
+    ]);
+
+    // Emit socket event so receiver sees the edited message
+    const io = req.app?.get?.("io");
+    if (io) {
+      io.to(`user:${message.receiverId}`).emit("message:edited", message);
+      io.to(`user:${message.senderId}`).emit("message:edited", message);
+    }
+
+    res.json({
+      message: "Message edited successfully",
+      data: message
+    });
+  } catch (error) {
+    console.error("Error editing message:", error);
+    res.status(500).json({ message: "Error editing message", error: error.message });
+  }
+};
+
+
 module.exports = {
   getConversations,
   getMessages,
@@ -983,6 +1042,7 @@ module.exports = {
   deleteMessage,
   getEmployeesForMessaging,
   getUnreadCount,
-  searchMessages
+  searchMessages,
+  editMessage
 };
   

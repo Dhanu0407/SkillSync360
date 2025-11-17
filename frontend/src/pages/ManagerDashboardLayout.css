@@ -1978,7 +1978,7 @@ html {
 
 /* Chart Components */
 .manager-dashboard .chart-container {
-  height: 250px;
+  height: 400px;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -2060,7 +2060,7 @@ html {
   display: flex;
   justify-content: center;
   gap: 2rem;
-  margin-top: 1rem;
+  margin-top: -1rem;
 }
 
 .manager-dashboard .legend-item {

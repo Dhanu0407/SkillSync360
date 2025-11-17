@@ -327,7 +327,7 @@ exports.getMatchingTalents = async (req, res) => {
         populate: [
           {
             path: "userId",
-            select: "firstName lastName email role subrole assignedManager"
+            select: "firstName lastName email role subrole assignedManager photo"
           },
           {
             path: "currentProject",
@@ -392,7 +392,7 @@ exports.getMatchingTalents = async (req, res) => {
           populate: [
             {
               path: "userId",
-              select: "firstName lastName email role subrole assignedManager"
+              select: "firstName lastName email role subrole assignedManager photo"
             },
             {
               path: "currentProject",

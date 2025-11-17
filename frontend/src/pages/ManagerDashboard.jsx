@@ -1211,6 +1211,7 @@ function ManagerDashboard() {
   const [dashboardData, setDashboardData] = useState({
     totalEmployees: 0,
     activeProjects: 0,
+    appliedApplications: 0,
     pendingApplications: 0,
     totalCourses: 0,
     notifications: 0,
@@ -1249,6 +1250,13 @@ const [selectedRange, setSelectedRange] = useState("7D")
     };
     loadData();
   }, []);
+
+  // Refetch data when selectedRange changes
+  useEffect(() => {
+    if (user) {
+      loadDashboardData();
+    }
+  }, [selectedRange]);
 
   // Sync activeTab with URL changes
   useEffect(() => {
@@ -1293,26 +1301,29 @@ const [selectedRange, setSelectedRange] = useState("7D")
       document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [sidebarOpen])
+const loadDashboardData = async () => {
+  try {
+    setLoading(true)
+    // Load all dashboard data in parallel
+    console.log('Loading dashboard data with range:', selectedRange);
+    // Fixed order to match destructuring
+    const [employeesData, notificationsData, projectsData, profileData, pendingCount, appliedCount, pendingApplicationsCount] = await Promise.all([
+      ManagerService.getMyEmployees(),
+      ManagerService.getNotifications(),
+      ManagerService.getProjects(selectedRange),
+      ManagerService.getMyProfile(),
+      ManagerService.getPendingTalentApplicationsCount(),
+      ManagerService.getAppliedApplicationsCount(),
+      ManagerService.getPendingApplicationsCount()
+    ]);
+    console.log('Pending applications count:', pendingCount);
+    console.log('Applied applications count:', appliedCount);
+    console.log('Pending job applications count:', pendingApplicationsCount);
 
-  const loadDashboardData = async () => {
-    try {
-      setLoading(true)
-      // Load all dashboard data in parallel
-      console.log('Loading dashboard data with range:', selectedRange);
-      // Fixed order to match destructuring
-      const [employeesData, notificationsData, projectsData, profileData, pendingCount] = await Promise.all([
-        ManagerService.getMyEmployees(),
-        ManagerService.getNotifications(),
-        ManagerService.getProjects(selectedRange),
-        ManagerService.getMyProfile(),
-        ManagerService.getPendingTalentApplicationsCount()
-      ]);
-      console.log('Pending applications count:', pendingCount);
-
-      // Ensure data is always an array
-      const employees = Array.isArray(employeesData) ? employeesData : []
-      const notifications = Array.isArray(notificationsData) ? notificationsData : []
-      const projects = Array.isArray(projectsData) ? projectsData : []
+    // Ensure data is always an array
+    const employees = Array.isArray(employeesData) ? employeesData : []
+    const notifications = Array.isArray(notificationsData) ? notificationsData : []
+    const projects = Array.isArray(projectsData) ? projectsData : []
 
 
       setEmployees(employees)
@@ -1335,7 +1346,8 @@ const [selectedRange, setSelectedRange] = useState("7D")
       const dashboardDataUpdate = {
         totalEmployees: employees.length,
         activeProjects: activeProjectsCount,
-        pendingApplications: pendingCount,
+        appliedApplications: appliedCount,
+        pendingApplications: pendingApplicationsCount,
         totalCourses: 0, // Will be implemented when course data is available
         notifications: notifications.filter(n => !n.isRead).length,
         departments: 6 // Static for now
@@ -1370,6 +1382,7 @@ const [selectedRange, setSelectedRange] = useState("7D")
       setDashboardData({
         totalEmployees: 0,
         activeProjects: 0,
+        appliedApplications: 0,
         pendingApplications: 0,
         totalCourses: 0,
         notifications: 0,
@@ -1580,10 +1593,18 @@ const [selectedRange, setSelectedRange] = useState("7D")
         variant: 'secondary'
       },
       {
-        title: 'Pending Applications',
+        title: 'Talent : Pending Applications',
+        value: dashboardData.appliedApplications.toString(),
+        change: '+5%',
+        changeType: 'positive',
+        icon: FileText,
+        variant: 'success'
+      },
+      {
+        title: 'Gig Board : Pending Applications',
         value: dashboardData.pendingApplications.toString(),
-        change: '-5%',
-        changeType: 'negative',
+        change: '+7%',
+        changeType: 'positive',
         icon: FileText,
         variant: 'success'
       },
