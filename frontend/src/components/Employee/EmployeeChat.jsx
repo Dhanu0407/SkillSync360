@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { 
-  Send, 
-  Search, 
-  MoreVertical, 
-  Phone, 
-  Video, 
+import {
+  Send,
+  Search,
+  MoreVertical,
+  Phone,
+  Video,
   Info,
   Paperclip,
   Smile,
@@ -22,9 +22,11 @@ import {
   Download,
   Trash2
 } from 'lucide-react'
+import EmojiPicker from 'emoji-picker-react'
 import MessageService from '../../services/MessageService'
 import AuthService from '../../services/AuthService'
 import socketService from '../../services/SocketService'
+import Chatbot from './chatbot.jsx'
 import './EmployeeChat.css'
 
 const EmployeeChat = () => {
@@ -51,6 +53,7 @@ const EmployeeChat = () => {
 const [editMessageId, setEditMessageId] = useState(null)
 const [editContent, setEditContent] = useState('')
   const [showEmployeeInfo, setShowEmployeeInfo] = useState(false)
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -1000,6 +1003,7 @@ const [editContent, setEditContent] = useState('')
 
   return (
     <div className="employee-chat-container">
+      <Chatbot />
       <div className="employee-chat-sidebar">
         <div className="employee-chat-header">
           <h2>Team Messages</h2>
@@ -1490,9 +1494,27 @@ const [editContent, setEditContent] = useState('')
     />
   )}
 
- <button className="employee-chat-input-btn" disabled={recording} style={{ marginRight: '8px' }}>
+ <button className="employee-chat-input-btn" disabled={recording} style={{ marginRight: '8px' }} onClick={() => setShowEmojiPicker(!showEmojiPicker)}>
                   <Smile size={20} />
                 </button>
+
+  {/* Emoji Picker */}
+  {showEmojiPicker && (
+    <div className="emoji-picker-container">
+      <EmojiPicker
+        onEmojiClick={(emojiObject) => {
+          if (editMessageId) {
+            setEditContent(prev => prev + emojiObject.emoji)
+          } else {
+            setMessage(prev => prev + emojiObject.emoji)
+          }
+          setShowEmojiPicker(false)
+        }}
+        width={300}
+        height={400}
+      />
+    </div>
+  )}
 
   {/* Dedicated Voice button */}
   <button
