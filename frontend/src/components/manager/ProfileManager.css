@@ -76,6 +76,11 @@
   background: #2563eb;
 }
 
+.upload-btn,
+.manager-remove-resume-btn {
+  flex-shrink: 0;
+}
+
 .profile-info {
   flex: 1;
 }
@@ -106,7 +111,7 @@
   gap: 12px;
 }
 
-.edit-btn, .save-btn, .cancel-btn {
+.edit-btn, .manager-save-btn, .manager-cancel-btn {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -128,32 +133,32 @@
   background: #2563eb;
 }
 
-.save-btn {
+.manager-save-btn {
   background: #10b981;
   color: white;
 }
 
-.save-btn:hover:not(:disabled) {
+.manager-save-btn:hover:not(:disabled) {
   background: #059669;
 }
 
-.save-btn:disabled {
+.manager-save-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.cancel-btn {
+.manager-cancel-btn {
   background: #f1f5f9;
   color: #64748b;
   border: 1px solid #e2e8f0;
 }
 
-.cancel-btn:hover {
+.manager-cancel-btn:hover {
   background: #e2e8f0;
   color: #475569;
 }
 
-.edit-actions {
+.manager-edit-actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -322,10 +327,32 @@
   font-size: 14px;
   color: #10b981;
   font-weight: 500;
+  gap: 5px;
+  display: flex;
+  flex-direction: column;
 }
 
-.document-upload {
+.document-selected {
   display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.document-selected strong {
+  display: inline-block;      /* required for width/ellipsis to work */
+  max-width: 150px;           /* adjust as needed */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.document-selected a {
+  flex-shrink: 0;
+  margin-left: 8px;           /* optional spacing */
+  text-decoration: underline; /* optional styling */
+}
+
+.document-upload {  
   align-items: center;
 }
 
@@ -340,7 +367,7 @@
     width: 100%;
   }
 
-  .edit-actions {
+  .manager-edit-actions {
     flex-direction: row;
   }
 
@@ -349,3 +376,31 @@
   }
 }
 
+.manager-remove-button {
+  margin-top: 5px;
+  right: 5px;
+  position: relative;
+}
+.manager-remove-resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #ff4d4f; /* red */
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 14 px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  
+}
+
+.manager-remove-resume-btn:hover {
+  background-color: #e04345;
+}
+
+.manager-remove-resume-btn svg {
+  width: 14px;
+  height: 14px;
+}
