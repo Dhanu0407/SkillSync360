@@ -499,25 +499,9 @@ const ProfileManager = ({ user, onUpdate }) => {
 
               {editing ? (
                 <div className="document-upload">
-                  <input
-                    ref={resumeInputRef}
-                    type="file"
-                    id="resume-upload"
-                    accept=".pdf,.doc,.docx"
-                    onChange={(e) =>
-                      handleFileChange("resume", e.target.files[0])
-                    }
-                    style={{ display: "none" }}
-                  />
-                  <label htmlFor="resume-upload" className="upload-btn">
-                    <Upload size={16} />
-                    Upload Resume
-                  </label>
-
-                  {/* If a File object is selected, show filename + view link */}
-                  {profile.resume &&
-                    (profile.resume.name || profile.resume.originalName) && (
-                      <div className="document-status">
+                  <div className="document-status">
+                    {profile.resume &&
+                      (profile.resume.name || profile.resume.originalName) && (
                         <div className="document-selected">
                           <strong>
                             {profile.resume.name || profile.resume.originalName}
@@ -533,7 +517,25 @@ const ProfileManager = ({ user, onUpdate }) => {
                             </a>
                           )}
                         </div>
+                      )}
 
+                    <input
+                      ref={resumeInputRef}
+                      type="file"
+                      id="resume-upload"
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) =>
+                        handleFileChange("resume", e.target.files[0])
+                      }
+                      style={{ display: "none" }}
+                    />
+                    <label htmlFor="resume-upload" className="upload-btn">
+                      <Upload size={16} />
+                      Upload Resume
+                    </label>
+
+                    {profile.resume &&
+                      (profile.resume.name || profile.resume.originalName) && (
                         <button
                           type="button"
                           className="manager-remove-resume-btn"
@@ -542,8 +544,8 @@ const ProfileManager = ({ user, onUpdate }) => {
                         >
                           <X size={12} /> Remove
                         </button>
-                      </div>
-                    )}
+                      )}
+                  </div>
                 </div>
               ) : (
                 <div className="document-status">
