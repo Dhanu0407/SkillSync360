@@ -496,7 +496,7 @@
   margin-left: 1rem;
 }
 
-.action-btn {
+.notification-action-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -510,20 +510,20 @@
   transition: all 0.2s;
 }
 
-.action-btn:hover {
+.notification-action-btn:hover {
   background: #e5e7eb;
   color: #374151;
   border-color: var(--primary-color);
 }
 
-.action-btn.mark-read:hover {
+.notification-action-btn.mark-read:hover {
   background: #f0fdf4;
   color: #16a34a;
   border-color: #bbf7d0;
   transform: scale(1.05);
 }
 
-.action-btn.delete:hover {
+.notification-action-btn.delete:hover {
   background: #fef2f2;
   color: #dc2626;
   border-color: #fecaca;

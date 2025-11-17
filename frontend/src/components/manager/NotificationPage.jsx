@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { 
-  Bell, 
-  Search, 
-  Filter, 
-  CheckCircle, 
-  Trash2, 
-  Clock, 
-  User, 
-  MessageCircle, 
-  BookOpen, 
-  Briefcase, 
+import {
+  Bell,
+  Search,
+  Filter,
+  CheckCircle,
+  Trash2,
+  Clock,
+  User,
+  MessageCircle,
+  BookOpen,
+  Briefcase,
   UserPlus,
   AlertCircle,
   Info,
@@ -323,18 +323,18 @@ const NotificationPage = () => {
         <div className="bulk-actions">
           <div className="bulk-actions-left">
             <span>{selectedNotifications.length} selected</span>
-            <button 
+            <button
               className="bulk-action-btn"
               onClick={handleBulkMarkAsRead}
             >
-              <CheckCircle size={16} />
+              <Check size={16} className="text-green-500" />
               Mark as Read
             </button>
-            <button 
+            <button
               className="bulk-action-btn delete"
               onClick={handleBulkDelete}
             >
-              <Trash2 size={16} />
+              <Trash2 size={16} className="text-red-500" />
               Delete
             </button>
           </div>
@@ -401,19 +401,19 @@ const NotificationPage = () => {
                 <div className="notification-page-actions">
                   {!notification.isRead && (
                     <button
-                      className="action-btn mark-read"
+                      className="notification-action-btn mark-read"
                       onClick={() => handleMarkAsRead(notification._id)}
                       title="Mark as read"
                     >
-                      <CheckCircle size={16} />
+                      <Check size={16} className="text-green-500" />
                     </button>
                   )}
                   <button
-                    className="action-btn delete"
+                    className="notification-action-btn delete"
                     onClick={() => handleDelete(notification._id)}
                     title="Delete notification"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={16} className="text-red-500" />
                   </button>
                 </div>
               </div>
