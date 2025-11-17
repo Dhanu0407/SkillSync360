@@ -1,0 +1,300 @@
+.footer {
+  background: radial-gradient(circle at 30% 50%, #0F172A, #020617);
+  color: rgba(255, 255, 255, 0.9);
+  padding: 70px 50px 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated gradient glow background */
+.footer::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 180deg,
+    rgba(20, 184, 166, 0.08),
+    rgba(13, 148, 136, 0.1),
+    rgba(20, 184, 166, 0.08),
+    rgba(13, 148, 136, 0.1)
+  );
+  animation: footerRotate 25s linear infinite;
+  z-index: 0;
+}
+@keyframes footerRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Footer Layout */
+.footer-content {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 4rem;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-brand {
+  flex: 1 1 25%;
+  min-width: 220px;
+  max-width: 400px;
+  animation: fadeInUp 1s ease forwards;
+}
+.footer .logo {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  display: inline-block;
+  position: relative;
+}
+.footer .logo::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary, #00E6B8), var(--accent, #00C6A0));
+  transition: width 0.4s ease;
+}
+.footer .logo:hover::after {
+  width: 100%;
+}
+.footer-description {
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+/* Socials */
+.footer-socials {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.footer-socials .social-icon {
+  color: #0D9488;
+  font-size: 2rem;
+  border: 1px solid rgba(0, 191, 166, 0.18);
+  border-radius: 10px;
+  padding: 10px;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.02);
+}
+
+/* X (formerly Twitter) specific adjustments */
+.footer-socials .social-icon--x {
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 700;
+  line-height: 0;
+}
+
+/* hover states */
+.footer-socials .social-icon:hover {
+  background-color: #0D9488;
+  color: #fff;
+  transform: scale(1.06);
+  box-shadow: 0 0 15px rgba(0, 191, 166, 0.35);
+}
+
+/* Link Columns */
+.footer-links {
+  display: flex;
+  flex: 2 1 65%;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 2.5rem;
+  animation: fadeInRight 1s ease forwards;
+}
+.footer-column h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #fff;
+  position: relative;
+}
+.footer-column h4::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary, #00E6B8), var(--accent, #00C6A0));
+}
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+}
+.footer-column li {
+  margin-bottom: 0.6rem;
+}
+.footer-column a,
+.footer-column a:link,
+.footer-column a:visited {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.footer-column a::before {
+  content: "→";
+  position: absolute;
+  left: -18px;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: all 0.3s ease;
+  color: var(--accent, #00C6A0);
+}
+.footer-column a:hover {
+  color: var(--primary-light, #9ff3e6);
+  padding-left: 12px;
+}
+.footer-column a:hover::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  animation: fadeInUp 1.2s ease forwards;
+}
+.footer-bottom p {
+  margin: 0;
+}
+.footer-legal {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.footer-legal a,
+.footer-legal a:link,
+.footer-legal a:visited {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+.footer-legal a:hover {
+  color: var(--primary-light, #9ff3e6);
+}
+
+/*Newsletter code*/
+.footer-newsletter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.footer-newsletter input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.8px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  outline: none;
+  font-size: 0.95rem;
+}
+.footer-newsletter input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+.footer-newsletter button {
+  background: linear-gradient(90deg, #00E6B8, #00C6A0);
+  color: #001715;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.footer-newsletter button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 230, 184, 0.4);
+}
+
+/*Contact form code*/
+.footer-contact-form-small input,
+.footer-contact-form-small textarea {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  outline: none;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+.footer-contact-form-small input::placeholder,
+.footer-contact-form-small textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+.footer-contact-form-small button {
+  background: linear-gradient(90deg, #00E6B8, #00C6A0);
+  color: #001715;
+  font-weight: 600;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.footer-contact-form-small button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 230, 184, 0.4);
+}
+
+/* Floating particles */
+.footer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: particleFloat 10s linear infinite;
+  z-index: 0;
+  opacity: 0.3;
+}
+@keyframes particleFloat {
+  from { background-position: 0 0; }
+  to { background-position: 60px 60px; }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    text-align: center;
+  }
+  .footer-socials {
+    justify-content: center;
+  }
+  .footer-column a::before { display:none; }
+}

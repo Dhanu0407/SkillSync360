@@ -981,7 +981,7 @@ useEffect(() => {
       {/* Job Details Modal */}
       {showJobModal && selectedJob && (
         <div className="modal-overlay" onClick={() => setShowJobModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
+          <div className="modal-content1" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{selectedJob.title}</h2>
               <button className="modal-close" onClick={() => setShowJobModal(false)}>
@@ -1057,7 +1057,7 @@ useEffect(() => {
       {/* Apply Modal */}
       {showApplyModal && selectedJob && (
         <div className="modal-overlay" onClick={() => setShowApplyModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
+          <div className="modal-content1" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Apply to {selectedJob.title}</h2>
               <button className="modal-close" onClick={() => setShowApplyModal(false)}>
@@ -1183,7 +1183,7 @@ useEffect(() => {
       {/* Edit Application Modal */}
       {showEditModal && editingApplication && (
         <div className="modal-overlay" onClick={() => setShowEditModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
+          <div className="modal-content1" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Edit Application - {editingApplication.jobPostId?.title}</h2>
               <button className="modal-close" onClick={() => setShowEditModal(false)}>

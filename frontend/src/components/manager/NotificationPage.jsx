@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { 
   Bell, 
   Search, 
@@ -33,6 +33,15 @@ const NotificationPage = () => {
   const [filterStatus, setFilterStatus] = useState('all')
   const [selectedNotifications, setSelectedNotifications] = useState([])
   const [showBulkActions, setShowBulkActions] = useState(false)
+
+  const uniqueTypes = useMemo(() => {
+    const types = new Set(notifications.map(n => n.type).filter(type => type))
+    return Array.from(types).sort()
+  }, [notifications])
+
+  const formatTypeLabel = (type) => {
+    return type.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  }
 
   useEffect(() => {
     loadNotifications()
@@ -284,16 +293,9 @@ const NotificationPage = () => {
             className="filter-select"
           >
             <option value="all">All Types</option>
-            <option value="employee_assigned">Employee Assigned</option>
-            <option value="employee_created">Employee Created</option>
-            <option value="chat_message">Chat Messages</option>
-            <option value="course_assigned">Course Assigned</option>
-            <option value="project_created">Project Created</option>
-            <option value="project_status_change">Project Status</option>
-            <option value="job_post_created">Job Post Created</option>
-            <option value="job_application">Job Applications</option>
-            <option value="project_application">Project Applications</option>
-            <option value="application_status_change">Application Status</option>
+            {uniqueTypes.map(type => (
+              <option key={type} value={type}>{formatTypeLabel(type)}</option>
+            ))}
           </select>
 
           <select

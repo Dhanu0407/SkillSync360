@@ -48,6 +48,9 @@ const EmployeeChat = () => {
   const selectedChatIdRef = useRef(null)
   const [audioDurations, setAudioDurations] = useState({}) // messageId -> mm:ss
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null) // messageId to delete
+const [editMessageId, setEditMessageId] = useState(null)
+const [editContent, setEditContent] = useState('')
+  const [showEmployeeInfo, setShowEmployeeInfo] = useState(false)
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -354,7 +357,7 @@ const EmployeeChat = () => {
         // Now upload and send using the fixed duration
         try {
           await sendVoiceFile(audioBlob, preciseSeconds)
-        } catch (e) {
+        } catch {
           // handled upstream
         } finally {
           setRecordSeconds(0)
@@ -660,51 +663,51 @@ const EmployeeChat = () => {
     }
   }
 
-  const formatTime = (timestamp) => {
-    if (!timestamp) return ''
+  // const formatTime = (timestamp) => {
+  //   if (!timestamp) return ''
     
-    const date = new Date(timestamp)
-    const now = new Date()
-    const diffInHours = (now - date) / (1000 * 60 * 60)
-    const diffInDays = Math.floor(diffInHours / 24)
+  //   const date = new Date(timestamp)
+  //   const now = new Date()
+  //   const diffInHours = (now - date) / (1000 * 60 * 60)
+  //   const diffInDays = Math.floor(diffInHours / 24)
     
-    if (diffInHours < 1) {
-      return 'Just now'
-    }
-    else if (diffInDays === 0) {
-      return date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })
-    }
-    else if (diffInDays === 1) {
-      return `Yesterday ${date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })}`
-    }
-    else if (diffInDays < 7) {
-      return `${date.toLocaleDateString([], { 
-        weekday: 'short' 
-      })} ${date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })}`
-    }
-    else {
-      return `${date.toLocaleDateString([], { 
-        month: 'short', 
-        day: 'numeric' 
-      })} ${date.toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: true 
-      })}`
-    }
-  }
+  //   if (diffInHours < 1) {
+  //     return 'Just now'
+  //   }
+  //   else if (diffInDays === 0) {
+  //     return date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })
+  //   }
+  //   else if (diffInDays === 1) {
+  //     return `Yesterday ${date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })}`
+  //   }
+  //   else if (diffInDays < 7) {
+  //     return `${date.toLocaleDateString([], { 
+  //       weekday: 'short' 
+  //     })} ${date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })}`
+  //   }
+  //   else {
+  //     return `${date.toLocaleDateString([], { 
+  //       month: 'short', 
+  //       day: 'numeric' 
+  //     })} ${date.toLocaleTimeString([], { 
+  //       hour: '2-digit', 
+  //       minute: '2-digit',
+  //       hour12: true 
+  //     })}`
+  //   }
+  // }
 
   const isMyMessage = (message) => {
     const currentUser = AuthService.getCurrentUser()
@@ -746,6 +749,63 @@ const EmployeeChat = () => {
       })
     }
   }
+
+
+  const formatTime = (timestamp) => {
+  if (!timestamp) return ''
+
+  const date = new Date(timestamp)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+
+  // If timestamp is invalid date, fallback to empty
+  if (isNaN(date.getTime())) return ''
+
+  // If timestamp is in the future (small clock skew), show absolute time
+  if (diffMs < 0) {
+    return date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })
+  }
+
+  const seconds = Math.floor(diffMs / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (seconds < 60) {
+    return 'Just now'
+  } else if (minutes < 60) {
+    return `${minutes}m` // e.g. "5m"
+  } else if (hours < 24) {
+    // show time for messages today (e.g. "02:34 PM")
+    return date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })
+  } else if (days === 1) {
+    return `Yesterday ${date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })}`
+  } else if (days < 7) {
+    return `${date.toLocaleDateString([], { weekday: 'short' })} ${date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })}`
+  } else {
+    return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })}`
+  }
+}
 
   const handleFileSelect = (event) => {
     const files = Array.from(event.target.files)
@@ -810,6 +870,30 @@ const EmployeeChat = () => {
     const sizes = ['Bytes', 'KB', 'MB', 'GB']
     const i = Math.floor(Math.log(bytes) / Math.log(k))
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+  }
+
+  const handleDownload = async (url, filename) => {
+    try {
+      const response = await fetch(url)
+      const blob = await response.blob()
+      const blobUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = blobUrl
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(blobUrl)
+    } catch (error) {
+      console.error('Download failed:', error)
+      // Fallback to direct download
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    }
   }
 
   const handleDeleteMessage = async (messageId) => {
@@ -994,7 +1078,7 @@ const EmployeeChat = () => {
               </div>
             )}
             <div className="employee-chat-main-header">
-              <div className="employee-chat-main-user">
+              <div className="employee-chat-main-user" onClick={() => setShowEmployeeInfo(true)} style={{ cursor: 'pointer' }}>
                 <div className="employee-chat-avatar">
                   {selectedChat.avatar ? (
                     <img src={selectedChat.avatar} alt={selectedChat.name} />
@@ -1011,15 +1095,9 @@ const EmployeeChat = () => {
                 </div>
               </div>
               <div className="employee-chat-main-actions">
-                <button className="employee-chat-action-btn" title="Call Team Member">
-                  <Phone size={20} />
-                </button>
-                <button className="employee-chat-action-btn" title="Video Call">
-                  <Video size={20} />
-                </button>
-                <button className="employee-chat-action-btn" title="Team Member Info">
+                {/* <button className="employee-chat-action-btn" title="Team Member Info">
                   <Info size={20} />
-                </button>
+                </button> */}
               </div>
             </div>
 
@@ -1048,29 +1126,44 @@ const EmployeeChat = () => {
                             const dur = durFromContent || audioDurations[message._id]
                             return <p>{`🎤 Voice message${dur ? ` (${dur})` : ''}`}</p>
                           }
-                          return message.content ? <p>{message.content}</p> : null
+                         // return message.content ? <p>{message.content}</p> : null
+                         return message.content ? (
+  <p>
+    {message.content}
+    {message.isEdited && <span className="edited-label"> (edited)</span>}
+  </p>
+) : null
+
                         })()}
                         {message.attachments && message.attachments.length > 0 && (
                           <div className="employee-message-attachments">
                             {message.attachments.map((attachment, index) => (
                               <div key={index} className="employee-message-file">
                                 {attachment.type === 'image' ? (
-                                  <img 
-                                    src={attachment.url} 
-                                    alt="Attachment" 
-                                    className="employee-message-image"
-                                    onClick={() => window.open(attachment.url, '_blank')}
-                                  />
+                                  <div className="employee-message-image-container">
+                                    <img
+                                      src={attachment.url}
+                                      alt="Attachment"
+                                      className="employee-message-image"
+                                      onClick={() => handleDownload(attachment.url, attachment.originalName)}
+                                    />
+                                    {attachment.originalName && (
+                                      <span className="attachment-name">{attachment.originalName}</span>
+                                    )}
+                                  </div>
                                 ) : attachment.type === 'video' ? (
                                   <div className="employee-message-video">
-                                    <video 
-                                      src={attachment.url} 
-                                      controls 
+                                    <video
+                                      src={attachment.url}
+                                      controls
                                       className="video-player"
                                     />
                                     <div className="video-overlay">
                                       <Play size={24} />
                                     </div>
+                                    {attachment.originalName && (
+                                      <span className="attachment-name">{attachment.originalName}</span>
+                                    )}
                                   </div>
                                 ) : attachment.type === 'audio' || attachment.type === 'voice' ? (
                                   <div className="employee-message-audio">
@@ -1106,9 +1199,9 @@ const EmployeeChat = () => {
                                         {attachment.size ? formatFileSize(attachment.size) : ''}
                                       </span>
                                     </div>
-                                    <button 
+                                    <button
                                       className="download-btn"
-                                      onClick={() => window.open(attachment.url, '_blank')}
+                                      onClick={() => handleDownload(attachment.url, attachment.originalName)}
                                     >
                                       <Download size={16} />
                                     </button>
@@ -1138,6 +1231,17 @@ const EmployeeChat = () => {
                               >
                                 <Trash2 size={14} />
                               </button>
+                              <button
+  className="edit-message-btn"
+  onClick={() => {
+    setEditMessageId(message._id)
+    setEditContent(message.content)
+  }}
+  title="Edit message"
+>
+  ✏️
+</button>
+
                             </div>
                           )}
                         </div>
@@ -1207,6 +1311,54 @@ const EmployeeChat = () => {
               </div>
             )}
 
+            
+            {/* Employee Info Modal */}
+            {showEmployeeInfo && selectedChat && (
+              <div className="employee-info-modal">
+                <div className="employee-info-content">
+                  <div className="employee-info-header">
+                    <h3>Employee Information</h3>
+                    <button
+                      className="close-info-btn"
+                      onClick={() => setShowEmployeeInfo(false)}
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <div className="employee-info-body">
+                    <div className="employee-info-avatar">
+                      {selectedChat.avatar ? (
+                        <img src={selectedChat.avatar} alt={selectedChat.name} />
+                      ) : (
+                        <div className="avatar-placeholder large">
+                          {selectedChat.name.split(' ').map(n => n[0]).join('')}
+                        </div>
+                      )}
+                      {selectedChat.isOnline && <div className="online-indicator large" />}
+                    </div>
+                    <div className="employee-info-details">
+                      <h4>{selectedChat.name}</h4>
+                      <p className="employee-role">{selectedChat.role}</p>
+                      <div className="employee-info-row">
+                        <span className="label">Department:</span>
+                        <span>{selectedChat.department || 'N/A'}</span>
+                      </div>
+                      <div className="employee-info-row">
+                        <span className="label">Position:</span>
+                        <span>{selectedChat.position || 'N/A'}</span>
+                      </div>
+                      <div className="employee-info-row">
+                        <span className="label">Status:</span>
+                        <span className={selectedChat.isOnline ? 'online-status' : 'offline-status'}>
+                          {selectedChat.isOnline ? 'Online' : 'Offline'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="employee-chat-input">
               <div className="file-menu-container">
                 <button 
@@ -1243,7 +1395,7 @@ const EmployeeChat = () => {
                 )}
               </div>
 
-              <div className="employee-chat-input-field">
+              {/* <div className="employee-chat-input-field">
                 <input
                   type="text"
                   placeholder="Type a message to this team member..."
@@ -1255,7 +1407,7 @@ const EmployeeChat = () => {
                 <button className="employee-chat-input-btn" disabled={recording}>
                   <Smile size={20} />
                 </button>
-                {/* Dedicated Voice button */}
+                {/* Dedicated Voice button }
                 <button 
                   className={`employee-chat-input-btn ${recording ? 'recording' : ''}`}
                   title={recording ? 'Stop & Send Voice' : 'Record Voice Message'}
@@ -1265,7 +1417,99 @@ const EmployeeChat = () => {
                 >
                   <Mic size={20} />
                 </button>
-              </div>
+              </div> */}
+
+<div className="employee-chat-input-field">
+  {editMessageId ? (
+    <div className="edit-message-box">
+      <input
+        type="text"
+        value={editContent}
+        onChange={(e) => setEditContent(e.target.value)}
+        placeholder="Edit your message..."
+      />
+      <div className="edit-actions">
+        <button
+          onClick={async () => {
+            if (!editContent.trim()) return;
+            try {
+              const updated = await MessageService.editMessage(editMessageId, editContent);
+              setMessages((prev) => ({
+                ...prev,
+                [selectedChat._id]: prev[selectedChat._id].map((m) =>
+                  m._id === editMessageId
+                    ? { ...m, content: updated.content, isEdited: true }
+                    : m
+                ),
+              }));
+              setChats((prevChats) =>
+  prevChats.map((chat) =>
+    chat._id === selectedChat._id
+      ? {
+          ...chat,
+          lastMessage: {
+            ...(chat.lastMessage || {}),
+            content: updated.content,
+            isEdited: true,
+            createdAt: new Date().toISOString(),
+          },
+        }
+      : chat
+  )
+);
+
+              setEditMessageId(null);
+              setEditContent('');
+            } catch (err) {
+              console.error('Error editing message:', err);
+            }
+          }}
+          className="save-edit-btn"
+        >
+          Save
+        </button>
+        <button
+          onClick={() => {
+            setEditMessageId(null);
+            setEditContent('');
+          }}
+          className="cancel-edit-btn"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  ) : (
+    <input
+      type="text"
+      placeholder="Type a message to this team member..."
+      value={message}
+      onChange={(e) => setMessage(e.target.value)}
+      onKeyPress={handleKeyPress}
+      disabled={recording}
+    />
+  )}
+
+ <button className="employee-chat-input-btn" disabled={recording} style={{ marginRight: '8px' }}>
+                  <Smile size={20} />
+                </button>
+
+  {/* Dedicated Voice button */}
+  <button
+    className={`employee-chat-input-btn ${recording ? 'recording' : ''}`}
+    title={recording ? 'Stop & Send Voice' : 'Record Voice Message'}
+    onClick={() => {
+      if (recording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }}
+  >
+    <Mic size={20} />
+  </button>
+</div>
+
               
               {sending && selectedFiles.length > 0 && (
                 <div className="upload-progress">

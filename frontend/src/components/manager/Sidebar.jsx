@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { 
-  LayoutDashboard, 
-  Users, 
-  Briefcase, 
-  FileText, 
-  BarChart3, 
-  Bell, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  FileText,
+  BarChart3,
+  Bell,
+  Settings,
   LogOut,
   Target,
   X,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import Swal from 'sweetalert2'
 import ManagerService from '../../services/ManagerService'
+import ManagerMessageService from '../../services/ManagerMessageService'
 import './Sidebar.css'
 
 const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfileClick }) => {
@@ -23,10 +24,12 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
   const [loading, setLoading] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [notificationCount, setNotificationCount] = useState(0)
+  const [messageCount, setMessageCount] = useState(0)
 
   useEffect(() => {
     loadProfile()
     loadNotificationCount()
+    loadMessageCount()
   }, [])
 
   const loadNotificationCount = async () => {
@@ -39,10 +42,27 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
     }
   }
 
+  const loadMessageCount = async () => {
+    try {
+      const response = await ManagerMessageService.getUnreadCount()
+      const unreadCount = response.unreadCount || 0
+      setMessageCount(unreadCount)
+    } catch (error) {
+      console.error('Error loading message count:', error)
+    }
+  }
+
   // Refresh notification count when notifications tab is clicked
   const handleNotificationClick = () => {
     setCurrentPage('notifications')
     loadNotificationCount()
+    if (onClose) onClose()
+  }
+
+  // Refresh message count when messages tab is clicked
+  const handleMessageClick = () => {
+    setCurrentPage('messages')
+    loadMessageCount()
     if (onClose) onClose()
   }
 
@@ -115,11 +135,13 @@ const Sidebar = ({ currentPage, setCurrentPage, user, onLogout, onClose, onProfi
           badge: notificationCount > 0 ? notificationCount : null,
           onClick: handleNotificationClick
         },
-        { 
-          name: 'Messages', 
-          icon: MessageCircle, 
+        {
+          name: 'Messages',
+          icon: MessageCircle,
           id: 'messages',
-          active: currentPage === 'messages'
+          active: currentPage === 'messages',
+          badge: messageCount > 0 ? messageCount : null,
+          onClick: handleMessageClick
         }
       ]
     },

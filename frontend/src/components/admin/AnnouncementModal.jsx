@@ -522,6 +522,7 @@
 
 // src/components/AnnouncementModal.jsx
 import React, { useState } from 'react';
+import { X, Save, FileText, Calendar, Users, Building, AlertCircle, Tag, Loader2 } from 'lucide-react';
 import AdminAnnouncementService from '../../services/AdminAnnouncementService';
 import AuthService from '../../services/AuthService';
 import './AnnouncementModal.css';
@@ -542,15 +543,8 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
   const currentUser = AuthService.getCurrentUser();
 
   const departments = [
-    'Human Resources',
-    'Finance',
-    'Engineering',
-    'Sales',
-    'Marketing',
-    'Operations',
-    'IT Support',
-    'Customer Service',
-    'Product Management',
+   'IT', 'HR', 'Finance', 'Marketing', 'Sales', 'Operations', 
+        'Engineering', 'Design', 'Customer Support', 'Legal', 'Other'
   ];
 
   if (!open) return null;
@@ -574,13 +568,16 @@ const AnnouncementModal = ({ open, onClose, onCreated }) => {
 
   if (!title.trim()) {
   newErrors.title = 'Title is required.';
-} else if (title.trim().length < 3) {
-  newErrors.title = 'Title must be at least 3 characters long.';
-} else if (title.length > 100) {
-  newErrors.title = 'Title should not exceed 100 characters.';
-} else if (!/^[A-Za-z0-9\s.,!?-]+$/.test(title)) {
-  newErrors.title =
-    'Title can only contain letters, numbers, and basic punctuation (.,!?-).';
+} else {
+  const wordCount = title.trim().split(/\s+/).filter(word => word.length > 0).length;
+  if (wordCount < 3) {
+    newErrors.title = `Title must have at least 3 words (currently ${wordCount} word${wordCount === 1 ? '' : 's'}).`;
+  } else if (title.length > 100) {
+    newErrors.title = 'Title should not exceed 100 characters.';
+  } else if (!/^[A-Za-z0-9\s.,!?-]+$/.test(title)) {
+    newErrors.title =
+      'Title can only contain letters, numbers, and basic punctuation (.,!?-).';
+  }
 }
 
     if (!message.trim()) newErrors.message = 'Message is required.';
@@ -661,101 +658,68 @@ else if (new Date(publishDate) < new Date()) {
   };
 
   return (
-    <div
-      className="modal-backdrop"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.35)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-      }}
-    >
-      <div
-        className="modal-card"
-        style={{
-          width: 720,
-          maxWidth: '95%',
-          borderRadius: 10,
-          padding: 20,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            background: 'var(--gradient-primary)',
-            padding: '15px 15px',
-            borderRadius: '7px',
-            width: 680,
-          }}
-        >
-          <h3 style={{ margin: 0 }}>Create Announcement</h3>
-          <button
-            className="employee-btn"
-            onClick={onClose}
-            style={{
-              background: 'var(--gradient-primary)',
-              borderRadius: '8px',
-              border: 'none',
-              color: '#fff',
-              padding: '5px 10px',
-              cursor: 'pointer',
-            }}
-          >
-            X
+    <div className="announcement-modal-overlay">
+      <div className="announcement-modal-container">
+        <div className="announcement-modal-header">
+          <h2>Create Announcement</h2>
+          <button className="close-btn" onClick={onClose}>
+            <X size={24} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ marginTop: 12 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <form onSubmit={handleSubmit} className="announcement-modal-form">
+          <div className="form-row">
             {/* Title */}
-            <div>
-              <label>Title</label>
+            <div className="form-group">
+              <label htmlFor="title" className="form-label">
+                <FileText size={16} />
+                Title *
+              </label>
               <input
+                type="text"
+                id="title"
                 value={title}
-                //onChange={(e) => setTitle(e.target.value)}
-    onChange={(e) => {
-      const value = e.target.value;
-
-      // ✅ Allow letters, numbers, spaces, and punctuation . , ! ? -
-      if (/^[A-Za-z0-9\s.,!?-]*$/.test(value)) {
-        setTitle(value);
-
-        // 🧠 Live validation for length
-        if (value.trim().length > 0 && value.trim().length < 3) {
-          setErrors((prev) => ({
-            ...prev,
-            title: 'Title must be at least 3 characters long.',
-          }));
-        } else {
-          setErrors((prev) => ({ ...prev, title: '' }));
-        }
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          title:
-            'Title can only contain letters, numbers, and basic punctuation (.,!?-)',
-        }));
-      }
-    }}
-                className="input"
-                style={{ width: '100%', padding: 8 }}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (/^[A-Za-z0-9\s.,!?-]*$/.test(value)) {
+                    setTitle(value);
+                    if (value.trim().length > 0) {
+                      const wordCount = value.trim().split(/\s+/).filter(word => word.length > 0).length;
+                      if (wordCount < 3) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          title: `Title must have at least 3 words (currently ${wordCount} word${wordCount === 1 ? '' : 's'}).`,
+                        }));
+                      } else {
+                        setErrors((prev) => ({ ...prev, title: '' }));
+                      }
+                    } else {
+                      setErrors((prev) => ({ ...prev, title: '' }));
+                    }
+                  } else {
+                    setErrors((prev) => ({
+                      ...prev,
+                      title: 'Title can only contain letters, numbers, and basic punctuation (.,!?-)',
+                    }));
+                  }
+                }}
+                placeholder="Enter announcement title (minimum 3 words)"
+                className={`form-input ${errors.title ? 'error' : ''}`}
               />
               {errors.title && <span className="error-text">{errors.title}</span>}
             </div>
 
             {/* Category */}
-            <div>
-              <label>Category</label>
+            <div className="form-group">
+              <label htmlFor="category" className="form-label">
+                <Tag size={16} />
+                Category *
+              </label>
               <select
+                id="category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                style={{ width: '100%', padding: 8 }}
+                className="form-select"
               >
                 <option>System Update</option>
                 <option>Policy</option>
@@ -764,46 +728,53 @@ else if (new Date(publishDate) < new Date()) {
                 <option>Other</option>
               </select>
             </div>
+          </div>
 
-            {/* Message */}
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label>Message</label>
-              <textarea
-                value={message}
-                //onChange={(e) =>  setMessage(e.target.value)}
-                    onChange={(e) => {
-      const value = e.target.value;
-      setMessage(value);
+          {/* Message */}
+          <div className="form-group">
+            <label htmlFor="message" className="form-label">
+              <FileText size={16} />
+              Message *
+            </label>
+            <textarea
+              id="message"
+              value={message}
+              onChange={(e) => {
+                const value = e.target.value;
+                setMessage(value);
+                if (value.trim().length > 0 && value.trim().length < 15) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    message: 'Message must be at least 15 characters long.',
+                  }));
+                } else if (value.trim().length > 1000) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    message: 'Message cannot exceed 1000 characters.',
+                  }));
+                } else {
+                  setErrors((prev) => ({ ...prev, message: '' }));
+                }
+              }}
+              rows={4}
+              placeholder="Enter announcement message"
+              className={`form-textarea ${errors.message ? 'error' : ''}`}
+            />
+            {errors.message && <span className="error-text">{errors.message}</span>}
+          </div>
 
-      // Live validation
-      if (value.trim().length > 0 && value.trim().length < 15) {
-        setErrors((prev) => ({
-          ...prev,
-          message: 'Message must be at least 3 characters long.',
-        }));
-      } else if (value.trim().length > 1000) {
-        setErrors((prev) => ({
-          ...prev,
-          message: 'Message cannot exceed 1000 characters.',
-        }));
-      } else {
-        setErrors((prev) => ({ ...prev, message: '' }));
-      }
-    }}
-                rows={4}
-                style={{ width: '100%', padding: 8 }}
-                placeholder="Enter announcement message (max 100 characters)"
-              />
-              {errors.message && <span className="error-text">{errors.message}</span>}
-            </div>
-
+          <div className="form-row">
             {/* Audience */}
-            <div>
-              <label>Audience</label>
+            <div className="form-group">
+              <label htmlFor="audience" className="form-label">
+                <Users size={16} />
+                Audience *
+              </label>
               <select
+                id="audience"
                 value={audience}
                 onChange={(e) => setAudience(e.target.value)}
-                style={{ width: '100%', padding: 8 }}
+                className="form-select"
               >
                 <option value="All">All</option>
                 <option value="Managers">Managers</option>
@@ -814,12 +785,16 @@ else if (new Date(publishDate) < new Date()) {
 
             {/* Department */}
             {audience === 'Department' && (
-              <div>
-                <label>Department</label>
+              <div className="form-group">
+                <label htmlFor="department" className="form-label">
+                  <Building size={16} />
+                  Department *
+                </label>
                 <select
+                  id="department"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  style={{ width: '100%', padding: 8 }}
+                  className={`form-select ${errors.department ? 'error' : ''}`}
                 >
                   <option value="">Select Department</option>
                   {departments.map((dept) => (
@@ -835,30 +810,61 @@ else if (new Date(publishDate) < new Date()) {
             )}
 
             {/* Priority */}
-            <div>
-              <label>Priority</label>
+            {audience !== 'Department' && (
+              <div className="form-group">
+                <label htmlFor="priority" className="form-label">
+                  <AlertCircle size={16} />
+                  Priority *
+                </label>
+                <select
+                  id="priority"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                  className="form-select"
+                >
+                  <option value="Normal">Normal</option>
+                  <option value="Important">Important</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {audience === 'Department' && (
+            <div className="form-group">
+              <label htmlFor="priority" className="form-label">
+                <AlertCircle size={16} />
+                Priority *
+              </label>
               <select
+                id="priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                style={{ width: '100%', padding: 8 }}
+                className="form-select"
               >
                 <option value="Normal">Normal</option>
                 <option value="Important">Important</option>
                 <option value="Urgent">Urgent</option>
               </select>
             </div>
+          )}
 
+          <div className="form-row">
             {/* Publish Date */}
-            <div>
-              <label>Publish Date</label>
+            <div className="form-group">
+              <label htmlFor="publishDate" className="form-label">
+                <Calendar size={16} />
+                Publish Date *
+              </label>
               <input
                 type="datetime-local"
+                id="publishDate"
                 value={publishDate}
-                 min={new Date().toISOString().slice(0, 16)} // ⛔ prevent past dates
-                onChange={(e) => {setPublishDate(e.target.value); 
-                   e.target.blur(); // 👈 closes picker automatically
+                min={new Date().toISOString().slice(0, 16)}
+                onChange={(e) => {
+                  setPublishDate(e.target.value);
                 }}
-                style={{ width: '100%', padding: 8 }}
+                className={`form-input ${errors.publishDate ? 'error' : ''}`}
               />
               {errors.publishDate && (
                 <span className="error-text">{errors.publishDate}</span>
@@ -866,55 +872,56 @@ else if (new Date(publishDate) < new Date()) {
             </div>
 
             {/* Expiry Date */}
-            <div>
-              <label>Expiry Date (optional)</label>
+            <div className="form-group">
+              <label htmlFor="expiryDate" className="form-label">
+                <Calendar size={16} />
+                Expiry Date (optional)
+              </label>
               <input
                 type="datetime-local"
+                id="expiryDate"
                 value={expiryDate}
                 min={publishDate ? publishDate : new Date().toISOString().slice(0, 16)}
-    max={
-      publishDate
-        ? new Date(new Date(publishDate).getTime() + 10 * 24 * 60 * 60 * 1000)
-            .toISOString()
-            .slice(0, 16)
-        : undefined
-    }
+                max={
+                  publishDate
+                    ? new Date(new Date(publishDate).getTime() + 10 * 24 * 60 * 60 * 1000)
+                        .toISOString()
+                        .slice(0, 16)
+                    : undefined
+                }
                 onChange={(e) => {
-      setExpiryDate(e.target.value);
-      e.target.blur(); // 👈 closes picker automatically
-    }}
-                style={{ width: '100%', padding: 8 }}
+                  setExpiryDate(e.target.value);
+                }}
+                className={`form-input ${errors.expiryDate ? 'error' : ''}`}
               />
               {errors.expiryDate && (
                 <span className="error-text">{errors.expiryDate}</span>
               )}
             </div>
+          </div>
 
-            {/* File */}
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label>Attachment (pdf, doc, image)</label>
-              <input
-                type="file"
-                accept=".pdf, .doc, .docx, image/*"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-              />
-              {file && <div style={{ marginTop: 6 }}>{file.name}</div>}
-              {errors.file && <span className="error-text">{errors.file}</span>}
-            </div>
+          {/* File */}
+          <div className="form-group">
+            <label htmlFor="file" className="form-label">
+              <FileText size={16} />
+              Attachment (PDF, DOC, DOCX, PNG, JPEG)
+            </label>
+            <input
+              type="file"
+              id="file"
+              accept=".pdf, .doc, .docx, image/*"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className={`form-input ${errors.file ? 'error' : ''}`}
+            />
+            {file && <div className="file-info">Selected: {file.name}</div>}
+            {errors.file && <span className="error-text">{errors.file}</span>}
           </div>
 
           {/* Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: 8,
-              marginTop: 14,
-            }}
-          >
+          <div className="form-actions">
             <button
               type="button"
-              className="employee-btn"
+              className="btn-secondary"
               onClick={onClose}
               disabled={busy}
             >
@@ -922,11 +929,20 @@ else if (new Date(publishDate) < new Date()) {
             </button>
             <button
               type="submit"
-              className="employee-btn"
+              className="btn-primary"
               disabled={busy}
-              style={{ background: 'var(--primary-color)', color: '#fff' }}
             >
-              {busy ? 'Creating...' : 'Create Announcement'}
+              {busy ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                <>
+                  <Save size={16} />
+                  Create Announcement
+                </>
+              )}
             </button>
           </div>
         </form>

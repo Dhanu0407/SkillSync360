@@ -42,7 +42,7 @@ const ProjectModal = ({ isOpen, onClose, project, onSave, mode = 'create' }) => 
           startDate: project.startDate ? new Date(project.startDate).toISOString().split('T')[0] : '',
           endDate: project.endDate ? new Date(project.endDate).toISOString().split('T')[0] : '',
           status: project.status || 'Draft',
-          teamLead: project.teamLead?._id || '',
+          teamLead: project.teamLead?._id || project.teamLead || '',
           maxTeamSize: project.maxTeamSize || 10,
           rolesRequired: project.rolesRequired || []
         })
@@ -600,23 +600,66 @@ const sanitizeSkillsInput = (value = '') => value.replace(/[^A-Za-z0-9\s,#.]/g, 
             <div className="form-row">
               <div className="form-group">
                 <label htmlFor="teamLead">Team Lead</label>
-                <select
-                  id="teamLead"
-                  name="teamLead"
-                  value={formData.teamLead}
-                  onChange={handleInputChange}
-                  disabled={mode === 'view'}
-                >
-                  <option value="">Select Team Lead</option>
-                  {users
-                    .filter(user => user.role === 'Manager' || user.role === 'Admin')
-                    .map(user => (
-                      <option key={user._id} value={user._id}>
-                        {user.firstName} {user.lastName} ({user.role})
-                      </option>
-                    ))
-                  }
-                </select>
+                {mode === 'view' ? (
+                  <input
+                    type="text"
+                    id="teamLead"
+                    value={
+                      (() => {
+                        // First try to get teamLead
+                        let teamLeadName = null;
+                        
+                        if (project?.teamLead && typeof project.teamLead === 'object' && project.teamLead !== null) {
+                          const firstName = project.teamLead.firstName || '';
+                          const lastName = project.teamLead.lastName || '';
+                          const fullName = `${firstName} ${lastName}`.trim();
+                          
+                          if (fullName) {
+                            teamLeadName = fullName;
+                          } else if (project.teamLead.name) {
+                            teamLeadName = project.teamLead.name;
+                          }
+                        }
+                        
+                        // If no teamLead, use createdBy (project creator) as Team Lead
+                        if (!teamLeadName && project?.createdBy) {
+                          if (typeof project.createdBy === 'object' && project.createdBy !== null) {
+                            const firstName = project.createdBy.firstName || '';
+                            const lastName = project.createdBy.lastName || '';
+                            const fullName = `${firstName} ${lastName}`.trim();
+                            
+                            if (fullName) {
+                              teamLeadName = fullName;
+                            } else if (project.createdBy.name) {
+                              teamLeadName = project.createdBy.name;
+                            }
+                          }
+                        }
+                        
+                        return teamLeadName || 'N/A';
+                      })()
+                    }
+                    readOnly
+                    className="readonly-input"
+                  />
+                ) : (
+                  <select
+                    id="teamLead"
+                    name="teamLead"
+                    value={formData.teamLead}
+                    onChange={handleInputChange}
+                  >
+                    <option value="">Select Team Lead</option>
+                    {users
+                      .filter(user => user.role === 'Manager' || user.role === 'Admin')
+                      .map(user => (
+                        <option key={user._id} value={user._id}>
+                          {user.firstName} {user.lastName} ({user.role})
+                        </option>
+                      ))
+                    }
+                  </select>
+                )}
               </div>
 
               <div className="form-group">

@@ -1,26 +1,20 @@
-/* Announcement Modal Overlay */
-.modal-backdrop {
+/* Announcement Modal - Matching UserModal Style */
+.announcement-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1100;
+  z-index: 1000;
   backdrop-filter: blur(5px);
   padding: 1rem;
 }
 
-.employee-model-header{
-  background:var(--gradient-primary);
-  padding: 1.5rem 2rem;
-}
-
-/* Modal Container */
-.modal-card {
+.announcement-modal-container {
   background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
   border-radius: 16px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
@@ -28,25 +22,24 @@
   max-width: 800px;
   max-height: 90vh;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   border: 1px solid rgba(255, 255, 255, 0.2);
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Modal Header */
-.modal-header {
+.announcement-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 2rem;
-  background: var(--gradient-primary, linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%));
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--gradient-primary);
   color: white;
   border-radius: 16px 16px 0 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.modal-header h3 {
+.announcement-modal-header h2 {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
@@ -60,6 +53,9 @@
   cursor: pointer;
   padding: 0.5rem;
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .close-btn:hover {
@@ -67,31 +63,25 @@
   transform: scale(1.05);
 }
 
-/* Modal Form */
-.announcement-form {
+.announcement-modal-form {
   padding: 2rem;
   flex: 1;
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.announcement-form::-webkit-scrollbar {
+
+.announcement-modal-form::-webkit-scrollbar {
   display: none;
 }
 
-/* Form Layout */
-.announcement-grid {
+.form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
   margin-bottom: 1.5rem;
 }
 
-.announcement-grid.full-width {
-  grid-column: 1 / -1;
-}
-
-/* Form Inputs */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -99,9 +89,13 @@
 }
 
 .form-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.9rem;
   font-weight: 500;
   color: #374151;
+  margin-bottom: 0.25rem;
 }
 
 .form-input,
@@ -113,16 +107,25 @@
   background: #ffffff;
   color: #1f2937;
   font-size: 0.9rem;
-  transition: all 0.2s ease;
+  font-weight: 400;
+  transition: none;
   font-family: inherit;
+  width: 100%;
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
-  border-color: var(--primary-color, #0ea5e9);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
   outline: none;
+  border-color: var(--primary-color);
+  box-shadow: none;
+}
+
+.form-input.error,
+.form-select.error,
+.form-textarea.error {
+  border-color: #ef4444;
+  box-shadow: none;
 }
 
 .form-textarea {
@@ -130,23 +133,39 @@
   min-height: 80px;
 }
 
-/* File input */
+.announcement-modal-form .error-text {
+  color: #ef4444;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  transition: none;
+  animation: none;
+  background: none;
+  border: none;
+  padding: 0;
+  display: block;
+}
+
 .file-info {
   margin-top: 0.25rem;
   font-size: 0.85rem;
   color: #6b7280;
 }
 
-/* Actions */
 .form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
   padding-top: 1.5rem;
   border-top: 1px solid #e5e7eb;
+  margin-top: 1.5rem;
 }
 
-.btn {
+.btn-primary,
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
   font-size: 0.9rem;
@@ -154,30 +173,18 @@
   cursor: pointer;
   transition: all 0.2s ease;
   border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-secondary {
-  background: #f3f4f6;
-  color: #1f2937;
-  border: 1px solid #d1d5db;
-}
-
-.btn-secondary:hover {
-  background: #e5e7eb;
+  font-family: inherit;
 }
 
 .btn-primary {
-  background: var(--gradient-primary, linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%));
-  color: #fff;
-  box-shadow: var(--shadow-sm, 0 2px 8px rgba(14, 165, 233, 0.3));
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md, 0 4px 12px rgba(14, 165, 233, 0.4));
+  box-shadow: var(--shadow-md);
 }
 
 .btn-primary:disabled {
@@ -186,15 +193,57 @@
   transform: none;
 }
 
-/* Responsive */
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Design */
 @media (max-width: 768px) {
-  .announcement-form {
+  .announcement-modal-overlay {
+    padding: 0.5rem;
+  }
+
+  .announcement-modal-container {
+    max-height: 95vh;
+  }
+
+  .announcement-modal-header {
+    padding: 1rem 1.5rem;
+  }
+
+  .announcement-modal-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .announcement-modal-form {
     padding: 1.5rem;
   }
 
-  .announcement-grid {
+  .form-row {
     grid-template-columns: 1fr;
     gap: 1rem;
+    margin-bottom: 1rem;
   }
 
   .form-actions {
@@ -202,14 +251,20 @@
     gap: 0.75rem;
   }
 
-  .btn {
+  .btn-primary,
+  .btn-secondary {
     width: 100%;
+    justify-content: center;
   }
 }
 
-.style {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--gradient-primary);
+@media (max-width: 480px) {
+  .announcement-modal-form {
+    padding: 1rem;
+  }
+
+  .form-row {
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
 }

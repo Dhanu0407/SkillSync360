@@ -114,11 +114,6 @@ app.use("/api/admin", require("./routes/adminProfileRoutes"));
 const uploadRoutes = require("./routes/uploadRoutes");
 app.use("/api/upload", uploadRoutes);
 
-
-// External learning platform routes
-app.use("/api/external-learning", require("./routes/externalLearningRoutes"));
-console.log("✅ External learning routes registered at /api/external-learning");
-
 // 🔔Dhananjay, create HTTP server + attach socket.io
 const server = http.createServer(app);
 const io = new Server(server, {

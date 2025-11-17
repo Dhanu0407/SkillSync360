@@ -327,7 +327,7 @@ exports.getMatchingTalents = async (req, res) => {
         populate: [
           {
             path: "userId",
-            select: "firstName lastName email role subrole assignedManager"
+            select: "firstName lastName email role subrole assignedManager photo"
           },
           {
             path: "currentProject",
@@ -392,7 +392,7 @@ exports.getMatchingTalents = async (req, res) => {
           populate: [
             {
               path: "userId",
-              select: "firstName lastName email role subrole assignedManager"
+              select: "firstName lastName email role subrole assignedManager photo"
             },
             {
               path: "currentProject",
@@ -1328,15 +1328,35 @@ exports.assignCourseToEmployee = async (req, res) => {
 
     // Notify employee about course assignment
     try {
-      await require('./EmployeeNotificationController').notifyCourseAssignment(employee.userId._id, course.title, course._id);
+      const managerName = `${req.user.firstName} ${req.user.lastName}`;
+      const { notifyCourseAssignment } = require('./EmployeeNotificationController');
+      await notifyCourseAssignment(employee.userId._id, course.title, course._id, managerName);
     } catch (e) {
       console.error('Error notifying course assignment:', e.message);
+    }
+
+    // Notify manager about course assignment
+    try {
+      const employeeName = `${employee.userId.firstName} ${employee.userId.lastName}`;
+      const { createNotificationForEvent } = require('./managerNotificationController');
+      await createNotificationForEvent(
+        req.user._id.toString(),
+        'course_assigned_to_employee',
+        'Course Assigned to Employee',
+        `You have successfully assigned the course "${course.title}" to ${employeeName}.`,
+        '/manager/employees',
+        'medium'
+      );
+    } catch (e) {
+      console.error('Error notifying manager:', e.message);
     }
 
     res.json({
       message: "Course assigned to employee learning path successfully.",
       employeeId: employee._id,
       userId: employee.userId._id,
+      employeeName: `${employee.userId.firstName} ${employee.userId.lastName}`,
+      courseName: course.title,
       learningPath: updatedPath,
     });
   } catch (error) {

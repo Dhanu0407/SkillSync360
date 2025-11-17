@@ -154,7 +154,7 @@ const UserModal = ({
   // Live email validation with debouncing
   useEffect(() => {
     const email = formData.email?.trim()
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
     
     // Only check if email is valid format and not empty
     if (!email || !emailRegex.test(email)) {
@@ -232,7 +232,7 @@ const UserModal = ({
     if (!data.email.trim()) {
       newErrors.email = 'Email is required'
     } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
       if (!emailRegex.test(data.email.trim())) {
         newErrors.email = 'Please enter a valid email address'
       }

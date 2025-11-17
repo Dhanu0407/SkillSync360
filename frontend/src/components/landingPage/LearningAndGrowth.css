@@ -1,0 +1,509 @@
+/* ==========================================================
+   LearningAndGrowth — BEM-style scoped to .learning block
+   All tokens scoped to .learning (no :root usage)
+   ========================================================== */
+
+.learning {
+  /* DESIGN TOKENS (scoped) */
+  --bg-0: 0 0% 100%;
+  --bg-1: 220 20% 98%;
+  --primary-h: 210;
+  --primary-s: 88%;
+  --primary-l: 18%;
+
+  --muted-h: 215;
+  --muted-s: 12%;
+  --muted-l: 45%;
+
+  --accent-h: 160;
+  --accent-s: 70%;
+  --accent-l: 48%;
+
+  --card-radius: 12px;
+  --card-radius-lg: 18px;
+
+  --shadow-1: 0 6px 18px rgba(20, 30, 40, 0.06);
+  --shadow-2: 0 16px 36px rgba(15, 23, 42, 0.10);
+
+  --max-width: 1180px;
+
+  --ease-smooth: cubic-bezier(.2, .9, .3, 1);
+  --ease-snappy: cubic-bezier(.22, .85, .34, 1);
+  --duration-fast: 180ms;
+  --duration-medium: 320ms;
+  --duration-slow: 600ms;
+
+  /* theme colors used in layout */
+  --teal: #14b8a6;
+  --teal-600: #0d9488;
+  --text: hsl(var(--primary-h) var(--primary-s) var(--primary-l));
+  --muted: hsl(var(--muted-h) var(--muted-s) var(--muted-l));
+
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Base resets inside block */
+.learning * , .learning *::before, .learning *::after { box-sizing: inherit; }
+
+/* Section wrapper */
+.learning__inner {
+  margin-top: 50px; /* adjust to move section downward */
+  padding: clamp(60px, 6vw, 100px) 6%;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(135deg,#FFFFFF 0%, #F8FAFC 50%, #F0FDFA 100%);
+}
+
+/* Title */
+.learning__title {
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 750;
+  color: var(--teal);
+  line-height: 1.2;
+  position: relative;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+/* underline */
+.learning__title::after {
+  content: "";
+  display: block;
+  width: clamp(500px, 18vw, 240px);
+  height: 3.9px;
+  background: linear-gradient(90deg, var(--teal), var(--teal-600));
+  margin: 10px auto 0;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.learning__sub {
+  font-size: clamp(14px, 1.6vw, 18px);
+  color: var(--muted);
+  max-width: 780px;
+  margin: 24px auto 0;
+  line-height: 1.6;
+}
+
+/* Circle layout (orbit + cards + center image) */
+.learning__circle {
+  --container-w: min(960px, 96vw);
+  --orbit-d: calc(var(--container-w) * 0.64);
+  --orbit-radius: calc(var(--orbit-d) / 2);
+  --center-size: min(280px, calc(var(--container-w) * 0.30));
+  position: relative;
+  width: var(--container-w);
+  height: calc(var(--container-w) * 0.72);
+  margin: 0 auto 60px;
+  isolation: isolate;
+}
+
+/* Orbit ring */
+.learning__orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orbit-d);
+  height: var(--orbit-d);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(16, 185, 129, 0.25) 0%,
+      rgba(16, 185, 129, 0.12) 40%,
+      rgba(16, 185, 129, 0.04) 60%,
+      transparent 70%
+    );
+  border: 2px solid transparent;
+  box-shadow:
+    0 0 10px rgba(16, 185, 129, 0.2),
+    inset 0 0 8px rgba(16, 185, 129, 0.25);
+  mask: radial-gradient(circle at center, transparent 55%, black 56%);
+  -webkit-mask: radial-gradient(circle at center, transparent 55%, black 56%);
+  animation: learning__ring-pulse 6s ease-in-out infinite;
+}
+
+@keyframes learning__ring-pulse {
+  0%,100% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow:
+      0 0 10px rgba(16, 185, 129, 0.25),
+      inset 0 0 8px rgba(16, 185, 129, 0.25);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.02);
+    box-shadow:
+      0 0 20px rgba(16, 185, 129, 0.4),
+      inset 0 0 10px rgba(16, 185, 129, 0.4);
+  }
+}
+
+/* Center image */
+.learning__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--center-size);
+  height: var(--center-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 8px solid #ffffff;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+  z-index: 900;
+  transition: transform var(--duration-medium) var(--ease-smooth);
+}
+
+.learning__center img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+@media (hover: none) {
+  .learning__center:hover img { transform: none; }
+}
+.learning__center:hover img { transform: scale(1.04); }
+
+/* Cards */
+.learning__card {
+  position: absolute;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: var(--card-radius);
+  padding: 16px;
+  width: min(260px, 34%);
+  max-width: 280px;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  z-index: 200;
+  transition: transform 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+}
+.learning__card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-2);
+  z-index: 300;
+}
+
+.learning__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.learning__content h3 {
+  font-size: 15px;
+  color: #0f265c;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.learning__content p {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Card positions (desktop) */
+.learning__card--nw { left: 4%; top: 8%; }
+.learning__card--ne { right: 4%; top: 8%; }
+.learning__card--sw { left: 4%; bottom: 8%; }
+.learning__card--se { right: 4%; bottom: 8%; }
+
+/* Icon backgrounds */
+.learning__card--nw .learning__icon { background: #84cc16; }
+.learning__card--ne .learning__icon { background: #f472b6; }
+.learning__card--sw .learning__icon { background: #60a5fa; }
+.learning__card--se .learning__icon { background: #c4b5fd; }
+
+/* Orbit dot */
+.learning__orbit-container {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orbit-d);
+  height: var(--orbit-d);
+  transform: translate(-50%, -50%);
+  z-index: 150;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.learning__orbit-rotator {
+  position: relative;
+  width: 0;
+  height: 0;
+  animation: learning__orbit-rotate 16s linear infinite;
+  transform-origin: center center;
+}
+
+.learning__orbit-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid #ffffff;
+  transform: translateX(var(--orbit-radius)) translateY(-50%);
+  animation: learning__orbit-glow 2.8s ease-in-out infinite;
+  z-index: 150;
+  opacity: 1;
+  pointer-events: none;
+  will-change: transform, box-shadow;
+}
+
+@keyframes learning__orbit-glow {
+  0%,100% {
+    box-shadow:
+      0 0 6px rgba(16,185,129,0.32),
+      0 0 18px rgba(16,185,129,0.22),
+      0 6px 24px rgba(15,23,42,0.06);
+    transform: translateX(var(--orbit-radius)) translateY(-50%) scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(16,185,129,0.45),
+      0 0 28px rgba(16,185,129,0.35),
+      0 10px 36px rgba(15,23,42,0.08);
+    transform: translateX(var(--orbit-radius)) translateY(-50%) scale(1.1);
+  }
+}
+
+@keyframes learning__orbit-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Courses area */
+.learning__courses {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 30px 12px 80px;
+  text-align: center;
+}
+.learning__courses-title {
+  color: #0f265c;
+  font-size: 1.6rem;
+  margin-bottom: 18px;
+}
+.learning__courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+.learning__course-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(226,232,240,0.95);
+  padding: 16px;
+  box-shadow: var(--shadow-1);
+  text-align: left;
+  transition: transform var(--duration-medium) var(--ease-smooth), box-shadow var(--duration-medium) var(--ease-smooth);
+}
+.learning__course-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-2);
+}
+.learning__course-icon {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.learning__course-card h4 {
+  margin: 6px 0 8px;
+  color: #0f265c;
+  font-weight: 600;
+}
+.learning__course-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Responsive adjustments */
+
+/* Medium desktop */
+@media (max-width: 1100px) {
+  .learning__circle { --container-w: min(760px, 94vw); height: calc(var(--container-w) * 0.78); }
+  .learning__card { width: min(240px, 40%); }
+}
+
+/* Tablet / phone */
+@media (max-width: 820px) {
+  .learning__inner { padding: 36px 16px 64px; }
+
+  .learning__circle {
+    --container-w: 92vw;
+    height: auto;
+    margin-bottom: 30px;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .learning__orbit-ring, .learning__orbit-container { display: none; }
+
+  .learning__center {
+    position: relative;
+    left: 50%;
+    top: auto;
+    transform: translateX(-50%);
+    width: min(200px, 48vw);
+    height: min(200px, 48vw);
+    margin: 6px auto 8px;
+    border-width: 6px;
+    box-shadow: 0 14px 30px rgba(15,23,42,0.08);
+  }
+  .learning__center img { height: 100%; width: 100%; object-fit: cover; }
+
+  .learning__card {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    margin: 8px auto;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15,23,42,0.06);
+    border: 1px solid rgba(226,232,240,0.95);
+    background: #fff;
+    transition: transform 180ms var(--ease-smooth), box-shadow 180ms var(--ease-smooth);
+    text-align: left;
+  }
+  .learning__card:hover { transform: none; box-shadow: 0 10px 26px rgba(15,23,42,0.08); }
+
+  .learning__icon {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+    flex-shrink: 0;
+  }
+
+  .learning__content { flex: 1 1 auto; min-width: 0; }
+  .learning__content h3 { font-size: 16px; line-height: 1.15; margin: 0 0 6px; color: #0f265c; }
+  .learning__content p { font-size: 14px; color: #475569; line-height: 1.55; margin: 0; }
+
+  .learning__courses { padding: 0 12px 44px; }
+  .learning__courses-grid { grid-template-columns: 1fr; gap: 14px; }
+
+  .learning__title { font-size: 1.8rem; margin-bottom: 6px; text-align: center; }
+  .learning__sub { font-size: 14px; margin: 8px auto 16px; max-width: 94%; text-align: center; }
+
+  .learning__card { will-change: transform, opacity; }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .learning__inner { padding: 28px 12px 56px; }
+  .learning__center { width: 140px; height: 140px; margin-bottom: 12px; border-width: 5px; left: 50%; transform: translateX(-50%); }
+  .learning__card { padding: 12px 12px; border-radius: 12px; gap: 12px; }
+  .learning__icon { width: 50px; height: 50px; min-width: 50px; font-size: 20px; border-radius: 10px; }
+  .learning__content h3 { font-size: 15px; }
+  .learning__content p { font-size: 13.5px; line-height: 1.5; }
+  .learning__title { font-size: 1.6rem; }
+  .learning__sub { font-size: 13px; }
+}
+
+/* Animations */
+@keyframes learning__card-pop {
+  0% { transform: translateY(10px) scale(0.98); opacity: 0; }
+  60% { transform: translateY(-4px) scale(1.02); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.learning__card { animation: learning__card-pop 0.6s var(--ease-smooth) both; }
+
+.learning__course-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 10% 10%, rgba(16,185,129,0.04), transparent 20%);
+  opacity: 0;
+  transition: opacity var(--duration-medium) var(--ease-smooth);
+}
+.learning__course-card:hover::after { opacity: 1; }
+
+/* Accessibility: reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .learning__orbit-rotator,
+  .learning__card,
+  .learning__center,
+  .learning__orbit-ring,
+  .learning__orbit-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Enhanced hover: zoom + soft teal tint (faint, not dark) --- */
+.learning__card {
+  transition: transform 320ms var(--ease-smooth), box-shadow 320ms var(--ease-smooth), border-color 320ms var(--ease-smooth), background-color 320ms var(--ease-smooth);
+  will-change: transform, box-shadow, border-color;
+}
+
+/* Zoom slightly and add a soft teal glow + lighter teal border on hover */
+.learning__card:hover {
+  transform: translateY(-8px) scale(1.06);   /* slightly larger zoom */
+  box-shadow:
+    0 22px 48px rgba(15, 23, 42, 0.12),      /* main soft shadow */
+    0 6px 26px rgba(3, 211, 187, 0.06);     /* faint teal glow underneath */
+  border-color: rgba(20, 184, 166, 0.12);    /* subtle teal border tint */
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250, 255, 252, 0.96)); /* keep card bright */
+  z-index: 320; /* keep it above other nearby elements while hovered */
+}
+
+/* Icon: change to faint teal background, teal glyph color (not overpowering) */
+.learning__card:hover .learning__icon {
+  background: rgba(20, 184, 166, 0.12) !important; /* faint teal wash */
+  color: #085e57 !important;                        /* teal glyph color */
+  transform: translateZ(0);                         /* smoother rendering on some devices */
+  transition: background 320ms var(--ease-smooth), color 320ms var(--ease-smooth), transform 320ms var(--ease-smooth);
+  box-shadow: 0 6px 18px rgba(20,184,166,0.04);     /* tiny teal shadow for depth */
+}
+
+/* Keep reduced motion respectful */
+@media (prefers-reduced-motion: reduce) {
+  .learning__card,
+  .learning__card:hover,
+  .learning__card:hover .learning__icon {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
+}

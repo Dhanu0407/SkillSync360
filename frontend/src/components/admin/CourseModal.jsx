@@ -208,13 +208,15 @@ onDeleteResource,
     setFormData(prev => {
       const newData = { ...prev, [name]: value }
       
-      // Validate description - max 50 words
+      // Validate description - minimum 50 words and maximum 200 words
       if (name === 'description') {
         const trimmedValue = value.trim()
         if (trimmedValue) {
           const wordCount = trimmedValue.split(/\s+/).filter(word => word.length > 0).length
-          if (wordCount > 50) {
-            setErrors(prev => ({ ...prev, description: 'Description cannot exceed 50 words' }))
+          if (wordCount < 50) {
+            setErrors(prev => ({ ...prev, description: `Description must have at least 50 words (currently ${wordCount} words)` }))
+          } else if (wordCount > 200) {
+            setErrors(prev => ({ ...prev, description: `Description cannot exceed 200 words (currently ${wordCount} words)` }))
           } else {
             setErrors(prev => {
               const newErrors = { ...prev }
@@ -605,7 +607,6 @@ onDeleteResource,
     const titleTrimmed = data.title.trim()
     const descriptionTrimmed = data.description.trim()
     const titleLength = titleTrimmed.length
-    const descriptionLength = descriptionTrimmed.length
 
     if (!titleLength) {
       newErrors.title = 'Course title is required'
@@ -613,12 +614,15 @@ onDeleteResource,
       newErrors.title = 'Course title cannot exceed 50 characters'
     }
 
-    if (!descriptionLength) {
+    if (!descriptionTrimmed) {
       newErrors.description = 'Course description is required'
-    } else if (descriptionLength < 50) {
-      newErrors.description = 'Course description must be at least 50 characters'
-    } else if (descriptionLength > 200) {
-      newErrors.description = 'Course description cannot exceed 200 characters'
+    } else {
+      const wordCount = descriptionTrimmed.split(/\s+/).filter(word => word.length > 0).length
+      if (wordCount < 50) {
+        newErrors.description = `Course description must have at least 50 words (currently ${wordCount} words)`
+      } else if (wordCount > 200) {
+        newErrors.description = `Course description cannot exceed 200 words (currently ${wordCount} words)`
+      }
     }
 
     if (!data.category) {
@@ -897,24 +901,21 @@ const handleSubmit = (e) => {
   if (!isOpen) return null
 
   const titleCharCount = formData.title?.trim().length || 0
-  const descriptionCharCount = formData.description?.trim().length || 0
-  const descriptionCharsRemaining = Math.max(200 - descriptionCharCount, 0)
+  const descriptionWordCount = formData.description?.trim().split(/\s+/).filter(word => word.length > 0).length || 0
+  const descriptionWordsRemaining = Math.max(50 - descriptionWordCount, 0)
+  const descriptionWordsOver = Math.max(descriptionWordCount - 200, 0)
   let descriptionCounterClass = ''
   let descriptionHelperText = ''
 
-  if (descriptionCharCount < 50) {
+  if (descriptionWordCount < 50) {
     descriptionCounterClass = 'warning'
-    const remainingToMinimum = 50 - descriptionCharCount
-    descriptionHelperText = `${remainingToMinimum} more character${remainingToMinimum === 1 ? '' : 's'} required (minimum 50)`
-  } else if (descriptionCharCount === 50) {
-    descriptionCounterClass = 'success'
-    descriptionHelperText = 'Minimum length reached'
-  } else if (descriptionCharCount >= 200) {
+    descriptionHelperText = `${descriptionWordsRemaining} more word${descriptionWordsRemaining === 1 ? '' : 's'} required (minimum 50 words)`
+  } else if (descriptionWordCount > 200) {
     descriptionCounterClass = 'error'
-    descriptionHelperText = 'Maximum length reached'
-  } else if (descriptionCharCount >= 180) {
-    descriptionCounterClass = 'warning'
-    descriptionHelperText = `${descriptionCharsRemaining} character${descriptionCharsRemaining === 1 ? '' : 's'} remaining`
+    descriptionHelperText = `${descriptionWordsOver} word${descriptionWordsOver === 1 ? '' : 's'} over limit (maximum 200 words)`
+  } else if (descriptionWordCount >= 50 && descriptionWordCount <= 200) {
+    descriptionCounterClass = 'success'
+    descriptionHelperText = `${descriptionWordCount}/200 words`
   }
   const titleCounterClassName = titleCharCount >= 50 ? 'char-counter warning' : 'char-counter'
   const descriptionCounterClassName = descriptionCounterClass ? `char-counter ${descriptionCounterClass}` : 'char-counter'
@@ -992,15 +993,14 @@ const handleSubmit = (e) => {
               value={formData.description}
               onChange={handleInputChange}
               onBlur={handleFieldBlur}
-              placeholder="Enter course description"
-              rows={4}
-              maxLength={200}
+              placeholder="Enter course description (50-200 words)"
+              rows={6}
               className={`form-textarea ${errors.description ? 'error' : ''}`}
             />
             {errors.description && touchedFields.description && <span className="error-text">{errors.description}</span>}
-            {descriptionCharCount > 0 && (
+            {descriptionWordCount > 0 && (
               <div className={descriptionCounterClassName}>
-                <span>{descriptionCharCount}/200 characters</span>
+                <span>{descriptionWordCount} words</span>
                 {descriptionHelperText && <span>{descriptionHelperText}</span>}
               </div>
             )}
@@ -1315,7 +1315,23 @@ const handleSubmit = (e) => {
                 <input
                   type="text"
                   value={newSkill}
-                  onChange={(e) => setNewSkill(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    setNewSkill(value)
+
+                    if (errors.skillsCovered) {
+                      const trimmedValue = value.trim()
+                      const skillPattern = /^[A-Za-z\s.+#&()\/,-]+$/
+
+                      if (!trimmedValue || skillPattern.test(trimmedValue)) {
+                        setErrors(prev => {
+                          const newErrors = { ...prev }
+                          delete newErrors.skillsCovered
+                          return newErrors
+                        })
+                      }
+                    }
+                  }}
                   placeholder="Add a skill"
                   className="form-input"
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}

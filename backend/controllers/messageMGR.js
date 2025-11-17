@@ -194,7 +194,21 @@ const sendMessage = async (req, res) => {
     let uploadedFiles = [];
     if (attachments && attachments.length > 0) {
       for (let i = 0; i < attachments.length; i++) {
-        let fileDataUrl = attachments[i];
+        const attachment = attachments[i];
+        let fileDataUrl;
+        let originalName;
+        let fileSize;
+
+        // Handle both old format (string) and new format (object)
+        if (typeof attachment === 'string') {
+          fileDataUrl = attachment;
+          originalName = `attachment_${Date.now()}`;
+          fileSize = 0;
+        } else {
+          fileDataUrl = attachment.url;
+          originalName = attachment.originalName || `attachment_${Date.now()}`;
+          fileSize = attachment.size || 0;
+        }
 
         // Detect MIME type
         let parsedMime;
@@ -234,10 +248,6 @@ const sendMessage = async (req, res) => {
           });
         }
 
-        const originalName = result.original_filename && result.format
-          ? `${result.original_filename}.${result.format}`
-          : `attachment_${Date.now()}`;
-
         const type =
           parsedMime?.startsWith('image/') ? 'image' :
           parsedMime?.startsWith('video/') ? 'video' :
@@ -250,7 +260,7 @@ const sendMessage = async (req, res) => {
           public_id: result.public_id,
           type,
           mimeType: parsedMime || 'application/octet-stream',
-          size: result.bytes || 0,
+          size: fileSize || result.bytes || 0,
           originalName
         });
       }

@@ -48,12 +48,17 @@ const EmployeeCard = ({ employee, onViewDetails }) => {
             <span>ID: {employee.employeeId}</span>
           </div>
         )}
-        {employee.profile?.skills && employee.profile.skills.length > 0 && (
-          <div className="detail-item">
-            <Award size={16} />
-            <span>{employee.profile.skills.slice(0, 3).join(', ')}</span>
-          </div>
-        )}
+        {(() => {
+          const skills = employee.skills || employee.profile?.skills || [];
+          return skills.length > 0 && (
+            <div className="detail-item">
+              <Award size={16} />
+              <span>{skills.map(skill =>
+                typeof skill === 'string' ? skill : skill.name
+              ).join(', ')}</span>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="employee-actions">

@@ -1,0 +1,317 @@
+/* ------------------- HeroSection.css (VIDEO background) ------------------- */
+
+/* header height var */
+:root { --site-header-height: 200px; }
+
+/* ---------- HERO BACKGROUND ---------- */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - var(--site-header-height));
+  overflow: hidden;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(6,8,20,0.9), rgba(6,8,20,0.9));
+}
+
+/* Remove previous ::before static wallpaper usage.
+   Keep a subtle overlay handled by ::after for better text contrast. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* subtle dark overlay (helps readability) */
+  background: linear-gradient(180deg, rgba(2,6,10,0.45), rgba(2,6,10,0.5));
+  pointer-events: none;
+}
+
+/* video as the hero background */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* cover the hero area */
+  object-position: center;
+  z-index: 1;
+  /* small sharpening to keep edges crisp */
+  transform-origin: center center;
+  will-change: transform;
+  /* optional gentle scale for cinematic look */
+  transform: scale(1.02);
+}
+
+/* Small overlay to darken the video a touch for contrast */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* sits above video but below content (content is z-index:2) */
+  background: linear-gradient(180deg, rgba(3,10,14,0.18), rgba(3,10,14,0.35));
+  pointer-events: none;
+}
+
+/* ---------- CONTAINER ---------- */
+.hero__container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: calc(100vh - var(--site-header-height));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 1.25rem;
+}
+
+/* ---------- CONTENT ---------- */
+.hero__content {
+  width: 100%;
+  max-width: 1150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  color: #e6f7f6; /* light text over video */
+  padding: 1.75rem 1rem;
+  margin: 0 auto;
+
+  --move-x: 0px;
+  --move-y: 50px;
+
+  transform: translate(var(--move-x), var(--move-y));
+  transition: transform 260ms cubic-bezier(.2,.9,.2,1);
+  text-align: center;
+}
+
+/* ---------- TITLE MOVEMENT ---------- */
+.hero__title-move {
+  --title-move-x: -130px;
+  --title-move-y: -75px;
+
+  display: inline-block;
+  transform: translate(var(--title-move-x), var(--title-move-y));
+  text-align: left;
+  z-index: 3;
+}
+
+/* ---------- PARAGRAPH MOVEMENT ---------- */
+.hero__copy-move {
+  --copy-move-x: 0px;
+  --copy-move-y: -40px;
+
+  display: inline-block;
+  transform: translate(var(--copy-move-x), var(--copy-move-y));
+  text-align: center;
+}
+
+/* ---------- BUTTON STYLES ---------- */
+.hero__btn {
+  display: inline-block;
+  background-color: #14b8a6;
+  color: #fff;
+  font-weight: 600;
+  padding: 14px 30px;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  box-shadow:
+    0 0 14px rgba(20,184,166,0.65),
+    0 0 28px rgba(20,184,166,0.45),
+    0 0 45px rgba(20,184,166,0.30);
+  transition: none !important;
+  transform: none !important;
+  position: relative;
+  z-index: 3;
+}
+
+.hero__btn.hero__btn-move {
+  --btn-move-x: 0px;
+  --btn-move-y: 30px;
+  transform: translate(var(--btn-move-x), var(--btn-move-y)) !important;
+  transition: transform 260ms cubic-bezier(.2,.9,.2,1) !important;
+  box-shadow:
+    0 0 14px rgba(20,184,166,0.65),
+    0 0 28px rgba(20,184,166,0.45),
+    0 0 45px rgba(20,184,166,0.30) !important;
+}
+
+/* ---------- GLOW & TITLES ---------- */
+.hero__title-glow {
+  text-shadow:
+    0 0 8px rgba(20,184,166,0.45),
+    0 0 14px rgba(20,184,166,0.35),
+    0 0 22px rgba(20,184,166,0.25);
+}
+
+/* ---------- TITLE STYLING ---------- */
+.hero__title {
+  white-space: nowrap !important;
+  width: 100%;
+  font-size: clamp(1.8rem, 4.2vw, 3rem);
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+@keyframes fadeSlideUp {
+  0% { opacity: 0; transform: translateY(18px); }
+  60% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes textGlow {
+  0% { text-shadow: 0 0 8px rgba(20,184,166,0.25); }
+  50% { text-shadow: 0 0 16px rgba(20,184,166,0.6); }
+  100% { text-shadow: 0 0 8px rgba(20,184,166,0.25); }
+}
+
+.hero__title span {
+  opacity: 0;
+  animation: fadeSlideUp 0.9s ease forwards,
+             textGlow 2.5s ease-in-out infinite alternate;
+}
+
+.hero__title--empower { color: #80ff02;  animation-delay: 0.05s, 1s; }
+.hero__title--org { color: #2fffe1; animation-delay: 0.25s, 1.2s; }
+.hero__title--with { color: #2fffe1; animation-delay: 0.5s, 1.4s; }
+
+/* ---------- COPY ---------- */
+.hero__copy {
+  color: #e0f7fa;
+  font-size: clamp(14px, 1.6vw + 10px, 20px);
+  max-width: 820px;
+  margin: 0 auto;
+  line-height: 1.6;
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(20,184,166,0.55);
+}
+
+/* ---------- ACTIONS ---------- */
+.hero__actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 6px;
+}
+
+/* ---------- STATS ---------- */
+.hero__stats {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 3.2rem;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.hero__stat-card {
+  width: 230px;
+  height: 200px;
+  border-radius: 14px;
+  text-align: center;
+  transition: transform 0.25s ease;
+}
+
+.hero__stat-inner {
+  background: #ffffff;
+  padding: 25px 20px;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero__stat-icon {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+  color: #14b8a6;
+  background: rgba(20,184,166,0.10);
+  border-radius: 50%;
+}
+
+.hero__stat-number {
+  font-size: 2.6rem;
+  color: #14b8a6;
+}
+
+.hero__stat-label {
+  font-size: 1.05rem;
+  color: #64748b;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1100px) {
+  .hero__title { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+  .hero__stat-card { width: 200px; }
+}
+
+@media (max-width: 768px) {
+  .hero__content { --move-y: -20px; }
+  .hero__title { font-size: 1.6rem; white-space: normal !important; }
+  .hero__copy { font-size: 15px; max-width: 92%; }
+  .hero__bg { transform: none; } /* avoid extra scale on small screens */
+}
+
+@media (max-width: 420px) {
+  .hero__title { font-size: 1.25rem; }
+  .hero__copy { font-size: 14px; }
+}
+
+/* Respect reduced-motion preference by disabling video motion via JS/CSS */
+@media (prefers-reduced-motion: reduce) {
+  .hero__bg { display: none; } /* hide video for reduced-motion users — poster image can be used */
+  .hero::before { background: linear-gradient(180deg, rgba(2,6,10,0.65), rgba(2,6,10,0.65)); }
+}
+
+/* ---------------------------------------------------
+   HERO STAT CARDS — Hover Border + Responsive Effect
+   --------------------------------------------------- */
+
+.hero__stat-card {
+  border: 2px solid transparent;
+  transition: 
+    border-color 0.28s ease,
+    transform 0.28s ease,
+    box-shadow 0.32s ease;
+}
+
+/* Hover effect */
+.hero__stat-card:hover {
+  border-color: rgba(0, 128, 128, 0.55); /* teal border */
+  transform: translateY(-6px) scale(1.03);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.12),
+    0 6px 12px rgba(0, 128, 128, 0.18);
+}
+
+/* Inner content reacts slightly for depth */
+.hero__stat-card:hover .hero__stat-inner {
+  transform: translateY(-2px);
+  transition: transform 0.28s ease;
+}
+
+/* Make icons glow slightly on hover */
+.hero__stat-card:hover .hero__stat-icon {
+  filter: drop-shadow(0 0 10px rgba(0, 128, 128, 0.45));
+  transition: filter 0.28s ease;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .hero__stat-card:hover {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero__stat-card {
+    border-radius: 16px;
+  }
+  .hero__stat-card:hover {
+    transform: translateY(-3px) scale(1.015);
+  }
+}
