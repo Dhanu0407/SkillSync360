@@ -315,7 +315,7 @@ const ProfileManager = ({ user, onUpdate }) => {
               Edit Profile
             </button>
           ) : (
-            <div className="edit-actions">
+            <div className="manager-edit-actions">
               <button
                 className="manager-save-btn"
                 onClick={handleSave}
