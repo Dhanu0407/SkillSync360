@@ -582,12 +582,12 @@ form {
 }
 
 /* Enhanced Icon Styling */
-.form-group span {
+.login-right .form-group span {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
 }
 
-.form-group:focus-within span {
+.login-right .form-group:focus-within span {
   color: #0d9488 !important;
   transform: scale(1.15) rotate(5deg);
   animation: iconBounce 0.6s ease-out;
@@ -599,7 +599,7 @@ form {
 }
 
 /* Icon Glow Effect */
-.form-group:focus-within span::before {
+.login-right .form-group:focus-within span::before {
   content: '';
   position: absolute;
   top: 50%;

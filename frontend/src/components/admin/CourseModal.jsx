@@ -1315,7 +1315,23 @@ const handleSubmit = (e) => {
                 <input
                   type="text"
                   value={newSkill}
-                  onChange={(e) => setNewSkill(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    setNewSkill(value)
+
+                    if (errors.skillsCovered) {
+                      const trimmedValue = value.trim()
+                      const skillPattern = /^[A-Za-z\s.+#&()\/,-]+$/
+
+                      if (!trimmedValue || skillPattern.test(trimmedValue)) {
+                        setErrors(prev => {
+                          const newErrors = { ...prev }
+                          delete newErrors.skillsCovered
+                          return newErrors
+                        })
+                      }
+                    }
+                  }}
                   placeholder="Add a skill"
                   className="form-input"
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
