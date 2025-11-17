@@ -96,6 +96,8 @@ const [filterType, setFilterType] = useState('all');
   useEffect(() => {
     if (activeTab === 'notifications') fetchNotifications();
     else fetchAnnouncements();
+    // Clear selected when switching tabs
+    setSelected([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 console.log('🔍 Sample notification:', notifications[0]);
@@ -176,7 +178,7 @@ const filteredNotifications = useMemo(() => {
     const lower = searchTerm.trim().toLowerCase();
     return (announcements || []).filter((a) => {
       const matchesSearch = !lower || a.title?.toLowerCase().includes(lower) || a.message?.toLowerCase().includes(lower);
-      const matchesPriority = filterPriority === 'all' || (a.priority || '').toLowerCase() === filterPriority;
+      const matchesPriority = filterPriority === 'all' || (a.priority || '').toLowerCase() === filterPriority.toLowerCase();
       return matchesSearch && matchesPriority;
     });
   }, [announcements, searchTerm, filterPriority]);
@@ -523,8 +525,8 @@ const handleNotificationClick = async (notification) => {
       </div>
 
       {/* Filters */}
-      <div className="admin-toolbar" style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
-        <div className="admin-search" style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, padding: '8px 12px' }}>
+      <div className="admin-toolbar" style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16, flexWrap: 'nowrap', justifyContent: 'space-between' }}>
+        <div className="admin-search" style={{ display: 'flex', alignItems: 'center', gap: 8, flex: activeTab === 'announcements' ? '0 1 300px' : 1, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, padding: '8px 12px', minWidth: 0, maxWidth: activeTab === 'announcements' ? '300px' : 'none' }}>
           <Search size={18} />
           <input
             type="text"
@@ -535,50 +537,66 @@ const handleNotificationClick = async (notification) => {
           />
         </div>
 
-        <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="filter-select">
-          <option value="all">All Priority</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-          <option value="important">Important</option>
-        </select>
+        {activeTab === 'notifications' && (
+          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="filter-select" style={{ whiteSpace: 'nowrap' }}>
+            <option value="all">All Status</option>
+            <option value="read">Read</option>
+            <option value="unread">Unread</option>
+          </select>
+        )}
 
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="filter-select">
-  <option value="all">All Status</option>
-  <option value="read">Read</option>
-  <option value="unread">Unread</option>
-</select>
+        {activeTab === 'notifications' && (
+          <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="filter-select" style={{ whiteSpace: 'nowrap' }}>
+            <option value="all">All Types</option>
+            <option value="general">General</option>
+            <option value="new_user">New User Added</option>
+            <option value="admin_notification">Admin Notification</option>
+            <option value="transfer_request_admin">Transfer Requests</option>
+            <option value="employee_transfer_approved">Approved Transfer Requests</option>
+            <option value="employee_project_assigned">Employee Assigned</option>
+            <option value="employee_transfer_rejected">Rejected Transfer Requests</option>
+          </select>
+        )}
 
-<select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="filter-select">
-  <option value="all">All Types</option>
-  <option value="general">General</option>
-  <option value="new_user">New User Added</option>
-  <option value="admin_notification">Admin Notification</option>
-  <option value="transfer_request_admin">Transfer Requests</option>
-  <option value="employee_transfer_approved">Approved Transfer Requests</option>
-  <option value="employee_project_assigned">Employee Assigned</option>
-  <option value="employee_transfer_rejected">Rejected Transfer Requests</option>
-  {/* add more based on your notification types */}
-</select>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginLeft: 'auto' }}>
+          <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="filter-select" style={{ whiteSpace: 'nowrap' }}>
+            <option value="all">All Priority</option>
+            {activeTab === 'announcements' ? (
+              <>
+                <option value="Normal">Normal</option>
+                <option value="Important">Important</option>
+                <option value="Urgent">Urgent</option>
+              </>
+            ) : (
+              <>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="important">Important</option>
+              </>
+            )}
+          </select>
 
-
-        <button className="admin-icon-btn" onClick={activeTab === 'notifications' ? fetchNotifications : fetchAnnouncements} title="Refresh" disabled={busy}>
-          <RefreshCw size={18} />
-        </button>
+          <button className="admin-icon-btn" onClick={activeTab === 'notifications' ? fetchNotifications : fetchAnnouncements} title="Refresh" disabled={busy} style={{ flexShrink: 0 }}>
+            <RefreshCw size={18} />
+          </button>
+        </div>
       </div>
 {/* Bulk Actions */}
-{activeTab === 'notifications' && selected.length > 0 && (
+{selected.length > 0 && (
   <div className="bulk-actions">
     <div className="bulk-actions-left">
       <span>{selected.length} selected</span>
-      <button
-        className="admin-btn"
-        onClick={handleBulkMarkRead}
-        disabled={busy || selected.length === 0}
-      >
-        <CheckCircle size={16} />
-        Mark as Read
-      </button>
+      {activeTab === 'notifications' && (
+        <button
+          className="admin-btn"
+          onClick={handleBulkMarkRead}
+          disabled={busy || selected.length === 0}
+        >
+          <CheckCircle size={16} />
+          Mark as Read
+        </button>
+      )}
       <button
         className="admin-btn danger"
         onClick={handleBulkDelete}
@@ -614,8 +632,14 @@ const handleNotificationClick = async (notification) => {
         <div className="admin-cards-grid" style={{ gridTemplateColumns: '1fr' }}>
           {activeTab === 'notifications' && (
             <div className="admin-card" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <input type="checkbox" checked={selected.length === filteredNotifications.length} onChange={() => selectAll(filteredNotifications)} />
+              <input type="checkbox" checked={selected.length === filteredNotifications.length && filteredNotifications.length > 0} onChange={() => selectAll(filteredNotifications)} />
               <span>Select All ({filteredNotifications.length})</span>
+            </div>
+          )}
+          {activeTab === 'announcements' && (
+            <div className="admin-card" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <input type="checkbox" checked={selected.length === filteredAnnouncements.length && filteredAnnouncements.length > 0} onChange={() => selectAll(filteredAnnouncements)} />
+              <span>Select All ({filteredAnnouncements.length})</span>
             </div>
           )}
 
@@ -642,18 +666,15 @@ const handleNotificationClick = async (notification) => {
             >
               <div className="admin-card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {activeTab === 'notifications' && (
-                   <input
-  type="checkbox"
-  checked={selected.includes(item._id)}
-  onChange={(e) => {
-    e.stopPropagation();
-    if (e.target.checked) setSelected((prev) => [...prev, item._id]);
-    else setSelected((prev) => prev.filter((id) => id !== item._id));
-  }}
-/>
-
-                  )}
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(item._id)}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      if (e.target.checked) setSelected((prev) => [...prev, item._id]);
+                      else setSelected((prev) => prev.filter((id) => id !== item._id));
+                    }}
+                  />
                   <h3>{item.title}</h3>
                 </div>
                 <span className={`badge ${item.priority}`}>{item.priority}</span>

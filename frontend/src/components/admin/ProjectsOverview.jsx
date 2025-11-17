@@ -452,13 +452,13 @@ const ProjectsOverview = () => {
             ].map(({ key, label, value, helper, Icon }) => (
               <div key={key} className={`stat-card ${key}`}>
                 <div className="stat-card-header">
-                  <div className="stat-icon">
-                    <Icon size={22} />
+                  <div className={`stat-icon ${key}`}>
+                    <Icon size={28} />
                   </div>
-                  <span className="stat-label">{label}</span>
                 </div>
                 <div className="stat-card-body">
                   <span className="stat-value">{value}</span>
+                  <span className="stat-label">{label}</span>
                   <span className="stat-helper">{helper}</span>
                 </div>
               </div>
@@ -635,6 +635,44 @@ const ProjectsOverview = () => {
                         style={{ color: getPriorityColor(project.priority) }}
                       >
                         {project.priority}
+                      </span>
+                    </div>
+                    <div className="meta-item">
+                      <span className="meta-label">Team Lead:</span>
+                      <span className="meta-value">
+                        {(() => {
+                          // First try to get teamLead
+                          let teamLeadName = null;
+                          
+                          if (project.teamLead && typeof project.teamLead === 'object' && project.teamLead !== null) {
+                            const firstName = project.teamLead.firstName || '';
+                            const lastName = project.teamLead.lastName || '';
+                            const fullName = `${firstName} ${lastName}`.trim();
+                            
+                            if (fullName) {
+                              teamLeadName = fullName;
+                            } else if (project.teamLead.name) {
+                              teamLeadName = project.teamLead.name;
+                            }
+                          }
+                          
+                          // If no teamLead, use createdBy (project creator) as Team Lead
+                          if (!teamLeadName && project.createdBy) {
+                            if (typeof project.createdBy === 'object' && project.createdBy !== null) {
+                              const firstName = project.createdBy.firstName || '';
+                              const lastName = project.createdBy.lastName || '';
+                              const fullName = `${firstName} ${lastName}`.trim();
+                              
+                              if (fullName) {
+                                teamLeadName = fullName;
+                              } else if (project.createdBy.name) {
+                                teamLeadName = project.createdBy.name;
+                              }
+                            }
+                          }
+                          
+                          return teamLeadName || 'N/A';
+                        })()}
                       </span>
                     </div>
                     <div className="meta-item">

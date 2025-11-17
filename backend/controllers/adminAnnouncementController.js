@@ -31,10 +31,26 @@ export const createAdminAnnouncement = async (req, res) => {
       priority,
     } = req.body
 
+    // Validate title - must have at least 3 words
+    if (!title || !title.trim()) {
+      return res.status(400).json({ success: false, message: 'Title is required' })
+    }
+    const titleTrimmed = title.trim()
+    const wordCount = titleTrimmed.split(/\s+/).filter(word => word.length > 0).length
+    if (wordCount < 3) {
+      return res.status(400).json({ 
+        success: false, 
+        message: `Title must have at least 3 words (currently ${wordCount} word${wordCount === 1 ? '' : 's'})` 
+      })
+    }
+    if (titleTrimmed.length > 100) {
+      return res.status(400).json({ success: false, message: 'Title cannot exceed 100 characters' })
+    }
+
     const attachmentUrl = req.file?.path || null
 
     const announcement = await Announcement.create({
-      title,
+      title: titleTrimmed,
       message,
       publishDate: publishDate || Date.now(),
       expiryDate,

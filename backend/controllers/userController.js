@@ -301,7 +301,7 @@ console.log("➡️ [createUser] called — payload:", JSON.stringify(req.body).
     }
 
     // Validate email format - accept all domains
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (email && !emailRegex.test(email)) {
       return res.status(400).json({ message: 'Please enter a valid email address' });
     }
@@ -578,7 +578,7 @@ const updateUser = async (req, res) => {
     // Check if email is being changed and if it already exists
     if (email && email !== existingUser.email) {
       // Validate email format - accept all domains
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       if (!emailRegex.test(email)) {
         return res.status(400).json({ message: 'Please enter a valid email address' });
       }
@@ -820,7 +820,7 @@ const checkEmailExists = async (req, res) => {
     }
 
     // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({ message: 'Invalid email format' });
     }
