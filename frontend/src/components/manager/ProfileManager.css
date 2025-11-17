@@ -111,7 +111,7 @@
   gap: 12px;
 }
 
-.edit-btn, .save-btn, .cancel-btn {
+.edit-btn, .manager-save-btn, .manager-cancel-btn {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -133,27 +133,27 @@
   background: #2563eb;
 }
 
-.save-btn {
+.manager-save-btn {
   background: #10b981;
   color: white;
 }
 
-.save-btn:hover:not(:disabled) {
+.manager-save-btn:hover:not(:disabled) {
   background: #059669;
 }
 
-.save-btn:disabled {
+.manager-save-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.cancel-btn {
+.manager-cancel-btn {
   background: #f1f5f9;
   color: #64748b;
   border: 1px solid #e2e8f0;
 }
 
-.cancel-btn:hover {
+.manager-cancel-btn:hover {
   background: #e2e8f0;
   color: #475569;
 }
