@@ -52,6 +52,8 @@ const ApplicationManagement = ({ job, onBack }) => {
 
   // Ref for tracking initial load
   const initialLoadRef = useRef(true)
+  // Ref for tracking previous applications to avoid dependency loops
+  const applicationsRef = useRef(applications)
 
 
   // Enhanced applicant data getter with comprehensive fallbacks
@@ -130,13 +132,56 @@ const ApplicationManagement = ({ job, onBack }) => {
     }
   }, [jobId, job])
 
-  useEffect(() => {
-    if (jobPost) {
-      loadApplications()
+  const showNotification = useCallback((message, type = 'info') => {
+    const notification = {
+      id: Date.now(),
+      message,
+      type,
+      timestamp: new Date()
     }
-  }, [jobPost, loadApplications])
 
-  // Removed auto-refresh to prevent unexpected data refreshes
+    setNotifications(prev => [...prev, notification])
+
+    // Auto-remove notification after 5 seconds
+    setTimeout(() => {
+      setNotifications(prev => prev.filter(n => n.id !== notification.id))
+    }, 5000)
+  }, [])
+
+  const checkForApplicationChanges = useCallback((newApplications, oldApplications) => {
+    if (!newApplications || !oldApplications) return
+
+    const currentApplications = oldApplications
+    const changes = []
+
+    newApplications.forEach(newApp => {
+      if (!newApp || !newApp._id) return
+
+      const oldApp = currentApplications.find(app => app && app._id === newApp._id)
+
+      if (oldApp) {
+        // Check if application was updated
+        const wasUpdated = newApp.updatedAt && oldApp.updatedAt &&
+          new Date(newApp.updatedAt) > new Date(oldApp.updatedAt)
+
+        if (wasUpdated) {
+          const applicant = getApplicantData(newApp)
+          changes.push({
+            id: newApp._id,
+            applicantName: `${applicant.firstName} ${applicant.lastName}`,
+            jobTitle: newApp.jobTitle || 'Application',
+            type: 'updated'
+          })
+        }
+      }
+    })
+
+    // Show notifications for changes
+    changes.forEach(change => {
+      const message = `Application from ${change.applicantName} has been updated`
+      showNotification(message, 'info')
+    })
+  }, [showNotification])
 
   const loadApplications = useCallback(async () => {
     try {
@@ -155,70 +200,28 @@ const ApplicationManagement = ({ job, onBack }) => {
       } : 'No applications')
 
       // Check for application changes (only after initial load)
-      if (!initialLoadRef.current && applications.length > 0) {
-        checkForApplicationChanges(data)
+      if (!initialLoadRef.current && applicationsRef.current.length > 0) {
+        checkForApplicationChanges(data, applicationsRef.current)
       }
       initialLoadRef.current = false
-      
+
       setApplications(data || [])
+      applicationsRef.current = data || []
     } catch (err) {
       console.error('Error loading applications:', err)
       setError(err.message || 'Failed to load applications')
     } finally {
       setLoading(false)
     }
-  }, [jobPost, applications, initialLoadRef, checkForApplicationChanges])
+  }, [jobPost, checkForApplicationChanges])
 
-  const checkForApplicationChanges = useCallback((newApplications) => {
-    if (!newApplications || !applications) return
-    
-    const currentApplications = applications
-    const changes = []
-
-    newApplications.forEach(newApp => {
-      if (!newApp || !newApp._id) return
-      
-      const oldApp = currentApplications.find(app => app && app._id === newApp._id)
-      
-      if (oldApp) {
-        // Check if application was updated
-        const wasUpdated = newApp.updatedAt && oldApp.updatedAt && 
-          new Date(newApp.updatedAt) > new Date(oldApp.updatedAt)
-        
-        if (wasUpdated) {
-          const applicant = getApplicantData(newApp)
-          changes.push({
-            id: newApp._id,
-            applicantName: `${applicant.firstName} ${applicant.lastName}`,
-            jobTitle: newApp.jobTitle || 'Application',
-            type: 'updated'
-          })
-        }
-      }
-    })
-
-    // Show notifications for changes
-    changes.forEach(change => {
-      const message = `Application from ${change.applicantName} has been updated`
-      showNotification(message, 'info')
-    })
-  }, [applications, showNotification])
-
-  const showNotification = useCallback((message, type = 'info') => {
-    const notification = {
-      id: Date.now(),
-      message,
-      type,
-      timestamp: new Date()
+  useEffect(() => {
+    if (jobPost) {
+      loadApplications()
     }
-    
-    setNotifications(prev => [...prev, notification])
-    
-    // Auto-remove notification after 5 seconds
-    setTimeout(() => {
-      setNotifications(prev => prev.filter(n => n.id !== notification.id))
-    }, 5000)
-  }, [])
+  }, [jobPost, loadApplications])
+
+  // Removed auto-refresh to prevent unexpected data refreshes
 
   const handleApprove = async (application) => {
     if (!application) return
