@@ -415,6 +415,7 @@ const ManagerService = {
         "bloodGroup",
         "joiningDate",
         "removePhoto",
+        "removeResume",
       ];
 
       textFields.forEach((field) => {

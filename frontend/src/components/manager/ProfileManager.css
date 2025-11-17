@@ -354,3 +354,25 @@
   right: 5px;
   position: relative;
 }
+.manager-remove-resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #ff4d4f; /* red */
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.manager-remove-resume-btn:hover {
+  background-color: #e04345;
+}
+
+.manager-remove-resume-btn svg {
+  width: 14px;
+  height: 14px;
+}

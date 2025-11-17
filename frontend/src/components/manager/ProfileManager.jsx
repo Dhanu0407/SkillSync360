@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Award, Upload, Save, X } from "lucide-react";
 import ManagerService from "../../services/ManagerService.js";
 import "./ProfileManager.css";
@@ -23,6 +23,8 @@ const ProfileManager = ({ user, onUpdate }) => {
 
   const [photoPreview, setPhotoPreview] = useState(null);
   const [resumePreview, setResumePreview] = useState(null);
+  const photoInputRef = useRef(null);
+  const resumeInputRef = useRef(null);
 
   const getManagerProfile = async () => {
     try {
@@ -155,7 +157,6 @@ const ProfileManager = ({ user, onUpdate }) => {
         } catch (e) {}
       }
       const url = URL.createObjectURL(file);
-      console.log("Generated photo preview URL:", url);
       setPhotoPreview(url);
     }
 
@@ -171,14 +172,9 @@ const ProfileManager = ({ user, onUpdate }) => {
         } catch (e) {}
       }
       const url = URL.createObjectURL(file);
-      console.log("Generated resume preview URL:", url);
       setResumePreview(url);
     }
   };
-
-  useEffect(() => {
-    console.log("Photo preview URL updated:", photoPreview);
-  }, [photoPreview]);
 
   // Remove photo immediately in UI (user clicked remove)
   const handleRemovePhoto = () => {
@@ -195,6 +191,7 @@ const ProfileManager = ({ user, onUpdate }) => {
     setPhotoPreview(null);
     // mark profile.photo as null so UI and subsequent save reflect removal
     setProfile((prev) => ({ ...prev, photo: null, removePhoto: true }));
+    if (photoInputRef.current) photoInputRef.current.value = "";
   };
 
   // Remove resume immediately in UI (user clicked remove)
@@ -210,6 +207,7 @@ const ProfileManager = ({ user, onUpdate }) => {
     }
     setResumePreview(null);
     setProfile((prev) => ({ ...prev, resume: null, removeResume: true }));
+    if (resumeInputRef.current) resumeInputRef.current.value = "";
   };
 
   const sanitizeName = (value) => {
@@ -246,16 +244,7 @@ const ProfileManager = ({ user, onUpdate }) => {
       photo: user.photo || null,
       resume: user.resume || null,
     });
-
-    const pUrl =
-      user?.photo?.url || (typeof user?.photo === "string" ? user.photo : null);
-    setPhotoPreview(pUrl || null);
-
-    const rUrl =
-      user?.resume?.url ||
-      (typeof user?.resume === "string" ? user.resume : null);
-    setResumePreview(rUrl || null);
-
+    getManagerProfile();
     setEditing(false);
   };
 
@@ -280,6 +269,7 @@ const ProfileManager = ({ user, onUpdate }) => {
           {editing && (
             <div className="avatar-upload">
               <input
+                ref={photoInputRef}
                 type="file"
                 id="photo-upload"
                 accept="image/*"
@@ -510,6 +500,7 @@ const ProfileManager = ({ user, onUpdate }) => {
               {editing ? (
                 <div className="document-upload">
                   <input
+                    ref={resumeInputRef}
                     type="file"
                     id="resume-upload"
                     accept=".pdf,.doc,.docx"
@@ -524,9 +515,43 @@ const ProfileManager = ({ user, onUpdate }) => {
                   </label>
 
                   {/* If a File object is selected, show filename + view link */}
-                  {profile.resume && profile.resume.name && (
+                  {profile.resume &&
+                    (profile.resume.name || profile.resume.originalName) && (
+                      <div className="document-status">
+                        <div className="document-selected">
+                          <strong>
+                            {profile.resume.name || profile.resume.originalName}
+                          </strong>
+                          {resumePreview && (
+                            <a
+                              href={resumePreview}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ marginLeft: 8 }}
+                            >
+                              View
+                            </a>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          className="manager-remove-resume-btn"
+                          onClick={handleRemoveResume}
+                          style={{ marginLeft: 12 }}
+                        >
+                          <X size={12} /> Remove
+                        </button>
+                      </div>
+                    )}
+                </div>
+              ) : (
+                <div className="document-status">
+                  {profile.resume && profile.resume.originalName && (
                     <div className="document-selected">
-                      <strong>{profile.resume.name}</strong>
+                      <strong>
+                        {profile.resume.name || profile.resume.originalName}
+                      </strong>
                       {resumePreview && (
                         <a
                           href={resumePreview}
@@ -537,57 +562,7 @@ const ProfileManager = ({ user, onUpdate }) => {
                           View
                         </a>
                       )}
-
-                      <button
-                        type="button"
-                        className="remove-resume-btn"
-                        onClick={handleRemoveResume}
-                        style={{ marginLeft: 12 }}
-                      >
-                        <X size={12} /> Remove
-                      </button>
                     </div>
-                  )}
-
-                  {/* If server-provided resume exists but no new File object, show Uploaded + view */}
-                  {!profile.resume && resumePreview && (
-                    <div className="document-selected">
-                      <strong>Uploaded</strong>
-                      <a
-                        href={resumePreview}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ marginLeft: 8 }}
-                      >
-                        View
-                      </a>
-                      <button
-                        type="button"
-                        className="remove-resume-btn"
-                        onClick={handleRemoveResume}
-                        style={{ marginLeft: 12 }}
-                      >
-                        <X size={12} /> Remove
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="document-status">
-                  {resumePreview ? (
-                    <>
-                      <span>Uploaded</span>
-                      <a
-                        href={resumePreview}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ marginLeft: 8 }}
-                      >
-                        View
-                      </a>
-                    </>
-                  ) : (
-                    <span>Not uploaded</span>
                   )}
                 </div>
               )}
