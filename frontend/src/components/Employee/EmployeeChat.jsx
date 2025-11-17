@@ -402,13 +402,13 @@ const [editContent, setEditContent] = useState('')
     try {
       setSending(true)
       const durationLabel = formatDuration(durationSeconds)
-      
+
       // Create a proper file object from the blob
       const fileName = `voice-message-${Date.now()}.webm`
-      
+
       // Create a File object using a more compatible approach
       let voiceFile
-      
+
       // Create a File object using a more reliable approach
       try {
         // Try to create a File object
@@ -421,7 +421,7 @@ const [editContent, setEditContent] = useState('')
         console.warn('File constructor failed, using Blob with name property:', error)
         // Fallback: create a Blob and add name property
         voiceFile = new Blob([blob], { type: 'audio/webm;codecs=opus' })
-        
+
         // Add name property using defineProperty for better compatibility
         Object.defineProperty(voiceFile, 'name', {
           value: fileName,
@@ -429,14 +429,14 @@ const [editContent, setEditContent] = useState('')
           enumerable: true,
           configurable: true
         })
-        
+
         Object.defineProperty(voiceFile, 'lastModified', {
           value: Date.now(),
           writable: false,
           enumerable: true,
           configurable: true
         })
-        
+
         // Add originalname property for backend compatibility
         Object.defineProperty(voiceFile, 'originalname', {
           value: fileName,
@@ -445,7 +445,7 @@ const [editContent, setEditContent] = useState('')
           configurable: true
         })
       }
-      
+
       console.log('Voice file created:', {
         name: voiceFile.name,
         type: voiceFile.type,
@@ -453,7 +453,7 @@ const [editContent, setEditContent] = useState('')
         lastModified: voiceFile.lastModified,
         constructor: voiceFile.constructor.name
       })
-      
+
       // Validate file size (max 10MB for voice messages)
       if (voiceFile.size > 10 * 1024 * 1024) {
         throw new Error('Voice message too large. Please keep it under 10MB.')
@@ -464,6 +464,12 @@ const [editContent, setEditContent] = useState('')
       // Try sending as voice message first
       let response
       try {
+        console.log('Attempting to send voice message with file:', {
+          name: voiceFile.name,
+          type: voiceFile.type,
+          size: voiceFile.size
+        })
+
         response = await MessageService.sendMessage(
           selectedChat._id,
           `🎤 Voice message (${durationLabel})`,
@@ -471,16 +477,27 @@ const [editContent, setEditContent] = useState('')
           null,
           [voiceFile]
         )
+
+        console.log('Voice message sent successfully:', response)
+
       } catch (voiceError) {
         console.warn('Voice message failed, trying as audio file:', voiceError)
+        console.error('Voice error details:', voiceError.response?.data || voiceError.message)
+
         // Fallback: send as regular audio file
-        response = await MessageService.sendMessage(
-          selectedChat._id,
-          `🎤 Voice message (${durationLabel})`,
-          'file',
-          null,
-          [voiceFile]
-        )
+        try {
+          response = await MessageService.sendMessage(
+            selectedChat._id,
+            `🎤 Voice message (${durationLabel})`,
+            'file',
+            null,
+            [voiceFile]
+          )
+          console.log('Fallback audio message sent successfully:', response)
+        } catch (fallbackError) {
+          console.error('Fallback audio message also failed:', fallbackError)
+          throw fallbackError
+        }
       }
 
       const newMessage = response?.data || response
@@ -488,6 +505,8 @@ const [editContent, setEditContent] = useState('')
       if (!newMessage) {
         throw new Error('No message data received from server')
       }
+
+      console.log('New message received:', newMessage)
 
       // Store exact duration for this message id to ensure precise display
       setMessageDuration(newMessage._id, durationSeconds)
@@ -521,10 +540,26 @@ const [editContent, setEditContent] = useState('')
       })
 
       setSelectedFiles([])
+      setError(null) // Clear any previous errors on success
     } catch (err) {
       console.error('Error sending voice message:', err)
-      console.error('Error details:', err.response?.data)
-      setError(`Failed to send voice message: ${err.response?.data?.message || err.message}`)
+      console.error('Error details:', err.response?.data || err.message)
+
+      // Show user-friendly error message
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to send voice message'
+      setError(`Voice message failed: ${errorMessage}`)
+
+      // Show toast notification for voice message failure
+      setToast({
+        visible: true,
+        text: `Voice message failed: ${errorMessage}`,
+        senderId: null
+      })
+
+      // Auto-hide toast after 5 seconds
+      setTimeout(() => {
+        setToast({ visible: false, text: '', senderId: null })
+      }, 5000)
     } finally {
       setSending(false)
     }

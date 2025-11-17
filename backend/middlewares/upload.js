@@ -86,19 +86,34 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary,
   params: async (req, file) => {
-    // ✅ Allowed file types
-    const allowedFormats = ["jpg", "jpeg", "png", "pdf", "docx", "doc", "zip"];
+    // ✅ Allowed file types (added audio formats)
+    const allowedFormats = ["jpg", "jpeg", "png", "pdf", "docx", "doc", "zip", "webm", "mp3", "wav", "ogg", "aac"];
 
     // ✅ Extract file extension
     let ext = '';
     if (file.originalname && file.originalname.includes('.')) {
       ext = file.originalname.split(".").pop().toLowerCase();
+    } else {
+      // Handle files without extension (like voice recordings)
+      if (file.mimetype.includes('webm')) {
+        ext = 'webm';
+      } else if (file.mimetype.includes('mp3')) {
+        ext = 'mp3';
+      } else if (file.mimetype.includes('wav')) {
+        ext = 'wav';
+      } else if (file.mimetype.includes('ogg')) {
+        ext = 'ogg';
+      } else if (file.mimetype.includes('aac')) {
+        ext = 'aac';
+      }
     }
 
     // ✅ Determine correct resource_type for Cloudinary
     let resourceType = "auto";
     if (["pdf", "doc", "docx", "zip", "rar", "txt"].includes(ext)) {
-      resourceType = "raw"; // <-- 🟢 THIS LINE IS THE KEY FIX
+      resourceType = "raw"; // Documents and archives
+    } else if (["webm", "mp3", "wav", "ogg", "aac"].includes(ext) || file.mimetype.startsWith('audio/')) {
+      resourceType = "video"; // Cloudinary treats audio as video resource type
     }
 
     console.log('Upload middleware - File details:', {
@@ -106,17 +121,20 @@ const storage = new CloudinaryStorage({
       mimetype: file.mimetype,
       extractedExt: ext,
       resourceType,
+      isAudio: file.mimetype.startsWith('audio/') || ["webm", "mp3", "wav", "ogg", "aac"].includes(ext)
     });
 
-    if (!allowedFormats.includes(ext)) {
-      throw new Error("Invalid file type. Allowed: jpg, jpeg, png, pdf, docx, doc, zip");
+    // Allow audio files and check other formats
+    const isAudioFile = file.mimetype.startsWith('audio/') || ["webm", "mp3", "wav", "ogg", "aac"].includes(ext);
+    if (!isAudioFile && !allowedFormats.includes(ext)) {
+      throw new Error("Invalid file type. Allowed: jpg, jpeg, png, pdf, docx, doc, zip, webm, mp3, wav, ogg, aac, and audio files");
     }
 
     return {
       folder: "uploads",
-      format: ext,
+      format: ext || undefined, // Don't force format for audio files
       public_id: file.fieldname + "-" + Date.now(),
-      resource_type: resourceType, // 🟢 change here (used to be "auto" always)
+      resource_type: resourceType,
       access_mode: "public", // 🟢 ensure files are publicly viewable
     };
   },
