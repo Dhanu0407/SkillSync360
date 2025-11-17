@@ -20,7 +20,8 @@ import {
   X,
   Play,
   Download,
-  Trash2
+  Trash2,
+  ArrowLeft
 } from 'lucide-react'
 import EmojiPicker from 'emoji-picker-react'
 import MessageService from '../../services/MessageService'
@@ -301,6 +302,13 @@ const [editContent, setEditContent] = useState('')
     if (!messages[chat._id]) {
       loadMessages(chat._id)
     }
+  }
+
+  // Handle back button click to return to chat list (mobile view)
+  const handleBackToList = () => {
+    setSelectedChat(null)
+    selectedChatIdRef.current = null
+    try { localStorage.removeItem('emp_selected_chat_id') } catch { /* ignore */ }
   }
 
   // Voice: format seconds to mm:ss
@@ -1039,7 +1047,7 @@ const [editContent, setEditContent] = useState('')
   return (
     <div className="employee-chat-container">
       <Chatbot />
-      <div className="employee-chat-sidebar">
+      <div className={`employee-chat-sidebar ${selectedChat ? 'hidden' : ''}`}>
         <div className="employee-chat-header">
           <h2>Team Messages</h2>
           <span className="employee-count">{chats.length} members</span>
@@ -1100,7 +1108,7 @@ const [editContent, setEditContent] = useState('')
         </div>
       </div>
 
-      <div className="employee-chat-main">
+      <div className={`employee-chat-main ${!selectedChat ? 'hidden' : ''}`}>
         {selectedChat ? (
           <>
             {toast.visible && (
@@ -1117,6 +1125,13 @@ const [editContent, setEditContent] = useState('')
               </div>
             )}
             <div className="employee-chat-main-header">
+              <button 
+                className="employee-chat-back-btn" 
+                onClick={handleBackToList}
+                aria-label="Back to conversations"
+              >
+                <ArrowLeft size={20} />
+              </button>
               <div className="employee-chat-main-user" onClick={() => setShowEmployeeInfo(true)} style={{ cursor: 'pointer' }}>
                 <div className="employee-chat-avatar">
                   {selectedChat.avatar ? (
