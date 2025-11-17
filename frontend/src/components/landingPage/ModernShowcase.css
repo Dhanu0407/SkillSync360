@@ -1,0 +1,309 @@
+/* ModernShowcase.css — BEM subclass structure, no :root variables */
+
+/* Section */
+.modern-showcase {
+  padding: 4.5rem 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: #0f172a;
+  overflow: hidden;
+}
+
+.modern-showcase__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+/* Layout */
+.modern-showcase__content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+/* subtle divider */
+.modern-showcase__content::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 86%;
+  background: linear-gradient(to bottom, rgba(13,148,136,0) 0%, rgba(13,148,136,0.45) 20%, rgba(13,148,136,0.45) 80%, rgba(13,148,136,0) 100%);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+/* Left: text + video */
+.modern-showcase__left {
+  flex: 1 1 45%;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.modern-showcase__title {
+  font-size: 34px;              /* increased slightly */
+  font-weight: 800;
+  margin: 0 0 22px 0;
+  background: linear-gradient(90deg, #0d9488, #14b8a6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+
+  /* center perfectly */
+  text-align: center;
+  width: 100%;
+
+  /* subtle glow */
+  filter: drop-shadow(0 0 12px rgba(20,184,166,0.25));
+}
+
+
+/* Video wrap */
+.modern-showcase__video-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+  box-sizing: border-box;
+}
+
+.modern-showcase__video {
+  width: 100%;
+  max-width: 700px;
+  height: 480px;
+  object-fit: cover;
+  display: block;
+  background: transparent;
+  filter: brightness(1.02) contrast(1.05);
+  position: relative;
+}
+
+/* Right: image grid */
+.modern-showcase__right {
+  flex: 1 1 45%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+
+.modern-showcase__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.modern-showcase__image {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.modern-showcase__image:hover {
+  transform: scale(1.03);
+  box-shadow: 0 12px 25px rgba(20,184,166,0.18);
+}
+
+.modern-showcase__image-media {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.modern-showcase__image-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 14px;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0.0));
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.modern-showcase__image:hover .modern-showcase__image-overlay {
+  opacity: 1;
+}
+
+.modern-showcase__image-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+.modern-showcase__image-text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Card title default */
+.modern-showcase__image-title {
+  font-weight: 700;
+  font-size: 14px;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+/* On card hover → highlight text */
+.modern-showcase__image:hover .modern-showcase__image-title {
+  color: #0bb481;   /* teal green */
+  text-shadow: 0 0 8px rgba(4, 52, 47, 0.7);
+}
+
+
+.modern-showcase__image-copy {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+/* modifiers (kept empty so you can adjust offsets per-class if needed) */
+.modern-showcase__image--one {}
+.modern-showcase__image--two {}
+.modern-showcase__image--three {}
+.modern-showcase__image--four {}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .modern-showcase__video { max-width: 520px; height: 360px; }
+  .modern-showcase__title { font-size: 24px; }
+}
+
+@media (max-width: 768px) {
+  .modern-showcase__content::after { display: none; }
+  .modern-showcase__content { flex-direction: column; gap: 24px; }
+  .modern-showcase__title { position: relative; transform: none; }
+  .modern-showcase__video { max-width: 90%; height: auto; }
+  .modern-showcase__grid { max-width: 90%; grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .modern-showcase__grid { grid-template-columns: 1fr; }
+  .modern-showcase__title { font-size: 18px; }
+}
+
+/* ---------- Click-to-front animation & focus styles ---------- */
+
+/* make the grid have perspective so the pop feels 3D */
+.modern-showcase__grid {
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+
+/* ensure transform origin is center for natural pop */
+.modern-showcase__image {
+  transform-origin: center center;
+  transition: transform 420ms cubic-bezier(.2,.9,.2,1), box-shadow 420ms cubic-bezier(.2,.9,.2,1), opacity 320ms ease;
+  will-change: transform, box-shadow, opacity;
+  cursor: pointer;
+}
+
+/* active card: scale up, lift, rotate subtly and get top z-index */
+.modern-showcase__image.is-active {
+  transform: translateY(-14px) scale(1.12) rotateX(2deg) translateZ(30px);
+  z-index: 60; /* sit above others */
+  box-shadow: 0 30px 60px rgba(8,30,25,0.32), 0 8px 20px rgba(20,184,166,0.12);
+  outline: none;
+}
+
+/* subtly dim and push-back non-active cards when one is active */
+.modern-showcase__grid .modern-showcase__image:not(.is-active) {
+  opacity: 0.68;
+  transform: scale(0.985);
+  filter: saturate(0.92) brightness(0.96);
+  z-index: 10;
+}
+
+/* smooth transition when toggling off */
+.modern-showcase__image.is-active .modern-showcase__image-overlay,
+.modern-showcase__image .modern-showcase__image-overlay {
+  transition: opacity 240ms ease, transform 300ms ease;
+}
+
+/* optional: slightly enlarge overlay text on active card */
+.modern-showcase__image.is-active .modern-showcase__image-title {
+  transform: translateY(-2px);
+  transition: transform 320ms ease;
+  color: #08ffe2; /* keep title teal when active */
+  text-shadow: 0 0 12px rgba(20,184,166,0.75);
+}
+
+/* keep pointer cursor consistent on hover/focus */
+.modern-showcase__image:focus {
+  box-shadow: 0 18px 40px rgba(8,30,25,0.2);
+  z-index: 60;
+}
+
+/* reduce motion users: shorten/disable translate */
+@media (prefers-reduced-motion: reduce) {
+  .modern-showcase__image,
+  .modern-showcase__image.is-active,
+  .modern-showcase__grid .modern-showcase__image:not(.is-active) {
+    transition: none;
+    transform: none;
+    opacity: 1;
+    box-shadow: none;
+  }
+}
+
+/* Auto-clear + hover leave behavior helpers */
+
+/* Ensure pointer cursor for interactive cards */
+.modern-showcase__image { cursor: pointer; }
+
+/* Keep transitions slightly snappier for enter/exit so auto-clear feels smooth */
+.modern-showcase__image {
+  transition: transform 420ms cubic-bezier(.2,.9,.2,1), box-shadow 420ms cubic-bezier(.2,.9,.2,1), opacity 280ms ease;
+}
+
+/* When active, card comes forward (same as earlier) */
+.modern-showcase__image.is-active {
+  transform: translateY(-14px) scale(1.12) rotateX(2deg) translateZ(30px);
+  z-index: 60;
+  box-shadow: 0 30px 60px rgba(8,30,25,0.32), 0 8px 20px rgba(20,184,166,0.12);
+}
+
+/* Non-active cards slightly dim while one is active */
+.modern-showcase__grid .modern-showcase__image:not(.is-active) {
+  opacity: 0.68;
+  transform: scale(0.985);
+  filter: saturate(0.92) brightness(0.96);
+  z-index: 10;
+}
+
+/* When user stops hover (mouse leave / blur), JS removes .is-active immediately */
+/* No extra CSS required — the JS handles clearing the class & timer. */
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .modern-showcase__image,
+  .modern-showcase__image.is-active,
+  .modern-showcase__grid .modern-showcase__image:not(.is-active) {
+    transition: none;
+    transform: none;
+    opacity: 1;
+    box-shadow: none;
+  }
+}

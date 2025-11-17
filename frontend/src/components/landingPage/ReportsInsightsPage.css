@@ -1,0 +1,280 @@
+/* ReportsInsightsPage.css — recreated to match your old screenshot layout */
+
+/* Page wrapper */
+.reports-insights-page {
+  margin-top: 4rem;
+  padding-bottom: 4rem;
+  font-family: "Poppins", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  color: #111827;
+  background: #f6f7f8; /* subtle page background like in screenshot */
+}
+
+/* center inner area */
+.reports-insights-page__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+/* HERO — large left text + big image pinned top-right */
+.reports-insights__hero {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfefc 100%);
+  padding: 48px 24px 86px; /* lots of top and bottom space */
+  margin-bottom: 40px;
+  border-radius: 6px;
+  overflow: visible;
+}
+
+/* content area inside hero is centered but text kept left */
+.reports-insights__hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* layout: text column left, image handled absolutely */
+.reports-insights__hero-content {
+  display: flex;
+  align-items: flex-start; /* align top so text and image top align */
+  gap: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* left text column */
+.reports-insights__hero-text {
+  flex: 0 0 56%;              /* about 56% width like screenshot */
+  max-width: 620px;
+  padding-right: 24px;
+  text-align: left;
+}
+
+/* big teal title with small icon to left */
+.reports-insights__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #0d9488;
+  font-size: 48px;           /* larger title */
+  font-weight: 800;
+  margin: 0 0 18px 0;
+  line-height: 1.02;
+}
+
+/* icon wrapper — keep it small and teal */
+.reports-insights__title::before {
+  content: "📈";
+  display: inline-block;
+  font-size: 28px;
+  transform: translateY(1px);
+}
+
+/* brief intro copy */
+.reports-insights__hero-text p {
+  color: #4b5563;
+  font-size: 16px;
+  line-height: 1.75;
+  margin: 0 0 18px;
+  max-width: 560px;
+}
+
+/* bullets styled with emoji markers and bold phrases */
+.reports-insights__hero-bullets {
+  margin: 12px 0 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 15px;
+  color: #333;
+  line-height: 1.9;
+  max-width: 560px;
+}
+.reports-insights__hero-bullets li {
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.reports-insights__hero-bullets li::before {
+  /* small colored marker — you can replace emoji with icons if you prefer */
+  content: attr(data-emoji);
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  font-size: 18px;
+  line-height: 22px;
+  margin-right: 6px;
+  flex: 0 0 22px;
+}
+.reports-insights__hero-bullets li strong { font-weight: 700; color: #0b3f3a; }
+
+/* HERO IMAGE — pinned top-right inside hero area, large size */
+.reports-insights__hero-image {
+  position: absolute;
+  top: 18px;                 /* align near top of hero */
+  right: 36px;               /* pull to right edge like screenshot */
+  width: 420px;              /* large image */
+  max-width: calc(45%);      /* keeps it responsive to container */
+  z-index: 4;
+  pointer-events: none;      /* purely decorative as in screenshot */
+}
+
+.reports-insights__img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(9,30,27,0.06);
+}
+
+/* spacer area under hero so the next sections appear lower (matches screenshot) */
+.reports-insights__hero + .reports-insights__wave {
+  margin-top: 48px;
+}
+
+/* SECTION rows — spaced and centered, simpler styling */
+.reports-insights__section {
+  display: flex;
+  align-items: flex-start;
+  gap: 36px;
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 24px;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+/* reverse layout toggles */
+.reports-insights__section--reverse {
+  flex-direction: row-reverse;
+}
+
+/* text column within section */
+.reports-insights__text {
+  flex: 1 1 56%;
+  padding-right: 8px;
+}
+
+.reports-insights__heading {
+  color: #0d9488;
+  font-size: 34px;           /* large but smaller than hero */
+  margin: 0 0 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* small svg/icon in heading */
+.reports-insights__heading .reports-insights__svg-icon,
+.reports-insights__svg-icon {
+  font-size: 22px;
+  color: #0d9488;
+  vertical-align: middle;
+}
+
+/* lead paragraph */
+.reports-insights__lead {
+  color: #4b5563;
+  font-size: 16px;
+  margin: 0 0 14px;
+  line-height: 1.7;
+  max-width: 540px;
+}
+
+/* bullets for section */
+.reports-insights__bullets {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  color: #333;
+  line-height: 1.8;
+  font-size: 15px;
+}
+.reports-insights__bullets li {
+  margin-bottom: 10px;
+}
+
+/* image column in section — moderate large images aligned to right */
+.reports-insights__image-wrap {
+  flex: 0 0 360px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: 16px;
+}
+.reports-insights__section-img {
+  width: 340px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(9,30,27,0.06);
+}
+
+/* team image slightly larger */
+.reports-insights__team-img .reports-insights__section-img {
+  width: 380px;
+}
+
+/* Wave divider kept subtle (use existing SVG markup) */
+.reports-insights__wave {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+/* Responsive: collapse and move hero image inline on narrower screens */
+@media (max-width: 1024px) {
+  .reports-insights__hero-image {
+    right: 24px;
+    width: 360px;
+    top: 22px;
+  }
+  .reports-insights__title { font-size: 40px; }
+  .reports-insights__heading { font-size: 30px; }
+  .reports-insights__section { gap: 24px; margin: 32px auto; }
+}
+
+@media (max-width: 900px) {
+  /* stacked layout: hero image becomes inline below text */
+  .reports-insights__hero {
+    padding: 28px 16px 36px;
+  }
+  .reports-insights__hero-content { flex-direction: column; align-items: center; text-align: center; }
+  .reports-insights__hero-text { flex: 1 1 auto; padding-right: 0; max-width: 720px; }
+  .reports-insights__hero-image {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 260px;
+    margin: 18px auto 0;
+    pointer-events: auto;
+  }
+  .reports-insights__img { width: 100%; }
+  .reports-insights__section,
+  .reports-insights__section--reverse {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+    padding: 0 16px;
+  }
+  .reports-insights__image-wrap { order: -1; padding-left: 0; }
+  .reports-insights__team-img .reports-insights__section-img { width: 320px; }
+}
+
+@media (max-width: 420px) {
+  .reports-insights__title { font-size: 28px; }
+  .reports-insights__heading { font-size: 20px; }
+  .reports-insights__hero-image { width: 220px; }
+  .reports-insights__section-img { width: 220px; }
+}
+
+/* Accessibility: ensure text contrast and focus states */
+.reports-insights__hero a:focus,
+.reports-insights__hero button:focus,
+.reports-insights__section a:focus,
+.reports-insights__section button:focus {
+  outline: 3px solid rgba(13,148,136,0.18);
+  outline-offset: 4px;
+}

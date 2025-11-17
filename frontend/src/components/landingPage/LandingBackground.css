@@ -1,0 +1,42 @@
+/* Block: landing-bg (scoped BEM-style variables or positioning if needed) */
+.landing-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Canvas element */
+.landing-bg__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(247, 250, 253, 0.02), rgba(232, 245, 250, 0.02));
+}
+
+/* subtle teal overlay to help text contrast (kept as an element) */
+.landing-bg__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 40, 45, 0.02), rgba(10, 24, 32, 0.03));
+}
+
+/* lower-end devices: reduce orb count visually by scaling opacity */
+@media (max-width: 640px) {
+  .landing-bg__canvas {
+    opacity: 0.96;
+  }
+}
+
+/* respect reduce motion: avoid heavy animations */
+@media (prefers-reduced-motion: reduce) {
+  .landing-bg__canvas {
+    opacity: 0.95;
+  }
+}

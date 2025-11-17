@@ -1,0 +1,286 @@
+/* CoreFeatureHighlights.css
+   BEM-scoped styles for .cfh
+   - Rectangular media cards
+   - Centered heading
+   - Responsive and accessible
+*/
+
+/* ---------- Root vars and container ---------- */
+.cfh {
+  --cfh-teal: #14b8a6;
+  --cfh-teal-700: #0d9488;
+  --cfh-muted: #4b5563;
+  --cfh-bg: linear-gradient(135deg,#ffffff 0%, #f8fafc 50%, #f0fdfa 100%);
+  --cfh-radius: 20px;
+  --cfh-shadow: 0 24px 60px rgba(3, 7, 18, 0.06);
+  --cfh-gap-vertical: 48px;
+    margin-top: 120px !important;   /* adjust value as you want */
+
+  padding: clamp(28px, 5.2vw, 72px) 6%;
+  background: var(--cfh-bg);
+  box-sizing: border-box;
+  color: #0b1220;
+  scroll-margin-top: 120px;
+}
+
+/* ---------- Header ---------- */
+.cfh__header {
+  max-width: 1200px;
+  margin: 0 auto 18px;
+  text-align: center;
+  position: relative;
+  z-index: 3;
+}
+
+.cfh__title {
+  color: var(--cfh-teal);
+  font-weight: 800;
+
+  /* big font size you wanted */
+  font-size: clamp(70px, 5vw, 52px) !important;
+
+  line-height: 1.05;
+
+  /* move ONLY the text upward */
+  transform: translateY(-50px);   /* adjust: -10px / -15px / -30px */
+
+  /* underline spacing handled by ::after */
+  margin-bottom: 14px;
+
+  position: relative;
+  display: inline-block;
+}
+
+/* underline */
+.cfh__title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 300px;
+  height: 3px;
+  background: var(--cfh-teal);
+  border-radius: 2px;
+}
+
+
+
+
+.cfh__subtitle {
+  color: var(--cfh-muted);
+  max-width: 880px;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 auto;
+}
+
+/* ---------- List / rows ---------- */
+.cfh__list {
+  max-width: 1300px;
+  margin: 20px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfh-gap-vertical);
+  box-sizing: border-box;
+}
+
+/* Each row: 48% media, 52% content for rectangle feel */
+.cfh__row {
+  display: grid;
+  grid-template-columns: 48% 52%;
+  gap: 28px;
+  align-items: center;
+
+  /* row-level interaction */
+  transition: transform 300ms ease, box-shadow 300ms ease;
+  will-change: transform;
+}
+
+/* ---------- Media (left) ---------- */
+.cfh__media {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* rectangular media card */
+.cfh__media-card {
+  width: 100%;
+  max-width: 520px;
+  height: 240px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(250,250,250,0.9), rgba(245,249,249,0.9));
+  box-shadow: var(--cfh-shadow);
+  border: 1px solid rgba(10,10,10,0.03);
+  transition: transform 320ms ease, box-shadow 320ms ease;
+  display: block;
+}
+
+/* image fills rectangle cleanly */
+.cfh__media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(.2,.9,.2,1);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* ---------- Content (right) ---------- */
+.cfh__content {
+  padding: 6px 2%;
+}
+
+/* eyebrow (small label) */
+.cfh__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.cfh__eyebrow-text {
+  color: var(--cfh-teal);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  font-size: 1.05rem;
+}
+
+/* feature title */
+.cfh__feature-title {
+  margin: 10px 0 14px;
+  font-size: clamp(18px, 2.0vw, 22px);
+  color: #072033;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+/* description */
+.cfh__description {
+  margin: 0 0 14px;
+  color: var(--cfh-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* bullets */
+.cfh__bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.cfh__bullet {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  color: var(--cfh-muted);
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* bullet icon wrapper */
+.cfh__bullet-icon {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.09);
+  color: var(--cfh-teal);
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(20,184,166,0.04);
+  flex-shrink: 0;
+}
+
+/* ensure SVG inside bullet uses currentColor */
+.cfh__bullet-icon :is(svg, .lucide) {
+  color: var(--cfh-teal);
+  stroke: currentColor;
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Interaction & Hover ---------- */
+/* row hover: lift the row and media card */
+.cfh__row:hover,
+.cfh__row:focus-within {
+  transform: translateY(-6px);
+}
+.cfh__row:hover .cfh__media-card,
+.cfh__row:focus-within .cfh__media-card {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 36px 90px rgba(3,7,18,0.10);
+}
+.cfh__row:hover .cfh__media-img,
+.cfh__row:focus-within .cfh__media-img {
+  transform: scale(1.03);
+}
+.cfh__row:hover .cfh__feature-title,
+.cfh__row:focus-within .cfh__feature-title {
+  color: var(--cfh-teal);
+}
+
+/* focus-visible outlines for keyboard users */
+.cfh__media-card:focus,
+.cfh__feature-title:focus,
+.cfh__eyebrow-text:focus {
+  outline: 3px solid rgba(20,184,166,0.14);
+  outline-offset: 6px;
+}
+
+/* ---------- Responsive adjustments ---------- */
+@media (max-width: 980px) {
+  .cfh__row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .cfh__media { order: 0; }
+  .cfh__content { order: 1; padding: 0; text-align: left; }
+  .cfh__media-card { max-width: 920px; margin: 0 auto; height: 220px; }
+  .cfh__media-img { object-position: center; }
+  .cfh__title { font-size: clamp(22px, 6vw, 36px); }
+}
+
+@media (max-width: 520px) {
+  .cfh {
+    padding: 20px 4%;
+  }
+  .cfh__media-card { height: 160px; border-radius: 12px; }
+  .cfh__title { font-size: 26px; }
+  .cfh__feature-title { font-size: 18px; }
+  .cfh__bullets { gap: 10px; }
+  .cfh__bullet { font-size: 14px; }
+}
+
+/* ---------- Reduced motion (accessibility) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cfh__row,
+  .cfh__media-card,
+  .cfh__media-img,
+  .cfh__feature-title {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Utility / fallback ---------- */
+/* visible placeholder when image failed to load */
+.cfh__media-card--empty {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  background: linear-gradient(180deg, #f8fbfa, #ffffff);
+  color: var(--cfh-muted);
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px dashed rgba(10,10,10,0.04);
+}
+
+/* Ensure section spacing doesn't push footer off-screen */
+.cfh + * {
+  margin-top: 20px;
+}
