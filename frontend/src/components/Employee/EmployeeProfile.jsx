@@ -17,6 +17,7 @@ import {
 import Swal from 'sweetalert2'
 import EmployeeProfileService from '../../services/EmployeeProfileService'
 import './EmployeeProfile.css'
+import Select from "react-select";
 
 const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
   const [profile, setProfile] = useState(null)
@@ -910,6 +911,230 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
     loadProfile()
   }
 
+  const formatCountryOption = (option) => (
+  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+    <img
+      src={option.flag}
+      alt={option.label}
+      width="24"
+      height="16"
+      style={{ objectFit: "cover", borderRadius: "3px", border: "1px solid #ccc" }}
+    />
+    <span>{option.label}</span>
+  </div>
+);
+
+
+const countryOptions = [
+  { value: "Afghanistan", label: "Afghanistan", flag: "https://flagcdn.com/af.svg" },
+  { value: "Albania", label: "Albania", flag: "https://flagcdn.com/al.svg" },
+  { value: "Algeria", label: "Algeria", flag: "https://flagcdn.com/dz.svg" },
+  { value: "Andorra", label: "Andorra", flag: "https://flagcdn.com/ad.svg" },
+  { value: "Angola", label: "Angola", flag: "https://flagcdn.com/ao.svg" },
+  { value: "Antigua and Barbuda", label: "Antigua and Barbuda", flag: "https://flagcdn.com/ag.svg" },
+  { value: "Argentina", label: "Argentina", flag: "https://flagcdn.com/ar.svg" },
+  { value: "Armenia", label: "Armenia", flag: "https://flagcdn.com/am.svg" },
+  { value: "Australia", label: "Australia", flag: "https://flagcdn.com/au.svg" },
+  { value: "Austria", label: "Austria", flag: "https://flagcdn.com/at.svg" },
+  { value: "Azerbaijan", label: "Azerbaijan", flag: "https://flagcdn.com/az.svg" },
+  { value: "Bahamas", label: "Bahamas", flag: "https://flagcdn.com/bs.svg" },
+  { value: "Bahrain", label: "Bahrain", flag: "https://flagcdn.com/bh.svg" },
+  { value: "Bangladesh", label: "Bangladesh", flag: "https://flagcdn.com/bd.svg" },
+  { value: "Barbados", label: "Barbados", flag: "https://flagcdn.com/bb.svg" },
+  { value: "Belarus", label: "Belarus", flag: "https://flagcdn.com/by.svg" },
+  { value: "Belgium", label: "Belgium", flag: "https://flagcdn.com/be.svg" },
+  { value: "Belize", label: "Belize", flag: "https://flagcdn.com/bz.svg" },
+  { value: "Benin", label: "Benin", flag: "https://flagcdn.com/bj.svg" },
+  { value: "Bhutan", label: "Bhutan", flag: "https://flagcdn.com/bt.svg" },
+  { value: "Bolivia", label: "Bolivia", flag: "https://flagcdn.com/bo.svg" },
+  { value: "Bosnia and Herzegovina", label: "Bosnia and Herzegovina", flag: "https://flagcdn.com/ba.svg" },
+  { value: "Botswana", label: "Botswana", flag: "https://flagcdn.com/bw.svg" },
+  { value: "Brazil", label: "Brazil", flag: "https://flagcdn.com/br.svg" },
+  { value: "Brunei", label: "Brunei", flag: "https://flagcdn.com/bn.svg" },
+  { value: "Bulgaria", label: "Bulgaria", flag: "https://flagcdn.com/bg.svg" },
+  { value: "Burkina Faso", label: "Burkina Faso", flag: "https://flagcdn.com/bf.svg" },
+  { value: "Burundi", label: "Burundi", flag: "https://flagcdn.com/bi.svg" },
+  { value: "Cabo Verde", label: "Cabo Verde", flag: "https://flagcdn.com/cv.svg" },
+  { value: "Cambodia", label: "Cambodia", flag: "https://flagcdn.com/kh.svg" },
+  { value: "Cameroon", label: "Cameroon", flag: "https://flagcdn.com/cm.svg" },
+  { value: "Canada", label: "Canada", flag: "https://flagcdn.com/ca.svg" },
+  { value: "Central African Republic", label: "Central African Republic", flag: "https://flagcdn.com/cf.svg" },
+  { value: "Chad", label: "Chad", flag: "https://flagcdn.com/td.svg" },
+  { value: "Chile", label: "Chile", flag: "https://flagcdn.com/cl.svg" },
+  { value: "China", label: "China", flag: "https://flagcdn.com/cn.svg" },
+  { value: "Colombia", label: "Colombia", flag: "https://flagcdn.com/co.svg" },
+  { value: "Comoros", label: "Comoros", flag: "https://flagcdn.com/km.svg" },
+  { value: "Congo (Congo-Brazzaville)", label: "Congo (Congo-Brazzaville)", flag: "https://flagcdn.com/cg.svg" },
+  { value: "Costa Rica", label: "Costa Rica", flag: "https://flagcdn.com/cr.svg" },
+  { value: "Croatia", label: "Croatia", flag: "https://flagcdn.com/hr.svg" },
+  { value: "Cuba", label: "Cuba", flag: "https://flagcdn.com/cu.svg" },
+  { value: "Cyprus", label: "Cyprus", flag: "https://flagcdn.com/cy.svg" },
+  { value: "Czech Republic", label: "Czech Republic", flag: "https://flagcdn.com/cz.svg" },
+  { value: "Denmark", label: "Denmark", flag: "https://flagcdn.com/dk.svg" },
+  { value: "Djibouti", label: "Djibouti", flag: "https://flagcdn.com/dj.svg" },
+  { value: "Dominica", label: "Dominica", flag: "https://flagcdn.com/dm.svg" },
+  { value: "Dominican Republic", label: "Dominican Republic", flag: "https://flagcdn.com/do.svg" },
+  { value: "DR Congo", label: "DR Congo", flag: "https://flagcdn.com/cd.svg" },
+  { value: "Ecuador", label: "Ecuador", flag: "https://flagcdn.com/ec.svg" },
+  { value: "Egypt", label: "Egypt", flag: "https://flagcdn.com/eg.svg" },
+  { value: "El Salvador", label: "El Salvador", flag: "https://flagcdn.com/sv.svg" },
+  { value: "Equatorial Guinea", label: "Equatorial Guinea", flag: "https://flagcdn.com/gq.svg" },
+  { value: "Eritrea", label: "Eritrea", flag: "https://flagcdn.com/er.svg" },
+  { value: "Estonia", label: "Estonia", flag: "https://flagcdn.com/ee.svg" },
+  { value: "Eswatini", label: "Eswatini", flag: "https://flagcdn.com/sz.svg" },
+  { value: "Ethiopia", label: "Ethiopia", flag: "https://flagcdn.com/et.svg" },
+  { value: "Fiji", label: "Fiji", flag: "https://flagcdn.com/fj.svg" },
+  { value: "Finland", label: "Finland", flag: "https://flagcdn.com/fi.svg" },
+  { value: "France", label: "France", flag: "https://flagcdn.com/fr.svg" },
+  { value: "Gabon", label: "Gabon", flag: "https://flagcdn.com/ga.svg" },
+  { value: "Gambia", label: "Gambia", flag: "https://flagcdn.com/gm.svg" },
+  { value: "Georgia", label: "Georgia", flag: "https://flagcdn.com/ge.svg" },
+  { value: "Germany", label: "Germany", flag: "https://flagcdn.com/de.svg" },
+  { value: "Ghana", label: "Ghana", flag: "https://flagcdn.com/gh.svg" },
+  { value: "Greece", label: "Greece", flag: "https://flagcdn.com/gr.svg" },
+  { value: "Grenada", label: "Grenada", flag: "https://flagcdn.com/gd.svg" },
+  { value: "Guatemala", label: "Guatemala", flag: "https://flagcdn.com/gt.svg" },
+  { value: "Guinea", label: "Guinea", flag: "https://flagcdn.com/gn.svg" },
+  { value: "Guinea-Bissau", label: "Guinea-Bissau", flag: "https://flagcdn.com/gw.svg" },
+  { value: "Guyana", label: "Guyana", flag: "https://flagcdn.com/gy.svg" },
+  { value: "Haiti", label: "Haiti", flag: "https://flagcdn.com/ht.svg" },
+  { value: "Honduras", label: "Honduras", flag: "https://flagcdn.com/hn.svg" },
+  { value: "Hungary", label: "Hungary", flag: "https://flagcdn.com/hu.svg" },
+  { value: "Iceland", label: "Iceland", flag: "https://flagcdn.com/is.svg" },
+  { value: "India", label: "India", flag: "https://flagcdn.com/in.svg" },
+  { value: "Indonesia", label: "Indonesia", flag: "https://flagcdn.com/id.svg" },
+  { value: "Iran", label: "Iran", flag: "https://flagcdn.com/ir.svg" },
+  { value: "Iraq", label: "Iraq", flag: "https://flagcdn.com/iq.svg" },
+  { value: "Ireland", label: "Ireland", flag: "https://flagcdn.com/ie.svg" },
+  { value: "Israel", label: "Israel", flag: "https://flagcdn.com/il.svg" },
+  { value: "Italy", label: "Italy", flag: "https://flagcdn.com/it.svg" },
+  { value: "Jamaica", label: "Jamaica", flag: "https://flagcdn.com/jm.svg" },
+  { value: "Japan", label: "Japan", flag: "https://flagcdn.com/jp.svg" },
+  { value: "Jordan", label: "Jordan", flag: "https://flagcdn.com/jo.svg" },
+  { value: "Kazakhstan", label: "Kazakhstan", flag: "https://flagcdn.com/kz.svg" },
+  { value: "Kenya", label: "Kenya", flag: "https://flagcdn.com/ke.svg" },
+  { value: "Kiribati", label: "Kiribati", flag: "https://flagcdn.com/ki.svg" },
+  { value: "Kuwait", label: "Kuwait", flag: "https://flagcdn.com/kw.svg" },
+  { value: "Kyrgyzstan", label: "Kyrgyzstan", flag: "https://flagcdn.com/kg.svg" },
+  { value: "Laos", label: "Laos", flag: "https://flagcdn.com/la.svg" },
+  { value: "Latvia", label: "Latvia", flag: "https://flagcdn.com/lv.svg" },
+  { value: "Lebanon", label: "Lebanon", flag: "https://flagcdn.com/lb.svg" },
+  { value: "Lesotho", label: "Lesotho", flag: "https://flagcdn.com/ls.svg" },
+  { value: "Liberia", label: "Liberia", flag: "https://flagcdn.com/lr.svg" },
+  { value: "Libya", label: "Libya", flag: "https://flagcdn.com/ly.svg" },
+  { value: "Liechtenstein", label: "Liechtenstein", flag: "https://flagcdn.com/li.svg" },
+  { value: "Lithuania", label: "Lithuania", flag: "https://flagcdn.com/lt.svg" },
+  { value: "Luxembourg", label: "Luxembourg", flag: "https://flagcdn.com/lu.svg" },
+  { value: "Madagascar", label: "Madagascar", flag: "https://flagcdn.com/mg.svg" },
+  { value: "Malawi", label: "Malawi", flag: "https://flagcdn.com/mw.svg" },
+  { value: "Malaysia", label: "Malaysia", flag: "https://flagcdn.com/my.svg" },
+  { value: "Maldives", label: "Maldives", flag: "https://flagcdn.com/mv.svg" },
+  { value: "Mali", label: "Mali", flag: "https://flagcdn.com/ml.svg" },
+  { value: "Malta", label: "Malta", flag: "https://flagcdn.com/mt.svg" },
+  { value: "Marshall Islands", label: "Marshall Islands", flag: "https://flagcdn.com/mh.svg" },
+  { value: "Mauritania", label: "Mauritania", flag: "https://flagcdn.com/mr.svg" },
+  { value: "Mauritius", label: "Mauritius", flag: "https://flagcdn.com/mu.svg" },
+  { value: "Mexico", label: "Mexico", flag: "https://flagcdn.com/mx.svg" },
+  { value: "Micronesia", label: "Micronesia", flag: "https://flagcdn.com/fm.svg" },
+  { value: "Moldova", label: "Moldova", flag: "https://flagcdn.com/md.svg" },
+  { value: "Monaco", label: "Monaco", flag: "https://flagcdn.com/mc.svg" },
+  { value: "Mongolia", label: "Mongolia", flag: "https://flagcdn.com/mn.svg" },
+  { value: "Montenegro", label: "Montenegro", flag: "https://flagcdn.com/me.svg" },
+  { value: "Morocco", label: "Morocco", flag: "https://flagcdn.com/ma.svg" },
+  { value: "Mozambique", label: "Mozambique", flag: "https://flagcdn.com/mz.svg" },
+  { value: "Myanmar", label: "Myanmar", flag: "https://flagcdn.com/mm.svg" },
+  { value: "Namibia", label: "Namibia", flag: "https://flagcdn.com/na.svg" },
+  { value: "Nauru", label: "Nauru", flag: "https://flagcdn.com/nr.svg" },
+  { value: "Nepal", label: "Nepal", flag: "https://flagcdn.com/np.svg" },
+  { value: "Netherlands", label: "Netherlands", flag: "https://flagcdn.com/nl.svg" },
+  { value: "New Zealand", label: "New Zealand", flag: "https://flagcdn.com/nz.svg" },
+  { value: "Nicaragua", label: "Nicaragua", flag: "https://flagcdn.com/ni.svg" },
+  { value: "Niger", label: "Niger", flag: "https://flagcdn.com/ne.svg" },
+  { value: "Nigeria", label: "Nigeria", flag: "https://flagcdn.com/ng.svg" },
+  { value: "North Korea", label: "North Korea", flag: "https://flagcdn.com/kp.svg" },
+  { value: "North Macedonia", label: "North Macedonia", flag: "https://flagcdn.com/mk.svg" },
+  { value: "Norway", label: "Norway", flag: "https://flagcdn.com/no.svg" },
+  { value: "Oman", label: "Oman", flag: "https://flagcdn.com/om.svg" },
+  { value: "Pakistan", label: "Pakistan", flag: "https://flagcdn.com/pk.svg" },
+  { value: "Palau", label: "Palau", flag: "https://flagcdn.com/pw.svg" },
+  { value: "Palestine", label: "Palestine", flag: "https://flagcdn.com/ps.svg" },
+  { value: "Panama", label: "Panama", flag: "https://flagcdn.com/pa.svg" },
+  { value: "Papua New Guinea", label: "Papua New Guinea", flag: "https://flagcdn.com/pg.svg" },
+  { value: "Paraguay", label: "Paraguay", flag: "https://flagcdn.com/py.svg" },
+  { value: "Peru", label: "Peru", flag: "https://flagcdn.com/pe.svg" },
+  { value: "Philippines", label: "Philippines", flag: "https://flagcdn.com/ph.svg" },
+  { value: "Poland", label: "Poland", flag: "https://flagcdn.com/pl.svg" },
+  { value: "Portugal", label: "Portugal", flag: "https://flagcdn.com/pt.svg" },
+  { value: "Qatar", label: "Qatar", flag: "https://flagcdn.com/qa.svg" },
+  { value: "Romania", label: "Romania", flag: "https://flagcdn.com/ro.svg" },
+  { value: "Russia", label: "Russia", flag: "https://flagcdn.com/ru.svg" },
+  { value: "Rwanda", label: "Rwanda", flag: "https://flagcdn.com/rw.svg" },
+  { value: "Saint Kitts and Nevis", label: "Saint Kitts and Nevis", flag: "https://flagcdn.com/kn.svg" },
+  { value: "Saint Lucia", label: "Saint Lucia", flag: "https://flagcdn.com/lc.svg" },
+  { value: "Saint Vincent and the Grenadines", label: "Saint Vincent and the Grenadines", flag: "https://flagcdn.com/vc.svg" },
+  { value: "Samoa", label: "Samoa", flag: "https://flagcdn.com/ws.svg" },
+  { value: "San Marino", label: "San Marino", flag: "https://flagcdn.com/sm.svg" },
+  { value: "Sao Tome and Principe", label: "Sao Tome and Principe", flag: "https://flagcdn.com/st.svg" },
+  { value: "Saudi Arabia", label: "Saudi Arabia", flag: "https://flagcdn.com/sa.svg" },
+  { value: "Senegal", label: "Senegal", flag: "https://flagcdn.com/sn.svg" },
+  { value: "Serbia", label: "Serbia", flag: "https://flagcdn.com/rs.svg" },
+  { value: "Seychelles", label: "Seychelles", flag: "https://flagcdn.com/sc.svg" },
+  { value: "Sierra Leone", label: "Sierra Leone", flag: "https://flagcdn.com/sl.svg" },
+  { value: "Singapore", label: "Singapore", flag: "https://flagcdn.com/sg.svg" },
+  { value: "Slovakia", label: "Slovakia", flag: "https://flagcdn.com/sk.svg" },
+  { value: "Slovenia", label: "Slovenia", flag: "https://flagcdn.com/si.svg" },
+  { value: "Solomon Islands", label: "Solomon Islands", flag: "https://flagcdn.com/sb.svg" },
+  { value: "Somalia", label: "Somalia", flag: "https://flagcdn.com/so.svg" },
+  { value: "South Africa", label: "South Africa", flag: "https://flagcdn.com/za.svg" },
+  { value: "South Korea", label: "South Korea", flag: "https://flagcdn.com/kr.svg" },
+  { value: "South Sudan", label: "South Sudan", flag: "https://flagcdn.com/ss.svg" },
+  { value: "Spain", label: "Spain", flag: "https://flagcdn.com/es.svg" },
+  { value: "Sri Lanka", label: "Sri Lanka", flag: "https://flagcdn.com/lk.svg" },
+  { value: "Sudan", label: "Sudan", flag: "https://flagcdn.com/sd.svg" },
+  { value: "Suriname", label: "Suriname", flag: "https://flagcdn.com/sr.svg" },
+  { value: "Sweden", label: "Sweden", flag: "https://flagcdn.com/se.svg" },
+  { value: "Switzerland", label: "Switzerland", flag: "https://flagcdn.com/ch.svg" },
+  { value: "Syria", label: "Syria", flag: "https://flagcdn.com/sy.svg" },
+  { value: "Taiwan", label: "Taiwan", flag: "https://flagcdn.com/tw.svg" },
+  { value: "Tajikistan", label: "Tajikistan", flag: "https://flagcdn.com/tj.svg" },
+  { value: "Tanzania", label: "Tanzania", flag: "https://flagcdn.com/tz.svg" },
+  { value: "Thailand", label: "Thailand", flag: "https://flagcdn.com/th.svg" },
+  { value: "Timor-Leste", label: "Timor-Leste", flag: "https://flagcdn.com/tl.svg" },
+  { value: "Togo", label: "Togo", flag: "https://flagcdn.com/tg.svg" },
+  { value: "Tonga", label: "Tonga", flag: "https://flagcdn.com/to.svg" },
+  { value: "Trinidad and Tobago", label: "Trinidad and Tobago", flag: "https://flagcdn.com/tt.svg" },
+  { value: "Tunisia", label: "Tunisia", flag: "https://flagcdn.com/tn.svg" },
+  { value: "Turkey", label: "Turkey", flag: "https://flagcdn.com/tr.svg" },
+  { value: "Turkmenistan", label: "Turkmenistan", flag: "https://flagcdn.com/tm.svg" },
+  { value: "Tuvalu", label: "Tuvalu", flag: "https://flagcdn.com/tv.svg" },
+  { value: "Uganda", label: "Uganda", flag: "https://flagcdn.com/ug.svg" },
+  { value: "Ukraine", label: "Ukraine", flag: "https://flagcdn.com/ua.svg" },
+  { value: "United Arab Emirates", label: "United Arab Emirates", flag: "https://flagcdn.com/ae.svg" },
+  { value: "United Kingdom", label: "United Kingdom", flag: "https://flagcdn.com/gb.svg" },
+  { value: "United States", label: "United States", flag: "https://flagcdn.com/us.svg" },
+  { value: "Uruguay", label: "Uruguay", flag: "https://flagcdn.com/uy.svg" },
+  { value: "Uzbekistan", label: "Uzbekistan", flag: "https://flagcdn.com/uz.svg" },
+  { value: "Vanuatu", label: "Vanuatu", flag: "https://flagcdn.com/vu.svg" },
+  { value: "Vatican City", label: "Vatican City", flag: "https://flagcdn.com/va.svg" },
+  { value: "Venezuela", label: "Venezuela", flag: "https://flagcdn.com/ve.svg" },
+  { value: "Vietnam", label: "Vietnam", flag: "https://flagcdn.com/vn.svg" },
+  { value: "Yemen", label: "Yemen", flag: "https://flagcdn.com/ye.svg" },
+  { value: "Zambia", label: "Zambia", flag: "https://flagcdn.com/zm.svg" },
+  { value: "Zimbabwe", label: "Zimbabwe", flag: "https://flagcdn.com/zw.svg" }
+];
+
+// const [searchText, setSearchText] = useState("");
+
+// const filteredCountries = countryOptions.filter(country =>
+//   country.label.toLowerCase().startsWith(searchText.toLowerCase())
+// );
+
+const startsWithFilter = (candidate, input) => {
+  if (!candidate || !candidate.label) return false;
+  return candidate.label.toLowerCase().startsWith(input.toLowerCase());
+};
+
+
   // Helper function to get the correct value for form fields
   const getFieldValue = (fieldName, formDataValue, profileValue, userValue = '') => {
     if (editing) {
@@ -1274,7 +1499,7 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                     <option value="Other">Other</option>
                   </select>
                 </div>
-                <div className="employee-form-group">
+                {/* <div className="employee-form-group">
                   <label>Nationality <span style={{ color: 'red' }}>*</span> </label>
                   <input
                     type="text"
@@ -1292,7 +1517,46 @@ const EmployeeProfile = ({ user, onUpdate, onClose, isModal = false }) => {
                       e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, '');
                     }}
                   />
-                </div>
+
+
+                </div> */}
+
+<div className="employee-form-group">
+  <label>Nationality <span style={{ color: 'red' }}>*</span></label>
+
+  <Select
+    options={countryOptions}
+    value={countryOptions.find(
+      (option) =>
+        option.value ===
+        getFieldValue('nationality', formData.nationality, profile?.nationality)
+    )}
+    onChange={(selected) =>
+      handleInputChange({
+        target: { name: "nationality", value: selected.value }
+      })
+    }
+    isDisabled={!editing}
+    formatOptionLabel={formatCountryOption}
+    placeholder="Search country..."
+      maxMenuHeight={150}
+  filterOption={startsWithFilter}   // 👈 Search only by starting letter
+    styles={{
+      control: (base) => ({
+        ...base,
+        borderColor: editing ? "#4a90e2" : "#ccc",
+        boxShadow: "none",
+        padding: "2px 4px",
+      }),
+      option: (base) => ({
+        ...base,
+        padding: "8px",
+      }),
+    }}
+  />
+</div>
+
+
                 <div className="employee-form-group">
                   <label>Blood Group</label>
                   <select
