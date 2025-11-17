@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Award, Upload, Save, X } from "lucide-react";
 import ManagerService from "../../services/ManagerService.js";
 import "./ProfileManager.css";
@@ -22,18 +22,37 @@ const ProfileManager = ({ user, onUpdate }) => {
   const [newSkill, setNewSkill] = useState("");
 
   const [photoPreview, setPhotoPreview] = useState(null);
+  const [resumePreview, setResumePreview] = useState(null);
+  const photoInputRef = useRef(null);
+  const resumeInputRef = useRef(null);
 
-  const getManagerProfile = () => {
-    ManagerService.getMyProfile()
-      .then((ManagerProf) => {
-        if (ManagerProf?.photo?.url) {
-          setProfile((prev) => ({ ...prev, photo: ManagerProf.photo }));
-          setPhotoPreview(ManagerProf.photo.url || null);
+  const getManagerProfile = async () => {
+    try {
+      const ManagerProf = await ManagerService.getMyProfile();
+      // if server returns an object wrapper, adjust accordingly in ManagerService,
+      // but this tries to be flexible (accept direct profile or { profile }).
+      // prefer ManagerProf.photo.url or ManagerProf.photo
+      const prof = ManagerProf?.profile ?? ManagerProf;
+      if (prof) {
+        if (prof.photo?.url) {
+          setProfile((prev) => ({ ...prev, photo: prof.photo }));
+          setPhotoPreview(prof.photo.url || null);
+        } else if (typeof prof.photo === "string") {
+          setPhotoPreview(prof.photo);
+          setProfile((prev) => ({ ...prev, photo: prof.photo }));
         }
-      })
-      .catch((err) => {
-        console.error("getMyProfile error:", err);
-      });
+
+        if (prof.resume?.url) {
+          setProfile((prev) => ({ ...prev, resume: prof.resume }));
+          setResumePreview(prof.resume.url || null);
+        } else if (typeof prof.resume === "string") {
+          setProfile((prev) => ({ ...prev, resume: prof.resume }));
+          setResumePreview(prof.resume);
+        }
+      }
+    } catch (err) {
+      console.error("getMyProfile error:", err);
+    }
   };
 
   // initialize from user prop
@@ -53,8 +72,20 @@ const ProfileManager = ({ user, onUpdate }) => {
         resume: user.resume || null,
       });
 
+      // initialize previews from user if present
+      const pUrl =
+        user?.photo?.url ||
+        (typeof user?.photo === "string" ? user.photo : null);
+      setPhotoPreview(pUrl || null);
+
+      const rUrl =
+        user?.resume?.url ||
+        (typeof user?.resume === "string" ? user.resume : null);
+      setResumePreview(rUrl || null);
+
       getManagerProfile();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   // cleanup blob URLs on unmount
@@ -65,10 +96,21 @@ const ProfileManager = ({ user, onUpdate }) => {
         photoPreview.startsWith &&
         photoPreview.startsWith("blob:")
       ) {
-        URL.revokeObjectURL(photoPreview);
+        try {
+          URL.revokeObjectURL(photoPreview);
+        } catch (e) {}
+      }
+      if (
+        resumePreview &&
+        resumePreview.startsWith &&
+        resumePreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(resumePreview);
+        } catch (e) {}
       }
     };
-  }, [photoPreview]);
+  }, [photoPreview, resumePreview]);
 
   const handleInputChange = (field, value) => {
     setProfile((prev) => ({
@@ -115,14 +157,25 @@ const ProfileManager = ({ user, onUpdate }) => {
         } catch (e) {}
       }
       const url = URL.createObjectURL(file);
-      console.log("Generated photo preview URL:", url);
       setPhotoPreview(url);
+    }
+
+    if (field === "resume") {
+      // revoke previous resume blob if any
+      if (
+        resumePreview &&
+        resumePreview.startsWith &&
+        resumePreview.startsWith("blob:")
+      ) {
+        try {
+          URL.revokeObjectURL(resumePreview);
+        } catch (e) {}
+      }
+      const url = URL.createObjectURL(file);
+      setResumePreview(url);
     }
   };
 
-  useEffect(() => {
-    console.log("Photo preview URL updated:", photoPreview);
-  }, [photoPreview]);
   // Remove photo immediately in UI (user clicked remove)
   const handleRemovePhoto = () => {
     // revoke any blob url
@@ -138,6 +191,23 @@ const ProfileManager = ({ user, onUpdate }) => {
     setPhotoPreview(null);
     // mark profile.photo as null so UI and subsequent save reflect removal
     setProfile((prev) => ({ ...prev, photo: null, removePhoto: true }));
+    if (photoInputRef.current) photoInputRef.current.value = "";
+  };
+
+  // Remove resume immediately in UI (user clicked remove)
+  const handleRemoveResume = () => {
+    if (
+      resumePreview &&
+      resumePreview.startsWith &&
+      resumePreview.startsWith("blob:")
+    ) {
+      try {
+        URL.revokeObjectURL(resumePreview);
+      } catch (e) {}
+    }
+    setResumePreview(null);
+    setProfile((prev) => ({ ...prev, resume: null, removeResume: true }));
+    if (resumeInputRef.current) resumeInputRef.current.value = "";
   };
 
   const sanitizeName = (value) => {
@@ -174,11 +244,7 @@ const ProfileManager = ({ user, onUpdate }) => {
       photo: user.photo || null,
       resume: user.resume || null,
     });
-
-    const pUrl =
-      user?.photo?.url || (typeof user?.photo === "string" ? user.photo : null);
-    setPhotoPreview(pUrl || null);
-
+    getManagerProfile();
     setEditing(false);
   };
 
@@ -203,6 +269,7 @@ const ProfileManager = ({ user, onUpdate }) => {
           {editing && (
             <div className="avatar-upload">
               <input
+                ref={photoInputRef}
                 type="file"
                 id="photo-upload"
                 accept="image/*"
@@ -429,26 +496,76 @@ const ProfileManager = ({ user, onUpdate }) => {
                 <Award size={20} />
                 <span>Resume</span>
               </div>
+
               {editing ? (
                 <div className="document-upload">
-                  <input
-                    type="file"
-                    id="resume-upload"
-                    accept=".pdf,.doc,.docx"
-                    onChange={(e) =>
-                      handleFileChange("resume", e.target.files[0])
-                    }
-                    style={{ display: "none" }}
-                  />
-                  <label htmlFor="resume-upload" className="upload-btn">
-                    <Upload size={16} />
-                    Upload Resume
-                  </label>
+                  <div className="document-status">
+                    {profile.resume &&
+                      (profile.resume.name || profile.resume.originalName) && (
+                        <div className="document-selected">
+                          <strong>
+                            {profile.resume.name || profile.resume.originalName}
+                          </strong>
+                          {resumePreview && (
+                            <a
+                              href={resumePreview}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ marginLeft: 8 }}
+                            >
+                              View
+                            </a>
+                          )}
+                        </div>
+                      )}
+
+                    <input
+                      ref={resumeInputRef}
+                      type="file"
+                      id="resume-upload"
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) =>
+                        handleFileChange("resume", e.target.files[0])
+                      }
+                      style={{ display: "none" }}
+                    />
+                    <label htmlFor="resume-upload" className="upload-btn">
+                      <Upload size={16} />
+                      Upload Resume
+                    </label>
+
+                    {profile.resume &&
+                      (profile.resume.name || profile.resume.originalName) && (
+                        <button
+                          type="button"
+                          className="manager-remove-resume-btn"
+                          onClick={handleRemoveResume}
+                        >
+                          <X size={12} /> Remove
+                        </button>
+                      )}
+                  </div>
                 </div>
               ) : (
-                <span className="document-status">
-                  {profile.resume ? "Uploaded" : "Not uploaded"}
-                </span>
+                <div className="document-status">
+                  {profile.resume && profile.resume.originalName && (
+                    <div className="document-selected">
+                      <strong>
+                        {profile.resume.name || profile.resume.originalName}
+                      </strong>
+                      {resumePreview && (
+                        <a
+                          href={resumePreview}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ marginLeft: 8 }}
+                        >
+                          View
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>

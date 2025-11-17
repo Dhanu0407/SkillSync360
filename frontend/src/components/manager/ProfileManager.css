@@ -76,6 +76,11 @@
   background: #2563eb;
 }
 
+.upload-btn,
+.manager-remove-resume-btn {
+  flex-shrink: 0;
+}
+
 .profile-info {
   flex: 1;
 }
@@ -322,10 +327,32 @@
   font-size: 14px;
   color: #10b981;
   font-weight: 500;
+  gap: 5px;
+  display: flex;
+  flex-direction: column;
 }
 
-.document-upload {
+.document-selected {
   display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.document-selected strong {
+  display: inline-block;      /* required for width/ellipsis to work */
+  max-width: 150px;           /* adjust as needed */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.document-selected a {
+  flex-shrink: 0;
+  margin-left: 8px;           /* optional spacing */
+  text-decoration: underline; /* optional styling */
+}
+
+.document-upload {  
   align-items: center;
 }
 
@@ -353,4 +380,27 @@
   margin-top: 5px;
   right: 5px;
   position: relative;
+}
+.manager-remove-resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #ff4d4f; /* red */
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 14 px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  
+}
+
+.manager-remove-resume-btn:hover {
+  background-color: #e04345;
+}
+
+.manager-remove-resume-btn svg {
+  width: 14px;
+  height: 14px;
 }
