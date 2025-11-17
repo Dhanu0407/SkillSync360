@@ -1,0 +1,477 @@
+/* Header.css — final: hover-only underline (guaranteed), glow, pointer on interactive elements */
+
+/* ========== Vars ========== */
+.landing-header__wrapper{
+  --header-base:72px;
+  --header-shrunk-base:52px;
+  --white:#ffffff;
+  --teal:#14b8a6;
+  --glass-blur:14px;
+  --header-transition:260ms cubic-bezier(.2,.9,.2,1);
+  --scroll-progress:0%;
+
+  /* glow controls */
+  --glow-strength:10px;
+  --glow-color:#14b8a6;
+  --glow-white:rgba(255,255,255,0.6);
+}
+
+/* ========== Header base ========== */
+.landing-header__header{
+  position:fixed;
+  top:env(safe-area-inset-top,0);
+  left:0;
+  right:0;
+  height:var(--header-base);
+  display:flex;
+  align-items:center;
+  z-index:1200;
+  background:var(--teal);
+  color:var(--white);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+  transition:height var(--header-transition), background var(--header-transition), color var(--header-transition);
+}
+
+.landing-header__header.landing-header--transparent{
+  background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+  color:var(--teal);
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  backdrop-filter:blur(var(--glass-blur));
+  box-shadow:0 2px 12px rgba(0,0,0,0.04);
+}
+
+.landing-header__header.landing-header--shrunk{ height:var(--header-shrunk-base); box-shadow:0 4px 14px rgba(0,0,0,0.05); }
+
+/* ========== Inner ========== */
+.landing-header__inner{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+/* ========== Logo ========== */
+.landing-header__logo,
+.header__logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:inherit;
+  -webkit-user-select:text;
+  user-select:text;
+}
+
+.landing-header-logo-img,
+.header-logo-img{
+  width:64px;
+  height:64px;
+  object-fit:contain;
+  display:inline-block;
+  vertical-align:middle;
+  transition:width 200ms ease,height 200ms ease;
+  border-radius:8px;
+}
+
+.landing-header-logo-text,
+.header__logo span,
+.header-logo-text{
+  display:inline-block;
+  position:relative; /* required for ::after underline */
+  transform:translateY(0);
+  font-size:30px;
+  font-weight:900;
+  color:var(--white);
+  line-height:1;
+  letter-spacing:0.4px;
+  transition:transform 180ms ease, font-size 180ms ease, color 160ms ease;
+}
+
+.landing-header__header.landing-header--shrunk .landing-header-logo-img,
+.landing-header__header.landing-header--shrunk .header-logo-img{ width:50px; height:50px; }
+
+.landing-header__header.landing-header--shrunk .landing-header-logo-text,
+.landing-header__header.landing-header--shrunk .header__logo span,
+.landing-header__header.landing-header--shrunk .header-logo-text{
+  transform:translateY(-6px);
+  font-size:28px;
+}
+
+.landing-header__header.landing-header--transparent .landing-header-logo-text,
+.landing-header__header.landing-header--transparent .header__logo span{ color:var(--teal); }
+
+/* ========== Nav ========== */
+.landing-header__nav{ flex:1 1 auto; display:flex; justify-content:center; }
+.landing-header__nav-list{ display:flex; gap:30px; list-style:none; margin:0; padding:0; align-items:center; }
+
+/* ensure links are positioned and have relative for ::after */
+.landing-header__nav-list a{
+  display:inline-block;
+  position:relative;
+  color:inherit;
+  font-size:18.5px;
+  font-weight:700;
+  padding:10px 6px;
+  white-space:nowrap;
+  transition:color 160ms ease, transform 200ms ease;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+  outline:none;
+}
+
+/* ========== UNIVERSAL UNDERLINE SETUP ==========
+   We create the ::after underline for logo text, nav links and mobile links.
+   Default width = 0; show on :hover or :focus. Using high-specificity selectors
+   and !important on hover to override any script-added classes like .filled.
+*/
+
+/* base underline style (default hidden) */
+.landing-header__nav-list a::after,
+.landing-header-logo-text::after,
+.header__logo span::after,
+.landing-header__mobile-menu a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-6px;            /* distance from text */
+  height:3px;
+  width:0 !important;     /* hidden by default (important to override) */
+  border-radius:3px;
+  background:linear-gradient(90deg,#00ffd5,#00b3ff);
+  transition: width 220ms cubic-bezier(.2,.9,.2,1);
+  pointer-events:none;
+  z-index:2;
+}
+
+/* show underline on hover / focus (strong !important to beat any other rule) */
+.landing-header__nav-list a:hover::after,
+.landing-header__nav-list a:focus::after,
+.landing-header__nav-list a:focus-visible::after,
+.landing-header__logo:hover .landing-header-logo-text::after,
+.header__logo:hover span::after,
+.landing-header__mobile-menu a:hover::after{
+  width:100% !important;
+}
+
+/* transparent header variant for visibility */
+.landing-header__header.landing-header--transparent .landing-header__nav-list a::after,
+.landing-header__header.landing-header--transparent .landing-header-logo-text::after,
+.landing-header__header.landing-header--transparent .header__logo span::after,
+.landing-header__header.landing-header--transparent .landing-header__mobile-menu a::after{
+  background:linear-gradient(90deg, rgba(20,184,166,0.95), rgba(6,170,150,0.95));
+}
+
+/* ensure .filled does NOT force underline visible */
+.landing-header__nav-list a.filled::after,
+.landing-header-logo-text.filled::after,
+.header__logo span.filled::after{
+  width:0 !important;
+}
+
+/* ========== keyboard focus ring ========== */
+.landing-header__nav-list a:focus-visible{
+  box-shadow:0 0 0 4px rgba(20,184,166,0.12);
+  border-radius:6px;
+}
+
+/* ========== small nav glow ========== */
+.landing-header__nav-list a{ text-shadow:0 0 6px rgba(255,255,255,0.12); }
+.landing-header__nav-list a:hover{ text-shadow:0 0 10px #ffffff, 0 0 20px #14b8a6; }
+
+/* ========== Controls ========== */
+.landing-header__hamburger{
+  display:none;
+  background:transparent;
+  border:none;
+  padding:8px;
+  cursor:pointer;
+  width:48px;
+  height:48px;
+  border-radius:10px;
+  color:inherit;
+}
+.landing-header__right{ display:flex; gap:14px; align-items:center; }
+
+/* ========== Responsive ========== */
+@media (max-width:760px){
+  .landing-header__nav{ display:none; }
+  .landing-header__hamburger{ display:inline-flex; }
+  .landing-header-logo-img, .header-logo-img{ width:48px; height:48px; }
+  .landing-header-logo-text, .header__logo span{ transform:translateY(-6px); font-size:1.35rem; }
+}
+
+/* ========== Mobile menu ========== */
+.landing-header__mobile-menu{
+  position:fixed;
+  top:0; left:0;
+  height:100vh;
+  width:320px;
+  transform:translateX(-110%);
+  transition:transform 320ms cubic-bezier(.2,.9,.2,1);
+  z-index:1300;
+  padding:24px;
+  display:none;
+  background:#ffffff;
+  color:#111;
+}
+.landing-header__mobile-menu.landing-header__mobile-menu--open{ transform:translateX(0); display:block; }
+
+.landing-header__menu-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.mobile-logo{ display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+.mobile-logo-img{ width:42px; height:42px; border-radius:6px; }
+
+/* ========== Backdrop ========== */
+.landing-header__backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 220ms ease;
+  z-index:1250;
+}
+.landing-header__backdrop.landing-header__backdrop--open{ opacity:1; pointer-events:auto; }
+
+/* ========== Progress fill ========== */
+.landing-header__header::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:100%;
+  width:var(--scroll-progress,0%);
+  left:0;
+  top:0;
+  pointer-events:none;
+  z-index:-1;
+  background:linear-gradient(90deg, rgba(26,116,116,0.92), rgba(26,116,116,0.92));
+  transition:width 140ms linear;
+  border-radius:6px;
+}
+
+/* ========== Glow (logo + filled) - subtle by default ========== */
+.landing-header-logo-text,
+.header__logo span{
+  text-shadow:0 0 calc(var(--glow-strength)*0.5) var(--glow-white), 0 0 calc(var(--glow-strength)*0.9) var(--glow-color);
+  transition:text-shadow 180ms ease, color 160ms ease;
+}
+
+.landing-header__logo.filled .landing-header-logo-text,
+.landing-header-logo-text.filled,
+.header__logo.filled span,
+.header__logo span.filled,
+.landing-header__nav-list a.filled{
+  color:var(--white) !important;
+  -webkit-text-fill-color:var(--white) !important;
+  text-shadow:0 0 calc(var(--glow-strength)*0.9) var(--glow-white), 0 0 calc(var(--glow-strength)*1.4) var(--glow-color), 0 0 calc(var(--glow-strength)*1.9) var(--glow-color);
+  transition:text-shadow 0.25s ease, color 0.25s ease;
+}
+
+/* ========== Pointer & selection for interactive elements ========== */
+.landing-header__nav-list a,
+.landing-header__hamburger,
+.landing-header__menu-close,
+.landing-header__logo a,
+.landing-header__mobile-menu a,
+.landing-header__menu-top a{
+  cursor:pointer;
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+}
+
+/* allow selection inside mobile menu content */
+.landing-header__mobile-menu,
+.landing-header__mobile-menu *{ user-select:text !important; }
+
+/* utility */
+body.no-scroll{ overflow:hidden; }
+
+/* ---------- FORCE: universal header underline for ALL header links ---------- */
+/* Put at VERY BOTTOM of Header.css */
+
+/* Ensure anchors are inline-block and positioned for ::after */
+.landing-header__nav-list li,
+.landing-header__nav-list li a,
+.landing-header__nav-list a,
+.landing-header__nav-list a > span {
+  position: relative !important;
+  display: inline-block !important;
+}
+
+/* Create underline pseudo-element for many possible structures */
+.landing-header__nav-list a::after,
+.landing-header__nav-list li > a::after,
+.landing-header__nav-list a > span::after,
+.landing-header-logo-text::after,
+.header__logo span::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  bottom: -6px !important;
+  height: 3px !important;
+  width: 0 !important;               /* hidden by default */
+  border-radius: 3px !important;
+  background: linear-gradient(90deg, #00ffd5, #00b3ff) !important;
+  transition: width 220ms cubic-bezier(.2,.9,.2,1) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+/* show underline when anchor is hovered OR its parent li is hovered OR its inner span is hovered */
+.landing-header__nav-list a:hover::after,
+.landing-header__nav-list li:hover > a::after,
+.landing-header__nav-list li:hover a::after,
+.landing-header__nav-list a:focus::after,
+.landing-header__nav-list a:focus-visible::after,
+.landing-header__nav-list a > span:hover::after,
+.landing-header__nav-list a > span:focus::after,
+.landing-header__logo:hover .landing-header-logo-text::after,
+.header__logo:hover span::after {
+  width: 100% !important;
+}
+
+/* Transparent header color variant */
+.landing-header__header.landing-header--transparent .landing-header__nav-list a::after,
+.landing-header__header.landing-header--transparent .landing-header__nav-list li > a::after,
+.landing-header__header.landing-header--transparent .landing-header-logo-text::after,
+.landing-header__header.landing-header--transparent .header__logo span::after {
+  background: linear-gradient(90deg, rgba(20,184,166,0.95), rgba(6,170,150,0.95)) !important;
+}
+
+/* Make sure `.filled` (JS) can't force underline visible */
+.landing-header__nav-list a.filled::after,
+.landing-header-logo-text.filled::after,
+.header__logo span.filled::after {
+  width: 0 !important;
+}
+
+/* Fallback: if your markup uses different classes, also target plain nav links inside header */
+.landing-header__header a::after,
+.landing-header__header a:hover::after {
+  /* don't change default here, just ensure the rule exists to be overridden above */
+}
+
+/* Accessibility: show underline on keyboard focus for anchors inside header */
+.landing-header__nav-list a:focus-visible::after { width: 100% !important; }
+
+/* remove any accidental overriding width rules (reset) */
+.landing-header__nav-list a::after { width: 0 !important; }
+
+/* End of forced underline block */
+
+/* ============================================================
+   SUPER-SMOOTH UNDERLINE + GLOW (BEM-STYLE ONLY)
+   Applies to:
+   - .landing-header__nav-list a
+   - .landing-header-logo-text
+   - .header__logo span
+   - mobile menu links
+   ============================================================ */
+
+/* Base styles */
+.landing-header__nav-list a,
+.landing-header-logo-text,
+.header__logo span,
+.landing-header__mobile-menu a {
+  position: relative;
+  display: inline-block;
+}
+
+/* Underline default (scaleX animation) */
+.landing-header__nav-list a::after,
+.landing-header-logo-text::after,
+.header__logo span::after,
+.landing-header__mobile-menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;                    /* underline closer to text */
+  width: 100%;
+  height: 3px;                     /* thickness */
+  background: linear-gradient(90deg, #00ffd5, #00b3ff);
+  border-radius: 3px;
+  transform: scaleX(0);
+  transform-origin: left center;   /* slide direction: LEFT → RIGHT */
+  transition: transform 0.32s cubic-bezier(.2,.9,.2,1);
+  pointer-events: none;
+}
+
+/* Hover reveal */
+.landing-header__nav-list a:hover::after,
+.landing-header__nav-list a:focus::after,
+.landing-header__nav-list a:focus-visible::after,
+.landing-header-logo-text:hover::after,
+.header__logo:hover span::after,
+.landing-header__mobile-menu a:hover::after {
+  transform: scaleX(1);
+}
+
+/* =======================
+   ACTIVE PAGE UNDERLINE
+   ======================= */
+.landing-header__nav-list a.active::after,
+.landing-header__nav-list a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* ===============================================
+   GLOW synced with underline (soft + balanced)
+   =============================================== */
+.landing-header__nav-list a:hover,
+.landing-header-logo-text:hover,
+.header__logo span:hover,
+.landing-header__mobile-menu a:hover {
+  text-shadow:
+    0 0 10px rgba(255,255,255,0.7),
+    0 0 18px rgba(20,184,166,0.7);
+}
+
+/* Glow when active */
+.landing-header__nav-list a.active,
+.landing-header__nav-list a[aria-current="page"],
+.header__logo span.active,
+.landing-header-logo-text.active {
+  text-shadow:
+    0 0 10px rgba(255,255,255,0.9),
+    0 0 20px rgba(20,184,166,0.9);
+}
+
+/* ================================
+   OPTIONAL: slide-in from center
+   Add class `.underline-center`
+   ================================ */
+.underline-center::after {
+  transform-origin: center center !important;
+}
+
+/* ================================
+   OPTIONAL: slide-in from right
+   Add class `.underline-right`
+   ================================ */
+.underline-right::after {
+  transform-origin: right center !important;
+}
+
+/* ================================
+   Per-link color control
+   Add class for each color
+   ================================ */
+.underline-cyan::after {
+  background: linear-gradient(90deg, #00ffd5, #00b3ff) !important;
+}
+.underline-purple::after {
+  background: linear-gradient(90deg, #a855f7, #7c3aed) !important;
+}
+.underline-orange::after {
+  background: linear-gradient(90deg, #ff9f43, #ff6f00) !important;
+}
+.underline-teal::after {
+  background: linear-gradient(90deg, #14b8a6, #0d9e8d) !important;
+}
+
