@@ -540,7 +540,6 @@ const ProfileManager = ({ user, onUpdate }) => {
                           type="button"
                           className="manager-remove-resume-btn"
                           onClick={handleRemoveResume}
-                          style={{ marginLeft: 12 }}
                         >
                           <X size={12} /> Remove
                         </button>
