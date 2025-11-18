@@ -429,7 +429,7 @@
   backdrop-filter: blur(10px);
   border-radius: 0 12px 12px 0;
   box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-  overflow: visible;
+  overflow: hidden; /* Changed from visible to hidden for proper scrolling */
   position: relative; /* For toast positioning */
   min-width: 0; /* Allow flex item to shrink below content size */
   transition: margin-right 0.3s ease;
@@ -447,6 +447,7 @@
   align-items: center;
   background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
   border-radius: 0 12px 0 0;
+  flex-shrink: 0; /* Prevent header from shrinking */
 }
 
 .chat-main-user {
@@ -481,6 +482,11 @@
 .chat-main-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+/* Hide menu button when sidebar is open on mobile */
+.chat-container.sidebar-open .chat-main-actions .chat-action-btn {
+  display: none;
 }
 
 .chat-main-actions .chat-action-btn {
@@ -700,6 +706,7 @@
   gap: 0.5rem;
   border-radius: 0 0 12px 0;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0; /* Prevent input from shrinking */
 }
 
 .chat-input-field {
@@ -1334,6 +1341,7 @@
   .chat-container {
     height: calc(100vh - 60px);
     flex-direction: column;
+    position: relative;
   }
 
   .chat-container.sidebar-open .chat-main {
@@ -1342,47 +1350,277 @@
 
   .chat-sidebar {
     width: 100%;
-    height: 200px;
+    height: 100vh; /* Full viewport height for complete coverage */
     min-width: unset;
-    border-radius: 12px 12px 0 0;
+    border-radius: 0;
     border-right: none;
-    border-bottom: 1px solid #e5e7eb;
-    position: relative;
-    right: auto;
-    top: auto;
-    bottom: auto;
+    border-bottom: none;
+    position: fixed; /* Changed to fixed for full screen coverage */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    background: #ffffff; /* Solid white background for full screen coverage */
+    box-shadow: none; /* Remove shadow for full screen effect */
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto; /* Allow scrolling within sidebar if needed */
   }
 
   .chat-sidebar.sidebar-open {
-    right: auto;
+    transform: translateY(0);
   }
 
   .chat-main {
-    border-radius: 0 0 12px 12px;
+    border-radius: 0;
     flex: 1;
+    position: relative;
+    z-index: 50;
+    overflow: hidden; /* Ensure proper scrolling within chat-main */
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-main-header {
+    padding: 1rem;
+    flex-shrink: 0; /* Prevent header from shrinking */
+    position: relative;
+    z-index: 51; /* Ensure header stays above sidebar */
+    padding-top: 1rem; /* Reduced space from top on mobile */
+  }
+
+  .chat-main-user {
+    flex: 1;
+    min-width: 0; /* Allow text truncation */
+    margin-right: 56px; /* Space for the menu button (40px button + 16px gap) */
+  }
+
+  .chat-main-user h3 {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-main-user p {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-main-actions {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-shrink: 0;
   }
 
   .message-bubble {
     max-width: 85%;
+    font-size: 0.9rem;
+  }
+
+  .message-time {
+    font-size: 0.65rem;
   }
 
   .chat-input {
-    padding: 0.75rem 1rem;
+    padding: 0;
+    flex-shrink: 0; /* Prevent input from shrinking */
+    position: relative;
+    z-index: 52; /* Ensure input stays above everything */
+    gap: 0;
+    border-radius: 0;
+  }
+
+  .chat-input-field {
+    padding: 0.1rem 0.15rem;
+  }
+
+  .chat-input-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .chat-send-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .chat-input-field input {
+    font-size: 0.85rem;
+  }
+
+  /* Mobile-specific adjustments for file menus and emoji picker */
+  .file-menu {
+    min-width: 160px;
+    right: 0;
+    left: auto;
+  }
+
+  .mgr-emoji-picker-wrapper {
+    right: 0;
+    left: auto;
+    width: 280px;
+    height: 350px;
+  }
+
+  .EmojiPickerReact {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* Make input buttons more visible on mobile */
+  .chat-input-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e5e7eb;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .chat-input-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: scale(1.05);
+  }
+
+  /* Improve touch targets on mobile */
+  .chat-item {
+    padding: 1.25rem 1rem;
+    min-height: 60px;
+  }
+
+  .chat-action-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chat-input-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Better spacing for mobile messages */
+  .chat-messages {
+    padding: 0.75rem;
+    flex: 1; /* Take remaining space */
+    overflow-y: auto; /* Enable scrolling */
+    overflow-x: hidden; /* Prevent horizontal scroll */
+    min-height: 0; /* Allow flex item to shrink */
+  }
+
+  .message {
+    padding: 0 0.25rem;
+  }
+
+  /* Mobile-specific toast positioning */
+  .chat-toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 80px;
+    max-width: none;
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px) and (min-width: 769px) {
   .chat-sidebar {
     width: 300px;
     min-width: 250px;
   }
-  
+
   .chat-page {
     height: calc(100vh - 80px);
   }
-  
+
   .chat-container {
     height: calc(100vh - 80px);
+  }
+
+  .chat-sidebar {
+    position: absolute;
+    right: -350px;
+    transition: right 0.3s ease;
+  }
+
+  .chat-sidebar.sidebar-open {
+    right: 0;
+  }
+
+  .chat-container.sidebar-open .chat-main {
+    margin-right: 330px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .chat-item {
+    padding: 1rem 0.75rem;
+    min-height: 50px;
+  }
+
+  .chat-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chat-avatar img,
+  .chat-avatar .avatar-placeholder {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .chat-name-row h4 {
+    font-size: 0.9rem;
+  }
+
+  .chat-preview-row p {
+    font-size: 0.8rem;
+  }
+
+  .chat-role {
+    font-size: 0.7rem;
+  }
+
+  .message-bubble {
+    max-width: 90%;
+    font-size: 0.85rem;
+  }
+
+  .chat-input-field input {
+    font-size: 0.8rem;
+  }
+
+  /* Better mobile keyboard handling */
+  .chat-input-field input {
+    -webkit-appearance: none;
+    -webkit-border-radius: 0;
+    border-radius: 0;
+    resize: none;
+  }
+
+  /* Prevent zoom on input focus on iOS */
+  .chat-input-field input,
+  .chat-search input {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+
+  /* Improve touch targets */
+  .chat-input-btn,
+  .chat-send-btn,
+  .remove-file-btn,
+  .download-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mgr-emoji-picker-wrapper {
+    width: 250px;
+    height: 300px;
   }
 }
 
@@ -1390,13 +1628,85 @@
   .chat-page {
     height: calc(100vh - 60px);
   }
-  
+
   .chat-container {
     height: calc(100vh - 60px);
   }
-  
+
   .chat-sidebar {
     width: 380px;
+  }
+
+  .message-bubble {
+    max-width: 60%;
+  }
+
+  .chat-messages {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .chat-sidebar {
+    width: 420px;
+  }
+
+  .chat-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .message-bubble {
+    max-width: 50%;
+  }
+}
+
+/* Improve accessibility and focus states */
+.chat-input-field input:focus,
+.chat-search input:focus,
+.chat-item:focus {
+  outline: 2px solid #036E65;
+  outline-offset: 2px;
+}
+
+/* Better scrollbar styling */
+.chat-list::-webkit-scrollbar,
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-list::-webkit-scrollbar-track,
+.chat-messages::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.chat-list::-webkit-scrollbar-thumb,
+.chat-messages::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.chat-list::-webkit-scrollbar-thumb:hover,
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Loading states improvements */
+.chat-loading,
+.chat-error,
+.chat-empty {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

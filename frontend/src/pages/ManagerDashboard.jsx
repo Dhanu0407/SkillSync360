@@ -1965,7 +1965,7 @@ const [selectedRange, setSelectedRange] = useState("7D")
   }
 
   return (
-    <div className="manager-dashboard">
+    <div className={`manager-dashboard ${sidebarOpen ? 'sidebar-open' : ''}`}>
       {/* Mobile Menu Button */}
       <button
         className="manager-menu-btn"

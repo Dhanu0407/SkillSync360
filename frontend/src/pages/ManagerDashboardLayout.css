@@ -335,12 +335,18 @@ html {
   transform: translateY(-2px);
 }
 
+/* Hide menu button when sidebar is open */
+.manager-dashboard.sidebar-open .manager-menu-btn {
+  display: none !important;
+}
+
 /* Sidebar Container */
 .manager-sidebar-container {
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
+  width: 280px;
   z-index: 1000;
   transition: transform 0.3s ease;
 }

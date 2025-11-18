@@ -2148,7 +2148,17 @@ const Chat = () => {
         <div className={`chat-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
           <div className="chat-header">
             <h2>Employees</h2>
-            <span className="employee-count">{chats.length} employees</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span className="employee-count">{chats.length} employees</span>
+              <button
+                className="chat-action-btn"
+                onClick={() => setSidebarOpen(false)}
+                title="Close sidebar"
+                style={{ marginLeft: 'auto' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
           </div>
         
         <div className="chat-search">
