@@ -2540,7 +2540,7 @@ html {
 
 /* Dashboard Content Layout */
 .manager-dashboard .dashboard-content {
-  padding: 2rem;
+  padding: 0rem;
 }
 
 .manager-dashboard .dashboard-header {
@@ -3343,7 +3343,7 @@ html {
   }
 
   .manager-content {
-    padding: 1rem;
+    padding: 5rem 1rem 1rem 1rem;
   }
 
   .manager-welcome-section {
@@ -3492,7 +3492,7 @@ html {
   }
 
   .manager-content {
-    padding: 0.75rem;
+    padding: 5rem 0.75rem 0.75rem 0.75rem;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
@@ -3676,7 +3676,7 @@ html {
 /* Extra Small Mobile (up to 375px) */
 @media (max-width: 375px) {
   .manager-content {
-    padding: 0.5rem;
+    padding: 5rem 0.5rem 0.5rem 0.5rem;
     width: 100%;
     max-width: 100%;
   }
@@ -3739,7 +3739,7 @@ html {
 /* Landscape Mobile */
 @media (max-height: 500px) and (orientation: landscape) {
   .manager-content {
-    padding: 0.75rem;
+    padding: 5rem 0.75rem 0.75rem 0.75rem;
   }
   
   .manager-welcome-section {
@@ -3985,7 +3985,7 @@ html {
 /* Modal Responsive Design */
 @media (max-width: 768px) {
   .modal-overlay {
-    padding: 1rem;
+    padding: 0rem;
   }
   
   .modal-content {
@@ -4283,21 +4283,21 @@ html {
   .manager-menu-btn {
     display: block;
   }
-  
+
   .manager-main-content {
     margin-left: 0;
   }
-  
+
   .manager-sidebar-container {
     transform: translateX(-100%);
   }
-  
+
   .manager-sidebar-container.open {
     transform: translateX(0);
   }
-  
+
   .manager-content {
-    padding: 1rem;
+    padding: 4rem 1rem 1rem 1rem;
   }
   
   .manager-welcome-section h1 {

@@ -200,14 +200,68 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 576px) {
+  .notification-card {
+    padding: 12px;
+  }
+
+  .notification-title {
+    font-size: 12px;
+  }
+
+  .notification-time {
+    font-size: 9px;
+  }
+
+  .action-btn {
+    width: 28px;
+    height: 28px;
+  }
+
   .notification-header {
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
-  
+
   .notification-actions {
     justify-content: flex-end;
+  }
+
+  .notification-content {
+    margin-bottom: 8px;
+  }
+
+  .notification-content p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .link-btn {
+    font-size: 9px;
+    padding: 4px 8px;
+  }
+
+  .notification-sender {
+    font-size: 9px;
+  }
+}
+
+@media (min-width: 577px) and (max-width: 768px) {
+  .notification-card {
+    padding: 16px;
+  }
+
+  .notification-title {
+    font-size: 13px;
+  }
+
+  .notification-header {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .notification-actions {
+    justify-content: flex-start;
   }
 }
 

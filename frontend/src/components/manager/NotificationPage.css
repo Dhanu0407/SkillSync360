@@ -565,43 +565,262 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .notification-page {
-    padding: 1rem;
+    padding: 0.5rem;
+  }
+
+  .notification-loading {
+    padding: 2rem 1rem;
+    height: 300px;
+  }
+
+  .notification-loading p {
+    font-size: 0.875rem;
   }
 
   .notification-header {
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
     align-items: stretch;
+    padding: 1rem;
+    margin-bottom: 1rem;
   }
 
   .notification-header-left {
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
     align-items: stretch;
+  }
+
+  .notification-title-section {
+    gap: 0.5rem;
+  }
+
+  .notification-title-icon {
+    padding: 0.5rem;
+  }
+
+  .notification-title-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .notification-title-section h1 {
+    font-size: 1.25rem;
+  }
+
+  .notification-title-section p {
+    font-size: 0.75rem;
   }
 
   .notification-stats {
     justify-content: center;
+    gap: 1rem;
+  }
+
+  .stat-item {
+    padding: 0.75rem;
+    min-width: 70px;
+  }
+
+  .stat-number {
+    font-size: 0.875rem;
+  }
+
+  .stat-label {
+    font-size: 0.625rem;
+  }
+
+  .refresh-btn {
+    padding: 0.5rem;
+  }
+
+  .refresh-btn svg {
+    width: 16px;
+    height: 16px;
   }
 
   .notification-filters {
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
   }
 
   .filter-group {
     flex-direction: column;
     width: 100%;
+    gap: 0.75rem;
   }
 
   .search-box {
     min-width: auto;
     width: 100%;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .search-box svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 0.5rem;
+  }
+
+  .search-box input {
+    font-size: 0.75rem;
   }
 
   .filter-select {
     min-width: auto;
     width: 100%;
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .bulk-actions {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .bulk-actions-left {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .bulk-action-btn {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .bulk-action-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .notification-page-container {
+    border-radius: 8px;
+  }
+
+  .empty-state {
+    padding: 2rem 1rem;
+  }
+
+  .empty-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .empty-state h3 {
+    font-size: 1rem;
+  }
+
+  .empty-state p {
+    font-size: 0.75rem;
+  }
+
+  .notification-page-list {
+    max-height: 400px;
+  }
+
+  .notification-page-item {
+    padding: 0.75rem;
+  }
+
+  .notification-page-checkbox {
+    margin-right: 0.75rem;
+    margin-top: 0.125rem;
+  }
+
+  .notification-page-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+
+  .notification-page-icon {
+    margin-right: 0.75rem;
+    margin-top: 0.125rem;
+  }
+
+  .notification-page-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .notification-page-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notification-page-header-item {
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .notification-page-title {
+    font-size: 0.875rem;
+  }
+
+  .notification-page-meta {
+    gap: 0.75rem;
+    margin-left: 0;
+  }
+
+  .notification-page-time {
+    font-size: 0.75rem;
+  }
+
+  .notification-page-time svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .notification-page-priority {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.5rem;
+  }
+
+  .notification-page-message {
+    font-size: 0.75rem;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .notification-page-link {
+    font-size: 0.75rem;
+  }
+
+  .notification-page-actions {
+    gap: 0.375rem;
+    margin-left: 0.75rem;
+  }
+
+  .notification-action-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .notification-action-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .notification-page-select-all-footer {
+    padding: 0.75rem 1rem;
+  }
+
+  .notification-page-select-all-checkbox {
+    font-size: 0.75rem;
+    gap: 0.375rem;
+  }
+
+  .notification-page-select-all-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+
+  .bulk-actions-left span {
+    font-size: 0.75rem;
   }
 
   .notification-item {
@@ -622,16 +841,5 @@
   .notification-actions {
     margin-left: 0;
     justify-content: flex-end;
-  }
-
-  .bulk-actions {
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .bulk-actions-left {
-    flex-direction: column;
-    gap: 0.5rem;
-    align-items: stretch;
   }
 }

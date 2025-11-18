@@ -112,10 +112,11 @@
 
 .manager-internal-gigboard .job-header {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 1rem;
-  flex-wrap: wrap; /* Allow header content to wrap instead of overflow */
+  flex-wrap: nowrap;
   gap: 12px;
 }
 
@@ -597,33 +598,131 @@
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
-  .manager-internal-gigboard .job-card {
+
+/* Tablet (768px to 991px) */
+@media (max-width: 991px) and (min-width: 769px) {
+  .manager-internal-gigboard .dashboard-header {
+    padding: 1.5rem;
+  }
+
+  .manager-internal-gigboard .dashboard-header h1 {
+    font-size: 2rem;
+  }
+
+  .manager-internal-gigboard .dashboard-header p {
+    font-size: 1rem;
+  }
+
+  .manager-internal-gigboard .projects-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Mobile Large (576px to 767px) */
+@media (max-width: 767px) and (min-width: 577px) {
+  .manager-internal-gigboard .dashboard-header {
     padding: 1rem;
+    margin-bottom: 1.5rem;
   }
-  
-  .manager-internal-gigboard .job-header {
-    flex-direction: column;
-    gap: 1rem;
+
+  .manager-internal-gigboard .dashboard-header h1 {
+    font-size: 1.75rem;
   }
-  
-  .manager-internal-gigboard .job-header-right {
-    align-items: flex-start;
-    width: 100%;
+
+  .manager-internal-gigboard .dashboard-header p {
+    font-size: 0.9rem;
   }
-  
-  .manager-internal-gigboard .job-actions-right {
-    justify-content: flex-start;
-    width: 100%;
+
+  .manager-internal-gigboard .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
-  
-  .manager-internal-gigboard .job-footer {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: stretch;
+}
+
+/* Mobile Small (up to 576px) */
+@media (max-width: 576px) {
+  .manager-internal-gigboard .dashboard-header {
+    padding: 0.75rem;
+    margin-bottom: 1rem;
   }
-  
-  .manager-internal-gigboard .job-actions {
-    justify-content: center;
+
+  .manager-internal-gigboard .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .manager-internal-gigboard .dashboard-header p {
+    font-size: 0.8rem;
+  }
+
+  .manager-internal-gigboard .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .manager-internal-gigboard .empty-state {
+    padding: 2rem 1rem;
+  }
+
+  .manager-internal-gigboard .empty-state h3 {
+    font-size: 1rem;
+  }
+
+  .manager-internal-gigboard .empty-state p {
+    font-size: 0.75rem;
+  }
+}
+
+/* Extra Small Mobile (up to 480px) */
+@media (max-width: 480px) {
+  .manager-internal-gigboard .dashboard-header {
+    padding: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .manager-internal-gigboard .dashboard-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .manager-internal-gigboard .dashboard-header p {
+    font-size: 0.75rem;
+  }
+
+  .manager-internal-gigboard .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .manager-internal-gigboard .empty-state {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .manager-internal-gigboard .empty-state h3 {
+    font-size: 0.9rem;
+  }
+
+  .manager-internal-gigboard .empty-state p {
+    font-size: 0.7rem;
+  }
+
+  .manager-internal-gigboard .loading-state {
+    padding: 2rem 1rem;
+  }
+
+  .manager-internal-gigboard .loading-state p {
+    font-size: 0.75rem;
+  }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .manager-internal-gigboard .action-btn-inline {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .manager-internal-gigboard .action-btn-top {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
