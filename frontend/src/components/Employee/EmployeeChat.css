@@ -631,6 +631,19 @@
   box-shadow: none;
 }
 
+/* Emoji Picker Floating Popup */
+.emoji-picker-container {
+  position: absolute;
+  right: 80px; /* Position to the right of the voice button */
+  bottom: 60px; /* Position above the input field */
+  z-index: 1000;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e5e7eb;
+}
+
 /* Empty State */
 .employee-chat-empty {
   flex: 1;
