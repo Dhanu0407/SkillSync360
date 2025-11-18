@@ -54,6 +54,7 @@ const [editMessageId, setEditMessageId] = useState(null)
 const [editContent, setEditContent] = useState('')
   const [showEmployeeInfo, setShowEmployeeInfo] = useState(false)
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+  const emojiPickerRef = useRef(null)
 
   // Voice recording state
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -687,6 +688,23 @@ const [editContent, setEditContent] = useState('')
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, selectedChat])
+
+  // Click outside to close emoji picker
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
+        setShowEmojiPicker(false)
+      }
+    }
+
+    if (showEmojiPicker) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [showEmojiPicker])
 
   const getStatusIcon = (status) => {
     switch (status) {
@@ -1529,27 +1547,9 @@ const [editContent, setEditContent] = useState('')
     />
   )}
 
- <button className="employee-chat-input-btn" disabled={recording} style={{ marginRight: '8px' }} onClick={() => setShowEmojiPicker(!showEmojiPicker)}>
-                  <Smile size={20} />
-                </button>
-
-  {/* Emoji Picker */}
-  {showEmojiPicker && (
-    <div className="emoji-picker-container">
-      <EmojiPicker
-        onEmojiClick={(emojiObject) => {
-          if (editMessageId) {
-            setEditContent(prev => prev + emojiObject.emoji)
-          } else {
-            setMessage(prev => prev + emojiObject.emoji)
-          }
-          setShowEmojiPicker(false)
-        }}
-        width={300}
-        height={400}
-      />
-    </div>
-  )}
+  <button className="employee-chat-input-btn" disabled={recording} style={{ marginRight: '8px' }} onClick={() => setShowEmojiPicker(!showEmojiPicker)}>
+    <Smile size={20} />
+  </button>
 
   {/* Dedicated Voice button */}
   <button
@@ -1566,6 +1566,23 @@ const [editContent, setEditContent] = useState('')
     <Mic size={20} />
   </button>
 </div>
+
+{/* Emoji Picker - Moved outside input field for floating popup */}
+{showEmojiPicker && (
+  <div className="emoji-picker-container" ref={emojiPickerRef}>
+    <EmojiPicker
+      onEmojiClick={(emojiObject) => {
+        if (editMessageId) {
+          setEditContent(prev => prev + emojiObject.emoji)
+        } else {
+          setMessage(prev => prev + emojiObject.emoji)
+        }
+      }}
+      width={300}
+      height={400}
+    />
+  </div>
+)}
 
               
               {sending && selectedFiles.length > 0 && (
