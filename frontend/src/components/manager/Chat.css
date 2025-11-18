@@ -1647,6 +1647,26 @@
   .chat-messages {
     padding: 1.5rem;
   }
+
+  /* Larger input elements for big screens */
+  .chat-input-field {
+    padding: 0.75rem 1.25rem;
+  }
+
+  .chat-container .chat-input-field input {
+    font-size: 1rem;
+    padding: 0.3rem 0;
+  }
+
+  .chat-container .chat-input-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .chat-container .chat-send-btn {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 @media (min-width: 1400px) {
@@ -1661,6 +1681,11 @@
 
   .message-bubble {
     max-width: 50%;
+  }
+
+  /* Increase space between main chat and sidebar on large screens */
+  .chat-container.sidebar-open .chat-main {
+    margin-right: 430px; /* 420px sidebar + 10px gap */
   }
 }
 
