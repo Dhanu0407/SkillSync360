@@ -2253,15 +2253,44 @@ const Chat = () => {
                       <div className="message-bubble">
                         {/* Text or voice label with duration */}
                         {(() => {
-                          const hasAudioAttachment = Array.isArray(message.attachments) && message.attachments.some(att => att.type === 'audio' || att.type === 'voice')
-                          const isAudioType = message.messageType === 'audio' || message.messageType === 'voice'
-                          if (hasAudioAttachment || isAudioType) {
-                            const durFromContent = typeof message.content === 'string' ? (message.content.match(/\((\d{2}:\d{2})\)/)?.[1] || null) : null
-                            const dur = durFromContent || audioDurations[message._id]
-                            return <p>{`🎤 Voice message${dur ? ` (${dur})` : ''}`}</p>
-                          }
-                          return message.content ? <p>{message.content}</p> : null
-                        })()}
+                            const hasAudioAttachment =
+                              Array.isArray(message.attachments) &&
+                              message.attachments.some(att => att.type === "audio" || att.type === "voice");
+
+                            const isAudioType =
+                              message.messageType === "audio" || message.messageType === "voice";
+
+                            // 1️⃣ Voice message text
+                            if (hasAudioAttachment || isAudioType) {
+                              const durFromContent =
+                                typeof message.content === "string"
+                                  ? message.content.match(/\((\d{2}:\d{2})\)/)?.[1] || null
+                                  : null;
+
+                              const dur = durFromContent || audioDurations[message._id];
+                              return <p>{`🎤 Voice message${dur ? ` (${dur})` : ""}`}</p>;
+                            }
+
+                            // 2️⃣ If message has attachments → DO NOT show content text
+                            if (message.attachments && message.attachments.length > 0) {
+                              return null;
+                            }
+
+                            // 3️⃣ Hide backend auto-label like "📎 1 file(s)"
+                            if (
+                              message.content &&
+                              (
+                                message.content.startsWith("📎") ||
+                                /file\(s\)/i.test(message.content) ||
+                                /^\d+\s*file/i.test(message.content)
+                              )
+                            ) {
+                              return null;
+                            }
+
+                            // 4️⃣ Show normal text message
+                            return message.content ? <p>{message.content}</p> : null;
+                          })()}
                         {message.attachments && message.attachments.length > 0 && (
                           <div className="message-attachments">
                             {message.attachments.map((attachment, index) => (
