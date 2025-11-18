@@ -1,18 +1,26 @@
 /* Enhanced Login Page - Professional Theme with Advanced Animations */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 .login-background {
   min-height: 100vh;
-  background: 
-    linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f0fdfa 100%),
-    radial-gradient(circle at 20% 20%, rgba(20, 184, 166, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(13, 148, 136, 0.02) 0%, transparent 50%);
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f0fdfa 100%),
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(20, 184, 166, 0.03) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 80%,
+      rgba(13, 148, 136, 0.02) 0%,
+      transparent 50%
+    );
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
   overflow: hidden;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
 }
 
 /* Animated Background Elements */
@@ -31,7 +39,11 @@
 .bg-particle {
   position: absolute;
   border-radius: 50%;
-  background: linear-gradient(45deg, rgba(20, 184, 166, 0.1), rgba(13, 148, 136, 0.05));
+  background: linear-gradient(
+    45deg,
+    rgba(20, 184, 166, 0.1),
+    rgba(13, 148, 136, 0.05)
+  );
   animation: floatParticle 20s ease-in-out infinite;
 }
 
@@ -72,7 +84,8 @@
 }
 
 @keyframes floatParticle {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(0, 0) scale(1);
     opacity: 0.3;
   }
@@ -129,16 +142,27 @@
 }
 
 @keyframes rotateShape {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.2); }
-  100% { transform: rotate(360deg) scale(1); }
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.2);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
 }
 
 /* Flowing Lines */
 .flow-line {
   position: absolute;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.2), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(20, 184, 166, 0.2),
+    transparent
+  );
   animation: flowLine 15s linear infinite;
 }
 
@@ -159,7 +183,8 @@
     left: -100%;
     opacity: 0;
   }
-  10%, 90% {
+  10%,
+  90% {
     opacity: 1;
   }
   100% {
@@ -170,28 +195,36 @@
 
 /* Professional Overlay Effects */
 .login-background::before {
-  content: '';
+  content: "";
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: 
-    radial-gradient(circle at 25% 25%, rgba(20, 184, 166, 0.1) 0%, transparent 60%),
-    radial-gradient(circle at 75% 75%, rgba(13, 148, 136, 0.08) 0%, transparent 60%);
+  background: radial-gradient(
+      circle at 25% 25%,
+      rgba(20, 184, 166, 0.1) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      rgba(13, 148, 136, 0.08) 0%,
+      transparent 60%
+    );
   pointer-events: none;
   z-index: 0;
   animation: meshShift 25s ease-in-out infinite;
 }
 
 @keyframes meshShift {
-  0%, 100% { 
-    transform: scale(1) rotate(0deg); 
-    opacity: 0.8; 
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.8;
   }
-  50% { 
-    transform: scale(1.1) rotate(2deg); 
-    opacity: 1; 
+  50% {
+    transform: scale(1.1) rotate(2deg);
+    opacity: 1;
   }
 }
 /* Enhanced Login Container */
@@ -204,8 +237,7 @@
   border: 1px solid rgba(20, 184, 166, 0.1);
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.05),
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05),
     0 8px 16px rgba(20, 184, 166, 0.1);
   backdrop-filter: blur(20px);
   position: relative;
@@ -227,23 +259,24 @@
 
 .login-container:hover {
   transform: translateY(-6px) scale(1.02);
-  box-shadow: 
-    0 40px 80px rgba(0, 0, 0, 0.1),
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.1),
     0 20px 40px rgba(20, 184, 166, 0.2);
 }
 
 /* Container Glow Effect */
 .login-container::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -2px;
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(135deg, 
-    rgba(20, 184, 166, 0.2) 0%, 
-    rgba(13, 148, 136, 0.1) 50%, 
-    rgba(16, 185, 129, 0.2) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(20, 184, 166, 0.2) 0%,
+    rgba(13, 148, 136, 0.1) 50%,
+    rgba(16, 185, 129, 0.2) 100%
+  );
   border-radius: 26px;
   z-index: -1;
   opacity: 0;
@@ -256,7 +289,7 @@
 /* Professional Left Panel */
 .login-left {
   flex: 1;
-  background: url('/src/assets/final.png');
+  background: url("/src/assets/final2.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -272,15 +305,22 @@
 }
 
 .login-left::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: 
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+  background: radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 80%,
+      rgba(255, 255, 255, 0.05) 0%,
+      transparent 50%
+    );
   pointer-events: none;
 }
 .left-text {
@@ -335,7 +375,7 @@
 }
 
 .login-title::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -8px;
   left: 50%;
@@ -360,10 +400,18 @@ form {
   flex-shrink: 0;
 }
 
-.form-group:nth-child(1) { animation-delay: 0.1s; }
-.form-group:nth-child(2) { animation-delay: 0.2s; }
-.form-group:nth-child(3) { animation-delay: 0.3s; }
-.form-group:nth-child(4) { animation-delay: 0.4s; }
+.form-group:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.form-group:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.form-group:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.form-group:nth-child(4) {
+  animation-delay: 0.4s;
+}
 
 @keyframes formSlideIn {
   0% {
@@ -401,7 +449,8 @@ form {
   box-sizing: border-box;
   background: rgba(255, 255, 255, 0.9);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
   position: relative;
 }
 
@@ -432,9 +481,15 @@ form {
 }
 
 @keyframes inputPulse {
-  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(20, 184, 166, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(20, 184, 166, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+  }
 }
 /* Enhanced Login Button */
 .login-btn {
@@ -448,7 +503,8 @@ form {
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   font-weight: 600;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
   box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
   position: relative;
   overflow: hidden;
@@ -469,13 +525,18 @@ form {
 }
 
 .login-btn::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
   transition: left 0.6s ease;
 }
 
@@ -503,7 +564,7 @@ form {
 
 /* Button Ripple Effect */
 .login-btn::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -537,7 +598,7 @@ form {
 }
 
 .link::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -2px;
   left: 0;
@@ -576,9 +637,16 @@ form {
 }
 
 @keyframes errorShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
 }
 
 /* Enhanced Icon Styling */
@@ -594,13 +662,18 @@ form {
 }
 
 @keyframes iconBounce {
-  0%, 100% { transform: scale(1.15) rotate(5deg); }
-  50% { transform: scale(1.3) rotate(-5deg); }
+  0%,
+  100% {
+    transform: scale(1.15) rotate(5deg);
+  }
+  50% {
+    transform: scale(1.3) rotate(-5deg);
+  }
 }
 
 /* Icon Glow Effect */
 .login-right .form-group:focus-within span::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -634,7 +707,7 @@ form {
 }
 
 .login-btn:disabled::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -648,8 +721,12 @@ form {
 }
 
 @keyframes spin {
-  0% { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
 }
 
 /* Success Animation */
@@ -658,9 +735,15 @@ form {
 }
 
 @keyframes successPulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Success Checkmark */
@@ -700,7 +783,7 @@ form {
     margin: 20px;
     animation: mobileSlideIn 0.8s ease-out;
   }
-  
+
   @keyframes mobileSlideIn {
     0% {
       opacity: 0;
@@ -711,39 +794,39 @@ form {
       transform: translateY(0) scale(1);
     }
   }
-  
+
   .login-left {
     padding: 30px 20px;
     min-height: 200px;
   }
-  
+
   .login-right {
     padding: 30px 20px;
     overflow-y: auto;
     max-height: 60vh;
   }
-  
+
   .welcome-badge {
     position: static;
     margin: 0 auto 20px auto;
     display: inline-block;
   }
-  
+
   .form-group {
     margin-bottom: 20px;
   }
-  
+
   .form-group input,
   .form-select {
     padding: 12px 40px 12px 40px;
     font-size: 16px;
   }
-  
+
   .login-btn {
     padding: 14px 24px;
     font-size: 16px;
   }
-  
+
   /* Hide some background elements on mobile for performance */
   .bg-particle-3,
   .bg-particle-4,
@@ -759,35 +842,35 @@ form {
     border-radius: 16px;
     max-height: 98vh;
   }
-  
+
   .login-left {
     padding: 20px 15px;
     min-height: 150px;
   }
-  
+
   .login-right {
     padding: 20px 15px;
     overflow-y: auto;
     max-height: 70vh;
   }
-  
+
   .login-title {
     font-size: 20px;
     margin-top: 20px;
     margin-bottom: 20px;
   }
-  
+
   .form-group input,
   .form-select {
     padding: 10px 35px 10px 35px;
     font-size: 14px;
   }
-  
+
   .login-btn {
     padding: 12px 20px;
     font-size: 14px;
   }
-  
+
   /* Further reduce background elements */
   .bg-particle-2,
   .bg-circle {
@@ -800,10 +883,18 @@ form {
   animation: fadeInUp 0.6s ease-out;
 }
 
-.form-group:nth-child(1) { animation-delay: 0.1s; }
-.form-group:nth-child(2) { animation-delay: 0.2s; }
-.form-group:nth-child(3) { animation-delay: 0.3s; }
-.form-group:nth-child(4) { animation-delay: 0.4s; }
+.form-group:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.form-group:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.form-group:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.form-group:nth-child(4) {
+  animation-delay: 0.4s;
+}
 
 @keyframes fadeInUp {
   from {
