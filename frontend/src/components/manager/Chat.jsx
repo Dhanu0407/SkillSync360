@@ -2516,16 +2516,16 @@ const Chat = () => {
                   onKeyPress={handleKeyPress}
                   disabled={recording}
                 />
-                <div className="emoji-picker-container">
-                  <button 
-                    className="chat-input-btn" 
+                <div className="mgr-emoji-picker-container">
+                  <button
+                    className="chat-input-btn"
                     disabled={recording}
                     onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                   >
                     <Smile size={20} />
                   </button>
                   {showEmojiPicker && (
-                    <div className="emoji-picker-wrapper">
+                    <div className="mgr-emoji-picker-wrapper">
                       <EmojiPicker
                         onEmojiClick={(emojiData) => {
                           setMessage((prev) => prev + emojiData.emoji);
