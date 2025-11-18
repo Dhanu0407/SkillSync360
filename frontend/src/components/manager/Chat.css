@@ -1271,7 +1271,8 @@
 }
 
 .document-info {
-  flex: 1;
+ flex: 1;            /* fill remaining space */
+  min-width: 0;       /* VERY IMPORTANT for text ellipsis */
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1284,6 +1285,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;  
 }
 
 .document-size {
