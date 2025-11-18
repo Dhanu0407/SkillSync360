@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 
 const TeamChart = ({ employees = [] }) => {
+  const [hoveredSegment, setHoveredSegment] = useState(null);
+
   // professional colour palette (enough colours for top 6)
   const colors = [
     "#3B82F6", // blue
@@ -11,12 +13,11 @@ const TeamChart = ({ employees = [] }) => {
     "#06B6D4", // cyan
   ];
 
-  // Compute rawData, total, and gradient directly to allow React Compiler to handle memoization
-  let rawData, total, gradient;
+  // Compute rawData and total
+  let rawData, total;
   if (employees.length === 0) {
     rawData = [];
     total = 0;
-    gradient = "conic-gradient(#eee 0deg 360deg)";
   } else {
     const roleCount = {};
     employees.forEach((emp) => {
@@ -31,37 +32,61 @@ const TeamChart = ({ employees = [] }) => {
       .slice(0, 6);
 
     total = rawData.reduce((s, it) => s + it.value, 0);
-    if (total === 0 || rawData.length === 0) {
-      gradient = "conic-gradient(#eee 0deg 360deg)";
-    } else {
-      // Build conic gradient stops with cumulative angles
-      let cumulative = 0;
-      const stops = rawData.map((item, idx) => {
-        const angle = (item.value / total) * 360;
-        const start = cumulative;
-        const end = cumulative + angle;
-        cumulative = end;
-        const color = colors[idx % colors.length];
-        return `${color} ${start}deg ${end}deg`;
-      });
-
-      gradient = `conic-gradient(${stops.join(", ")})`;
-    }
   }
+
+  // Calculate SVG path for pie segments
+  const createPieSegment = (startAngle, endAngle, radius = 100) => {
+    const startAngleRad = (startAngle * Math.PI) / 180;
+    const endAngleRad = (endAngle * Math.PI) / 180;
+
+    const x1 = Math.cos(startAngleRad) * radius;
+    const y1 = Math.sin(startAngleRad) * radius;
+    const x2 = Math.cos(endAngleRad) * radius;
+    const y2 = Math.sin(endAngleRad) * radius;
+
+    const largeArcFlag = endAngle - startAngle > 180 ? 1 : 0;
+
+    return `M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+  };
 
   return (
     <div className="team-chart-container">
       <div className="team-chart">
-        {/* Single background conic-gradient for the whole donut */}
-        <div
-          className="pie-chart"
-          style={{
-            background: gradient,
-            // keep existing visuals: border-radius etc.
-          }}
+        <svg
+          width="220"
+          height="220"
+          viewBox="-110 -110 220 220"
+          className="pie-chart-svg"
           role="img"
           aria-label="Team distribution pie chart"
-        />
+        >
+          {rawData.length > 0 ? (
+            rawData.map((item, index) => {
+              let cumulative = 0;
+              for (let i = 0; i < index; i++) {
+                cumulative += (rawData[i].value / total) * 360;
+              }
+              const startAngle = cumulative;
+              const endAngle = cumulative + (item.value / total) * 360;
+              const path = createPieSegment(startAngle, endAngle);
+
+              return (
+                <path
+                  key={item.name}
+                  d={path}
+                  fill={colors[index % colors.length]}
+                  stroke="white"
+                  strokeWidth="2"
+                  className="pie-segment"
+                  onMouseEnter={() => setHoveredSegment(item)}
+                  onMouseLeave={() => setHoveredSegment(null)}
+                />
+              );
+            })
+          ) : (
+            <circle cx="0" cy="0" r="100" fill="#eee" />
+          )}
+        </svg>
 
         <div className="pie-center">
           <div className="pie-center-content">
@@ -69,23 +94,19 @@ const TeamChart = ({ employees = [] }) => {
             <span className="total-label">Total</span>
           </div>
         </div>
-      </div>
 
-      {/* Legend */}
-      <div className="pie-chart-legend">
-        {rawData.map((item, index) => (
-          <div key={item.name} className="legend-item">
-            <div
-              className="legend-color"
-              style={{ backgroundColor: colors[index % colors.length] }}
-            />
-            <span className="legend-label">{item.name}</span>
-            <span className="legend-value">{item.value}</span>
-            <span className="legend-percentage">
-              {((item.value / (total || 1)) * 100).toFixed(1)}%
-            </span>
+        {/* Tooltip */}
+        {hoveredSegment && (
+          <div className="chart-tooltip">
+            <div className="tooltip-content">
+              <div className="tooltip-name">{hoveredSegment.name}</div>
+              <div className="tooltip-value">{hoveredSegment.value} employees</div>
+              <div className="tooltip-percentage">
+                {((hoveredSegment.value / (total || 1)) * 100).toFixed(1)}%
+              </div>
+            </div>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

@@ -55,6 +55,10 @@ const ApplicationManagement = ({ job, onBack }) => {
   // Ref for tracking previous applications to avoid dependency loops
   const applicationsRef = useRef(applications)
 
+  // View application modal state
+  const [showViewModal, setShowViewModal] = useState(false)
+  const [selectedApplicationForView, setSelectedApplicationForView] = useState(null)
+
 
   // Enhanced applicant data getter with comprehensive fallbacks
   const getApplicantData = (application) => {
@@ -72,7 +76,7 @@ const ApplicationManagement = ({ job, onBack }) => {
         position: 'N/A'
       }
     }
-    
+
     const appApplicant = application.applicant
     return {
       firstName: appApplicant.firstName || 'Unknown',
@@ -113,6 +117,80 @@ const ApplicationManagement = ({ job, onBack }) => {
       window.open(file.url, '_blank')
     }
   }
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'approved':
+        return <CheckCircle size={20} className="status-approved" />
+      case 'rejected':
+        return <XCircle size={20} className="status-rejected" />
+      default:
+        return <Clock size={20} className="status-pending" />
+    }
+  }
+
+  const getInterviewStatusIcon = (interviewSchedule) => {
+    if (!interviewSchedule) return null
+
+    switch (interviewSchedule.status) {
+      case 'scheduled':
+        return <CalendarIcon size={16} className="interview-scheduled" />
+      case 'completed':
+        return <CheckCircle size={16} className="interview-completed" />
+      case 'cancelled':
+        return <XCircle size={16} className="interview-cancelled" />
+      case 'rescheduled':
+        return <Edit size={16} className="interview-rescheduled" />
+      default:
+        return <Clock size={16} className="interview-pending" />
+    }
+  }
+
+  const getInterviewStatusText = (interviewSchedule) => {
+    if (!interviewSchedule) return null
+
+    switch (interviewSchedule.status) {
+      case 'scheduled':
+        return 'Interview Scheduled'
+      case 'completed':
+        return 'Interview Completed'
+      case 'cancelled':
+        return 'Interview Cancelled'
+      case 'rescheduled':
+        return 'Interview Rescheduled'
+      default:
+        return 'Interview Pending'
+    }
+  }
+
+  const formatInterviewDate = (interviewSchedule) => {
+    if (!interviewSchedule || !interviewSchedule.interviewDate) return 'Date not set'
+
+    try {
+      const date = new Date(interviewSchedule.interviewDate)
+      // Check if date is valid
+      if (isNaN(date.getTime())) {
+        return 'Invalid date format'
+      }
+      const time = interviewSchedule.interviewTime || 'Time not set'
+      return `${date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long'
+      })} at ${time}`
+    } catch (error) {
+      console.error('Error formatting interview date:', error)
+      return 'Invalid date'
+    }
+  }
+
+  const handleViewApplication = (application) => {
+    if (!application) return
+    setSelectedApplicationForView(application)
+    setShowViewModal(true)
+  }
+
 
   useEffect(() => {
     const fetchJobPost = async () => {
@@ -403,16 +481,6 @@ const ApplicationManagement = ({ job, onBack }) => {
     }
   }
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'approved':
-        return <CheckCircle size={20} className="status-approved" />
-      case 'rejected':
-        return <XCircle size={20} className="status-rejected" />
-      default:
-        return <Clock size={20} className="status-pending" />
-    }
-  }
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -425,61 +493,8 @@ const ApplicationManagement = ({ job, onBack }) => {
     }
   }
 
-  const getInterviewStatusIcon = (interviewSchedule) => {
-    if (!interviewSchedule) return null
-    
-    switch (interviewSchedule.status) {
-      case 'scheduled':
-        return <CalendarIcon size={16} className="interview-scheduled" />
-      case 'completed':
-        return <CheckCircle size={16} className="interview-completed" />
-      case 'cancelled':
-        return <XCircle size={16} className="interview-cancelled" />
-      case 'rescheduled':
-        return <Edit size={16} className="interview-rescheduled" />
-      default:
-        return <Clock size={16} className="interview-pending" />
-    }
-  }
 
-  const getInterviewStatusText = (interviewSchedule) => {
-    if (!interviewSchedule) return null
-    
-    switch (interviewSchedule.status) {
-      case 'scheduled':
-        return 'Interview Scheduled'
-      case 'completed':
-        return 'Interview Completed'
-      case 'cancelled':
-        return 'Interview Cancelled'
-      case 'rescheduled':
-        return 'Interview Rescheduled'
-      default:
-        return 'Interview Pending'
-    }
-  }
 
-  const formatInterviewDate = (interviewSchedule) => {
-    if (!interviewSchedule || !interviewSchedule.interviewDate) return 'Date not set'
-    
-    try {
-      const date = new Date(interviewSchedule.interviewDate)
-      // Check if date is valid
-      if (isNaN(date.getTime())) {
-        return 'Invalid date format'
-      }
-      const time = interviewSchedule.interviewTime || 'Time not set'
-      return `${date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric',
-        weekday: 'long'
-      })} at ${time}`
-    } catch (error) {
-      console.error('Error formatting interview date:', error)
-      return 'Invalid date'
-    }
-  }
 
   const formatApplicationDate = (dateString) => {
     if (!dateString) return 'Date not available'
@@ -623,24 +638,39 @@ const ApplicationManagement = ({ job, onBack }) => {
           </div>
         )}
 
-        <div className="applications-list">
-          {filteredApplications.length === 0 ? (
-            <div className="empty-state">
-              <User size={48} />
-              <h3>No Applications Found</h3>
-              <p>No applications match the current filter criteria.</p>
-            </div>
-          ) : (
-            filteredApplications.map((application) => {
-              if (!application) return null
-              
-              const applicant = getApplicantData(application)
-              const applicationStatus = application.status || 'pending'
-              
-              return (
-                <div key={application._id || Math.random()} className="application-card">
-                  <div className="application-header">
-                    <div className="applicant-info">
+        <table className="applications-table">
+          <thead>
+            <tr>
+              <th>Avatar</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Applied Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredApplications.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="empty-table-state">
+                  <div className="empty-state-content">
+                    <User size={48} />
+                    <h3>No Applications Found</h3>
+                    <p>No applications match the current filter criteria.</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              filteredApplications.map((application) => {
+                if (!application) return null
+
+                const applicant = getApplicantData(application)
+                const applicationStatus = application.status || 'pending'
+
+                return (
+                  <tr key={application._id || Math.random()}>
+                    <td>
                       <div className="applicant-avatar">
                         {(() => {
                           const firstChar = applicant.firstName ? applicant.firstName.charAt(0) : 'U'
@@ -648,300 +678,101 @@ const ApplicationManagement = ({ job, onBack }) => {
                           return firstChar + lastChar
                         })()}
                       </div>
-                      <div className="applicant-details">
-                        <h3>{applicant.firstName} {applicant.lastName}</h3>
-                        <div className="applicant-meta">
-                          <div className="meta-item">
-                            <Mail size={16} />
-                            <span>{applicant.email}</span>
-                          </div>
-                          <div className="meta-item">
-                            <Phone size={16} />
-                            <span>{applicant.phone}</span>
-                          </div>
-                          <div className="meta-item">
-                            <MapPin size={16} />
-                            <span>{applicant.location}</span>
-                          </div>
-                          <div className="meta-item">
-                            <Calendar size={16} />
-                            <span>{formatApplicationDate(application.appliedAt)}</span>
-                          </div>
-                        </div>
+                    </td>
+                    <td>
+                      <div className="applicant-name">
+                        {applicant.firstName} {applicant.lastName}
                       </div>
-                    </div>
-                    <div className="application-status">
-                      {getStatusIcon(applicationStatus)}
+                    </td>
+                    <td className="email-column">{applicant.email}</td>
+                    <td>{applicant.phone}</td>
+                    <td>
                       <span className={`status-badge ${getStatusColor(applicationStatus)}`}>
                         {applicationStatus.charAt(0).toUpperCase() + applicationStatus.slice(1)}
                       </span>
-                      {applicationStatus !== 'pending' && (
-                        <span className="status-timestamp">
-                          {formatApplicationDate(application.updatedAt || application.createdAt)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  
-                  {/* Status message placed prominently below header */}
-                  {applicationStatus !== 'pending' && (
-                    <div className={`status-info ${applicationStatus}`}>
-                      <span className="status-message">
-                        {applicationStatus === 'approved' ? 'Application Approved' : 'Application Rejected'}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="application-content">
-                    <div className="skills-section">
-                      <h4>
-                        Skills ({applicant.skills && Array.isArray(applicant.skills) ? applicant.skills.length : 0})
-                      </h4>
-                      <div className="skills-list">
-                        {applicant.skills && Array.isArray(applicant.skills) && applicant.skills.length > 0 ?
-                          applicant.skills.map((skill, index) => (
-                            <span key={index} className="skill-tag">
-                              {typeof skill === 'string' ? skill : skill.name || 'Unnamed Skill'}
-                            </span>
-                          )) :
-                          <span className="no-skills">No skills listed</span>
-                        }
-                      </div>
-                    </div>
-
-                    <div className="experience-rating">
-                      <div className="experience">
-                        <span className="label">Experience:</span>
-                        <span className="value">{applicant.experience} years</span>
-                      </div>
-                      <div className="rating">
-                        <Star size={16} className="star-icon" />
-                        <span>{applicant.rating}</span>
-                      </div>
-                    </div>
-
-                    <div className="cover-letter">
-                      <h4>
-                        Cover Letter
-                      </h4>
-                      <p>{application.coverLetter || 'No cover letter provided'}</p>
-                    </div>
-
-                    {application.feedback && (
-                      <div className="feedback-section">
-                        <h4>
-                          Feedback
-                        </h4>
-                        <p>{application.feedback}</p>
-                      </div>
-                    )}
-
-                    {/* Interview Schedule Section */}
-                    {application.interviewSchedule && (
-                      <div className="interview-section">
-                        <h4>
-                          Interview Details
-                        </h4>
-                        <div className="interview-info">
-                          <div className="interview-status">
-                            {getInterviewStatusIcon(application.interviewSchedule)}
-                            <span className={`interview-status-text ${application.interviewSchedule.status}`}>
-                              {getInterviewStatusText(application.interviewSchedule)}
-                            </span>
-                          </div>
-                          <div className="interview-details">
-                            <p><strong>Date & Time:</strong> {formatInterviewDate(application.interviewSchedule)}</p>
-                            <p><strong>Type:</strong> {application.interviewSchedule.interviewType ?
-                              application.interviewSchedule.interviewType.charAt(0).toUpperCase() +
-                              application.interviewSchedule.interviewType.slice(1).replace('-', ' ')
-                              : 'Unknown'}
-                            </p>
-                            {application.interviewSchedule.location && (
-                              <p><strong>Location:</strong> {application.interviewSchedule.location}</p>
-                            )}
-                            {application.interviewSchedule.meetingLink && (
-                              <p><strong>Meeting Link:</strong>
-                                <a href={application.interviewSchedule.meetingLink} target="_blank" rel="noopener noreferrer" className="meeting-link">
-                                  Join Interview
-                                </a>
-                              </p>
-                            )}
-                            {application.interviewSchedule.notes && (
-                              <p><strong>Notes:</strong> {application.interviewSchedule.notes}</p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {application.resume ? (
-                      <div className="resume-section">
-                        <FileText size={16} />
-                        <span>{application.resume.originalName || 'Resume'}</span>
-                        <button 
-                          className="download-btn"
-                          onClick={() => handleDownloadFile(application.resume)}
-                        >
-                          <Download size={16} />
-                          Download
+                    </td>
+                    <td>{formatApplicationDate(application.appliedAt)}</td>
+                    <td className="actions-column">
+                      <div className="table-actions">
+                        <button className="btn-view-details" onClick={() => handleViewApplication(application)} title="View full application details">
+                          <FileText size={16} />
+                          View Details
                         </button>
-                      </div>
-                    ) : (
-                      <div className="no-files-message">
-                        <FileText size={16} />
-                        <span>No resume uploaded</span>
-                      </div>
-                    )}
-
-                    {application.certifications && application.certifications.length > 0 ? (
-                      <div className="certifications-section">
-                        <h4>
-                          Certifications ({application.certifications.length})
-                        </h4>
-                        {application.certifications.map((cert, index) => (
-                          <div key={index} className="certification-item">
-                            <FileText size={16} />
-                            <span>{cert.originalName || 'Certification'}</span>
-                            <button
-                              className="download-btn"
-                              onClick={() => handleDownloadFile(cert)}
-                            >
-                              <Download size={16} />
-                              Download
+                        {(applicationStatus === 'pending' || editingStatusId === application._id) ? (
+                          <>
+                            <button className="btn-approve" onClick={() => handleApprove(application)} title="Approve this application">
+                              <CheckCircle size={16} />
+                              Approve
                             </button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="no-files-message">
-                        <FileText size={16} />
-                        <span>No certifications uploaded</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="application-actions">
-                    <div className="action-buttons">
-                      {(applicationStatus === 'pending' || editingStatusId === application._id) ? (
-                        <>
-                          <button
-                            className="btn-approve"
-                            onClick={() => handleApprove(application)}
-                            title="Approve this application"
-                          >
-                            <CheckCircle size={20} />
-                            Approve
-                          </button>
-                          <button
-                            className="btn-reject"
-                            onClick={() => handleReject(application)}
-                            title="Reject this application"
-                          >
-                            <XCircle size={20} />
-                            Reject
-                          </button>
-                          {editingStatusId === application._id && (
-                            <button
-                              className="btn-cancel-edit"
-                              onClick={() => setEditingStatusId(null)}
-                              title="Cancel editing status"
-                            >
-                              Cancel
+                            <button className="btn-reject" onClick={() => handleReject(application)} title="Reject this application">
+                              <XCircle size={16} />
+                              Reject
                             </button>
-                          )}
-                        </>
-                      ) : (
-                        <button
-                          className="btn-edit-status"
-                          onClick={() => setEditingStatusId(application._id)}
-                          title="Edit status"
-                        >
-                          Edit Status
-                        </button>
-                      )}
-                    </div>
-
-                    <button
-                      className="btn-feedback"
-                      onClick={() => handleFeedback(application)}
-                      title={application.feedback ? 'Edit existing feedback' : 'Add new feedback'}
-                    >
-                      <MessageSquare size={20} />
-                      {application.feedback ? 'Edit Feedback' : 'Add Feedback'}
-                    </button>
-
-                    {/* Interview Scheduling Buttons */}
-                    <div className="interview-actions">
-                      {!application.interviewSchedule ? (
-                        <button
-                          className="btn-schedule-interview"
-                          onClick={() => handleScheduleInterview(application)}
-                          title="Schedule an interview"
-                        >
-                          <CalendarIcon size={20} />
-                          Schedule Interview
-                        </button>
-                      ) : (
-                        <div className="interview-action-buttons">
-                          {application.interviewSchedule.status === 'scheduled' && (
-                            <>
-                              <button
-                                className="btn-reschedule-interview"
-                                onClick={() => handleRescheduleInterview(application)}
-                                title="Reschedule the interview"
-                              >
-                                <Edit size={20} />
-                                Reschedule
-                              </button>
-                              <button
-                                className="btn-cancel-interview"
-                                onClick={() => handleCancelInterview(application)}
-                                title="Cancel the interview"
-                              >
-                                <Trash2 size={20} />
+                            {editingStatusId === application._id && (
+                              <button className="btn-cancel-edit" onClick={() => setEditingStatusId(null)} title="Cancel editing status">
                                 Cancel
                               </button>
-                            </>
-                          )}
-                          {application.interviewSchedule.status === 'cancelled' && (
-                            <button
-                              className="btn-schedule-interview"
-                              onClick={() => handleScheduleInterview(application)}
-                              title="Schedule a new interview"
-                            >
-                              <CalendarIcon size={20} />
-                              Schedule New Interview
+                            )}
+                          </>
+                        ) : (
+                          <button className="btn-edit-status" onClick={() => setEditingStatusId(application._id)} title="Edit status">
+                            Edit Status
+                          </button>
+                        )}
+                        <button className="btn-feedback" onClick={() => handleFeedback(application)} title={application.feedback ? 'Edit existing feedback' : 'Add new feedback'}>
+                          <MessageSquare size={16} />
+                          {application.feedback ? 'Edit Feedback' : 'Add Feedback'}
+                        </button>
+                        {/* Interview actions */}
+                        <div className="interview-actions">
+                          {!application.interviewSchedule ? (
+                            <button className="btn-schedule-interview" onClick={() => handleScheduleInterview(application)} title="Schedule an interview">
+                              <CalendarIcon size={16} />
+                              Schedule Interview
                             </button>
-                          )}
-                          {application.interviewSchedule.status === 'rescheduled' && (
-                            <>
-                              <button
-                                className="btn-reschedule-interview"
-                                onClick={() => handleRescheduleInterview(application)}
-                                title="Reschedule the interview again"
-                              >
-                                <Edit size={20} />
-                                Reschedule Again
-                              </button>
-                              <button
-                                className="btn-cancel-interview"
-                                onClick={() => handleCancelInterview(application)}
-                                title="Cancel the interview"
-                              >
-                                <Trash2 size={20} />
-                                Cancel
-                              </button>
-                            </>
+                          ) : (
+                            <div className="interview-action-buttons">
+                              {application.interviewSchedule.status === 'scheduled' && (
+                                <>
+                                  <button className="btn-reschedule-interview" onClick={() => handleRescheduleInterview(application)} title="Reschedule the interview">
+                                    <Edit size={16} />
+                                    Reschedule
+                                  </button>
+                                  <button className="btn-cancel-interview" onClick={() => handleCancelInterview(application)} title="Cancel the interview">
+                                    <Trash2 size={16} />
+                                    Cancel
+                                  </button>
+                                </>
+                              )}
+                              {application.interviewSchedule.status === 'cancelled' && (
+                                <button className="btn-schedule-interview" onClick={() => handleScheduleInterview(application)} title="Schedule a new interview">
+                                  <CalendarIcon size={16} />
+                                  Schedule New Interview
+                                </button>
+                              )}
+                              {application.interviewSchedule.status === 'rescheduled' && (
+                                <>
+                                  <button className="btn-reschedule-interview" onClick={() => handleRescheduleInterview(application)} title="Reschedule the interview again">
+                                    <Edit size={16} />
+                                    Reschedule Again
+                                  </button>
+                                  <button className="btn-cancel-interview" onClick={() => handleCancelInterview(application)} title="Cancel the interview">
+                                    <Trash2 size={16} />
+                                    Cancel
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           )}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )
-            })
-          )}
-        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })
+            )}
+          </tbody>
+        </table>
 
         {/* Feedback Modal */}
         {showFeedbackModal && (
@@ -1016,6 +847,217 @@ const ApplicationManagement = ({ job, onBack }) => {
                     'Submit Feedback'
                   }
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* View Application Modal */}
+        {showViewModal && selectedApplicationForView && (
+          <div className="view-modal-overlay">
+            <div className="view-modal">
+              <div className="view-modal-header">
+                <h3>Application Details</h3>
+                <button
+                  className="close-btn"
+                  onClick={() => {
+                    setShowViewModal(false)
+                    setSelectedApplicationForView(null)
+                  }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="view-modal-content">
+                {(() => {
+                  const application = selectedApplicationForView
+                  const applicant = getApplicantData(application)
+                  const applicationStatus = application.status || 'pending'
+
+                  return (
+                    <>
+                      <div className="application-header">
+                        <div className="applicant-info">
+                          <div className="applicant-avatar">
+                            {(() => {
+                              const firstChar = applicant.firstName ? applicant.firstName.charAt(0) : 'U'
+                              const lastChar = applicant.lastName ? applicant.lastName.charAt(0) : 'A'
+                              return firstChar + lastChar
+                            })()}
+                          </div>
+                          <div className="applicant-details">
+                            <h3>{applicant.firstName} {applicant.lastName}</h3>
+                            <div className="applicant-meta">
+                              <div className="meta-item">
+                                <Mail size={16} />
+                                <span>{applicant.email}</span>
+                              </div>
+                              <div className="meta-item">
+                                <Phone size={16} />
+                                <span>{applicant.phone}</span>
+                              </div>
+                              <div className="meta-item">
+                                <MapPin size={16} />
+                                <span>{applicant.location}</span>
+                              </div>
+                              <div className="meta-item">
+                                <Calendar size={16} />
+                                <span>{formatApplicationDate(application.appliedAt)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="application-status">
+                          {getStatusIcon(applicationStatus)}
+                          <span className={`status-badge ${getStatusColor(applicationStatus)}`}>
+                            {applicationStatus.charAt(0).toUpperCase() + applicationStatus.slice(1)}
+                          </span>
+                          {applicationStatus !== 'pending' && (
+                            <span className="status-timestamp">
+                              {formatApplicationDate(application.updatedAt || application.createdAt)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {applicationStatus !== 'pending' && (
+                        <div className={`status-info ${applicationStatus}`}>
+                          <span className="status-message">
+                            {applicationStatus === 'approved' ? 'Application Approved' : 'Application Rejected'}
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="application-content">
+                        <div className="skills-section">
+                          <h4>
+                            Skills ({applicant.skills && Array.isArray(applicant.skills) ? applicant.skills.length : 0})
+                          </h4>
+                          <div className="skills-list">
+                            {applicant.skills && Array.isArray(applicant.skills) && applicant.skills.length > 0 ?
+                              applicant.skills.map((skill, index) => (
+                                <span key={index} className="skill-tag">
+                                  {typeof skill === 'string' ? skill : skill.name || 'Unnamed Skill'}
+                                </span>
+                              )) :
+                              <span className="no-skills">No skills listed</span>
+                            }
+                          </div>
+                        </div>
+
+                        <div className="experience-rating">
+                          <div className="experience">
+                            <span className="label">Experience:</span>
+                            <span className="value">{applicant.experience} years</span>
+                          </div>
+                          <div className="rating">
+                            <Star size={16} className="star-icon" />
+                            <span>{applicant.rating}</span>
+                          </div>
+                        </div>
+
+                        <div className="cover-letter">
+                          <h4>
+                            Cover Letter
+                          </h4>
+                          <p>{application.coverLetter || 'No cover letter provided'}</p>
+                        </div>
+
+                        {application.feedback && (
+                          <div className="feedback-section">
+                            <h4>
+                              Feedback
+                            </h4>
+                            <p>{application.feedback}</p>
+                          </div>
+                        )}
+
+                        {application.interviewSchedule && (
+                          <div className="interview-section">
+                            <h4>
+                              Interview Details
+                            </h4>
+                            <div className="interview-info">
+                              <div className="interview-status">
+                                {getInterviewStatusIcon(application.interviewSchedule)}
+                                <span className={`interview-status-text ${application.interviewSchedule.status}`}>
+                                  {getInterviewStatusText(application.interviewSchedule)}
+                                </span>
+                              </div>
+                              <div className="interview-details">
+                                <p><strong>Date & Time:</strong> {formatInterviewDate(application.interviewSchedule)}</p>
+                                <p><strong>Type:</strong> {application.interviewSchedule.interviewType ?
+                                  application.interviewSchedule.interviewType.charAt(0).toUpperCase() +
+                                  application.interviewSchedule.interviewType.slice(1).replace('-', ' ')
+                                  : 'Unknown'}
+                                </p>
+                                {application.interviewSchedule.location && (
+                                  <p><strong>Location:</strong> {application.interviewSchedule.location}</p>
+                                )}
+                                {application.interviewSchedule.meetingLink && (
+                                  <p><strong>Meeting Link:</strong>
+                                    <a href={application.interviewSchedule.meetingLink} target="_blank" rel="noopener noreferrer" className="meeting-link">
+                                      Join Interview
+                                    </a>
+                                  </p>
+                                )}
+                                {application.interviewSchedule.notes && (
+                                  <p><strong>Notes:</strong> {application.interviewSchedule.notes}</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {application.resume ? (
+                          <div className="resume-section">
+                            <FileText size={16} />
+                            <span>{application.resume.originalName || 'Resume'}</span>
+                            <button
+                              className="download-btn"
+                              onClick={() => handleDownloadFile(application.resume)}
+                            >
+                              <Download size={16} />
+                              Download
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="no-files-message">
+                            <FileText size={16} />
+                            <span>No resume uploaded</span>
+                          </div>
+                        )}
+
+                        {application.certifications && application.certifications.length > 0 ? (
+                          <div className="certifications-section">
+                            <h4>
+                              Certifications ({application.certifications.length})
+                            </h4>
+                            {application.certifications.map((cert, index) => (
+                              <div key={index} className="certification-item">
+                                <FileText size={16} />
+                                <span>{cert.originalName || 'Certification'}</span>
+                                <button
+                                  className="download-btn"
+                                  onClick={() => handleDownloadFile(cert)}
+                                >
+                                  <Download size={16} />
+                                  Download
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="no-files-message">
+                            <FileText size={16} />
+                            <span>No certifications uploaded</span>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )
+                })()}
               </div>
             </div>
           </div>

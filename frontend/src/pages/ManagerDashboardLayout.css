@@ -2128,16 +2128,39 @@ html {
   justify-content: center;
 }
 
-.pie-chart {
+.pie-chart-svg {
   position: relative;
-  width: 220px;            /* you can adjust sizes */
+  width: 220px;
   height: 220px;
-  border-radius: 50%;
-  /* background is set inline from React (gradient) */
   display: block;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
-  border: 6px solid rgba(255,255,255,0.8); /* outer ring */
-  /* keep overflow visible so center cutout sits above it */
+  filter: drop-shadow(0 12px 40px rgba(0,0,0,0.12)) drop-shadow(0 4px 16px rgba(0,0,0,0.08));
+  transition: all 0.3s ease;
+  animation: chartPulse 4s ease-in-out infinite;
+}
+
+.pie-chart-svg:hover {
+  transform: scale(1.02);
+  filter: drop-shadow(0 16px 48px rgba(0,0,0,0.15)) drop-shadow(0 6px 20px rgba(0,0,0,0.1));
+}
+
+@keyframes chartPulse {
+  0%, 100% {
+    filter: drop-shadow(0 12px 40px rgba(0,0,0,0.12)) drop-shadow(0 4px 16px rgba(0,0,0,0.08));
+  }
+  50% {
+    filter: drop-shadow(0 16px 48px rgba(0,0,0,0.15)) drop-shadow(0 6px 20px rgba(0,0,0,0.1));
+  }
+}
+
+.pie-segment {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.pie-segment:hover {
+  opacity: 0.8;
+  transform: scale(1.05);
+  transform-origin: center;
 }
 
 .pie-segment {
@@ -2172,6 +2195,22 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.3s ease;
+  animation: centerGlow 3s ease-in-out infinite alternate;
+}
+
+.pie-center:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+  box-shadow: 0 8px 32px rgba(20, 184, 166, 0.3);
+}
+
+@keyframes centerGlow {
+  0% {
+    box-shadow: 0 4px 16px rgba(20, 184, 166, 0.1);
+  }
+  100% {
+    box-shadow: 0 8px 32px rgba(20, 184, 166, 0.2);
+  }
 }
 
 .pie-center-content {
@@ -2212,12 +2251,84 @@ html {
   border-radius: 12px;
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
+  cursor: pointer;
+  animation: legendSlideIn 0.5s ease-out forwards;
+  opacity: 0;
+  transform: translateY(10px);
 }
 
-.legend-item:hover {
+.legend-item:nth-child(1) { animation-delay: 0.1s; }
+.legend-item:nth-child(2) { animation-delay: 0.2s; }
+.legend-item:nth-child(3) { animation-delay: 0.3s; }
+.legend-item:nth-child(4) { animation-delay: 0.4s; }
+.legend-item:nth-child(5) { animation-delay: 0.5s; }
+.legend-item:nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes legendSlideIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.legend-item:hover,
+.legend-item.hovered {
   background: var(--gradient-overlay-medium);
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Chart Tooltip */
+.chart-tooltip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: none;
+  animation: tooltipFadeIn 0.2s ease-out;
+}
+
+.tooltip-content {
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 150px;
+  text-align: center;
+}
+
+.tooltip-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.tooltip-value {
+  font-size: 0.8rem;
+  color: #e5e7eb;
+  margin-bottom: 0.25rem;
+}
+
+.tooltip-percentage {
+  font-size: 0.75rem;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 .legend-color {
