@@ -36,6 +36,16 @@
   border-radius: 12px 0 0 12px;
   overflow: hidden;
   flex-shrink: 0;
+  position: absolute;
+  right: -450px;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  transition: right 0.3s ease;
+}
+
+.chat-sidebar.sidebar-open {
+  right: 0;
 }
 
 .chat-header {
@@ -51,10 +61,11 @@
 }
 
 .emoji-picker-wrapper {
-  position: absolute;
-  bottom: 100%;
-  right: 0;
-  margin-bottom: 10px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin-top: 8px;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   border-radius: 8px;
@@ -178,6 +189,8 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+
+
 .chat-search {
   padding: 1rem;
   border-bottom: 1px solid var(--border-color);
@@ -299,9 +312,9 @@
 
 .emoji-picker-wrapper {
   position: absolute;
-  bottom: 100%;
+  top: 100%;
   right: 0;
-  margin-bottom: 8px;
+  margin-top: 8px;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   border-radius: 8px;
@@ -437,6 +450,11 @@
   overflow: hidden;
   position: relative; /* For toast positioning */
   min-width: 0; /* Allow flex item to shrink below content size */
+  transition: margin-right 0.3s ease;
+}
+
+.chat-container.sidebar-open .chat-main {
+  margin-right: 380px; /* 350px sidebar + 30px gap */
 }
 
 .chat-main-header {
@@ -1330,12 +1348,16 @@
   .chat-page {
     height: calc(100vh - 60px);
   }
-  
+
   .chat-container {
     height: calc(100vh - 60px);
     flex-direction: column;
   }
-  
+
+  .chat-container.sidebar-open .chat-main {
+    margin-right: 0; /* Don't push content on mobile, let sidebar overlay */
+  }
+
   .chat-sidebar {
     width: 100%;
     height: 200px;
@@ -1343,17 +1365,25 @@
     border-radius: 12px 12px 0 0;
     border-right: none;
     border-bottom: 1px solid #e5e7eb;
+    position: relative;
+    right: auto;
+    top: auto;
+    bottom: auto;
   }
-  
+
+  .chat-sidebar.sidebar-open {
+    right: auto;
+  }
+
   .chat-main {
     border-radius: 0 0 12px 12px;
     flex: 1;
   }
-  
+
   .message-bubble {
     max-width: 85%;
   }
-  
+
   .chat-input {
     padding: 0.75rem 1rem;
   }

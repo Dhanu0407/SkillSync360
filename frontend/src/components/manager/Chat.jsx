@@ -1242,10 +1242,10 @@
 // export default Chat
 import React, { useState, useEffect, useRef } from 'react'
 import EmojiPicker from 'emoji-picker-react'
-import { 
-  Send, 
-  Search, 
-  MoreVertical, 
+import {
+  Send,
+  Search,
+  MoreVertical,
   Paperclip,
   Smile,
   Clock,
@@ -1260,7 +1260,8 @@ import {
   X,
   Play,
   Download,
-  Trash2
+  Trash2,
+  Menu
 } from 'lucide-react'
 import ManagerMessageService from '../../services/ManagerMessageService'
 import AuthService from '../../services/AuthService'
@@ -1280,6 +1281,7 @@ const Chat = () => {
   const [selectedFiles, setSelectedFiles] = useState([])
   const [recording, setRecording] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [sidebarOpen, setSidebarOpen] = useState(false) // Sidebar toggle state
   const messagesEndRef = useRef(null)
   const fileInputRef = useRef(null)
   const mediaRecorderRef = useRef(null)
@@ -1529,6 +1531,8 @@ const Chat = () => {
     selectedChatIdRef.current = chat._id
     try { localStorage.setItem('mgr_selected_chat_id', chat._id) } catch { /* ignore */ }
     setChats(prev => prev.map(c => c._id === chat._id ? { ...c, unreadCount: 0 } : c))
+    // Close sidebar after selecting chat on all devices
+    setSidebarOpen(false)
     if (!loadedChatsRef.current.has(chat._id)) {
       loadMessages(chat._id)
       loadedChatsRef.current.add(chat._id)
@@ -2038,7 +2042,7 @@ const Chat = () => {
     try {
       await ManagerMessageService.deleteMessage(messageId)
       setShowDeleteConfirm(null)
-      
+
       // Update local state to remove the message
       setMessages(prev => {
         const updated = { ...prev }
@@ -2052,6 +2056,8 @@ const Chat = () => {
       setError('Failed to delete message. Please try again.')
     }
   }
+
+
 
   if (loading) {
     return (
@@ -2138,8 +2144,8 @@ const Chat = () => {
 
   return (
     <div className="chat-page">
-      <div className="chat-container">
-        <div className="chat-sidebar">
+      <div className={`chat-container ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <div className={`chat-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
           <div className="chat-header">
             <h2>Employees</h2>
             <span className="employee-count">{chats.length} employees</span>
@@ -2232,6 +2238,15 @@ const Chat = () => {
                   <h3>{selectedChat.name}</h3>
                   <p>{selectedChat.role}</p>
                 </div>
+              </div>
+              <div className="chat-main-actions">
+                <button
+                  className="chat-action-btn"
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  title="Show employee list"
+                >
+                  <Menu size={20} />
+                </button>
               </div>
             </div>
 
