@@ -35,6 +35,17 @@ const ApplicationSchema = new mongoose.Schema({
   whyChooseThisProject: { type: String },
   availability: { type: String, enum: ['Onsite', 'Remote', 'Hybrid'] },
   
+  //New fields for new Questions
+  department: {type: String},
+  understandsRequirements: {type:String},
+  similarProjects: {type: String},
+  techskillRating: {type: String}, //On the basis of 1-5 scale
+  ongoingProjects: {type: String},
+  deadlinesImpact: {type: String},
+  canStartImmediately: {type: String},
+  learningGoals: {type: String},
+  whyYouOverOthers: {type: String},
+  
   status: {
     type: String,
     enum: ["Applied", "In Review", "Selected", "Rejected", "unassign"],
