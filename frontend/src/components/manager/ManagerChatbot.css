@@ -1,14 +1,11 @@
 /* Chatbot Toggle Button */
 .chatbot-toggle-btn {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
+  position: absolute;
   width: 60px;
   height: 60px;
   border-radius: 50%;
   background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
   border: 2px solid #20B2AA;
-  cursor: pointer;
   box-shadow: 0 4px 20px rgba(32, 178, 170, 0.3);
   display: flex;
   align-items: center;
@@ -361,14 +358,12 @@
     right: 20px;
     left: 20px;
   }
-  
+
   .chatbot-toggle-btn {
-    bottom: 15px;
-    right: 15px;
     width: 55px;
     height: 55px;
   }
-  
+
   .chatbot-robot-icon {
     width: 35px;
     height: 35px;

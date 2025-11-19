@@ -1298,6 +1298,11 @@ const Chat = () => {
   const recordTimerRef = useRef(null)
   const MAX_RECORD_SECONDS = 180 // 3 minutes
 
+  // Set sidebar open by default to show employee list first on all devices
+  useEffect(() => {
+    setSidebarOpen(true)
+  }, [])
+
   // Load conversations and employees on component mount, then merge
   useEffect(() => {
     let isMounted = true
