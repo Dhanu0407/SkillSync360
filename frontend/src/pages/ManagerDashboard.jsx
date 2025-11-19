@@ -1758,12 +1758,7 @@ const [selectedRange, setSelectedRange] = useState("7D")
                 <p className="project-description">{limitWords(project.description, 25)}</p>
 
                 {/* Project quick details */}
-                <div className="card-details" style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                  gap: '8px',
-                  marginBottom: '12px'
-                }}>
+                <div className="card-details">
                   <div>
                     <small style={{ color: '#6b7280' }}>Department</small>
                     <div style={{ color: '#111827', fontWeight: 600 }}>{project.department || 'N/A'}</div>

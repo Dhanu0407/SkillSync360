@@ -4222,6 +4222,29 @@ html {
   width: 100% !important;
 }
 
+/* Project card details grid - responsive */
+.card-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Responsive card details */
+@media (max-width: 768px) {
+  .card-details {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-details {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
 /* Employee modal header styling */
 .modal-content.employee-modal-content .modal-header {
   padding: 1.5rem 2rem !important;
@@ -4351,8 +4374,58 @@ html {
   .topbar {
     display: flex;
   }
-  
+
   .header {
     display: none;
+  }
+}
+
+/* Tablet screens: show menu button, sidebar toggleable */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .manager-menu-btn {
+    display: block !important;
+  }
+
+  /* Sidebar starts hidden on tablet screens */
+  .manager-sidebar-container {
+    transform: translateX(-100%) !important;
+  }
+
+  .manager-sidebar-container.open {
+    transform: translateX(0) !important;
+  }
+
+  /* Main content adjusts based on sidebar state */
+  .manager-main-content {
+    margin-left: 0 !important;
+  }
+
+  .manager-dashboard.sidebar-open .manager-main-content {
+    margin-left: 280px !important;
+  }
+}
+
+/* Laptop and bigger screens: show sidebar by default, hide menu button */
+@media (min-width: 1024px) {
+  .manager-menu-btn {
+    display: none !important;
+  }
+
+  /* Sidebar always visible on laptop and bigger screens */
+  .manager-sidebar-container {
+    transform: translateX(0) !important;
+  }
+
+  .manager-sidebar-container.open {
+    transform: translateX(0) !important;
+  }
+
+  /* Main content always has sidebar margin on laptop and bigger screens */
+  .manager-main-content {
+    margin-left: 280px !important;
+  }
+
+  .manager-dashboard.sidebar-open .manager-main-content {
+    margin-left: 280px !important;
   }
 }

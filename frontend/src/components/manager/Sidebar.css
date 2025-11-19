@@ -25,14 +25,9 @@
 .manager-sidebar {
   width: 280px;
   background: linear-gradient(135deg, #036E65 0%, #036E65 100%);
-  position: fixed;
-  top: 0;
-  left: 0;
   height: 100vh;
   max-height: 100vh;
-  z-index: 1000;
   border-right: none;
-  transition: transform 0.3s ease;
   display: flex;
   flex-direction: column;
   overflow: hidden;
