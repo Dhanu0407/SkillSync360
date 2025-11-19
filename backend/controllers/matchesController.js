@@ -354,7 +354,17 @@ exports.applyProject = async (req, res) => {
       appliedRole,
       whyChooseThisProject,
       availability,
-      experience
+      experience,
+      // New Fields For new questions!
+      department,
+      understandsRequirements,
+      similarProjects,
+      techSkillRating,
+      ongoingProjects,
+      deadlinesImpact,
+      canStartImmediately,
+      learningGoals,
+      whyYouOverOthers
     } = req.body;
 
     // Validate required fields
@@ -413,7 +423,18 @@ exports.applyProject = async (req, res) => {
       certifications: employee.certifications || [],
       appliedRole,
       whyChooseThisProject: whyChooseThisProject || 'No reason provided',
-      availability: availability || project.availability || 'Flexible'
+      availability: availability || project.availability || 'Flexible',
+
+      // New fields 
+      department: department || "",
+      understandsRequirements: understandsRequirements ||"",
+      similarProjects: similarProjects ||"",
+      techSkillrating: techSkillRating ||"",
+      ongoingPRojects: ongoingProjects ||"",
+      deadlinesImpact: deadlinesImpact ||"",
+      canStartImmediately: canStartImmediately ||"",
+      learningGoals: learningGoals ||"",
+      whyYouOverOthers: whyYouOverOthers ||"",
     };
 
     console.log('Application data to save:', applicationData);

@@ -29,33 +29,33 @@ const MyMatches = () => {
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [focusedProjectId, setFocusedProjectId] = useState(null);
 
-const [showDetailsModal, setShowDetailsModal] = useState(false);
-const [showApplyModal, setShowApplyModal] = useState(false);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showApplyModal, setShowApplyModal] = useState(false);
 
 
-// This allows other components (notifications) to open project modal
-useEffect(() => {
-  window.openProjectModal = async (projectId) => {
-    try {
-      const projectDetails = await MatchesService.getProjectDetails(projectId);
-      setSelectedProject(projectDetails);
-      setShowApplicationModal(true);
-      setActiveTab('projects'); // switch tab if necessary
-    } catch (err) {
-      console.error('Error opening project from notification:', err);
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'Failed to load project details',
-        confirmButtonColor: '#14b8a6'
-      });
-    }
-  };
+  // This allows other components (notifications) to open project modal
+  useEffect(() => {
+    window.openProjectModal = async (projectId) => {
+      try {
+        const projectDetails = await MatchesService.getProjectDetails(projectId);
+        setSelectedProject(projectDetails);
+        setShowApplicationModal(true);
+        setActiveTab('projects'); // switch tab if necessary
+      } catch (err) {
+        console.error('Error opening project from notification:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Failed to load project details',
+          confirmButtonColor: '#14b8a6'
+        });
+      }
+    };
 
-  return () => {
-    delete window.openProjectModal;
-  };
-}, []);
+    return () => {
+      delete window.openProjectModal;
+    };
+  }, []);
 
 
 
@@ -161,59 +161,32 @@ useEffect(() => {
   };
 
   const handleViewDetails = async (projectId) => {
-  try {
-    const projectDetails = await MatchesService.getProjectDetails(projectId);
-    setSelectedProject(projectDetails);
-    setShowDetailsModal(true);
-  } catch (error) {
-    console.error('Error fetching project details:', error);
-    Swal.fire({
-      icon: 'error',
-      title: 'Error',
-      text: 'Failed to load project details',
-      confirmButtonColor: '#14b8a6'
-    });
-  }
-};
-
-
-  // const handleApplyToProject = async (applicationData) => {
-  //   try {
-  //     await MatchesService.applyToProject(applicationData);
-  //     Swal.fire({
-  //       icon: 'success',
-  //       title: 'Application Submitted!',
-  //       text: 'Your application has been submitted successfully.',
-  //       confirmButtonColor: '#14b8a6'
-  //     });
-  //     setShowApplicationModal(false);
-  //     setSelectedProject(null);
-  //     await loadData();
-  //   } catch (error) {
-  //     console.error('Error applying to project:', error);
-  //     const errorMessage = error.response?.data?.message || error.message || 'Failed to submit application';
-  //     Swal.fire({
-  //       icon: 'error',
-  //       title: 'Application Failed',
-  //       text: errorMessage,
-  //       confirmButtonColor: '#14b8a6'
-  //     });
-  //   }
-  // };
-
-  
+    try {
+      const projectDetails = await MatchesService.getProjectDetails(projectId);
+      setSelectedProject(projectDetails);
+      setShowDetailsModal(true);
+    } catch (error) {
+      console.error('Error fetching project details:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to load project details',
+        confirmButtonColor: '#14b8a6'
+      });
+    }
+  };
   const handleApplyToProject = async (applicationData) => {
     try {
       await MatchesService.applyToProject(applicationData);
-      
-    // ✅ Trigger dashboard refresh
-    localStorage.setItem('dashboardRefresh', Date.now());
+
+      // ✅ Trigger dashboard refresh
+      localStorage.setItem('dashboardRefresh', Date.now());
       try {
-      window.dispatchEvent(new Event('dashboardRefresh'));
-    } catch (e) {
-      console.warn('Could not dispatch dashboardRefresh event:', e);
-    }
-    Swal.fire({
+        window.dispatchEvent(new Event('dashboardRefresh'));
+      } catch (e) {
+        console.warn('Could not dispatch dashboardRefresh event:', e);
+      }
+      Swal.fire({
         icon: 'success',
         title: 'Application Submitted!',
         text: 'Your application has been submitted successfully.',
@@ -614,15 +587,15 @@ useEffect(() => {
       {/* Modals */}
 
       {/* Project Details Modal */}
-{showDetailsModal && selectedProject && (
-  <ProjectModel
-    project={selectedProject}
-    onClose={() => {
-      setShowDetailsModal(false);
-      setSelectedProject(null);
-    }}
-  />
-)}
+      {showDetailsModal && selectedProject && (
+        <ProjectModel
+          project={selectedProject}
+          onClose={() => {
+            setShowDetailsModal(false);
+            setSelectedProject(null);
+          }}
+        />
+      )}
       {showApplicationModal && selectedProject && employeeProfile && (
         <ProjectApplicationModal
           project={selectedProject}
@@ -650,14 +623,24 @@ useEffect(() => {
 const ProjectApplicationModal = ({ project, employeeProfile, onClose, onApply }) => {
   const [applicationData, setApplicationData] = useState({
     projectId: project._id,
-    appliedRole: '',
+    appliedRole: project.title || '',
     whyChooseThisProject: '',
     availability: project.availability || 'Onsite',
     firstName: employeeProfile?.userId?.firstName || '',
     lastName: employeeProfile?.userId?.lastName || '',
     email: employeeProfile?.userId?.email || '',
     skills: employeeProfile?.skills?.map(s => s.name).join(', ') || '',
-    location: employeeProfile?.location || ''
+    location: employeeProfile?.location || '',
+    //New Fields for Questions 
+    currentDepartment: '',
+    understandRequirements: '',
+    similarProjects: '',
+    skillRating: 1,
+    partOfOngoingProject: '',
+    availabilityIssues: '',
+    canStartImmediately: '',
+    expectations: '',
+    whyYou: '',
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -692,7 +675,7 @@ const ProjectApplicationModal = ({ project, employeeProfile, onClose, onApply })
           {/* Project Info */}
           <div className="matches-project-details-modal">
             <h3>{project.title}</h3>
-            <p>{project.description}</p> 
+            <p>{project.description}</p>
             <div className="matches-project-meta">
               <div className="matches-meta-item">
                 <Building size={16} />
@@ -747,12 +730,11 @@ const ProjectApplicationModal = ({ project, employeeProfile, onClose, onApply })
               />
             </div>
             <div className="form-group">
-              <label>Applied Role</label>
+              <label>Applying Project Name</label>
               <input
                 type="text"
                 value={applicationData.appliedRole}
-                onChange={(e) => setApplicationData({ ...applicationData, appliedRole: e.target.value })}
-                required
+                disabled
               />
             </div>
             <div className="form-group">
@@ -761,6 +743,98 @@ const ProjectApplicationModal = ({ project, employeeProfile, onClose, onApply })
                 value={applicationData.whyChooseThisProject}
                 onChange={(e) => setApplicationData({ ...applicationData, whyChooseThisProject: e.target.value })}
                 required
+              />
+            </div>
+            <div className="form-group">
+              <label>Which department/team are you currently working in?</label>
+              <input
+                type="text"
+                value={applicationData.currentDepartment}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, currentDepartment: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Do you understand the project requirements and responsibilities?</label>
+              <textarea
+                value={applicationData.understandRequirements}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, understandRequirements: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Describe any similar projects you have worked on.</label>
+              <textarea
+                value={applicationData.similarProjects}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, similarProjects: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Rate your skill level for the required technologies.</label>
+              <select
+                value={applicationData.skillRating}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, skillRating: e.target.value })
+                }
+                >
+                <option value="Beginner">Beginner</option>
+                <option value="Basic">Basic</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Expert">Expert</option>
+                </select>
+            </div>
+            <div className="form-group">
+              <label>Are you currently part of any ongoing projects?</label>
+              <select
+                value={applicationData.partOfOngoingProject}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, partOfOngoingProject: e.target.value })
+                }
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Are there any deadlines or tasks that may affect your availability?</label>
+              <textarea
+                value={applicationData.availabilityIssues}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, availabilityIssues: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Can you start immediately if required?</label>
+              <input
+                type="text"
+                value={applicationData.canStartImmediately}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, canStartImmediately: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>What do you hope to learn or achieve by joining this project?</label>
+              <textarea
+                value={applicationData.expectations}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, expectations: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Why should you be selected over other applicants?</label>
+              <textarea
+                value={applicationData.whyYou}
+                onChange={(e) =>
+                  setApplicationData({ ...applicationData, whyYou: e.target.value })
+                }
               />
             </div>
             <div className="matches-modal-footer">
@@ -790,7 +864,17 @@ const EditApplicationModal = ({ application, employeeProfile, onClose, onUpdate 
     lastName: employeeProfile?.userId?.lastName || '',
     email: employeeProfile?.userId?.email || '',
     skills: employeeProfile?.skills?.map(s => s.name).join(', ') || '',
-    location: employeeProfile?.location || ''
+    location: employeeProfile?.location || '',
+    //New Fields for Questions 
+    currentDepartment: application.currentDepartment || '',
+    understandRequirements: application.understandRequirements || '',
+    similarProjects: application.similarProjects || '',
+    skillRating: application.skillRating || '',
+    partOfOngoingProject: application.partOfOngoingProject || '',
+    availabilityIssues: application.availabilityIssues || '',
+    canStartImmediately: application.canStartImmediately || '',
+    expectations: application.expectations || '',
+    whyYou: application.whyYou || '',
   });
 
   const handleSubmit = async (e) => {
@@ -871,6 +955,98 @@ const EditApplicationModal = ({ application, employeeProfile, onClose, onUpdate 
                 required
               />
             </div>
+            <div className="form-group">
+              <label>Which department/team are you currently working in?</label>
+              <input
+                type="text"
+                value={updatedData.currentDepartment}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, currentDepartment: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Do you understand the project requirements and responsibilities?</label>
+              <textarea
+                value={updatedData.understandRequirements}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, understandRequirements: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Describe any similar projects you have worked on.</label>
+              <textarea
+                value={updatedData.similarProjects}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, similarProjects: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Rate your skill level for the required technologies.</label>
+              <select
+                value={updatedData.skillRating}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, skillRating: e.target.value })
+                }
+              >
+                <option value="Beginner">Beginner</option>
+                <option value="Basic">Basic</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Expert">Expert</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Are you currently part of any ongoing projects?</label>
+              <select
+                value={updatedData.partOfOngoingProject}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, partOfOngoingProject: e.target.value })
+                }
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Are there any deadlines or tasks that may affect your availability?</label>
+              <textarea
+                value={updatedData.availabilityIssues}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, availabilityIssues: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Can you start immediately if required?</label>
+              <input
+                type="text"
+                value={updatedData.canStartImmediately}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, canStartImmediately: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>What do you hope to learn or achieve by joining this project?</label>
+              <textarea
+                value={updatedData.expectations}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, expectations: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-group">
+              <label>Why should you be selected over other applicants?</label>
+              <textarea
+                value={updatedData.whyYou}
+                onChange={(e) =>
+                  setUpdatedData({ ...updatedData, whyYou: e.target.value })
+                }
+              />
+            </div>
             <div className="matches-modal-footer">
               <button type="button" className="matches-btn-secondary" onClick={onClose}>
                 Cancel
@@ -886,5 +1062,5 @@ const EditApplicationModal = ({ application, employeeProfile, onClose, onUpdate 
   );
 };
 
-export default MyMatches;
+export default MyMatches;
 
